@@ -164,6 +164,17 @@ class SearchViewModel : ViewModel() {
         }
     }
 
+    /** Jenis hasil lagu: "Lagu" (YouTube Music) atau "YouTube". */
+    var songSource by mutableStateOf(com.jimz.jimztune.data.search.SearchSource.MUSIC)
+
+    fun selectSource(s: com.jimz.jimztune.data.search.SearchSource) {
+        if (s == songSource) return
+        songSource = s
+        if (state !is SearchUiState.Idle && type == SearchType.SONG) {
+            query.trim().takeIf { it.isNotEmpty() }?.let { runSearch(it) }
+        }
+    }
+
     fun toggleLyricMode() {
         lyricMode = !lyricMode
         if (state !is SearchUiState.Idle) {
@@ -192,7 +203,11 @@ class SearchViewModel : ViewModel() {
                 if (lyricMode) {
                     SearchUiState.Success(lyricResults(q), "Lirik")
                 } else {
-                    val result = if (type == SearchType.SONG) withArtistOnTop(q) else repo.search(q, type)
+                    val result = when {
+                        type != SearchType.SONG -> repo.search(q, type)
+                        songSource == com.jimz.jimztune.data.search.SearchSource.YOUTUBE -> repo.searchSongs(q, songSource)
+                        else -> withArtistOnTop(q)
+                    }
                     // Siapkan alamat audio 3 hasil teratas: ketukan pertama langsung berbunyi.
                     result.items.filter { it.type == SearchType.SONG }.take(3).forEach { com.jimz.jimztune.data.stream.StreamResolver.prefetch(it.id) }
                     SearchUiState.Success(result.items, result.source)
@@ -210,7 +225,7 @@ class SearchViewModel : ViewModel() {
      * baru hasil pencarian biasa (lagu yang memang dibawakan artis itu didahulukan dari cover / lagu orang lain).
      */
     private suspend fun withArtistOnTop(q: String): com.jimz.jimztune.data.model.SearchResult = kotlinx.coroutines.coroutineScope {
-        val songsD = async { repo.search(q, SearchType.SONG) }
+        val songsD = async { repo.searchSongs(q, com.jimz.jimztune.data.search.SearchSource.MUSIC) }
         // Sumber resmi (YouTube Music): rilis dari artisnya sendiri, diurutkan menurut kepopuleran.
         val ytmD = async {
             try {

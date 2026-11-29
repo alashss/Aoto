@@ -183,6 +183,13 @@ fun SearchScreen(
             }
         }
 
+        if (vm.type == SearchType.SONG && vm.state !is SearchUiState.Idle && !vm.lyricMode) {
+            com.jimz.jimztune.ui.components.SourceToggle(
+                selected = vm.songSource, onSelect = vm::selectSource, accent = JimzIce, textColor = Color.White,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp)
+            )
+        }
+
         Box(modifier = Modifier.weight(1f)) {
             val rows = vm.suggestionRows
             if (vm.showSuggestions && rows.isNotEmpty()) {

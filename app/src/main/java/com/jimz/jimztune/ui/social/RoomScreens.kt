@@ -200,13 +200,14 @@ private fun RoomSongPicker(title: String, hint: String, closeOnPick: Boolean, on
     var results by remember { mutableStateOf<List<SearchItem>?>(null) }
     var loading by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf(setOf<String>()) }
+    var source by remember { mutableStateOf(com.jimz.jimztune.data.search.SearchSource.MUSIC) }
 
-    LaunchedEffect(query) {
+    LaunchedEffect(query, source) {
         val q = query.trim()
         if (q.length < 2) { results = null; return@LaunchedEffect }
         delay(450)
         loading = true
-        results = try { AppGraph.searchRepository.search(q, SearchType.SONG).items.filter { it.type == SearchType.SONG } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { emptyList() }
+        results = try { AppGraph.searchRepository.searchSongs(q, source).items.filter { it.type == SearchType.SONG } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { emptyList() }
         loading = false
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -226,6 +227,10 @@ private fun RoomSongPicker(title: String, hint: String, closeOnPick: Boolean, on
                     BasicTextField(value = query, onValueChange = { query = it }, singleLine = true, textStyle = TextStyle(color = Color.White, fontSize = 15.sp), cursorBrush = SolidColor(Color.White), modifier = Modifier.fillMaxWidth())
                 }
             }
+            com.jimz.jimztune.ui.components.SourceToggle(
+                selected = source, onSelect = { source = it }, accent = accent, textColor = Color.White,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)
+            )
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 val r = results
                 when {

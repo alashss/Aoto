@@ -1,3 +1,6 @@
+## 2.30.0
+- Pencarian lagu dipisah dua jenis: "Lagu" (rilis biasa dari YouTube Music, dengan artis asli di atas) dan "YouTube" (video/unggahan YouTube). Pemisah ada di halaman pencarian (tab Lagu), pencari lagu Dengar Bareng (putar / antrean / request), dan "Tambah lagu" playlist.
+
 ## 2.29.0
 - Pencarian lagu: artis asli didahulukan. Lagu dari artis yang namanya disebut di ketikan naik, sedangkan kanal "mirip nama" (mis. "Iwan Fals Musica", "... Official Fanpage") turun. Berlaku juga untuk pemilih lagu di Dengar Bareng; saran playlist hanya memakai lagu artis acuan yang sebenarnya. Kartu artis memilih artis dengan nama persis sama.
 - Raja Iblis, detail baru: isi gelembung (pita magma mengalir, asap naik, rune berdenyut, bayangan tepi), permata rubi di sisi gelembung, plat nama (garis filigran emas, berlian hiasan, komet cahaya di tepi, rune, asap), bingkai foto (gelombang kejut, cincin tanda emas berputar, cincin rune berlawanan arah, lapis api kedua).

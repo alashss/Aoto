@@ -18,6 +18,9 @@ import java.net.URLEncoder
 class AllProvidersFailedException(val details: List<String>) :
     Exception("Semua sumber gagal: " + details.joinToString("; "))
 
+/** Asal hasil pencarian lagu: MUSIC = rilis lagu biasa (YouTube Music), YOUTUBE = video/unggahan YouTube, ALL = semua. */
+enum class SearchSource { ALL, MUSIC, YOUTUBE }
+
 /**
  * Menjalankan pencarian di banyak sumber SEKALIGUS lalu menggabungkan hasilnya (tanpa duplikat),
  * diurutkan dari yang paling cocok dengan kata kunci. Sumber lambat tidak menahan hasil: setelah sumber
@@ -54,11 +57,19 @@ class SearchRepository(
     private class Memo(val at: Long, val result: SearchResult)
     private val memo = java.util.concurrent.ConcurrentHashMap<String, Memo>()
 
-    suspend fun search(query: String, type: SearchType, quick: Boolean = false, fastest: Boolean = false): SearchResult {
+    /** Pencarian lagu menurut jenis: "Lagu" (YouTube Music; kalau kosong/gagal jatuh ke semua sumber) atau "YouTube". */
+    suspend fun searchSongs(query: String, source: SearchSource): SearchResult =
+        if (source == SearchSource.MUSIC) {
+            try { search(query, SearchType.SONG, source = SearchSource.MUSIC).takeIf { it.items.isNotEmpty() } ?: search(query, SearchType.SONG) }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { search(query, SearchType.SONG) }
+        } else search(query, SearchType.SONG, source = source)
+
+    suspend fun search(query: String, type: SearchType, quick: Boolean = false, fastest: Boolean = false, source: SearchSource = SearchSource.ALL): SearchResult {
         // Pencarian yang sama dalam 5 menit langsung dijawab dari ingatan.
-        val key = "${type.name}|${quick}|${fastest}|${query.trim().lowercase()}"
+        val key = "${type.name}|${quick}|${fastest}|${source.name}|${query.trim().lowercase()}"
         memo[key]?.takeIf { System.currentTimeMillis() - it.at < 5 * 60_000L }?.let { return it.result }
-        val r = searchNet(query, type, quick, fastest)
+        val r = searchNet(query, type, quick, fastest, source)
         if (r.items.isNotEmpty()) {
             if (memo.size > 60) memo.clear()
             memo[key] = Memo(System.currentTimeMillis(), r)
@@ -66,13 +77,18 @@ class SearchRepository(
         return r
     }
 
-    private suspend fun searchNet(query: String, type: SearchType, quick: Boolean, fastest: Boolean): SearchResult {
+    private suspend fun searchNet(query: String, type: SearchType, quick: Boolean, fastest: Boolean, source: SearchSource): SearchResult {
         val now = System.currentTimeMillis()
         // [fastest] = hanya YouTube Music dan langsung kembali begitu ada hasil (tanpa menunggu sumber lain).
         // Dipakai impor playlist: ratusan lagu dicari berturut-turut, jadi menunggu 2 detik per lagu sangat terasa.
         val quick = quick || fastest
         val pool = providers.withIndex().filter {
-            if (fastest) it.value.name == FASTEST_SOURCE else !quick || it.value.name in QUICK_SOURCES
+            when {
+                fastest -> it.value.name == FASTEST_SOURCE
+                source == SearchSource.MUSIC -> it.value.name == FASTEST_SOURCE
+                source == SearchSource.YOUTUBE -> it.value.name != FASTEST_SOURCE
+                else -> !quick || it.value.name in QUICK_SOURCES
+            }
         }
         // Rak Beranda (quick) mengabaikan masa istirahat: kegagalan sesaat saat aplikasi baru dibuka (jaringan belum siap)
         // tidak boleh membuat sumber utama "dihukum" dan Beranda kosong beberapa menit.

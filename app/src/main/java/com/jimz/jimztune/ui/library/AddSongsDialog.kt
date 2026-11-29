@@ -83,11 +83,12 @@ fun AddSongsDialog(playlistId: String, onDismiss: () -> Unit) {
     var query by remember { mutableStateOf("") }
     var state by remember { mutableStateOf<AddState>(AddState.Idle) }
     var retry by remember { mutableStateOf(0) }
+    var source by remember { mutableStateOf(com.jimz.jimztune.data.search.SearchSource.MUSIC) }
     var addedNow by remember { mutableStateOf(0) }
     val focus = remember { FocusRequester() }
 
     // Cari otomatis setelah berhenti mengetik sebentar.
-    LaunchedEffect(query, retry) {
+    LaunchedEffect(query, retry, source) {
         val q = query.trim()
         if (q.length < 2) {
             state = AddState.Idle
@@ -96,7 +97,7 @@ fun AddSongsDialog(playlistId: String, onDismiss: () -> Unit) {
         delay(450)
         state = AddState.Loading
         state = try {
-            AddState.Done(AppGraph.searchRepository.search(q, SearchType.SONG).items.filter { it.type == SearchType.SONG })
+            AddState.Done(AppGraph.searchRepository.searchSongs(q, source).items.filter { it.type == SearchType.SONG })
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -175,6 +176,10 @@ fun AddSongsDialog(playlistId: String, onDismiss: () -> Unit) {
                     .focusRequester(focus)
             )
 
+            com.jimz.jimztune.ui.components.SourceToggle(
+                selected = source, onSelect = { source = it }, accent = accent, textColor = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 6.dp)
+            )
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 when (val s = state) {
                     AddState.Idle -> EmptyState(
