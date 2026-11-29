@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.automirrored.rounded.Reply
 import com.jimz.jimztune.data.social.SocialPage
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Info
@@ -138,7 +139,7 @@ fun DmScreen(userId: String, name: String, avatar: String?, onBack: () -> Unit) 
         if (me != null) CosmeticsStore.request(me)
         while (true) {
             SocialApi.dmThread(userId).value?.let { fresh ->
-                if (fresh.lastOrNull()?.id != msgs?.lastOrNull()?.id || msgs == null) msgs = fresh
+                if (fresh != msgs) msgs = fresh   // juga saat status centang berubah, bukan hanya pesan baru
                 if (fresh.any { !it.mine && !it.read }) { SocialApi.dmMarkRead(userId); SocialNav.refreshBadges() }
             }
             if (msgs == null) msgs = emptyList()
@@ -157,17 +158,42 @@ fun DmScreen(userId: String, name: String, avatar: String?, onBack: () -> Unit) 
             if (now - typingSentAt > 2_000L) { typingSentAt = now; SocialApi.dmTypingSet(userId, true) }
         } else if (typingSentAt != 0L) { typingSentAt = 0L; SocialApi.dmTypingSet(userId, false) }
     }
+    // Buka chat langsung di pesan paling bawah (tanpa menggulir dari atas); setelahnya ikut turun hanya kalau sudah di bawah.
+    var firstScrolled by remember(userId) { mutableStateOf(false) }
     LaunchedEffect(msgs?.size, friendTyping) {
         val n = (msgs?.size ?: 0) + if (friendTyping) 1 else 0
-        if (n > 0) listState.animateScrollToItem(n)
+        if (n <= 0) return@LaunchedEffect
+        if (!firstScrolled) { listState.scrollToItem(n); firstScrolled = true }
+        else {
+            val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+            if (lastVisible >= n - 2 || msgs?.lastOrNull()?.mine == true) listState.animateScrollToItem(n)
+        }
     }
+    var confirmClear by remember { mutableStateOf(false) }
 
+    if (confirmClear) androidx.compose.material3.AlertDialog(
+        onDismissRequest = { confirmClear = false },
+        title = { Text("Bersihkan chat?") },
+        text = { Text("Pesan hanya hilang dari tampilanmu. $name tetap punya riwayatnya.") },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = {
+                confirmClear = false
+                scope.launch {
+                    val e = SocialApi.dmClear(userId)
+                    if (e == null) { msgs = emptyList(); SocialNav.refreshBadges() } else error = e
+                }
+            }) { Text("Bersihkan") }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = { confirmClear = false }) { Text("Batal") } }
+    )
     SocialScaffold(
         title = name,
         subtitle = if (online == true) "Aktif sekarang" else lastSeen?.let { "Aktif ${agoText(it)}" },
         onBack = onBack, plainBack = true,
         leading = { Box(Modifier.clickable { SocialNav.openProfile(userId) }) { AvatarWithDot(avatar, name, 38.dp, online, userId = userId) } },
-        actions = { Icon(Icons.Rounded.Info, "Lihat profil", tint = Color.White, modifier = Modifier.size(32.dp).clip(CircleShape).clickable { SocialNav.openProfile(userId) }.padding(4.dp)) }
+        actions = {
+            Icon(Icons.Rounded.Delete, "Bersihkan chat", tint = Color.White, modifier = Modifier.size(32.dp).clip(CircleShape).clickable { confirmClear = true }.padding(5.dp))
+            Icon(Icons.Rounded.Info, "Lihat profil", tint = Color.White, modifier = Modifier.size(32.dp).clip(CircleShape).clickable { SocialNav.openProfile(userId) }.padding(4.dp)) }
     ) {
         val eq = CosmeticsStore.map[userId]
         Box(Modifier.weight(1f).fillMaxWidth()) {

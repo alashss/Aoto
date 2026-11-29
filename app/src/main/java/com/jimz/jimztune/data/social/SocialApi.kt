@@ -294,6 +294,7 @@ object SocialApi {
         rpc("dm_typing_get", JSONObject().put("p_with", userId)).value?.trim() == "true"
 
     suspend fun dmMarkDelivered() { rpc("dm_mark_delivered") }
+    suspend fun dmClear(userId: String): String? = rpcDo("dm_clear", JSONObject().put("p_with", userId))
 
     suspend fun readReceipts(): Boolean = try { rpc("read_receipts_get").value?.trim() != "false" } catch (_: Exception) { true }
 

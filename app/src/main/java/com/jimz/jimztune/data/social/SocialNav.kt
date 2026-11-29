@@ -66,7 +66,7 @@ object SocialNav {
         scope.launch {
             while (isActive) {
                 if (AppGraph.auth.isLoggedIn) refreshBadges() else badges = SocialBadges()
-                delay(15_000)
+                delay(6_000)
             }
         }
     }
@@ -74,5 +74,7 @@ object SocialNav {
     suspend fun refreshBadges() {
         val r = SocialApi.badges()
         r.value?.let { badges = it }
+        // Ada pesan masuk dan aplikasi terbuka = pesan itu "sampai" (centang 2 untuk pengirim).
+        if (badges.dmUnread > 0) try { SocialApi.dmMarkDelivered() } catch (_: Exception) { }
     }
 }

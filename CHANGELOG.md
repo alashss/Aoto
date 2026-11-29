@@ -1,3 +1,8 @@
+## 2.34.1
+- Perbaikan centang chat: layar chat kini memuat ulang status terkirim/dibaca (sebelumnya hanya saat ada pesan baru). Pesan masuk ditandai "sampai" saat aplikasi terbuka (cek tiap 6 dtk).
+- Chat teman langsung terbuka di pesan paling bawah (tanpa menggulir dari atas), dan hanya ikut turun kalau sudah di bawah.
+- Bersihkan chat (ikon tong sampah di atas chat): pesan hilang hanya dari tampilanmu. Jalankan tahap46_bersihkan_chat.sql.
+
 ## 2.34.0
 - Room: auto-lanjut ke lagu berikutnya saat lagu habis (deteksi akhir lagu diperbaiki), tombol sebelumnya & ulangi (mati / semua lagu dari atas ke bawah / satu lagu), riwayat lagu sesi.
 - Room: sinkron lebih cepat (polling pemilik 0,6 dtk & anggota 0,8 dtk, koreksi geser lebih rapat, lagu antrean teratas disiapkan lebih awal).
