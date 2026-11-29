@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -148,6 +149,28 @@ private fun ProfileCard(onOpenProfile: () -> Unit, onOpenAnnouncements: () -> Un
                         )
                     }
                 }
+            }
+            if (AppGraph.auth.isLoggedIn && AppGraph.remote.featureOn("friends")) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.08f))
+                        .clickable { com.jimz.jimztune.data.social.SocialNav.open(com.jimz.jimztune.data.social.SocialPage.Friends) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(androidx.compose.material.icons.Icons.Rounded.PersonAdd, contentDescription = "Teman", modifier = Modifier.size(24.dp))
+                    val req = com.jimz.jimztune.data.social.SocialNav.badges.requests
+                    if (req > 0) {
+                        Box(
+                            modifier = Modifier.align(Alignment.TopEnd).padding(top = 2.dp).clip(CircleShape)
+                                .background(Color(0xFFE5484D)).padding(horizontal = 5.dp, vertical = 1.dp)
+                        ) {
+                            Text(if (req > 99) "99+" else req.toString(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        }
+                    }
+                }
+                Spacer(Modifier.width(8.dp))
             }
             Box(
                 modifier = Modifier

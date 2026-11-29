@@ -64,12 +64,14 @@ fun CosmeticsScreen(onBack: () -> Unit) {
     var eq by remember { mutableStateOf(Equipped()) }
     var tab by remember { mutableStateOf("frame") }
     var saving by remember { mutableStateOf(false) }
+    var saved by remember { mutableStateOf(false) }
+    var savedEq by remember { mutableStateOf<Equipped?>(null) }
     val profile = AppGraph.profile.profile
     val me = AppGraph.auth.session?.userId
 
     LaunchedEffect(Unit) {
         val r = CosmeticsApi.catalog()
-        if (r.value != null) { cat = r.value; eq = r.value.equipped } else err = r.error
+        if (r.value != null) { cat = r.value; eq = r.value.equipped; savedEq = r.value.equipped } else err = r.error
     }
 
     SocialScaffold(title = "Kosmetik profil", subtitle = cat?.let { "Level ${it.level}" }, onBack = onBack) {
@@ -147,15 +149,19 @@ fun CosmeticsScreen(onBack: () -> Unit) {
             }
         }
         if (err != null) Text(err ?: "", color = Color(0xFFFFCC80), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp), textAlign = TextAlign.Center)
+        val dirty = eq != savedEq
+        LaunchedEffect(saved) { if (saved) { kotlinx.coroutines.delay(1800); saved = false } }
         Text(
-            if (saving) "Menyimpan…" else "Terapkan", color = Color.Black, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(50)).background(accent)
-                .clickable(enabled = !saving) {
+            when { saving -> "Menyimpan…"; saved -> "✓ Kosmetik dipakai"; !dirty -> "Sedang dipakai"; else -> "Terapkan" },
+            color = Color.Black, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(50))
+                .background(if (saved) Color(0xFF7CFFB2) else if (dirty) accent else accent.copy(alpha = 0.45f))
+                .clickable(enabled = !saving && dirty) {
                     scope.launch {
                         saving = true
                         val e = CosmeticsApi.equip(eq)
                         err = e
-                        if (e == null && me != null) { CosmeticsStore.put(me, eq); onBack() }
+                        if (e == null && me != null) { CosmeticsStore.put(me, eq); savedEq = eq; saved = true }
                         saving = false
                     }
                 }.padding(vertical = 14.dp)

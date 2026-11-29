@@ -1,3 +1,15 @@
+## 2.35.1
+- Navbar: tombol tengah Chat kini langsung membuka Pesan (tanpa menu).
+- Beranda: ikon Teman (dengan lencana permintaan) di samping lonceng.
+- Beranda: kartu Chat Global di bawah streak (pesan terbaru, foto pengirim, lencana pesan baru, tap untuk membuka).
+
+## 2.35.0
+- Kosmetik: tombol Terapkan tidak lagi keluar halaman; berubah jadi "✓ Kosmetik dipakai" dan mati kalau tidak ada perubahan.
+- Raja Iblis: kepala naga (samping & wajah depan di intro) digambar ulang, tanduk melengkung, mata menyala, taring, rahang terbuka; badan naga bersisik berlapis dengan sirip punggung melengkung; api berlapis (selubung, tubuh, inti) dengan gumpalan lembut.
+- Kegelapan: lubang hitam baru (cincin foton, cakram akresi miring dengan efek Doppler, lengkung cahaya, butir mengorbit) di bingkai, plat, efek profil, dan adegan pembuka.
+- Burung Api: bulu-bulu api bergradasi, burung phoenix utuh di adegan pembuka (sayap berlapis, ekor panjang, jambul); api lebih lembut di semua bagian.
+- Dewa Petir & Pembunuh Naga: kilat berpendar berlapis, pedang lebih detail (permata, kilau tepi, cahaya).
+
 ## 2.34.1
 - Perbaikan centang chat: layar chat kini memuat ulang status terkirim/dibaca (sebelumnya hanya saat ada pesan baru). Pesan masuk ditandai "sampai" saat aplikasi terbuka (cek tiap 6 dtk).
 - Chat teman langsung terbuka di pesan paling bawah (tanpa menggulir dari atas), dan hanya ikut turun kalau sudah di bawah.

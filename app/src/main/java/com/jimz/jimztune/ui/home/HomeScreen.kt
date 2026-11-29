@@ -156,6 +156,7 @@ fun HomeScreen(
         item { top() }
         if (com.jimz.jimztune.data.social.RoomSession.roomId != null) item { com.jimz.jimztune.ui.social.RoomHomeCard() }
         if (AppGraph.remote.featureOn("streak")) item { com.jimz.jimztune.ui.stats.StreakCard() }
+        item { com.jimz.jimztune.ui.home.GlobalChatHomeCard() }
         if (maintenance.enabled && isOwner) {
             item { OwnerMaintenanceNotice() }
         }
@@ -257,6 +258,7 @@ private fun MaintenanceHome(
         item { top() }
         if (com.jimz.jimztune.data.social.RoomSession.roomId != null) item { com.jimz.jimztune.ui.social.RoomHomeCard() }
         if (AppGraph.remote.featureOn("streak")) item { com.jimz.jimztune.ui.stats.StreakCard() }
+        item { com.jimz.jimztune.ui.home.GlobalChatHomeCard() }
         item {
             val shape = RoundedCornerShape(22.dp)
             Row(

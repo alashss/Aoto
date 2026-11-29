@@ -455,7 +455,7 @@ fun JimzTuneApp() {
                     items = barItems,
                     selectedIndex = tabIndex(currentRoute),
                     onSelect = { i ->
-                        if (barItems[i] == Dest.Chat) chatPopup = true
+                        if (barItems[i] == Dest.Chat) { chatPopup = false; SocialNav.open(if (friendsOn) SocialPage.Inbox else SocialPage.GlobalChat) }
                         else { chatPopup = false; goTo(Dest.all[i]) }
                     },
                     modifier = Modifier

@@ -19,7 +19,12 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.lerp
+import kotlin.math.pow
+import kotlin.math.roundToInt
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.abs
@@ -92,9 +97,36 @@ private fun otBolt(a: Offset, b: Offset, seed: Int, jag: Float, segs: Int = 8): 
 
 private fun DrawScope.otDrawBolt(path: Path, glow: Color, core: Color, wd: Float, alpha: Float) {
     if (alpha <= 0f) return
-    drawPath(path, glow.copy(alpha = 0.30f * alpha), style = Stroke(wd * 3.4f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(path, glow.copy(alpha = 0.16f * alpha), style = Stroke(wd * 7f, cap = StrokeCap.Round, join = StrokeJoin.Round), blendMode = BlendMode.Plus)
+    drawPath(path, glow.copy(alpha = 0.34f * alpha), style = Stroke(wd * 3.4f, cap = StrokeCap.Round, join = StrokeJoin.Round), blendMode = BlendMode.Plus)
     drawPath(path, glow.copy(alpha = alpha), style = Stroke(wd * 1.5f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-    drawPath(path, core.copy(alpha = alpha), style = Stroke(wd * 0.6f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(path, core.copy(alpha = alpha), style = Stroke(wd * 0.55f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
+/** Gumpalan cahaya lembut (gradien radial, saling menambah) untuk api, ledakan, kilau. */
+private fun DrawScope.otPuff(c: Offset, r: Float, col: Color, a: Float) {
+    if (a <= 0.01f || r < 0.5f) return
+    drawCircle(Brush.radialGradient(listOf(col.copy(alpha = a.coerceAtMost(1f)), col.copy(alpha = 0f)), c, r), r, c, blendMode = BlendMode.Plus)
+}
+
+/** Bulu burung api: pangkal [b], arah [ang] (radian layar), panjang [len], lebar [wd], lengkung [bend]. */
+private fun DrawScope.otFeather(b: Offset, ang: Float, len: Float, wd: Float, bend: Float, c0: Color, c1: Color) {
+    val dx = cos(ang)
+    val dy = sin(ang)
+    val nx = -dy
+    val ny = dx
+    fun P(f: Float, side: Float, bd: Float) = Offset(b.x + dx * len * f + nx * (wd * side + bend * bd), b.y + dy * len * f + ny * (wd * side + bend * bd))
+    val path = Path().apply {
+        moveTo(b.x, b.y)
+        val a1 = P(0.3f, 1.0f, 0.1f); val a2 = P(0.78f, 0.95f, 0.6f); val tip = P(1f, 0f, 1f)
+        cubicTo(a1.x, a1.y, a2.x, a2.y, tip.x, tip.y)
+        val b1 = P(0.8f, -0.7f, 0.6f); val b2 = P(0.3f, -0.9f, 0.1f)
+        cubicTo(b1.x, b1.y, b2.x, b2.y, b.x, b.y)
+        close()
+    }
+    val tip = P(1f, 0f, 1f)
+    drawPath(path, Brush.linearGradient(listOf(c0, c1), b, tip))
+    drawLine(Color.White.copy(alpha = 0.35f), b, tip, (wd * 0.12f).coerceAtLeast(0.6f), StrokeCap.Round)
 }
 
 /** Pedang menunjuk ke arah [ang] (radian) dari pangkal gagang [base]. */
@@ -111,7 +143,11 @@ private fun DrawScope.otSword(base: Offset, ang: Float, len: Float, wd: Float, a
             lineTo(g, base.y + wd * 0.85f)
             close()
         }
-        drawPath(blade, Brush.verticalGradient(listOf(Color.White.copy(alpha = alpha), Steel2.copy(alpha = alpha)), startY = base.y - wd, endY = base.y + wd))
+        drawPath(blade, Holy.copy(alpha = 0.28f * alpha), style = Stroke(wd * 2.4f, join = StrokeJoin.Round), blendMode = BlendMode.Plus)
+        drawPath(blade, Brush.verticalGradient(listOf(Color.White.copy(alpha = alpha), Steel2.copy(alpha = alpha), Steel1.copy(alpha = alpha)), startY = base.y - wd, endY = base.y + wd))
+        drawLine(Color.White.copy(alpha = 0.9f * alpha), Offset(g, base.y - wd * 0.6f), Offset(base.x + len * 0.94f, base.y - wd * 0.5f), wd * 0.12f, StrokeCap.Round)
+        drawCircle(Color(0xFF5CC8FF).copy(alpha = alpha), wd * 0.55f, Offset(g, base.y))
+        drawCircle(Color.White.copy(alpha = 0.8f * alpha), wd * 0.2f, Offset(g - wd * 0.1f, base.y - wd * 0.1f))
         drawLine(Steel1.copy(alpha = 0.55f * alpha), Offset(g, base.y), Offset(base.x + len * 0.92f, base.y), wd * 0.22f)
         drawCircle(SlayGold.copy(alpha = alpha), wd * 0.75f, base)
     }
@@ -137,7 +173,8 @@ private fun DrawScope.otFlame(b: Offset, tip: Offset, wd: Float, outer: Color, i
         quadraticBezierTo(b.x + dx * 0.55f - nx * w2 * 1.5f, b.y + dy * 0.55f - ny * w2 * 1.5f, b.x - nx * w2, b.y - ny * w2)
         close()
     }
-    drawPath(shape(1f), outer)
+    drawPath(shape(1.25f), Brush.linearGradient(listOf(outer.copy(alpha = outer.alpha * 0.5f), outer.copy(alpha = 0f)), b, tip), blendMode = BlendMode.Plus)
+    drawPath(shape(1f), Brush.linearGradient(listOf(outer, outer.copy(alpha = outer.alpha * 0.15f)), b, tip))
     val ib = Offset(b.x + dx * 0.1f, b.y + dy * 0.1f)
     val it = Offset(b.x + dx * 0.72f, b.y + dy * 0.72f)
     val idx = it.x - ib.x
@@ -149,7 +186,8 @@ private fun DrawScope.otFlame(b: Offset, tip: Offset, wd: Float, outer: Color, i
         quadraticBezierTo(ib.x + idx * 0.55f - nx * w2 * 1.4f, ib.y + idy * 0.55f - ny * w2 * 1.4f, ib.x - nx * w2, ib.y - ny * w2)
         close()
     }
-    drawPath(ip, inner)
+    drawPath(ip, Brush.linearGradient(listOf(inner, inner.copy(alpha = 0f)), ib, it), blendMode = BlendMode.Plus)
+    drawCircle(Brush.radialGradient(listOf(inner.copy(alpha = inner.alpha * 0.6f), Color.Transparent), b, wd * 2.2f), wd * 2.2f, b, blendMode = BlendMode.Plus)
 }
 
 // ================================================================== BINGKAI
@@ -240,22 +278,89 @@ private fun DrawScope.phoenixFrame(t: Float, c: Offset, sw: Float, rr: Float) {
     drawCircle(Fire3.copy(alpha = 0.25f + 0.2f * abs(sin(t * OT * 2f))), rr - sw * 0.55f, c, style = Stroke(sw * 0.14f))
 }
 
+// ================================================================== LUBANG HITAM (dipakai bingkai, plat, efek, adegan)
+
+/**
+ * Lubang hitam bergaya film: bola hitam pekat, cincin foton tipis, cakram akresi miring yang kiri lebih terang (efek Doppler),
+ * lengkung cahaya yang dibelokkan di atas dan bawah, dan butir-butir yang mengorbit lebih cepat di bagian dalam.
+ * [t] jam 0..1 (6 dtk); semua putaran kelipatan bulat supaya berulang mulus.
+ */
+internal fun DrawScope.drawBlackHole(c: Offset, R: Float, t: Float, a: Float = 1f, sq: Float = 0.26f, tiltDeg: Float = -12f, rings: Int = 14) {
+    if (R < 1f || a <= 0.01f) return
+    val hot = Color(0xFFFFF5DC)
+    val mid = Color(0xFFFF963C)
+    val cool = Color(0xFF7828AA)
+    fun dop(col: Color, k: Float) = Brush.sweepGradient(
+        0f to col.copy(alpha = 0.08f * a * k), 0.25f to col.copy(alpha = 0.5f * a * k), 0.5f to col.copy(alpha = a * k),
+        0.75f to col.copy(alpha = 0.5f * a * k), 1f to col.copy(alpha = 0.08f * a * k), center = c
+    )
+    drawCircle(Brush.radialGradient(listOf(Void2.copy(alpha = 0.5f * a), Color.Transparent), c, R * 5f), R * 5f, c)
+    // lengkung cahaya (cakram belakang yang dibelokkan di sekeliling bola)
+    drawCircle(dop(mid, 0.35f), R * 1.3f, c, style = Stroke(R * 0.55f))
+    drawCircle(dop(mid, 0.6f), R * 1.28f, c, style = Stroke(R * 0.3f))
+    drawCircle(dop(hot, 0.9f), R * 1.2f, c, style = Stroke(R * 0.1f))
+
+    fun disk() {
+        rotate(tiltDeg, c) {
+            scale(1f, sq, c) {
+                for (i in 0 until rings) {
+                    val f = i / (rings - 1f)
+                    val r = R * (1.4f + 2.1f * f)
+                    val col = lerp(lerp(hot, mid, (f / 0.4f).coerceAtMost(1f)), cool, ((f - 0.4f) / 0.6f).coerceAtLeast(0f))
+                    drawCircle(dop(col, (1f - f).pow(0.8f)), r, c, style = Stroke(R * 0.2f))
+                }
+                for (k in 0 until 18) {
+                    val f = otr(k, 1)
+                    val r = R * (1.45f + 1.9f * f)
+                    val n = (6f - 4f * f).roundToInt().coerceAtLeast(1)
+                    val ang = (t * n + otr(k, 2)) * 360f
+                    val col = lerp(hot, mid, f)
+                    drawArc(col.copy(alpha = a * (0.9f - 0.5f * f)), ang, 16f + 34f * otr(k, 3), false, Offset(c.x - r, c.y - r), Size(2f * r, 2f * r), style = Stroke(R * (0.07f + 0.05f * otr(k, 4)), cap = StrokeCap.Round))
+                }
+            }
+        }
+    }
+    disk()
+    // bola hitam + tepi sedikit keunguan
+    drawCircle(Color.Black, R, c)
+    drawCircle(Brush.radialGradient(listOf(Color.Transparent, Void1.copy(alpha = 0.55f * a)), c, R), R, c)
+    // bagian depan cakram melintas di depan bola
+    clipRect(top = c.y) { disk() }
+    // cincin foton
+    drawCircle(Void3.copy(alpha = 0.3f * a), R * 1.04f, c, style = Stroke(R * 0.14f))
+    drawCircle(Color.White.copy(alpha = 0.92f * a), R * 1.03f, c, style = Stroke(R * 0.035f))
+}
+
+
 private fun DrawScope.voidFrame(t: Float, c: Offset, sw: Float, rr: Float) {
     drawCircle(Void0, rr, c, style = Stroke(sw * 0.95f))
+    // lengkung cahaya berputar pelan
     rotate(t * 360f, c) {
-        drawCircle(Brush.sweepGradient(listOf(Color.Transparent, Void2, Void3, Void2, Color.Transparent, Color.Transparent), center = c), rr, c, style = Stroke(sw * 0.7f))
+        drawCircle(Brush.sweepGradient(0f to Color.Transparent, 0.3f to Void2.copy(alpha = 0.6f), 0.5f to Color.White.copy(alpha = 0.95f), 0.7f to Void2.copy(alpha = 0.6f), 1f to Color.Transparent, center = c), rr, c, style = Stroke(sw * 0.55f))
     }
-    rotate(-20f + t * 360f, c) {
-        drawOval(Void2.copy(alpha = 0.55f), Offset(c.x - rr * 1.14f, c.y - rr * 0.34f), Size(rr * 2.28f, rr * 0.68f), style = Stroke(sw * 0.13f))
+    drawCircle(Void3.copy(alpha = 0.55f), rr - sw * 0.46f, c, style = Stroke(sw * 0.07f))
+    // cakram miring yang melintas di belakang & depan foto
+    rotate(-18f, c) {
+        scale(1f, 0.3f, c) {
+            drawCircle(Brush.sweepGradient(0f to Void2.copy(alpha = 0.1f), 0.5f to Color(0xFFFFB066).copy(alpha = 0.95f), 1f to Void2.copy(alpha = 0.1f), center = c), rr * 1.32f, c, style = Stroke(sw * 0.9f))
+            drawCircle(Brush.sweepGradient(0f to Void2.copy(alpha = 0.05f), 0.5f to Color.White.copy(alpha = 0.9f), 1f to Void2.copy(alpha = 0.05f), center = c), rr * 1.32f, c, style = Stroke(sw * 0.3f))
+        }
+    }
+    // butir yang tertarik masuk dengan ekor
+    for (i in 0 until 8) {
+        val base = OT * i / 8f
+        val ang = base - t * OT * (1 + i % 3)
+        val rad = rr + sw * (0.35f + 0.6f * ((i * 0.37f) % 1f))
+        val p0 = Offset(c.x + cos(ang) * rad, c.y + sin(ang) * rad)
+        val p1 = Offset(c.x + cos(ang + 0.35f) * rad, c.y + sin(ang + 0.35f) * rad)
+        drawLine(Brush.linearGradient(listOf(Color.Transparent, Void3), p1, p0), p1, p0, sw * 0.16f, StrokeCap.Round)
+        drawCircle(Color.White.copy(alpha = 0.9f), sw * 0.12f, p0)
     }
     for (i in 0 until 6) {
-        val a = OT * i / 6f + 0.4f
+        val an = OT * i / 6f + 0.4f
         val tw = abs(sin((t * 2f + otr(i, 4)) * PI.toFloat()))
-        otStar(Offset(c.x + cos(a) * (rr + sw * 0.85f), c.y + sin(a) * (rr + sw * 0.85f)), sw * (0.25f + 0.25f * tw), Void3.copy(alpha = 0.4f + 0.6f * tw))
+        otStar(Offset(c.x + cos(an) * (rr + sw * 1.0f), c.y + sin(an) * (rr + sw * 1.0f)), sw * (0.22f + 0.22f * tw), Void3.copy(alpha = 0.4f + 0.6f * tw))
     }
-    val oa = -t * OT * 2f
-    drawCircle(Void3, sw * 0.24f, Offset(c.x + cos(oa) * (rr + sw * 0.5f), c.y + sin(oa) * (rr + sw * 0.5f)))
-    drawCircle(Void2.copy(alpha = 0.18f + 0.12f * sin(t * OT)), rr - sw * 0.5f, c, style = Stroke(sw * 0.3f))
 }
 
 // ================================================================== PLAT NAMA
@@ -365,27 +470,22 @@ private fun DrawScope.voidPlate(t: Float) {
     val h = size.height
     val dp = 1.dp.toPx()
     drawRect(Brush.horizontalGradient(listOf(Void0, Color(0xFF0E0222), Void0)))
-    val bh = Offset(w - h * 0.9f, h * 0.5f)
-    drawCircle(Brush.radialGradient(listOf(Void2.copy(alpha = 0.55f), Color.Transparent), center = bh, radius = h * 2.6f), h * 2.6f, bh)
-    for (i in 0 until 30) {
+    val bh = Offset(w - h * 1.05f, h * 0.5f)
+    for (i in 0 until 34) {
         val tw = abs(sin((t * 2f + otr(i, 1)) * PI.toFloat()))
-        drawCircle(Color.White.copy(alpha = 0.25f + 0.7f * tw), (0.5f + otr(i, 2) * 1.1f) * dp, Offset(w * otr(i, 3), h * otr(i, 4)))
+        drawCircle(Color.White.copy(alpha = 0.2f + 0.7f * tw), (0.5f + otr(i, 2) * 1.1f) * dp, Offset(w * otr(i, 3), h * otr(i, 4)))
     }
-    for (arm in 0 until 3) {
-        val path = Path()
-        for (k in 0..24) {
-            val f = k / 24f
-            val r = h * (0.35f + 2.2f * f)
-            val a = OT * arm / 3f + f * 3.2f + t * OT
-            val x = bh.x + cos(a) * r * 1.5f
-            val y = bh.y + sin(a) * r * 0.55f
-            if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-        drawPath(path, Void2.copy(alpha = 0.4f), style = Stroke(1.2f * dp, cap = StrokeCap.Round))
+    clipRect { drawBlackHole(bh, h * 0.24f, t, 0.95f, 0.3f, -10f, 10) }
+    // lintasan butir yang tertarik ke lubang
+    for (i in 0 until 14) {
+        val ph = (t * 2f + otr(i, 5)) % 1f
+        val r = (1f - ph).pow(1.4f) * w * 0.55f + h * 0.3f
+        val ang = OT * otr(i, 6) + ph * ph * 7f
+        val p0 = Offset(bh.x + cos(ang) * r, bh.y + sin(ang) * r * 0.4f)
+        val ang1 = ang - 0.12f
+        val p1 = Offset(bh.x + cos(ang1) * r * 1.03f, bh.y + sin(ang1) * r * 1.03f * 0.4f)
+        drawLine(Brush.linearGradient(listOf(Color.Transparent, Void3.copy(alpha = sin(ph * PI.toFloat()))), p1, p0), p1, p0, 1.3f * dp, StrokeCap.Round)
     }
-    drawOval(Void3.copy(alpha = 0.8f), Offset(bh.x - h * 0.95f, bh.y - h * 0.2f), Size(h * 1.9f, h * 0.4f), style = Stroke(h * 0.04f))
-    drawCircle(Color.Black, h * 0.27f, bh)
-    drawCircle(Void3.copy(alpha = 0.9f), h * 0.29f, bh, style = Stroke(1.3f * dp))
     val sp = (t * 2f) % 1f
     if (sp < 0.3f) {
         val f = sp / 0.3f
@@ -434,7 +534,7 @@ internal fun DrawScope.drawOwnerFx(id: String, t: Float, dens: Float) {
         "fx_phoenix" -> {
             for (i in 0 until (26 * dens).toInt().coerceAtLeast(3)) {
                 val y = (t * (1 + (i % 2)) + otr(i, 1)) % 1f
-                drawCircle(Fire2.copy(alpha = 0.95f * (1f - y)), (1.2f + 2.2f * otr(i, 2)) * dp, Offset(w * otr(i, 3) + sin((y * 3f + i) * PI.toFloat()) * 10f * dp, h * (1f - y)))
+                otPuff(Offset(w * otr(i, 3) + sin((y * 3f + i) * PI.toFloat()) * 10f * dp, h * (1f - y)), (3f + 5f * otr(i, 2)) * dp, Fire2, 0.95f * (1f - y))
             }
             for (i in 0 until (7 * dens).toInt().coerceAtLeast(1)) {
                 val y = (t + otr(i, 7)) % 1f
@@ -443,17 +543,25 @@ internal fun DrawScope.drawOwnerFx(id: String, t: Float, dens: Float) {
             }
         }
         "fx_void" -> {
-            val cx = w / 2f
-            val cy = h * 0.5f
-            val maxR = max(w, h) * 0.65f
-            drawRect(Brush.radialGradient(listOf(Color.Transparent, Void1.copy(alpha = 0.22f + 0.08f * sin(t * OT))), center = Offset(cx, cy), radius = maxR))
-            for (i in 0 until (34 * dens).toInt().coerceAtLeast(4)) {
+            val bhc = Offset(w * 0.74f, h * 0.34f)
+            val R = min(w, h) * 0.14f
+            drawBlackHole(bhc, R, t, 0.95f, 0.28f, -14f, 10)
+            val maxR = max(w, h) * 0.8f
+            for (i in 0 until (30 * dens).toInt().coerceAtLeast(4)) {
                 val ph = (t + otr(i, 1)) % 1f
-                val r = (1f - ph) * maxR
-                val a = OT * otr(i, 2) + ph * 3.5f
-                drawCircle(Void3.copy(alpha = 0.9f * sin(ph * PI.toFloat())), (0.8f + 1.6f * otr(i, 3)) * dp, Offset(cx + cos(a) * r, cy + sin(a) * r * 1.25f))
+                val r = R * 1.5f + (1f - ph).pow(1.3f) * maxR
+                val ang = OT * otr(i, 2) + ph * ph * 8f
+                val p0 = Offset(bhc.x + cos(ang) * r, bhc.y + sin(ang) * r * 0.5f)
+                val p1 = Offset(bhc.x + cos(ang - 0.18f) * r * 1.03f, bhc.y + sin(ang - 0.18f) * r * 1.03f * 0.5f)
+                val al = sin(ph * PI.toFloat())
+                drawLine(Brush.linearGradient(listOf(Color.Transparent, Void3.copy(alpha = al)), p1, p0), p1, p0, (1f + 1.4f * otr(i, 3)) * dp, StrokeCap.Round)
+            }
+            for (i in 0 until (16 * dens).toInt().coerceAtLeast(2)) {
+                val tw = abs(sin((t * 2f + otr(i, 7)) * PI.toFloat()))
+                drawCircle(Color.White.copy(alpha = 0.15f + 0.6f * tw), (0.6f + otr(i, 8)) * dp, Offset(w * otr(i, 9), h * otr(i, 10)))
             }
         }
+
     }
 }
 
@@ -543,42 +651,64 @@ private fun DrawScope.phoenixHero(p: Float, fade: Float) {
     val h = size.height
     val dp = 1.dp.toPx()
     val rise = otEase(p / 0.8f)
-    val s = w * 0.27f
+    val s = w * 0.25f
     val px = w / 2f + sin(p * OT * 2f) * w * 0.04f
-    val py = otLerp(h * 1.15f, h * 0.30f, rise)
-    drawCircle(Brush.radialGradient(listOf(Fire2.copy(alpha = 0.5f * fade), Color.Transparent), center = Offset(px, py), radius = s * 2.6f), s * 2.6f, Offset(px, py))
-    for (i in 0 until 26) {
-        val ph = (p * 2f + otr(i, 1)) % 1f
-        drawCircle(Fire2.copy(alpha = (1f - ph) * 0.8f * fade), (1.5f + 2.5f * otr(i, 2)) * dp, Offset(px + (otr(i, 3) - 0.5f) * s * 1.2f, py + s * 0.5f + ph * s * 3f))
-    }
+    val py = otLerp(h * 1.15f, h * 0.32f, rise)
     val flap = sin(p * OT * 4f)
-    for (side in 0 until 2) {
+    val c = Offset(px, py)
+    drawRect(Color.Black.copy(alpha = 0.35f * sin(p * PI.toFloat()).coerceAtLeast(0f) * fade))
+    otPuff(c, s * 3.2f, Fire1, 0.55f * fade)
+    otPuff(c, s * 1.8f, Fire3, 0.35f * fade)
+    // bara dan percikan jatuh
+    for (i in 0 until 34) {
+        val ph = (p * 2f + otr(i, 1)) % 1f
+        otPuff(Offset(px + (otr(i, 3) - 0.5f) * s * 1.4f, py + s * 0.5f + ph * s * 3.2f), (3f + 5f * otr(i, 2)) * dp, if (i % 3 == 0) Fire3 else Fire2, (1f - ph) * 0.85f * fade)
+    }
+    // ekor panjang yang mengalir
+    for (i in 0 until 7) {
+        val f = (i - 3) / 3f
+        val ang = PI.toFloat() / 2f + f * 0.38f + sin(p * OT * 2f + i) * 0.1f
+        otFeather(Offset(px + f * s * 0.1f, py + s * 0.38f), ang, s * (2.6f - 0.35f * abs(f) * 2f), s * 0.13f, sin(p * OT * 2f + i * 0.9f) * s * 0.3f, Fire1.copy(alpha = fade), Fire3.copy(alpha = 0f))
+    }
+    // sayap: dua lapis bulu yang mengembang dan mengepak
+    for (layer in 0 until 2) for (side in 0 until 2) {
         val sgn = if (side == 0) -1f else 1f
-        for (i in 0 until 6) {
-            val d = 0.12f + i * 0.2f + (flap * 0.5f + 0.4f)
-            val len = s * (1.75f - i * 0.14f)
-            val sh = Offset(px + sgn * s * 0.14f, py)
-            val tip = Offset(sh.x + sgn * cos(d) * len, sh.y - sin(d) * len + s * 0.25f)
-            otFlame(sh, tip, s * 0.13f, Fire2.copy(alpha = fade), Fire3.copy(alpha = fade))
+        val sh = Offset(px + sgn * s * 0.12f, py - s * 0.05f)
+        val n = 9
+        for (i in 0 until n) {
+            val a = 1.3f - i * 0.17f + flap * 0.32f - layer * 0.07f
+            val ang = if (sgn > 0) -a else PI.toFloat() + a
+            val len = s * (2.25f - 0.09f * i - 0.2f * layer) * (0.85f + 0.15f * sin(i * 0.4f + 1f))
+            val c0 = if (layer == 0) Color(0xFF8A1200) else Fire2
+            val c1 = if (layer == 0) Fire2 else Fire3
+            otFeather(sh, ang, len, s * 0.17f, sgn * -s * 0.28f * (0.3f + 0.1f * i) * (if (flap > 0f) 1f else 0.7f), c0.copy(alpha = fade), c1.copy(alpha = 0f))
         }
     }
-    for (i in 0 until 5) {
-        val a = PI.toFloat() / 2f + (i - 2) * 0.2f + sin(p * OT * 3f + i) * 0.1f
-        val b = Offset(px, py + s * 0.3f)
-        otFlame(b, Offset(b.x + cos(a) * s * (1.6f + 0.2f * (2 - abs(i - 2))), b.y + sin(a) * s * (1.6f + 0.2f * (2 - abs(i - 2)))), s * 0.12f, Fire1.copy(alpha = fade), Fire2.copy(alpha = fade))
+    // badan, leher, kepala
+    val body = Path().apply {
+        moveTo(px, py - s * 0.35f)
+        cubicTo(px + s * 0.3f, py - s * 0.2f, px + s * 0.26f, py + s * 0.35f, px, py + s * 0.55f)
+        cubicTo(px - s * 0.26f, py + s * 0.35f, px - s * 0.3f, py - s * 0.2f, px, py - s * 0.35f)
+        close()
     }
-    drawOval(Fire2.copy(alpha = fade), Offset(px - s * 0.15f, py - s * 0.33f), Size(s * 0.3f, s * 0.72f))
-    drawOval(Fire3.copy(alpha = fade), Offset(px - s * 0.08f, py - s * 0.18f), Size(s * 0.16f, s * 0.45f))
-    drawCircle(Fire2.copy(alpha = fade), s * 0.13f, Offset(px, py - s * 0.42f))
-    drawPath(Path().apply { moveTo(px - s * 0.05f, py - s * 0.40f); lineTo(px, py - s * 0.28f); lineTo(px + s * 0.05f, py - s * 0.40f); close() }, Fire3.copy(alpha = fade))
-    drawCircle(Color.White.copy(alpha = fade), s * 0.03f, Offset(px, py - s * 0.44f))
-    for (i in 0 until 3) otFlame(Offset(px + (i - 1) * s * 0.05f, py - s * 0.5f), Offset(px + (i - 1) * s * 0.16f, py - s * 0.85f), s * 0.05f, Fire2.copy(alpha = fade), Fire3.copy(alpha = fade))
+    drawPath(body, Brush.verticalGradient(listOf(Fire3.copy(alpha = fade), Fire2.copy(alpha = fade), Fire1.copy(alpha = fade)), py - s * 0.35f, py + s * 0.55f))
+    drawPath(Path().apply { moveTo(px, py - s * 0.15f); cubicTo(px + s * 0.12f, py, px + s * 0.1f, py + s * 0.3f, px, py + s * 0.4f); cubicTo(px - s * 0.1f, py + s * 0.3f, px - s * 0.12f, py, px, py - s * 0.15f); close() }, Color.White.copy(alpha = 0.45f * fade))
+    val hc = Offset(px, py - s * 0.45f)
+    drawCircle(Brush.radialGradient(listOf(Fire3.copy(alpha = fade), Fire2.copy(alpha = fade)), hc, s * 0.17f), s * 0.17f, hc)
+    drawPath(Path().apply { moveTo(px - s * 0.07f, hc.y + s * 0.02f); lineTo(px, hc.y + s * 0.22f); lineTo(px + s * 0.07f, hc.y + s * 0.02f); close() }, Color(0xFFFFC040).copy(alpha = fade))
+    drawCircle(Color.White.copy(alpha = fade), s * 0.035f, Offset(px - s * 0.07f, hc.y - s * 0.02f))
+    drawCircle(Color.White.copy(alpha = fade), s * 0.035f, Offset(px + s * 0.07f, hc.y - s * 0.02f))
+    for (i in 0 until 5) {
+        val f = (i - 2) / 2f
+        otFeather(Offset(px + f * s * 0.05f, hc.y - s * 0.1f), -PI.toFloat() / 2f + f * 0.5f, s * (0.75f - 0.1f * abs(f)), s * 0.06f, f * s * 0.1f, Fire2.copy(alpha = fade), Fire3.copy(alpha = 0f))
+    }
     if (p > 0.78f) {
         val b = ((p - 0.78f) / 0.2f).coerceIn(0f, 1f)
-        for (i in 0 until 24) {
-            val a = OT * i / 24f
-            val r = b * s * (1.5f + otr(i, 1) * 2f)
-            drawCircle(Fire3.copy(alpha = (1f - b) * fade), 2.5f * dp, Offset(px + cos(a) * r, py + sin(a) * r))
+        drawCircle(Fire3.copy(alpha = (1f - b) * fade), b * s * 3f, c, style = Stroke(4f * dp * (1f - b) + 1f * dp))
+        for (i in 0 until 30) {
+            val an = OT * i / 30f
+            val r = b * s * (1.5f + otr(i, 1) * 2.2f)
+            otPuff(Offset(px + cos(an) * r, py + sin(an) * r), (3f + 3f * otr(i, 2)) * dp, Fire3, (1f - b) * fade)
         }
     }
 }
@@ -591,35 +721,24 @@ private fun DrawScope.voidHero(p: Float, fade: Float) {
     val cy = h * 0.42f
     val open = otEase(p / 0.3f)
     val collapse = ((p - 0.78f) / 0.08f).coerceIn(0f, 1f)
-    val r = w * 0.20f * open * (1f - collapse)
-    drawRect(Color.Black.copy(alpha = 0.6f * open * (1f - collapse * 0.7f) * fade))
-    drawCircle(Brush.radialGradient(listOf(Void2.copy(alpha = 0.55f * fade * (1f - collapse)), Color.Transparent), center = Offset(cx, cy), radius = r * 3.4f + 1f), r * 3.4f + 1f, Offset(cx, cy))
-    for (arm in 0 until 5) {
-        val path = Path()
-        for (k in 0..30) {
-            val f = k / 30f
-            val rr = r * (1.05f + 2.4f * f)
-            val a = OT * arm / 5f + f * 3.6f + p * OT * 3f
-            val x = cx + cos(a) * rr
-            val y = cy + sin(a) * rr * 0.9f
-            if (k == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-        drawPath(path, Void2.copy(alpha = 0.5f * fade * (1f - collapse)), style = Stroke(2f * dp, cap = StrokeCap.Round))
+    val r = w * 0.17f * open * (1f - collapse)
+    drawRect(Color.Black.copy(alpha = 0.72f * open * (1f - collapse * 0.7f) * fade))
+    val c = Offset(cx, cy)
+    // bintang ditarik dan memanjang menuju lubang (efek lensa gravitasi)
+    for (i in 0 until 70) {
+        val ph = (p * 1.6f + otr(i, 1)) % 1f
+        val rad = (1f - ph).pow(1.5f) * w * 0.9f * open + r * 1.6f
+        val ang = OT * otr(i, 2) + ph * ph * 6f
+        val p0 = Offset(cx + cos(ang) * rad, cy + sin(ang) * rad * 0.8f)
+        val p1 = Offset(cx + cos(ang - 0.22f * ph) * rad * 1.05f, cy + sin(ang - 0.22f * ph) * rad * 1.05f * 0.8f)
+        val al = sin(ph * PI.toFloat()) * 0.9f * fade * open
+        drawLine(Brush.linearGradient(listOf(Color.Transparent, Void3.copy(alpha = al)), p1, p0), p1, p0, (0.8f + 1.6f * otr(i, 3)) * dp, StrokeCap.Round)
     }
-    for (i in 0 until 40) {
-        val ph = (p * 2f + otr(i, 1)) % 1f
-        val rr = (1f - ph) * w * 0.7f * open
-        val a = OT * otr(i, 2) + ph * 4f
-        drawCircle(Void3.copy(alpha = sin(ph * PI.toFloat()) * 0.9f * fade), (0.8f + 1.8f * otr(i, 3)) * dp, Offset(cx + cos(a) * rr, cy + sin(a) * rr * 0.9f))
-    }
-    rotate(-18f, Offset(cx, cy)) {
-        drawOval(Void3.copy(alpha = 0.85f * fade * (1f - collapse)), Offset(cx - r * 1.9f, cy - r * 0.42f), Size(r * 3.8f, r * 0.84f), style = Stroke(max(r * 0.08f, 1f)))
-    }
-    drawCircle(Color.Black, r, Offset(cx, cy))
-    drawCircle(Void3.copy(alpha = fade * (1f - collapse)), r * 1.04f, Offset(cx, cy), style = Stroke(max(r * 0.07f, 1f)))
+    drawBlackHole(c, r, (p * 6f) % 1f, fade * (1f - collapse), 0.27f, -14f, 16)
     if (p > 0.84f) {
         val s = ((p - 0.84f) / 0.16f).coerceIn(0f, 1f)
-        drawCircle(Void3.copy(alpha = (1f - s) * fade), s * w * 0.85f, Offset(cx, cy), style = Stroke(4f * dp * (1f - s) + 1f * dp))
+        drawCircle(Void3.copy(alpha = (1f - s) * fade), s * w * 0.85f, c, style = Stroke(4f * dp * (1f - s) + 1f * dp))
+        drawCircle(Color.White.copy(alpha = (1f - s) * 0.5f * fade), s * w * 0.6f, c, style = Stroke(2f * dp))
     }
 }
 
