@@ -1,3 +1,6 @@
+## 2.31.0
+- 4 set kosmetik owner baru selain Raja Iblis: Dewa Petir (petir), Pembunuh Naga (pedang & cahaya suci), Burung Api (phoenix), Kegelapan (lubang hitam). Masing-masing: bingkai, plat nama, efek profil + adegan pembuka, gelembung chat. Jalankan tahap44_kosmetik_owner.sql.
+
 ## 2.30.0
 - Pencarian lagu dipisah dua jenis: "Lagu" (rilis biasa dari YouTube Music, dengan artis asli di atas) dan "YouTube" (video/unggahan YouTube). Pemisah ada di halaman pencarian (tab Lagu), pencari lagu Dengar Bareng (putar / antrean / request), dan "Tambah lagu" playlist.
 

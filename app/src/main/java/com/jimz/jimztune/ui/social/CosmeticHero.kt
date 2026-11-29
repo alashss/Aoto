@@ -17,7 +17,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /** Efek legendaris dan mythic yang punya adegan pembuka saat profil dibuka. */
-internal val HeroEffects = setOf("fx_demon", "fx_sparkle", "fx_matrix", "fx_frost")
+internal val HeroEffects = setOf("fx_demon", "fx_sparkle", "fx_matrix", "fx_frost", "fx_storm", "fx_slayer", "fx_phoenix", "fx_void")
 
 private const val TAU = (2 * PI).toFloat()
 private fun hr(i: Int, k: Int): Float { val x = sin((i * 12.9898f + k * 78.233f).toDouble()) * 43758.5453; return (x - kotlin.math.floor(x)).toFloat() }
@@ -26,6 +26,7 @@ private fun ease(x: Float): Float { val c = x.coerceIn(0f, 1f); return c * c * (
 /** [p] 0..1 selama adegan pembuka (sekitar 4 detik). Semuanya hilang menjelang p = 1. */
 internal fun DrawScope.drawHeroIntro(effect: String, p: Float) {
     if (effect == "fx_demon") { drawDragonHero(p); return }
+    if (effect in OwnerFx) { drawOwnerHero(effect, p); return }
     val fade = (1f - ((p - 0.82f) / 0.18f).coerceIn(0f, 1f))
     if (fade <= 0f) return
     when (effect) {

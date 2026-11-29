@@ -254,6 +254,7 @@ private fun DrawScope.drawFrame(id: String, t: Float) {
             }
         }
         "frame_demon" -> drawDemonFrame(t, c, sw, rr)
+        "frame_storm", "frame_slayer", "frame_phoenix", "frame_void" -> drawOwnerFrame(id, t, c, sw, rr)
         else -> FrameSpecs[id]?.let { drawSpecFrame(it, t, c, ar, sw, rr) }
     }
 }
@@ -459,6 +460,7 @@ private fun DrawScope.drawPlate(id: String, t: Float) {
             drawCircle(Color(0xFFFFE08A).copy(alpha = 0.9f), radius = h * 0.55f, center = Offset(w * 0.9f, h * (0.85f - 0.05f * sin(t * 2 * PI.toFloat()))))
         }
         "plate_demon" -> { drawDemonPlate(t); drawDemonPlateDetail(t) }
+        "plate_storm", "plate_slayer", "plate_phoenix", "plate_void" -> drawOwnerPlate(id, t)
         else -> PlateSpecs[id]?.let { drawSpecPlate(it, t) }
     }
 }
@@ -535,7 +537,7 @@ fun ProfileEffect(effect: String?, modifier: Modifier = Modifier, entrance: Bool
     LaunchedEffect(effect, entrance) { if (entrance) age.animateTo(1f, tween(6000, easing = androidx.compose.animation.core.LinearEasing)) }
     // Adegan pembuka khusus (naga, komet, pemindai, badai) untuk efek legendary & mythic, ~4 detik lalu hilang.
     val hero = remember(effect, entrance) { androidx.compose.animation.core.Animatable(if (entrance && effect in HeroEffects) 0f else 1f) }
-    LaunchedEffect(effect, entrance) { if (entrance && effect in HeroEffects) hero.animateTo(1f, tween(if (effect == "fx_demon") 11000 else 4200, easing = androidx.compose.animation.core.LinearEasing)) }
+    LaunchedEffect(effect, entrance) { if (entrance && effect in HeroEffects) hero.animateTo(1f, tween(if (effect == "fx_demon") 11000 else if (effect in OwnerFx) 6500 else 4200, easing = androidx.compose.animation.core.LinearEasing)) }
     Canvas(modifier.fillMaxSize().graphicsLayer { alpha = (intro.value * 2.5f).coerceIn(0f, 1f) }) {
         val w = size.width
         val h = size.height
@@ -664,6 +666,7 @@ fun ProfileEffect(effect: String?, modifier: Modifier = Modifier, entrance: Bool
                     drawPath(path, Color(0xFFC58BFF), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
                 }
             }
+            "fx_storm", "fx_slayer", "fx_phoenix", "fx_void" -> drawOwnerFx(effect, t, dens)
             "fx_matrix" -> for (i in 0 until ((16 * dens).toInt().coerceAtLeast(2))) {
                 val head = (t * (0.7f + 0.8f * rnd(i, 1)) * 2f + rnd(i, 2)) % 1.4f
                 val x = w * (i + 0.5f) / 16f
@@ -694,6 +697,10 @@ private fun effectColor(id: String): Color = when (id) {
     "fx_fireflies" -> Color(0xFFD7FF4D)
     "fx_confetti" -> Color(0xFFFFD23F)
     "fx_demon" -> Color(0xFFE0102A)
+    "fx_storm" -> Color(0xFF5FA8FF)
+    "fx_slayer" -> Color(0xFFFFD36A)
+    "fx_phoenix" -> Color(0xFFFF8A1F)
+    "fx_void" -> Color(0xFF9B4DFF)
     "fx_frost" -> Color(0xFF9FE3FF)
     else -> Color(0xFF00FF66)
 }
@@ -716,6 +723,10 @@ val BubbleSpecs = mapOf(
     "bubble_aurora" to BubbleSpec(listOf(Color(0xFF00C9A7), Color(0xFF845EC2), Color(0xFFFF6F91)), anim = 3),
     "bubble_galaxy" to BubbleSpec(listOf(Color(0xFF0B0C2A), Color(0xFF4B2A9A), Color(0xFFB5179E)), border = Color(0x66FFFFFF), anim = 3),
     "bubble_demon" to BubbleSpec(listOf(Color(0xFF14020A), Color(0xFF7A0A1E), Color(0xFFD4142B)), text = Color(0xFFFFE3D0), border = Color(0xFFFF3B30), anim = 5),
+    "bubble_storm" to BubbleSpec(OwnerBubbleColors.getValue("bubble_storm"), text = Color(0xFFEAF6FF), anim = 6),
+    "bubble_slayer" to BubbleSpec(OwnerBubbleColors.getValue("bubble_slayer"), text = Color(0xFFFFF8E0), anim = 6),
+    "bubble_phoenix" to BubbleSpec(OwnerBubbleColors.getValue("bubble_phoenix"), text = Color(0xFFFFF1D0), anim = 6),
+    "bubble_void" to BubbleSpec(OwnerBubbleColors.getValue("bubble_void"), text = Color(0xFFF1E4FF), anim = 6),
     "bubble_gold" to BubbleSpec(listOf(Color(0xFF8A6410), Color(0xFFE2B007), Color(0xFFFFE9A0)), text = Color(0xFF2B1D00), anim = 1)
 )
 
@@ -724,6 +735,7 @@ val BubbleSpecs = mapOf(
 fun CosmeticBubble(id: String?, shape: Shape, modifier: Modifier = Modifier, fallback: Brush? = null, content: @Composable BoxScope.() -> Unit) {
     val spec = id?.let { BubbleSpecs[it] }
     if (spec != null && spec.anim == 5) { DemonBubble(shape, modifier, spec, content); return }
+    if (spec != null && spec.anim == 6 && id != null) { OwnerBubble(id, shape, modifier, content); return }
     if (spec == null) {
         Box(modifier.clip(shape).then(if (fallback != null) Modifier.background(fallback) else Modifier), content = content)
         return
