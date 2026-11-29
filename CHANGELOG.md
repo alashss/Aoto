@@ -1,3 +1,7 @@
+## 2.33.0
+- Dengar Bareng didesain ulang: kartu "sedang diputar" dengan sampul berdenyut, latar sampul, equalizer, judul yang bergeser halus saat lagu ganti, progres mulus. Tab baru Lirik (tersinkron, pakai pemutar yang sudah diselaraskan room). Perpindahan tab beranimasi searah geser, garis tab membal. Chat: pesan muncul dengan animasi membal + gelembung bergradasi. Daftar antrean/request beranimasi saat berubah.
+- Beranda: saat di dalam room muncul kartu room (nama, lagu, jumlah online) yang bisa diketuk untuk kembali. Mini player menampilkan pita room; anggota (bukan pemilik) tidak bisa jeda/skip dari mini player, tombolnya diganti ikon room.
+
 ## 2.32.2
 - Raja Iblis diberi lapisan tambahan: lidah api neraka & tanduk tulang di bingkai, mata iblis berkedip, rune terbakar mengorbit, sungai magma + duri tulang + mata iblis di plat nama, api & tanduk di gelembung, kolom api & rune melayang di efek profil.
 

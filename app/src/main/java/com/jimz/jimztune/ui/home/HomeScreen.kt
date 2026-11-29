@@ -154,6 +154,7 @@ fun HomeScreen(
         contentPadding = PaddingValues(bottom = overlay)
     ) {
         item { top() }
+        if (com.jimz.jimztune.data.social.RoomSession.roomId != null) item { com.jimz.jimztune.ui.social.RoomHomeCard() }
         if (AppGraph.remote.featureOn("streak")) item { com.jimz.jimztune.ui.stats.StreakCard() }
         if (maintenance.enabled && isOwner) {
             item { OwnerMaintenanceNotice() }
@@ -254,6 +255,7 @@ private fun MaintenanceHome(
         contentPadding = PaddingValues(bottom = overlay)
     ) {
         item { top() }
+        if (com.jimz.jimztune.data.social.RoomSession.roomId != null) item { com.jimz.jimztune.ui.social.RoomHomeCard() }
         if (AppGraph.remote.featureOn("streak")) item { com.jimz.jimztune.ui.stats.StreakCard() }
         item {
             val shape = RoundedCornerShape(22.dp)

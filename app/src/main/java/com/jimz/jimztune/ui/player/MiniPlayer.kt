@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -57,6 +58,8 @@ fun MiniPlayer(
     val shape = RoundedCornerShape(22.dp)
     val loading = state.isBuffering && !state.isPlaying
     val cover = LocalCoverTheme.current
+    val inRoom = com.jimz.jimztune.data.social.RoomSession.roomId != null
+    val lockedByRoom = inRoom && !com.jimz.jimztune.data.social.RoomSession.isOwner
 
     Surface(
         onClick = onOpen,
@@ -72,6 +75,7 @@ fun MiniPlayer(
         }
     ) {
         Column {
+            if (inRoom) com.jimz.jimztune.ui.social.RoomMiniStrip()
             Row(
                 modifier = Modifier.padding(start = 10.dp, top = 8.dp, end = 4.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -104,6 +108,18 @@ fun MiniPlayer(
                         modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE)
                     )
                 }
+                if (lockedByRoom) {
+                    val rid = com.jimz.jimztune.data.social.RoomSession.roomId
+                    Icon(
+                        imageVector = androidx.compose.material.icons.Icons.Rounded.Headphones,
+                        contentDescription = "Buka room",
+                        tint = cover.accent,
+                        modifier = Modifier.padding(end = 12.dp).size(26.dp).clickable {
+                            if (rid != null) com.jimz.jimztune.data.social.SocialNav.open(com.jimz.jimztune.data.social.SocialPage.Room(rid))
+                        }
+                    )
+                }
+                if (!lockedByRoom) {
                 IconButton(onClick = onToggle) {
                     if (loading) {
                         CircularProgressIndicator(color = Color.White, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
@@ -123,6 +139,7 @@ fun MiniPlayer(
                         tint = Color.White,
                         modifier = Modifier.size(26.dp)
                     )
+                }
                 }
             }
 

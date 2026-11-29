@@ -1,5 +1,12 @@
 package com.jimz.jimztune.ui.social
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -47,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
@@ -289,75 +297,45 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
         }
         // ---- Sedang diputar ----
         val song = st.song
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(22.dp)).background(Panel).padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(68.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.08f))) {
-                    AsyncImage(song?.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                }
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(if (song == null) "Belum ada lagu" else if (st.playing) "SEDANG DIPUTAR" else "DIJEDA", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                    Text(song?.title ?: (if (owner) "Putar lagu pertama untuk membuka sesi" else "Menunggu pemilik memutar lagu"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    if (song != null) Text(song.subtitle.substringBefore(" • "), color = Color.White.copy(alpha = 0.65f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            val ui = player.ui
-            val progress = if (ui.durationMs > 0 && ui.current?.id == song?.id) (ui.positionMs.toFloat() / ui.durationMs).coerceIn(0f, 1f) else 0f
-            Box(Modifier.fillMaxWidth().padding(top = 12.dp).height(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f))) {
-                Box(Modifier.fillMaxWidth(progress).fillMaxSize().clip(CircleShape).background(accent))
-            }
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (owner) {
-                    Box(Modifier.size(46.dp).clip(CircleShape).background(accent).clickable { player.togglePlay() }, Alignment.Center) {
-                        Icon(if (ui.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, tint = Color.Black, modifier = Modifier.size(28.dp))
-                    }
-                    Box(Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).clickable { RoomSession.skip(player) }, Alignment.Center) {
-                        Icon(Icons.Rounded.SkipNext, null, tint = Color.White, modifier = Modifier.size(24.dp))
-                    }
-                    Spacer(Modifier.weight(1f))
-                    ActionPill("Putar lagu", true) { picker = "play" }
-                } else {
-                    Text("Lagu diputar pemilik; kamu mendengar bersamaan.", color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, modifier = Modifier.weight(1f))
-                    ActionPill("Request lagu", true) { picker = "request" }
-                }
-            }
-        }
+        RoomNowPlaying(st, owner, player, accent, onPlay = { picker = "play" }, onRequest = { picker = "request" }, onSkip = { RoomSession.skip(player) }, onToggle = { player.togglePlay() })
         // ---- Tab ----
-        val labels = listOf("Antrean", if (owner && st.requests.isNotEmpty()) "Request (${st.requests.size})" else "Request", "Anggota", "Chat")
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
-            labels.forEachIndexed { i, l ->
-                Column(Modifier.weight(1f).clickable { tab = i }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(l, color = if (tab == i) Color.White else Color.White.copy(alpha = 0.5f), fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Medium, fontSize = 13.sp, maxLines = 1)
-                    Box(Modifier.padding(top = 6.dp).height(3.dp).width(26.dp).clip(CircleShape).background(if (tab == i) accent else Color.Transparent))
-                }
-            }
-        }
+        val labels = listOf("Lirik", "Antrean", if (owner && st.requests.isNotEmpty()) "Request (${st.requests.size})" else "Request", "Anggota", "Chat")
+        RoomTabs(labels, tab, accent) { tab = it }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (tab) {
-                0 -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+            AnimatedContent(
+                targetState = tab,
+                transitionSpec = {
+                    val dir = if (targetState > initialState) 1 else -1
+                    (slideInHorizontally(tween(320)) { it / 3 * dir } + fadeIn(tween(320))) togetherWith (slideOutHorizontally(tween(260)) { -it / 3 * dir } + fadeOut(tween(200)))
+                },
+                label = "roomTab"
+            ) { cur ->
+            when (cur) {
+                0 -> RoomLyrics(player, owner)
+                1 -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                     if (owner) item { Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), Alignment.CenterEnd) { ActionPill("+ Tambah ke antrean", false) { picker = "queue" } } }
                     if (st.queue.isEmpty()) item { Text("Antrean kosong.", color = Color.White.copy(alpha = 0.5f), modifier = Modifier.padding(20.dp)) }
                     items(st.queue, key = { it.id }) { q ->
-                        SongRow(q.song, sub = q.song.subtitle.substringBefore(" • ") + if (q.by.isNotBlank()) "  ·  oleh ${q.by}" else "",
+                        Box(Modifier.animateItem()) { SongRow(q.song, sub = q.song.subtitle.substringBefore(" • ") + if (q.by.isNotBlank()) "  ·  oleh ${q.by}" else "",
                             onClick = if (owner) ({ RoomSession.playNow(player, q.song); scope.launch { RoomApi.queueRemove(roomId, q.id) } }) else null) {
                             if (owner) Icon(Icons.Rounded.Close, "Hapus", tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(34.dp).clip(CircleShape).clickable { scope.launch { RoomApi.queueRemove(roomId, q.id) } }.padding(7.dp))
-                        }
+                        } }
                     }
                 }
-                1 -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+                2 -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                     if (st.requests.isEmpty()) item {
                         Text(if (owner) "Belum ada request dari anggota." else "Belum ada requestmu. Ketuk \"Request lagu\" di atas.", color = Color.White.copy(alpha = 0.5f), modifier = Modifier.padding(20.dp))
                     }
                     items(st.requests, key = { it.id }) { r ->
-                        SongRow(r.song, sub = "diminta ${r.name}") {
+                        Box(Modifier.animateItem()) { SongRow(r.song, sub = "diminta ${r.name}") {
                             if (owner) {
                                 Icon(Icons.Rounded.Check, "Terima", tint = Color(0xFF4CD964), modifier = Modifier.size(38.dp).clip(CircleShape).clickable { scope.launch { RoomApi.resolve(roomId, r.id, true) } }.padding(8.dp))
                                 Icon(Icons.Rounded.Close, "Tolak", tint = Color(0xFFFF6B6B), modifier = Modifier.size(38.dp).clip(CircleShape).clickable { scope.launch { RoomApi.resolve(roomId, r.id, false) } }.padding(8.dp))
                             } else Text("Menunggu", color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp)
-                        }
+                        } }
                     }
                 }
-                2 -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
+                3 -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                     if (owner) item {
                         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(18.dp)).background(Panel).padding(14.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -395,6 +373,7 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
                 }
                 else -> RoomChat(roomId, owner, st.muteAll || st.meMuted, st.messages, meId, accent)
             }
+            }
         }
         // ---- Keluar / tutup ----
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), Alignment.Center) {
@@ -426,16 +405,19 @@ private fun RoomChat(roomId: String, owner: Boolean, muted: Boolean, msgs: List<
     val scope = rememberCoroutineScope()
     var text by remember { mutableStateOf("") }
     val locked = muted && !owner
+    val firstMax = remember { msgs.maxOfOrNull { it.id } ?: 0L }
     Column(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), reverseLayout = true, contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (msgs.isEmpty()) item { Text("Belum ada pesan. Sapa yang lain!", color = Color.White.copy(alpha = 0.5f), modifier = Modifier.padding(12.dp)) }
             items(msgs.reversed(), key = { it.id }) { m ->
                 val uid = m.userId; val name = m.name; val body = m.body
                 val mine = uid == meId
+                PopIn(enabled = m.id > firstMax) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
                     if (!mine) Text(name, color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp, bottom = 2.dp))
                     Text(body, color = Color.White, fontSize = 14.sp,
-                        modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(if (mine) accent.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.1f)).padding(horizontal = 12.dp, vertical = 8.dp))
+                        modifier = Modifier.clip(RoundedCornerShape(if (mine) 18.dp else 4.dp, if (mine) 4.dp else 18.dp, 18.dp, 18.dp)).background(if (mine) Brush.linearGradient(listOf(accent.copy(alpha = 0.55f), accent.copy(alpha = 0.3f))) else Brush.linearGradient(listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.07f)))).padding(horizontal = 12.dp, vertical = 8.dp))
+                }
                 }
             }
         }
