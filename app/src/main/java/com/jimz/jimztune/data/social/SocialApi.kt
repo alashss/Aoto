@@ -91,7 +91,7 @@ private fun JSONObject.long(key: String): Long? = if (isNull(key)) null else opt
 /** Semua panggilan sosial ke server. Setiap fungsi mengembalikan [Res] (error berisi pesan yang bisa ditampilkan). */
 object SocialApi {
 
-    private suspend fun rpc(name: String, body: JSONObject = JSONObject()): Res<String> {
+    internal suspend fun rpc(name: String, body: JSONObject = JSONObject()): Res<String> {
         if (!CloudApi.configured) return Res(null, "Server belum diatur")
         val token = AppGraph.auth.validToken() ?: return Res(null, "Masuk dulu untuk memakai fitur ini")
         val r = CloudApi.json("POST", "/rest/v1/rpc/$name", body.toString(), token)
@@ -99,7 +99,7 @@ object SocialApi {
     }
 
     /** Untuk fungsi yang tidak mengembalikan apa-apa: null = berhasil, selain itu pesan error. */
-    private suspend fun rpcDo(name: String, body: JSONObject = JSONObject()): String? {
+    internal suspend fun rpcDo(name: String, body: JSONObject = JSONObject()): String? {
         val r = rpc(name, body)
         return if (r.error != null) r.error else null
     }

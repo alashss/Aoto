@@ -19,6 +19,8 @@ sealed interface SocialPage {
     data object GlobalChat : SocialPage
     data object Privacy : SocialPage
     data object Cosmetics : SocialPage
+    data object Rooms : SocialPage
+    data class Room(val roomId: String) : SocialPage
     data class Dm(val userId: String, val name: String, val avatar: String?) : SocialPage
 }
 

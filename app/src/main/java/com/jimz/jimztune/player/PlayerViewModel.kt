@@ -488,7 +488,34 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         it.play()
     }
 
+    /**
+     * Dengar Bareng: ikutkan pemutar ke keadaan room. Lagu beda → putar lagu room dari posisi target;
+     * lagu sama → geser posisi kalau melenceng, lalu samakan status putar/jeda.
+     */
+    fun applyRoom(song: SearchItem?, targetMs: Long, playing: Boolean) = withController { c ->
+        if (song == null) {
+            if (c.isPlaying) c.pause()
+            return@withController
+        }
+        val target = targetMs.coerceAtLeast(0L)
+        if (c.currentMediaItem?.mediaId != song.id) {
+            StreamResolver.prefetch(song.id)
+            prefetchLyrics(song)
+            c.setMediaItems(listOf(song.toMediaItem()), 0, target)
+            c.prepare()
+            if (playing) c.play() else c.pause()
+            return@withController
+        }
+        val drift = kotlin.math.abs(c.currentPosition - target)
+        if (drift > (if (playing) 2500L else 800L)) c.seekTo(target)
+        if (playing && !c.isPlaying && c.playbackState != Player.STATE_BUFFERING) {
+            if (c.playbackState == Player.STATE_IDLE || c.playbackState == Player.STATE_ENDED) c.prepare()
+            c.play()
+        } else if (!playing && c.isPlaying) c.pause()
+    }
+
     override fun onCleared() {
+        com.jimz.jimztune.data.social.RoomSession.stop()
         controller?.removeListener(listener)
         controller?.release()
         controller = null

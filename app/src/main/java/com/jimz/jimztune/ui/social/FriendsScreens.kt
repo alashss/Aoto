@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PersonAdd
@@ -311,6 +312,11 @@ fun InboxScreen(onBack: () -> Unit) {
         SocialScaffold(
             title = "Pesan", onBack = onBack,
             actions = {
+                Box {
+                    GlassIconButton(Icons.Rounded.Headphones, "Dengar Bareng", onClick = { SocialNav.open(SocialPage.Rooms) })
+                    if (com.jimz.jimztune.data.social.RoomSession.roomId != null) Box(Modifier.align(Alignment.TopEnd).size(10.dp).clip(CircleShape).background(Color(0xFF4CD964)))
+                }
+                Spacer(Modifier.width(8.dp))
                 GlassIconButton(Icons.Rounded.Groups, "Chat global", onClick = { SocialNav.open(SocialPage.GlobalChat) })
                 Spacer(Modifier.width(8.dp))
                 Box {
