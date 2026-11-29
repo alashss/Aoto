@@ -16,6 +16,7 @@ class ChatReplyReceiver : BroadcastReceiver() {
         val uid = intent.getStringExtra(ChatNotifier.EXTRA_USER) ?: return
         val name = intent.getStringExtra(ChatNotifier.EXTRA_NAME).orEmpty()
         val last = intent.getStringExtra(ChatNotifier.EXTRA_LAST).orEmpty()
+        val avatar = intent.getStringExtra(ChatNotifier.EXTRA_AVATAR)
         val action = intent.action
         val text = RemoteInput.getResultsFromIntent(intent)?.getCharSequence(ChatNotifier.KEY_REPLY)?.toString()?.trim().orEmpty()
         val app = context.applicationContext
@@ -29,10 +30,10 @@ class ChatReplyReceiver : BroadcastReceiver() {
                 } else {
                     val err = SocialApi.dmSend(uid, text)
                     if (err == null) SocialApi.dmMarkRead(uid)
-                    ChatNotifier.afterReply(app, uid, name, last, text, err)
+                    ChatNotifier.afterReply(app, uid, name, avatar, last, text, err)
                 }
             } catch (e: Exception) {
-                if (text.isNotBlank()) ChatNotifier.afterReply(app, uid, name, last, text, "periksa koneksi")
+                if (text.isNotBlank()) ChatNotifier.afterReply(app, uid, name, avatar, last, text, "periksa koneksi")
             } finally {
                 pending.finish()
             }

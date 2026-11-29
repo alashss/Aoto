@@ -26,6 +26,9 @@ class PushService : FirebaseMessagingService() {
         scope.launch { try { com.jimz.jimztune.data.social.SocialApi.dmMarkDelivered() } catch (_: Exception) { } }
         // Aplikasi sedang terlihat: lencana di dalam aplikasi sudah cukup.
         if (AppGraph.appVisible) return
-        ChatNotifier.showPush(applicationContext, sender, d["name"].orEmpty().ifBlank { "Pesan baru" }, d["body"].orEmpty().ifBlank { "Pesan baru" })
+        val name = d["name"].orEmpty().ifBlank { "Pesan baru" }
+        val avatar = d["avatar"]?.takeIf { it.isNotBlank() }
+        val body = d["body"].orEmpty().ifBlank { "Pesan baru" }
+        scope.launch { try { ChatNotifier.showPush(applicationContext, sender, name, avatar, body) } catch (_: Exception) { } }
     }
 }

@@ -33,6 +33,7 @@ object ChatNotifier {
     const val EXTRA_USER = "open_dm_user"
     const val EXTRA_NAME = "open_dm_name"
     const val EXTRA_LAST = "dm_last_text"
+    const val EXTRA_AVATAR = "dm_avatar"
     private var job: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -66,7 +67,7 @@ object ChatNotifier {
             if (r.unread <= 0 || r.lastMine) continue
             if (prefs.getString("u_" + r.userId, null) == at) continue
             ed.putString("u_" + r.userId, at)
-            if (seeded && !AppGraph.appVisible) show(app, r.userId, r.name, preview(r.lastBody.orEmpty()), r.unread)
+            if (seeded && !AppGraph.appVisible) show(app, r.userId, r.name, r.avatar, preview(r.lastBody.orEmpty()), r.unread)
         }
         ed.putBoolean("seeded", true).apply()
     }
@@ -83,13 +84,51 @@ object ChatNotifier {
     }
 
     /** Dari push FCM. */
-    fun showPush(app: Context, userId: String, name: String, text: String) = show(app, userId, name, text, 1)
+    suspend fun showPush(app: Context, userId: String, name: String, avatar: String?, text: String) = show(app, userId, name, avatar, text, 1)
+
+    private val avatarCache = HashMap<String, android.graphics.Bitmap>()
+
+    /** Foto profil bulat untuk notifikasi; kalau gagal dimuat, lingkaran berwarna dengan huruf depan nama. */
+    private suspend fun avatarBitmap(app: Context, url: String?, name: String): android.graphics.Bitmap {
+        val key = url ?: ("n:" + name)
+        synchronized(avatarCache) { avatarCache[key] }?.let { return it }
+        var bmp: android.graphics.Bitmap? = null
+        if (!url.isNullOrBlank()) {
+            bmp = try {
+                kotlinx.coroutines.withTimeoutOrNull(4_000) {
+                    val req = coil.request.ImageRequest.Builder(app).data(url).size(192).allowHardware(false)
+                        .transformations(coil.transform.CircleCropTransformation()).build()
+                    (coil.Coil.imageLoader(app).execute(req).drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap
+                }
+            } catch (_: Exception) { null }
+        }
+        val out = bmp ?: initialBitmap(name)
+        if (bmp != null) synchronized(avatarCache) { if (avatarCache.size > 30) avatarCache.clear(); avatarCache[key] = out }
+        return out
+    }
+
+    private fun initialBitmap(name: String): android.graphics.Bitmap {
+        val size = 192
+        val b = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(b)
+        val hue = ((name.hashCode() and 0x7fffffff) % 360).toFloat()
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        p.color = android.graphics.Color.HSVToColor(floatArrayOf(hue, 0.55f, 0.75f))
+        c.drawCircle(size / 2f, size / 2f, size / 2f, p)
+        p.color = android.graphics.Color.WHITE
+        p.textAlign = android.graphics.Paint.Align.CENTER
+        p.textSize = size * 0.5f
+        p.isFakeBoldText = true
+        val letter = name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "?"
+        c.drawText(letter, size / 2f, size / 2f - (p.descent() + p.ascent()) / 2f, p)
+        return b
+    }
 
     const val KEY_REPLY = "reply_text"
     const val ACTION_REPLY = "com.jimz.jimztune.DM_REPLY"
     const val ACTION_READ = "com.jimz.jimztune.DM_READ"
 
-    private fun show(app: Context, userId: String, name: String, text: String, unread: Int) {
+    private suspend fun show(app: Context, userId: String, name: String, avatar: String?, text: String, unread: Int) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
@@ -99,18 +138,19 @@ object ChatNotifier {
             val nowMs = System.currentTimeMillis()
             val quiet = nowMs - sp.getLong("shown_$userId", 0L) < 15_000
             sp.edit().putLong("shown_$userId", nowMs).apply()
-            post(app, userId, name, text, unread, quiet, mine = null, error = null)
+            post(app, userId, name, avatar, text, unread, quiet, mine = null, error = null)
         } catch (_: SecurityException) {
         } catch (_: Exception) {
         }
     }
 
     /** Dipanggil setelah user membalas dari notifikasi: tampilkan balasannya di percakapan notifikasi (atau pesan gagal). */
-    fun afterReply(app: Context, userId: String, name: String, last: String, mine: String, error: String?) {
-        try { post(app, userId, name, last, 1, true, mine = mine, error = error) } catch (_: Exception) { }
+    suspend fun afterReply(app: Context, userId: String, name: String, avatar: String?, last: String, mine: String, error: String?) {
+        try { post(app, userId, name, avatar, last, 1, true, mine = mine, error = error) } catch (_: Exception) { }
     }
 
-    private fun post(app: Context, userId: String, name: String, text: String, unread: Int, quiet: Boolean, mine: String?, error: String?) {
+    private suspend fun post(app: Context, userId: String, name: String, avatar: String?, text: String, unread: Int, quiet: Boolean, mine: String?, error: String?) {
+        val photo = avatarBitmap(app, avatar, name)
         if (Build.VERSION.SDK_INT >= 26) {
             val nm = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.createNotificationChannel(NotificationChannel(CHANNEL, "Pesan teman", NotificationManager.IMPORTANCE_HIGH))
@@ -125,7 +165,7 @@ object ChatNotifier {
         fun receiverIntent(action: String, code: Int, mutable: Boolean): PendingIntent = PendingIntent.getBroadcast(
             app, userId.hashCode() + code,
             Intent(app, ChatReplyReceiver::class.java).setAction(action)
-                .putExtra(EXTRA_USER, userId).putExtra(EXTRA_NAME, name).putExtra(EXTRA_LAST, text),
+                .putExtra(EXTRA_USER, userId).putExtra(EXTRA_NAME, name).putExtra(EXTRA_LAST, text).putExtra(EXTRA_AVATAR, avatar),
             PendingIntent.FLAG_UPDATE_CURRENT or (if (mutable && Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else PendingIntent.FLAG_IMMUTABLE)
         )
         val remote = androidx.core.app.RemoteInput.Builder(KEY_REPLY).setLabel("Balas ke $name").build()
@@ -137,7 +177,8 @@ object ChatNotifier {
         ).setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_MARK_AS_READ).build()
 
         val me = androidx.core.app.Person.Builder().setName("Kamu").build()
-        val friend = androidx.core.app.Person.Builder().setName(name).setKey(userId).build()
+        val friend = androidx.core.app.Person.Builder().setName(name).setKey(userId)
+            .setIcon(androidx.core.graphics.drawable.IconCompat.createWithBitmap(photo)).build()
         val style = NotificationCompat.MessagingStyle(me)
             .addMessage(text, System.currentTimeMillis() - (if (mine != null) 2000 else 0), friend)
         if (mine != null) style.addMessage(if (error == null) mine else "Gagal terkirim: $error", System.currentTimeMillis(), null as androidx.core.app.Person?)
@@ -146,6 +187,7 @@ object ChatNotifier {
             .setSmallIcon(com.jimz.jimztune.R.drawable.ic_stat_aoto)
             .setContentTitle(name)
             .setContentText(text)
+            .setLargeIcon(photo)
             .setStyle(style)
             .setNumber(unread)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)

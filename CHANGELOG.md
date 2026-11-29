@@ -1,3 +1,6 @@
+## 2.28.1
+- Notifikasi chat menampilkan foto profil teman (bulat); kalau foto tidak ada/gagal dimuat, dipakai lingkaran berwarna dengan huruf depan nama. Deploy ulang Edge Function push-dm agar push ikut membawa foto.
+
 ## 2.28.0
 - Dengar Bareng (tahap A): buat room, undang teman, dengar lagu yang sama tersinkron (lagu, posisi, putar/jeda). Pemilik memutar lagu & mengatur antrean (lagu berikutnya otomatis), member bisa request lagu (pemilik terima/tolak), mute semua / mute per anggota, keluarkan anggota, dan chat room. Buka dari ikon 🎧 di halaman Pesan. Jalankan tahap43_room.sql.
 - Suara/mic menyusul di tahap B.
