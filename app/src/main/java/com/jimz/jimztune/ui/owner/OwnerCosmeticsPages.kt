@@ -1,6 +1,9 @@
 package com.jimz.jimztune.ui.owner
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,6 +43,7 @@ import com.jimz.jimztune.data.social.SearchRow
 import com.jimz.jimztune.data.social.SocialApi
 import com.jimz.jimztune.ui.components.GroupCard
 import com.jimz.jimztune.ui.components.PillTextButton
+import com.jimz.jimztune.ui.social.RarityOrder
 import com.jimz.jimztune.ui.social.kindLabel
 import com.jimz.jimztune.ui.social.rarityColor
 import com.jimz.jimztune.ui.social.rarityLabel
@@ -57,6 +61,9 @@ internal fun CosmeticsAdminPage(onBack: () -> Unit) {
     var edit by remember { mutableStateOf<CosmeticItem?>(null) }
     var giveFor by remember { mutableStateOf<CosmeticItem?>(null) }
     var holdersFor by remember { mutableStateOf<CosmeticItem?>(null) }
+    var previewFor by remember { mutableStateOf<CosmeticItem?>(null) }
+    var allFor by remember { mutableStateOf<CosmeticItem?>(null) }
+    var query by remember { mutableStateOf("") }
 
     OwnerScaffold(title = "Kosmetik", subtitle = "Bingkai, plat nama, efek · gift & syarat level", onBack = onBack) {
         val all = loader.value
@@ -66,9 +73,12 @@ internal fun CosmeticsAdminPage(onBack: () -> Unit) {
         }
         ChipRow(listOf("Bingkai", "Plat nama", "Efek", "Gelembung"), kind) { kind = it }
         val key = listOf("frame", "plate", "effect", "bubble")[kind]
-        OwnerSection(kindLabel(key))
+        OwnerField(query, { query = it.take(30) }, "Cari kosmetik")
+        val shown = all.filter { it.kind == key && (query.isBlank() || it.name.contains(query, true) || it.id.contains(query, true)) }
+            .sortedBy { RarityOrder.indexOf(it.rarity).let { r -> if (r < 0) 99 else r } }
+        OwnerSection(kindLabel(key) + " (${shown.size})")
         GroupCard {
-            all.filter { it.kind == key }.forEachIndexed { i, it ->
+            shown.forEachIndexed { i, it ->
                 if (i > 0) OwnerDivider()
                 Column(Modifier.fillMaxWidth().clickable { edit = it }.padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -81,8 +91,12 @@ internal fun CosmeticsAdminPage(onBack: () -> Unit) {
                         color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp
                     )
                     Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PillTextButton("Beri ke pengguna", { giveFor = it })
+                        PillTextButton("Pratinjau", { previewFor = it })
+                        PillTextButton("Beri", { giveFor = it }, primary = false)
                         PillTextButton("Pemegang", { holdersFor = it }, primary = false)
+                    }
+                    Row(Modifier.padding(top = 6.dp)) {
+                        PillTextButton("Beri ke semua pengguna", { allFor = it }, primary = false)
                     }
                 }
             }
@@ -109,6 +123,27 @@ internal fun CosmeticsAdminPage(onBack: () -> Unit) {
                 }) { Text("Simpan") }
             },
             dismissButton = { TextButton(onClick = { edit = null }) { Text("Batal") } }
+        )
+    }
+
+    previewFor?.let { item -> CosmeticPreviewDialog(item) { previewFor = null } }
+
+    allFor?.let { item ->
+        AlertDialog(
+            onDismissRequest = { allFor = null },
+            title = { Text("Beri ke semua?") },
+            text = { Text("\"${item.name}\" akan diberikan ke SEMUA pengguna terdaftar. Tidak bisa dibatalkan sekaligus (hanya bisa dicabut satu per satu).") },
+            confirmButton = {
+                TextButton(onClick = {
+                    allFor = null
+                    scope.launch {
+                        val r = CosmeticsApi.grantAll(item.id)
+                        toast(context, if (r.ok) "Diberikan ke ${r.value} pengguna" else (r.error ?: "Gagal"))
+                        loader.reload()
+                    }
+                }) { Text("Ya, beri semua") }
+            },
+            dismissButton = { TextButton(onClick = { allFor = null }) { Text("Batal") } }
         )
     }
 
@@ -226,4 +261,45 @@ internal fun SocialOverviewPage(onBack: () -> Unit) {
             }
         }
     }
+}
+
+// ============================================================================ PRATINJAU
+
+/** Pratinjau besar satu kosmetik, hidup (animasi jalan). Efek profil bisa diputar ulang adegan pembukanya. */
+@Composable
+private fun CosmeticPreviewDialog(item: CosmeticItem, onClose: () -> Unit) {
+    var replay by remember { mutableStateOf(0) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(item.name) },
+        text = {
+            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                when (item.kind) {
+                    "frame" -> com.jimz.jimztune.ui.social.FramedAvatar(size = 110.dp, equipped = com.jimz.jimztune.data.social.Equipped(frame = item.id)) {
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.size(110.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFF3A3F4A)),
+                            contentAlignment = Alignment.Center
+                        ) { Text("A", color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Bold) }
+                    }
+                    "plate" -> com.jimz.jimztune.ui.social.PlateBox(item.id, Modifier.fillMaxWidth().height(64.dp), androidx.compose.foundation.shape.RoundedCornerShape(16.dp)) {
+                        Text("Nama Pengguna", color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.Center))
+                    }
+                    "bubble" -> com.jimz.jimztune.ui.social.CosmeticBubble(item.id, androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) {
+                        Text("Halo! Ini contoh pesan dengan gelembung ini.", color = com.jimz.jimztune.ui.social.bubbleTextColor(item.id) ?: Color.White, modifier = Modifier.padding(14.dp), fontSize = 14.sp)
+                    }
+                    else -> androidx.compose.runtime.key(replay) {
+                        androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().height(260.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)).background(Color(0xFF14161C))) {
+                            com.jimz.jimztune.ui.social.ProfileEffect(item.id, Modifier, entrance = true)
+                        }
+                    }
+                }
+                Text(
+                    rarityLabel(item.rarity) + " · " + (item.unlockLevel?.let { "level $it" } ?: "hanya owner / gift"),
+                    color = Color.Gray, fontSize = 12.sp
+                )
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text("Tutup") } },
+        dismissButton = { if (item.kind == "effect") TextButton(onClick = { replay++ }) { Text("Putar ulang") } }
+    )
 }

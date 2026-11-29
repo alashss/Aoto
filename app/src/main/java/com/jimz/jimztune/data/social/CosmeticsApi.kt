@@ -82,6 +82,11 @@ object CosmeticsApi {
         rpc("owner_cosmetic_set", JSONObject().put("p_item", item).put("p_unlock_level", level ?: 0).put("p_active", active)).error
     suspend fun grant(user: String, item: String): String? =
         rpc("owner_cosmetic_grant", JSONObject().put("p_user", user).put("p_item", item)).error
+    suspend fun grantAll(item: String): Res<Int> {
+        val r = rpc("owner_cosmetic_grant_all", JSONObject().put("p_item", item))
+        val t = r.value ?: return Res(null, r.error)
+        return Res(t.trim().toIntOrNull() ?: 0)
+    }
     suspend fun revoke(user: String, item: String): String? =
         rpc("owner_cosmetic_revoke", JSONObject().put("p_user", user).put("p_item", item)).error
     suspend fun ownerOfUser(user: String): Res<List<String>> {

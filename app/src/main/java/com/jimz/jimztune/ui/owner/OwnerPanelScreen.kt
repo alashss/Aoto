@@ -47,7 +47,7 @@ import com.jimz.jimztune.ui.theme.LocalCoverTheme
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
-private enum class OwnerPage { Hub, Control, Live, Banners, Announcements, Donate, Update, Users, Stats, Failed, ChatMod, ChatRules, Cosmetics, SocialStats }
+private enum class OwnerPage { Hub, Control, Live, Banners, Announcements, Donate, Update, Users, Stats, Failed, ChatMod, ChatRules, Cosmetics, SocialStats, Versions }
 
 /**
  * Panel Owner. Hanya bisa dibuka akun yang didaftarkan di tabel `owners` server.
@@ -72,6 +72,7 @@ fun OwnerPanelScreen(onBack: () -> Unit) {
         OwnerPage.ChatRules -> ChatRulesPage(onBack = back)
         OwnerPage.Cosmetics -> CosmeticsAdminPage(onBack = back)
         OwnerPage.SocialStats -> SocialOverviewPage(onBack = back)
+        OwnerPage.Versions -> VersionsPage(onBack = back, onAnnounce = { page = OwnerPage.Announcements })
     }
 }
 
@@ -137,6 +138,8 @@ private fun HubPage(onBack: () -> Unit, onOpen: (OwnerPage) -> Unit) {
             OwnerNavRow(Icons.Rounded.Sensors, "Aktivitas live", "Siapa memutar apa sekarang, lagu terpopuler") { onOpen(OwnerPage.Live) }
             OwnerDivider()
             OwnerNavRow(Icons.Rounded.People, "Pengguna", "Daftar, aktivitas, suspend & ban") { onOpen(OwnerPage.Users) }
+            OwnerDivider()
+            OwnerNavRow(Icons.Rounded.SystemUpdate, "Versi aplikasi pengguna", "Siapa pakai versi berapa, yang ketinggalan") { onOpen(OwnerPage.Versions) }
         }
 
         OwnerSection("Konten")

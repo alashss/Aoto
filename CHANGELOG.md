@@ -1,3 +1,9 @@
+## 2.32.0
+- Panel Owner: halaman baru "Versi aplikasi pengguna" (sebaran versi dengan bar, daftar pengguna per versi, penanda versi lama, pintasan buat pengumuman update). Kosmetik: cari, urut per kelangkaan, pratinjau hidup (efek bisa diputar ulang), dan "Beri ke semua pengguna". Jalankan tahap45_owner_versi.sql.
+
+## 2.31.1
+- Kepala naga Raja Iblis didesain ulang: surai duri berkibar, tanduk beruas, duri alis & pipi, mata berkedip dengan pupil celah, rahang bersisik dengan taring, lidah, hidung berasap & percikan bara. Kepala depan: permata dahi berdenyut, duri batang hidung, sisik pipi, kelopak berkedip, janggut api.
+
 ## 2.31.0
 - 4 set kosmetik owner baru selain Raja Iblis: Dewa Petir (petir), Pembunuh Naga (pedang & cahaya suci), Burung Api (phoenix), Kegelapan (lubang hitam). Masing-masing: bingkai, plat nama, efek profil + adegan pembuka, gelembung chat. Jalankan tahap44_kosmetik_owner.sql.
 

@@ -120,107 +120,204 @@ internal fun DrawScope.dragonBody(pts: List<Offset>, half: List<Float>, u: Float
 internal fun DrawScope.dragonHead(pos: Offset, fwd: Offset, u: Float, mouth: Float, t: Float, sgn: Float = 1f, eye: Float = 1f) {
     val up = dragonBack(fwd, sgn)
     fun p(x: Float, y: Float) = Offset(pos.x + fwd.x * x * u + up.x * y * u, pos.y + fwd.y * x * u + up.y * y * u)
+    fun quad(a: Offset, c: Offset, e: Offset, s: Float): Offset { val k = 1f - s; return Offset(k * k * a.x + 2 * k * s * c.x + s * s * e.x, k * k * a.y + 2 * k * s * c.y + s * s * e.y) }
     val sw = (u * 0.09f).coerceAtLeast(0.7f)
+    val rim = Dragon.Glow.copy(alpha = 0.8f)
+    val big = u > 6f   // detail halus hanya kalau cukup besar untuk terlihat
 
-    // kumis berkibar
-    for (s in 0 until 2) {
+    // surai/sirip leher: duri-duri yang berkibar di belakang kepala
+    for (i in 0 until 6) {
+        val f = i / 5f
+        val b = p(-0.75f - 0.28f * i, 0.55f - 0.1f * i)
+        val sway = sin(t * TAU * 2f - i * 0.8f) * 0.28f
+        val tip = p(-1.5f - 0.5f * i + sway, 1.55f - 0.2f * i + sway * 0.7f)
+        val a2 = p(-0.45f - 0.28f * i, 0.75f - 0.1f * i)
+        val sp = Path().apply { moveTo(b.x, b.y); quadraticBezierTo(mix(b, tip, 0.5f).x + up.x * u * 0.25f, mix(b, tip, 0.5f).y + up.y * u * 0.25f, tip.x, tip.y); lineTo(a2.x, a2.y); close() }
+        drawPath(sp, Brush.linearGradient(listOf(Dragon.Mid, Color(0xFFFFB347).copy(alpha = 0.9f - 0.08f * i)), b, tip))
+        if (f < 0.9f) drawPath(sp, rim.copy(alpha = 0.35f), style = Stroke(sw * 0.45f, join = StrokeJoin.Round))
+    }
+
+    // kumis berkibar: dua helai panjang + helai pendek, ujungnya berpendar
+    for (s in 0 until 3) {
         val path = Path()
-        val o = p(1.2f, -0.15f - 0.2f * s)
+        val o = p(1.25f, -0.12f - 0.17f * s)
         path.moveTo(o.x, o.y)
-        for (k in 1..9) {
-            val x = 1.2f - k * 0.62f
-            val y = -0.15f - 0.2f * s - k * 0.14f + sin(k * 0.75f - t * TAU * 3f + s * 1.7f) * 0.38f
-            val q = p(x, y)
-            path.lineTo(q.x, q.y)
+        var last = o
+        val n = if (s == 2) 6 else 10
+        for (k in 1..n) {
+            val x = 1.25f - k * (if (s == 2) 0.5f else 0.62f)
+            val y = -0.12f - 0.17f * s - k * 0.15f + sin(k * 0.75f - t * TAU * 3f + s * 1.7f) * (0.2f + 0.045f * k)
+            last = p(x, y)
+            path.lineTo(last.x, last.y)
         }
-        drawPath(path, Dragon.Glow.copy(alpha = 0.7f), style = Stroke(sw * 1.1f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(path, Dragon.Glow.copy(alpha = 0.22f), style = Stroke(sw * 2.4f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(path, Color(0xFFFFB347).copy(alpha = 0.8f - 0.12f * s), style = Stroke(sw * (1.0f - 0.15f * s), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawCircle(Color(0xFFFFE9A0).copy(alpha = 0.8f), sw * 0.9f, last, blendMode = BlendMode.Plus)
     }
-    // tanduk besar & kecil menyapu ke belakang
-    val horn1 = Path().apply {
-        val a = p(0.35f, 0.6f); moveTo(a.x, a.y)
-        val c = p(-0.9f, 2.1f); val e = p(-3.2f, 1.7f); quadraticBezierTo(c.x, c.y, e.x, e.y)
-        val c2 = p(-1.0f, 1.15f); val e2 = p(-0.3f, 0.3f); quadraticBezierTo(c2.x, c2.y, e2.x, e2.y)
-        close()
-    }
-    drawPath(horn1, Brush.linearGradient(listOf(Dragon.Mid, Dragon.Bone), p(0.3f, 0.5f), p(-3.2f, 1.7f)))
-    val horn2 = Path().apply {
-        val a = p(0.0f, 0.4f); moveTo(a.x, a.y)
-        val c = p(-0.8f, 1.2f); val e = p(-2.1f, 0.65f); quadraticBezierTo(c.x, c.y, e.x, e.y)
-        val c2 = p(-0.8f, 0.45f); val e2 = p(-0.2f, 0.05f); quadraticBezierTo(c2.x, c2.y, e2.x, e2.y)
-        close()
-    }
-    drawPath(horn2, Brush.linearGradient(listOf(Dragon.Mid, Dragon.Bone), p(0f, 0.3f), p(-2.1f, 0.65f)))
-    // duri pipi
-    val cheek = Path().apply {
-        val a = p(0.1f, -0.45f); moveTo(a.x, a.y)
-        val b = p(-1.1f, -1.0f); lineTo(b.x, b.y)
-        val c = p(0.6f, -0.75f); lineTo(c.x, c.y)
-        close()
-    }
-    drawPath(cheek, Dragon.Bone.copy(alpha = 0.85f))
 
-    // rahang bawah (turun saat mulut terbuka)
+    // tanduk utama beruas, melengkung ke belakang, dengan gurat dan ujung tulang
+    run {
+        val a = p(0.4f, 0.6f); val c = p(-0.9f, 2.25f); val e = p(-3.4f, 1.75f)
+        val ia = p(-0.3f, 0.3f); val ic = p(-1.05f, 1.2f)
+        val horn = Path().apply { moveTo(a.x, a.y); quadraticBezierTo(c.x, c.y, e.x, e.y); quadraticBezierTo(ic.x, ic.y, ia.x, ia.y); close() }
+        drawPath(horn, Brush.linearGradient(listOf(Dragon.Mid, Color(0xFFB04A3A), Dragon.Bone), p(0.3f, 0.5f), e))
+        for (k in 1..5) {
+            val s = 0.12f + 0.15f * k
+            if (s < 0.95f) {
+                val o1 = quad(a, c, e, s)
+                val o2 = mix(quad(ia, ic, e, s), o1, 0.0f)
+                drawLine(Dragon.Dark.copy(alpha = 0.5f), o1, o2, sw * 0.8f, StrokeCap.Round)
+            }
+        }
+        drawPath(horn, rim, style = Stroke(sw * 0.8f, join = StrokeJoin.Round))
+    }
+    // tanduk kedua + duri alis kecil
+    run {
+        val a = p(0.0f, 0.42f); val c = p(-0.8f, 1.3f); val e = p(-2.2f, 0.7f)
+        val horn2 = Path().apply { moveTo(a.x, a.y); quadraticBezierTo(c.x, c.y, e.x, e.y); val c2 = p(-0.8f, 0.45f); val e2 = p(-0.2f, 0.05f); quadraticBezierTo(c2.x, c2.y, e2.x, e2.y); close() }
+        drawPath(horn2, Brush.linearGradient(listOf(Dragon.Mid, Dragon.Bone), p(0f, 0.3f), e))
+        drawPath(horn2, rim.copy(alpha = 0.5f), style = Stroke(sw * 0.6f, join = StrokeJoin.Round))
+    }
+    val browSpike = Path().apply { val a = p(1.05f, 0.78f); moveTo(a.x, a.y); val b = p(0.55f, 1.35f); lineTo(b.x, b.y); val c = p(0.75f, 0.7f); lineTo(c.x, c.y); close() }
+    drawPath(browSpike, Dragon.Bone)
+
+    // duri pipi (dua)
+    for (k in 0 until 2) {
+        val ch = Path().apply {
+            val a = p(0.2f - 0.5f * k, -0.45f - 0.1f * k); moveTo(a.x, a.y)
+            val b = p(-1.15f - 0.5f * k, -1.0f - 0.35f * k); lineTo(b.x, b.y)
+            val c = p(0.65f - 0.5f * k, -0.75f - 0.1f * k); lineTo(c.x, c.y)
+            close()
+        }
+        drawPath(ch, Dragon.Bone.copy(alpha = 0.9f - 0.2f * k))
+    }
+
+    // rahang bawah (turun saat mulut terbuka), bersisik, dengan taring bawah
     val drop = mouth * 1.15f
     val jaw = Path().apply {
         val a = p(-0.5f, -0.05f); moveTo(a.x, a.y)
         val b = p(2.15f, -0.1f - drop); lineTo(b.x, b.y)
         val c = p(2.0f, -0.42f - drop * 1.05f); lineTo(c.x, c.y)
-        val d = p(0.2f, -0.72f - drop * 0.4f); lineTo(d.x, d.y)
+        val c1 = p(1.0f, -0.78f - drop * 0.7f); val d = p(0.2f, -0.74f - drop * 0.4f); quadraticBezierTo(c1.x, c1.y, d.x, d.y)
         close()
     }
-    drawPath(jaw, Brush.linearGradient(listOf(Dragon.Dark, Color(0xFF6A0C1B)), p(0f, -0.7f), p(2f, -0.1f)))
-    drawPath(jaw, Dragon.Glow.copy(alpha = 0.6f), style = Stroke(sw, join = StrokeJoin.Round))
-    // bagian dalam mulut menyala
-    if (mouth > 0.12f) {
+    // bagian dalam mulut menyala + lidah (digambar sebelum rahang supaya rahang menutupi tepinya)
+    if (mouth > 0.1f) {
         val inner = Path().apply {
-            val a = p(0.5f, -0.1f); moveTo(a.x, a.y)
-            val b = p(2.25f, -0.08f); lineTo(b.x, b.y)
-            val c = p(2.1f, -0.12f - drop); lineTo(c.x, c.y)
+            val a = p(0.4f, -0.06f); moveTo(a.x, a.y)
+            val b = p(2.3f, -0.06f); lineTo(b.x, b.y)
+            val c = p(2.1f, -0.14f - drop); lineTo(c.x, c.y)
+            val d = p(0.4f, -0.3f - drop * 0.4f); lineTo(d.x, d.y)
             close()
         }
-        drawPath(inner, Color(0xFFFF9A3D).copy(alpha = (mouth * 1.4f).coerceAtMost(1f)))
+        val ia = (mouth * 1.4f).coerceAtMost(1f)
+        drawPath(inner, Brush.linearGradient(listOf(Color(0xFFFF4A1F).copy(alpha = ia), Color(0xFFFFE08A).copy(alpha = ia)), p(0.5f, -0.1f), p(2.3f, -0.1f - drop)))
+        val tg = Path().apply {
+            val a = p(0.7f, -0.12f - drop * 0.3f); moveTo(a.x, a.y)
+            val c = p(1.5f, -0.2f - drop * 0.5f + sin(t * TAU * 4f) * 0.06f); val e = p(2.15f, -0.18f - drop * 0.78f); quadraticBezierTo(c.x, c.y, e.x, e.y)
+            val c2 = p(1.4f, -0.34f - drop * 0.6f); val e2 = p(0.7f, -0.25f - drop * 0.35f); quadraticBezierTo(c2.x, c2.y, e2.x, e2.y)
+            close()
+        }
+        drawPath(tg, Color(0xFFC21A33).copy(alpha = ia))
     }
-    // kepala atas
+    drawPath(jaw, Brush.linearGradient(listOf(Dragon.Dark, Color(0xFF7A0E20)), p(0f, -0.75f), p(2f, -0.1f)))
+    if (big) for (k in 0 until 4) {
+        val x = 0.1f + k * 0.5f
+        drawArc(Color.Black.copy(alpha = 0.35f), 200f, 140f, false, p(x, -0.6f - drop * 0.5f), androidx.compose.ui.geometry.Size(u * 0.42f, u * 0.3f), style = Stroke(sw * 0.45f))
+    }
+    drawPath(jaw, rim.copy(alpha = 0.7f), style = Stroke(sw, join = StrokeJoin.Round))
+    // taring bawah
+    if (mouth > 0.15f) {
+        for (k in 0 until 2) {
+            val x = 1.55f + k * 0.4f
+            val ft = Path().apply {
+                val a = p(x, -0.14f - drop * 0.92f); moveTo(a.x, a.y)
+                val b = p(x + 0.16f, -0.14f - drop * 0.95f); lineTo(b.x, b.y)
+                val c = p(x + 0.08f, -0.14f - drop * 0.9f + 0.4f * (0.5f + mouth)); lineTo(c.x, c.y)
+                close()
+            }
+            drawPath(ft, Dragon.Bone)
+        }
+    }
+
+    // kepala atas: moncong, dahi menonjol di atas mata, gundukan hidung
     val skull = Path().apply {
         val a = p(-1.0f, 0.2f); moveTo(a.x, a.y)
-        val c1 = p(-0.9f, 0.98f); val e1 = p(0.3f, 0.88f); quadraticBezierTo(c1.x, c1.y, e1.x, e1.y)
-        val c2 = p(1.1f, 0.82f); val e2 = p(1.55f, 0.5f); quadraticBezierTo(c2.x, c2.y, e2.x, e2.y)
-        val e3 = p(2.5f, 0.38f); lineTo(e3.x, e3.y)
-        val c4 = p(2.78f, 0.3f); val e4 = p(2.62f, 0.05f); quadraticBezierTo(c4.x, c4.y, e4.x, e4.y)
-        val e5 = p(2.2f, -0.08f); lineTo(e5.x, e5.y)
+        val c1 = p(-0.9f, 1.02f); val e1 = p(0.3f, 0.92f); quadraticBezierTo(c1.x, c1.y, e1.x, e1.y)
+        val c2 = p(1.0f, 0.9f); val e2 = p(1.45f, 0.58f); quadraticBezierTo(c2.x, c2.y, e2.x, e2.y)
+        val c3 = p(1.9f, 0.52f); val e3 = p(2.3f, 0.5f); quadraticBezierTo(c3.x, c3.y, e3.x, e3.y)
+        val c4 = p(2.85f, 0.46f); val e4 = p(2.7f, 0.06f); quadraticBezierTo(c4.x, c4.y, e4.x, e4.y)
+        val e5 = p(2.25f, -0.08f); lineTo(e5.x, e5.y)
         val e6 = p(0.4f, -0.1f); lineTo(e6.x, e6.y)
         val e7 = p(-0.7f, -0.15f); lineTo(e7.x, e7.y)
         close()
     }
-    drawPath(skull, Brush.linearGradient(listOf(Color(0xFF2A0610), Color(0xFF9A1226)), p(-1f, 0.2f), p(2.6f, 0.3f)))
-    drawPath(skull, Dragon.Glow.copy(alpha = 0.75f), style = Stroke(sw, join = StrokeJoin.Round))
-    // gigi
-    if (mouth > 0.15f) {
+    drawPath(skull, Brush.linearGradient(listOf(Color(0xFF2A0610), Color(0xFFB0152B), Color(0xFFE0382A)), p(-1f, 0.1f), p(2.7f, 0.4f)))
+    // bayangan perut moncong + kilau punggung
+    drawPath(skull, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent, Color.Black.copy(alpha = 0.35f)), startY = p(0f, 0.95f).y.coerceAtMost(p(0f, -0.1f).y), endY = p(0f, 0.95f).y.coerceAtLeast(p(0f, -0.1f).y)))
+    if (big) {
+        // sisik di pipi & dahi
+        for (row in 0 until 3) for (col in 0 until 6) {
+            val x = -0.6f + col * 0.42f + (if (row % 2 == 0) 0f else 0.21f)
+            val y = 0.12f + row * 0.2f
+            drawArc(Color.Black.copy(alpha = 0.3f), 0f, 180f, false, p(x, y + 0.14f), androidx.compose.ui.geometry.Size(u * 0.34f, u * 0.26f), style = Stroke(sw * 0.4f))
+        }
+        // duri punggung moncong
+        for (k in 0 until 6) {
+            val x = -0.5f + k * 0.42f
+            val h = 0.2f - 0.018f * k + 0.04f * sin(t * TAU * 2f - k)
+            val sp = Path().apply { val a = p(x, 0.86f - 0.08f * (k / 5f)); moveTo(a.x, a.y); val b = p(x + 0.12f, 0.86f - 0.08f * (k / 5f) + h * 2f); lineTo(b.x, b.y); val c = p(x + 0.3f, 0.86f - 0.08f * (k / 5f)); lineTo(c.x, c.y); close() }
+            drawPath(sp, Dragon.Bone.copy(alpha = 0.75f))
+        }
+    }
+    drawPath(skull, rim, style = Stroke(sw, join = StrokeJoin.Round))
+    // taring atas besar + deretan gigi
+    if (mouth > 0.12f) {
         for (k in 0 until 5) {
             val x = 0.9f + k * 0.36f
+            val big2 = k == 0
             val tooth = Path().apply {
                 val a = p(x, -0.08f); moveTo(a.x, a.y)
-                val b = p(x + 0.17f, -0.08f); lineTo(b.x, b.y)
-                val c = p(x + 0.085f, -0.08f - 0.34f * (0.5f + mouth)); lineTo(c.x, c.y)
+                val b = p(x + (if (big2) 0.26f else 0.17f), -0.08f); lineTo(b.x, b.y)
+                val c = p(x + (if (big2) 0.14f else 0.085f), -0.08f - (if (big2) 0.62f else 0.34f) * (0.5f + mouth)); lineTo(c.x, c.y)
                 close()
             }
             drawPath(tooth, Dragon.Bone)
         }
     }
-    // mata menyala (atau terpejam saat tidur)
+
+    // mata: rongga gelap, cahaya, iris bergradasi, pupil celah, kilau, alis marah, berkedip
     val eyeC = p(0.85f, 0.46f)
+    val brow = Path().apply { val a = p(0.4f, 0.55f); moveTo(a.x, a.y); val c = p(0.9f, 0.95f); val e = p(1.5f, 0.62f); quadraticBezierTo(c.x, c.y, e.x, e.y); val c2 = p(0.95f, 0.72f); quadraticBezierTo(c2.x, c2.y, a.x, a.y); close() }
+    drawPath(brow, Color(0xFF14030A))
     if (eye < 0.4f) {
         drawLine(Dragon.Glow.copy(alpha = 0.9f), p(0.55f, 0.44f), p(1.15f, 0.4f), (u * 0.12f).coerceAtLeast(0.7f), StrokeCap.Round)
     } else {
-        drawCircle(Dragon.Eye.copy(alpha = 0.35f), u * 0.7f, eyeC, blendMode = BlendMode.Plus)
-        drawCircle(Dragon.Eye, u * 0.28f, eyeC)
-        drawLine(Dragon.Dark, p(0.85f, 0.2f), p(0.85f, 0.72f), (u * 0.1f).coerceAtLeast(0.6f), StrokeCap.Round)
+        val blink = if ((t * 3f) % 1f > 0.93f) 0.12f else 1f
+        drawCircle(Dragon.Eye.copy(alpha = 0.32f + 0.08f * sin(t * TAU * 2f)), u * 0.75f, eyeC, blendMode = BlendMode.Plus)
+        val ey = Path().apply {
+            val a = p(0.5f, 0.42f); moveTo(a.x, a.y)
+            val c1 = p(0.85f, 0.42f + 0.34f * blink); val e1 = p(1.25f, 0.5f); quadraticBezierTo(c1.x, c1.y, e1.x, e1.y)
+            val c2 = p(0.85f, 0.42f - 0.2f * blink); quadraticBezierTo(c2.x, c2.y, a.x, a.y)
+            close()
+        }
+        drawPath(ey, Brush.radialGradient(listOf(Color(0xFFFFF6C8), Dragon.Eye, Color(0xFFFF7A1F)), eyeC, u * 0.5f))
+        drawLine(Dragon.Dark, p(0.86f, 0.42f - 0.18f * blink), p(0.86f, 0.42f + 0.3f * blink), (u * 0.09f).coerceAtLeast(0.6f), StrokeCap.Round)
+        drawPath(ey, Dragon.Dark, style = Stroke((u * 0.05f).coerceAtLeast(0.5f), join = StrokeJoin.Round))
+        if (blink > 0.5f) drawCircle(Color.White.copy(alpha = 0.9f), u * 0.05f, p(0.7f, 0.55f))
     }
-    // lubang hidung + asap
-    drawCircle(Dragon.Dark, u * 0.09f, p(2.35f, 0.25f))
+    // lubang hidung melebar + asap
+    val nos = p(2.38f, 0.28f)
+    drawOval(Dragon.Dark, Offset(nos.x - u * 0.12f, nos.y - u * 0.07f), androidx.compose.ui.geometry.Size(u * 0.24f, u * 0.15f))
+    drawArc(rim.copy(alpha = 0.6f), 200f, 160f, false, Offset(nos.x - u * 0.16f, nos.y - u * 0.12f), androidx.compose.ui.geometry.Size(u * 0.32f, u * 0.24f), style = Stroke(sw * 0.5f))
+    for (k in 0 until 4) {
+        val life = (t * 2f + k / 4f) % 1f
+        drawCircle(Color(0xFF6A6A78).copy(alpha = 0.32f * (1f - life)), u * (0.12f + 0.34f * life), p(2.5f + life * 1.7f, 0.35f + life * 1.2f + sin(life * 6f + k) * 0.12f))
+    }
+    // percikan bara kecil dari hidung
     for (k in 0 until 3) {
-        val life = (t * 2f + k / 3f) % 1f
-        drawCircle(Color(0xFF6A6A78).copy(alpha = 0.32f * (1f - life)), u * (0.14f + 0.34f * life), p(2.5f + life * 1.6f, 0.35f + life * 1.1f))
+        val life = (t * 3f + k / 3f) % 1f
+        drawCircle(Color(0xFFFFB347).copy(alpha = 0.9f * (1f - life)), u * 0.04f, p(2.55f + life * 0.9f, 0.3f + life * 0.5f + sin(life * 7f + k) * 0.1f), blendMode = BlendMode.Plus)
     }
 }
 
@@ -688,6 +785,29 @@ private fun DrawScope.dragonFrontHead(c: Offset, u: Float, mouth: Float, t: Floa
     }
     drawPath(chin, Brush.verticalGradient(listOf(Color(0xFF4A0914).copy(alpha = al), Dragon.Dark.copy(alpha = al)), startY = p(0f, yb).y, endY = p(0f, yb + 0.9f).y))
     drawPath(chin, glow, style = Stroke(sw, join = StrokeJoin.Round))
+    // ---- detail tambahan: permata dahi, duri sepanjang batang hidung, sisik pipi, kelopak berkedip, janggut
+    val gp = 0.6f + 0.4f * sin(t * 4f)
+    val gem = Path().apply { val a = p(0f, -2.15f); moveTo(a.x, a.y); val b = p(0.28f, -1.8f); lineTo(b.x, b.y); val d = p(0f, -1.4f); lineTo(d.x, d.y); val e = p(-0.28f, -1.8f); lineTo(e.x, e.y); close() }
+    drawCircle(Color(0xFFFFB347).copy(alpha = 0.45f * gp * al), u * 0.7f, p(0f, -1.8f), blendMode = BlendMode.Plus)
+    drawPath(gem, Brush.verticalGradient(listOf(Color(0xFFFFF3B0).copy(alpha = al), Color(0xFFFF3B1F).copy(alpha = al)), startY = p(0f, -2.15f).y, endY = p(0f, -1.4f).y))
+    drawPath(gem, Dragon.Bone.copy(alpha = 0.8f * al), style = Stroke(sw * 0.5f, join = StrokeJoin.Round))
+    for (k in 0 until 5) {
+        val y = -1.2f + k * 0.26f
+        val sz = 0.16f - 0.015f * k
+        val sp = Path().apply { val a = p(-sz, y + 0.12f); moveTo(a.x, a.y); val b = p(0f, y - 0.14f); lineTo(b.x, b.y); val d = p(sz, y + 0.12f); lineTo(d.x, d.y); close() }
+        drawPath(sp, Dragon.Bone.copy(alpha = 0.8f * al))
+    }
+    mirror { sg ->
+        for (k in 0 until 3) {
+            val q = p(sg * (1.35f + 0.17f * k), 0.9f + 0.28f * k)
+            val tri = Path().apply { moveTo(q.x, q.y); val b = p(sg * (1.65f + 0.17f * k), 0.78f + 0.28f * k); lineTo(b.x, b.y); val d = p(sg * (1.5f + 0.17f * k), 1.15f + 0.28f * k); lineTo(d.x, d.y); close() }
+            drawPath(tri, Dragon.Bone.copy(alpha = (0.85f - 0.15f * k) * al))
+        }
+        val ec = p(sg * 1.25f, -0.55f)
+        if ((t * 0.5f) % 1f > 0.96f) drawOval(Color(0xFF2A0610).copy(alpha = al), Offset(ec.x - u * 0.8f, ec.y - u * 0.5f), androidx.compose.ui.geometry.Size(u * 1.6f, u * 0.95f))
+        val jg = Path().apply { val a = p(sg * 0.4f, 2.4f); moveTo(a.x, a.y); val c = p(sg * 0.2f, 3.4f + 0.2f * sin(t * 3f)); val e = p(0f, 3.8f); quadraticBezierTo(c.x, c.y, e.x, e.y) }
+        drawPath(jg, glow, style = Stroke(sw * 0.9f, cap = StrokeCap.Round))
+    }
 }
 
 // ------------------------------------------------------------------------------------ naga kecil mengorbit foto profil

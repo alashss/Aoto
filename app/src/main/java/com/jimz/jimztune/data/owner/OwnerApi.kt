@@ -33,6 +33,9 @@ data class AdminUser(
     val plays: Int = 0
 )
 
+data class VersionCount(val version: String, val users: Int, val online: Int)
+data class VersionUser(val id: String, val name: String, val username: String?, val avatarUrl: String?, val version: String, val lastSeen: String?, val online: Boolean)
+
 data class AdminOverview(
     val totalUsers: Int, val totalListenSeconds: Long, val totalPlays: Int, val playsToday: Int,
     val listenTodaySeconds: Long, val active7d: Int, val avgLevel: Double, val topArtists: List<Pair<String, Int>>
@@ -178,6 +181,23 @@ object OwnerApi {
             "POST", "/rest/v1/rpc/admin_set_badges",
             JSONObject().put("p_user", userId).put("p_badges", JSONArray(badges)).toString()
         )
+
+    suspend fun versionSummary(): Res<List<VersionCount>> =
+        read("/rest/v1/rpc/owner_version_summary", "POST", "{}") { text ->
+            val a = JSONArray(text)
+            (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { VersionCount(it.optString("version", "?"), it.optInt("users"), it.optInt("online")) }
+        }
+
+    suspend fun versionUsers(version: String, offset: Int = 0, limit: Int = 100): Res<List<VersionUser>> =
+        read(
+            "/rest/v1/rpc/owner_version_users", "POST",
+            JSONObject().put("p_version", version).put("p_limit", limit).put("p_offset", offset).toString()
+        ) { text ->
+            val a = JSONArray(text)
+            (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map {
+                VersionUser(it.optString("id"), it.optString("name"), it.s("username"), it.s("avatar_url"), it.optString("version", "?"), it.s("last_seen"), it.optBoolean("online"))
+            }
+        }
 
     suspend fun users(search: String, offset: Int = 0, limit: Int = 50): Res<List<AdminUser>> =
         read(
