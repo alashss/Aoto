@@ -25,6 +25,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     private val history = AppGraph.history
@@ -327,6 +328,29 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             c.setMediaItems(items.map { it.toMediaItem() }, index.coerceIn(0, items.lastIndex), 0L)
             c.prepare()
             c.play()
+        }
+    }
+
+    private var radioGen = 0
+
+    /**
+     * Memutar [song] lalu mengisi antrean dengan lagu yang MIRIP (genre/suasana), bukan sisa urutan hasil pencarian.
+     * Lagu langsung berbunyi; antrean menyusul begitu radio siap.
+     */
+    fun playRadio(song: SearchItem) {
+        play(listOf(song), 0)
+        val gen = ++radioGen
+        viewModelScope.launch {
+            val more = withContext(kotlinx.coroutines.Dispatchers.IO) {
+                try { com.jimz.jimztune.data.search.SimilarSongs.forSong(song) } catch (e: kotlin.coroutines.cancellation.CancellationException) { throw e } catch (_: Exception) { emptyList() }
+            }
+            if (gen != radioGen || more.isEmpty()) return@launch
+            withController { c ->
+                // Hanya kalau antrean masih utuh seperti saat dimulai (pengguna belum mengubahnya).
+                if (c.mediaItemCount == 1 && c.currentMediaItem?.mediaId == song.id) {
+                    c.addMediaItems(more.map { it.toMediaItem() })
+                }
+            }
         }
     }
 

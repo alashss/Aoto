@@ -13,6 +13,8 @@ import com.jimz.jimztune.data.model.isNormalSong
 import com.jimz.jimztune.data.stream.StreamResolver
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
@@ -48,9 +50,17 @@ class HomeViewModel : ViewModel() {
         if (moodBusy != null) return
         moodBusy = label
         viewModelScope.launch {
-            val songs = try { fetchWithRetry(query) } catch (e: CancellationException) { moodBusy = null; throw e }
+            // Satu suasana = beberapa kata kunci (Indonesia + dunia) yang dicari bersamaan lalu dicampur,
+            // supaya hasilnya beragam dan hampir selalu ada walau satu kata kunci kosong.
+            val songs = try {
+                kotlinx.coroutines.coroutineScope {
+                    query.split('|').map { q -> async { try { fetchWithRetry(q.trim(), 20, 1) } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() } } }
+                        .awaitAll().flatten()
+                }
+            } catch (e: CancellationException) { moodBusy = null; throw e }
             moodBusy = null
-            if (songs.isEmpty()) onFail() else onResult(songs.shuffled())
+            val mixed = songs.distinctBy { it.id }.shuffled()
+            if (mixed.isEmpty()) onFail() else onResult(mixed.take(40))
         }
     }
 
@@ -100,14 +110,20 @@ class HomeViewModel : ViewModel() {
         }
     }
 
-    private suspend fun fetchWithRetry(query: String): List<SearchItem> {
-        repeat(ATTEMPTS) { attempt ->
+    private suspend fun fetchWithRetry(query: String, take: Int = 15, attempts: Int = ATTEMPTS): List<SearchItem> {
+        repeat(attempts) { attempt ->
             if (attempt > 0) delay(1_200L * attempt)
             try {
-                val items = repo.search(query, SearchType.SONG, quick = true).items
+                // Utamakan rilisan lagu (YouTube Music); kalau kosong, jatuh ke sumber lain.
+                val items = try {
+                    repo.searchSongs(query, com.jimz.jimztune.data.search.SearchSource.MUSIC).items
+                } catch (e: CancellationException) { throw e } catch (_: Exception) {
+                    repo.search(query, SearchType.SONG, quick = true).items
+                }
                 val songs = items.filter { it.isNormalSong }
                     .ifEmpty { items.filter { it.type == SearchType.SONG && !it.isLongVersion } }
-                if (songs.isNotEmpty()) return songs.take(15)
+                    .ifEmpty { items.filter { it.type == SearchType.SONG } }
+                if (songs.isNotEmpty()) return songs.take(take)
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {

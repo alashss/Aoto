@@ -478,12 +478,12 @@ internal fun Header(onOpenSearch: (() -> Unit)?) {
 }
 
 private val MOODS = listOf(
-    "Bahagia" to "lagu bahagia ceria playlist",
-    "Santai" to "lagu santai chill playlist",
-    "Perjalanan" to "lagu perjalanan road trip playlist",
-    "Semangat" to "lagu semangat workout energik",
-    "Galau" to "lagu galau sedih indonesia",
-    "Fokus" to "musik fokus belajar instrumental"
+    "Bahagia" to "lagu ceria bahagia indonesia|happy upbeat pop songs|feel good hits",
+    "Santai" to "lagu santai akustik indonesia|chill acoustic songs|relaxing pop songs",
+    "Perjalanan" to "lagu perjalanan road trip indonesia|road trip songs|driving songs",
+    "Semangat" to "lagu semangat energik|workout motivation songs|pump up songs",
+    "Galau" to "lagu galau sedih indonesia|sad songs|lagu patah hati",
+    "Fokus" to "musik fokus belajar instrumental|lofi study beats|piano instrumental focus"
 )
 
 /** Chip suasana: ketuk salah satu untuk langsung memutar campuran lagu yang cocok. */

@@ -299,7 +299,7 @@ fun JimzTuneApp() {
                     }
                     composable(Dest.Search.route) {
                         if (AppGraph.remote.featureOn("search")) {
-                            SearchScreen(currentId = player.ui.current?.id, onPlay = player::play)
+                            SearchScreen(currentId = player.ui.current?.id, onPlay = player::play, onPlayRadio = player::playRadio)
                         } else {
                             FeatureOffScreen("Pencarian sedang dimatikan", "Fitur ini dimatikan sementara oleh pemilik aplikasi. Coba lagi nanti ya.")
                         }

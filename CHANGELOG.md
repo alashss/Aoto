@@ -1,3 +1,7 @@
+## 2.33.1
+- Antrean dari pencarian: lagu yang diketuk langsung main, antreannya diisi lagu MIRIP (radio YouTube Music: genre, suasana, era) bukan urutan hasil pencarian. Cadangan: lagu lain dari artis yang sama.
+- Beranda: chip suasana (Bahagia, Santai, Perjalanan, Semangat, Galau, Fokus) kini mencari 3 kata kunci sekaligus tanpa kata "playlist" (yang tadinya mengembalikan kompilasi panjang lalu dibuang filter, jadi kosong). Rak Beranda kini mengutamakan rilisan lagu YouTube Music dan punya cadangan filter lebih longgar supaya tidak kosong.
+
 ## 2.33.0
 - Dengar Bareng didesain ulang: kartu "sedang diputar" dengan sampul berdenyut, latar sampul, equalizer, judul yang bergeser halus saat lagu ganti, progres mulus. Tab baru Lirik (tersinkron, pakai pemutar yang sudah diselaraskan room). Perpindahan tab beranimasi searah geser, garis tab membal. Chat: pesan muncul dengan animasi membal + gelembung bergradasi. Daftar antrean/request beranimasi saat berubah.
 - Beranda: saat di dalam room muncul kartu room (nama, lagu, jumlah online) yang bisa diketuk untuk kembali. Mini player menampilkan pita room; anggota (bukan pemilik) tidak bisa jeda/skip dari mini player, tombolnya diganti ikon room.

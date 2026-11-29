@@ -78,6 +78,7 @@ import androidx.compose.material.icons.rounded.Refresh
 fun SearchScreen(
     currentId: String?,
     onPlay: (List<SearchItem>, Int) -> Unit,
+    onPlayRadio: (SearchItem) -> Unit = { onPlay(listOf(it), 0) },
     vm: SearchViewModel = viewModel()
 ) {
     val keyboard = LocalSoftwareKeyboardController.current
@@ -89,9 +90,8 @@ fun SearchScreen(
                 // Video loop / mix berjam-jam diputar sendiri, tidak masuk antrean lagu biasa.
                 onPlay(listOf(item), 0)
             } else {
-                val songs = (vm.state as? SearchUiState.Success)?.items.orEmpty()
-                    .filter { it.type == SearchType.SONG && !it.isLongVersion }
-                onPlay(songs, songs.indexOfFirst { it.id == item.id }.coerceAtLeast(0))
+                // Antrean = lagu yang MIRIP dengan yang diketuk (genre/suasana), bukan urutan hasil pencarian.
+                onPlayRadio(item)
             }
             keyboard?.hide()
         } else {
