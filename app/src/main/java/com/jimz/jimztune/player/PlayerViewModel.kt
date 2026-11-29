@@ -130,6 +130,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             current = song,
             isPlaying = p.isPlaying,
             isBuffering = p.playbackState == Player.STATE_BUFFERING,
+            ended = p.playbackState == Player.STATE_ENDED,
             positionMs = p.currentPosition.coerceAtLeast(0),
             durationMs = duration,
             hasNext = p.hasNextMediaItem(),
@@ -531,7 +532,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             return@withController
         }
         val drift = kotlin.math.abs(c.currentPosition - target)
-        if (drift > (if (playing) 2500L else 800L)) c.seekTo(target)
+        if (drift > (if (playing) 1300L else 600L) && c.playbackState != Player.STATE_BUFFERING) c.seekTo(target)
         if (playing && !c.isPlaying && c.playbackState != Player.STATE_BUFFERING) {
             if (c.playbackState == Player.STATE_IDLE || c.playbackState == Player.STATE_ENDED) c.prepare()
             c.play()

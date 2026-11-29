@@ -122,39 +122,18 @@ fun RoomsHomeScreen(onBack: () -> Unit) {
                     ActionPill("Kembali", true) { SocialNav.open(SocialPage.Room(active)) }
                 }
             }
-            item {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(20.dp)).background(Panel).padding(16.dp)) {
-                    Text("Buat room baru", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text(
-                        "Kamu jadi pemilik: memutar lagu, mengatur antrean, dan menerima request dari teman yang kamu undang.",
-                        color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp, bottom = 10.dp)
-                    )
-                    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.08f)).padding(horizontal = 14.dp, vertical = 12.dp)) {
-                        if (name.isEmpty()) Text("Nama room (mis. Malam Santai)", color = Color.White.copy(alpha = 0.4f), fontSize = 15.sp)
-                        BasicTextField(
-                            value = name, onValueChange = { if (it.length <= 40) name = it }, singleLine = true,
-                            textStyle = TextStyle(color = Color.White, fontSize = 15.sp), cursorBrush = SolidColor(Color.White),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) {
-                        if (busy) CircularProgressIndicator(Modifier.size(24.dp), color = accent, strokeWidth = 2.dp)
-                        else ActionPill("Buat & mulai", true) {
-                            busy = true
-                            scope.launch {
-                                val r = RoomApi.create(name.ifBlank { "Dengar Bareng" })
-                                busy = false
-                                val id = r.value
-                                if (id == null) toast(r.error) else {
-                                    RoomSession.start(player, id)
-                                    SocialNav.open(SocialPage.Room(id))
-                                }
-                            }
-                        }
+            item { RoomCreateCard(name, { name = it }, busy, accent) {
+                busy = true
+                scope.launch {
+                    val r = RoomApi.create(name.ifBlank { "Dengar Bareng" })
+                    busy = false
+                    val id = r.value
+                    if (id == null) toast(r.error) else {
+                        RoomSession.start(player, id)
+                        SocialNav.open(SocialPage.Room(id))
                     }
                 }
-            }
+            } }
             item { Text("Undangan untukmu", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 20.dp, top = 14.dp, bottom = 4.dp)) }
             val inv = invites
             if (inv == null) item { Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp), strokeWidth = 2.dp) } }
@@ -284,6 +263,7 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
     var tab by remember { mutableIntStateOf(0) }
     var picker by remember { mutableStateOf<String?>(null) }   // "play" | "queue" | "request"
     var inviting by remember { mutableStateOf(false) }
+    var lyricMode by remember { mutableStateOf(false) }
     var confirmLeave by remember { mutableStateOf(false) }
 
     SocialScaffold(
@@ -297,7 +277,8 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
         }
         // ---- Sedang diputar ----
         val song = st.song
-        RoomNowPlaying(st, owner, player, accent, onPlay = { picker = "play" }, onRequest = { picker = "request" }, onSkip = { RoomSession.skip(player) }, onToggle = { player.togglePlay() })
+        RoomNowPlaying(st, owner, player, accent, onPlay = { picker = "play" }, onRequest = { picker = "request" }, onSkip = { RoomSession.skip(player) }, onToggle = { player.togglePlay() },
+            onPrev = { RoomSession.previous(player) }, onRepeat = { RoomSession.cycleRepeat() }, repeatMode = RoomSession.repeat)
         // ---- Tab ----
         val labels = listOf("Lirik", "Antrean", if (owner && st.requests.isNotEmpty()) "Request (${st.requests.size})" else "Request", "Anggota", "Chat")
         RoomTabs(labels, tab, accent) { tab = it }
@@ -311,7 +292,20 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
                 label = "roomTab"
             ) { cur ->
             when (cur) {
-                0 -> RoomLyrics(player, owner)
+                0 -> Box(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(22.dp)).background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.03f))))) {
+                    RoomLyrics(player, owner)
+                    Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(28.dp).background(Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent))))
+                    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(36.dp).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x66000000)))))
+                    if (st.song != null) Row(
+                        Modifier.align(Alignment.TopEnd).padding(10.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).border(1.dp, accent.copy(alpha = 0.5f), CircleShape)
+                            .clickable { lyricMode = true }.padding(horizontal = 14.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Rounded.Headphones, null, tint = accent, modifier = Modifier.size(14.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text("Mode lirik", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
                 1 -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                     if (owner) item { Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), Alignment.CenterEnd) { ActionPill("+ Tambah ke antrean", false) { picker = "queue" } } }
                     if (st.queue.isEmpty()) item { Text("Antrean kosong.", color = Color.White.copy(alpha = 0.5f), modifier = Modifier.padding(20.dp)) }
@@ -397,6 +391,7 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
         "queue" -> RoomSongPicker("Tambah ke antrean", "Ketuk lagu untuk menambahkan; bisa memilih beberapa", false, { s -> RoomApi.queueAdd(roomId, s) }) { picker = null }
         "request" -> RoomSongPicker("Request lagu", "Pemilik room yang memutuskan akan diputar atau tidak", false, { s -> RoomApi.request(roomId, s) }) { picker = null }
     }
+    if (lyricMode) RoomLyricMode(player, owner, accent) { lyricMode = false }
     if (inviting) InviteSheet(roomId, st?.members?.map { it.id }.orEmpty()) { inviting = false }
 }
 

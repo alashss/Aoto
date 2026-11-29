@@ -20,7 +20,9 @@ data class PlayerUiState(
     val repeat: Int = Player.REPEAT_MODE_OFF,
     val queue: List<SearchItem> = emptyList(),
     val queueIndex: Int = 0,
-    val error: String? = null
+    val error: String? = null,
+    /** Pemutar sudah sampai akhir antrean (STATE_ENDED). */
+    val ended: Boolean = false
 )
 
 private const val EXTRA_DURATION = "duration"

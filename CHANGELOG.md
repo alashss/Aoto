@@ -1,3 +1,10 @@
+## 2.34.0
+- Room: auto-lanjut ke lagu berikutnya saat lagu habis (deteksi akhir lagu diperbaiki), tombol sebelumnya & ulangi (mati / semua lagu dari atas ke bawah / satu lagu), riwayat lagu sesi.
+- Room: sinkron lebih cepat (polling pemilik 0,6 dtk & anggota 0,8 dtk, koreksi geser lebih rapat, lagu antrean teratas disiapkan lebih awal).
+- Room: tab Lirik dirapikan dalam panel + tombol "Mode lirik" layar penuh.
+- Saat di room, mini player biasa diganti kartu room (gaya sama, ketuk untuk masuk room).
+- Halaman buat room didesain ulang (hero beranimasi, saran nama, daftar fitur).
+
 ## 2.33.2
 - Perbaikan build: import ikon Headphones di mini player.
 

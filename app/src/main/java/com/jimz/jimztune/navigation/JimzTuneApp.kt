@@ -196,7 +196,7 @@ fun JimzTuneApp() {
     // Tinggi area yang tertutup navbar kaca (+ mini player kalau ada), supaya daftar bisa digulir melewatinya.
     val navInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     // Saat potongan lagu catatan diputar, kartu mini pemutar disembunyikan.
-    val hasMini = player.ui.current != null && !com.jimz.jimztune.ui.social.NoteAudio.active
+    val hasMini = (player.ui.current != null || com.jimz.jimztune.data.social.RoomSession.roomId != null) && !com.jimz.jimztune.ui.social.NoteAudio.active
     // Warna latar mengikuti cover lagu yang sedang diputar (biru bawaan kalau belum ada lagu).
     // Hanya mengikuti sampul kalau latar aplikasi dipilih "Ikuti lagu"; selain itu warna tema tetap.
     val cover = rememberCoverTheme(
@@ -434,7 +434,9 @@ fun JimzTuneApp() {
                                 onToggle = { menuOpen = !menuOpen }, modifier = Modifier.requiredSize(NavButtonSize)
                             )
                         }
-                        if (hasMini) {
+                        if (hasMini && com.jimz.jimztune.data.social.RoomSession.roomId != null) {
+                            com.jimz.jimztune.ui.social.RoomMiniCard(player, Modifier.weight(1f))
+                        } else if (hasMini) {
                             MiniPlayer(
                                 state = player.ui,
                                 onToggle = player::togglePlay,
