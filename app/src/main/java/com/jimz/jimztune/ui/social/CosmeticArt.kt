@@ -70,7 +70,7 @@ fun rarityColor(r: String): Color = when (r) {
 }
 
 fun rarityLabel(r: String): String = when (r) {
-    "mythic" -> "Raja Iblis"
+    "mythic" -> "Owner"
     "legendary" -> "Legendaris"
     "epic" -> "Epik"
     "rare" -> "Langka"
@@ -253,7 +253,7 @@ private fun DrawScope.drawFrame(id: String, t: Float) {
                 drawPath(Path().apply { moveTo(ox + nx, oy + ny); lineTo(ix, iy); lineTo(ox - nx, oy - ny); close() }, Color.White)
             }
         }
-        "frame_demon" -> drawDemonFrame(t, c, sw, rr)
+        "frame_demon" -> { drawDemonFrame(t, c, sw, rr); demonFrameExtra(t, c, sw, rr) }
         "frame_storm", "frame_slayer", "frame_phoenix", "frame_void" -> drawOwnerFrame(id, t, c, sw, rr)
         else -> FrameSpecs[id]?.let { drawSpecFrame(it, t, c, ar, sw, rr) }
     }
@@ -459,7 +459,7 @@ private fun DrawScope.drawPlate(id: String, t: Float) {
             drawRect(Brush.horizontalGradient(listOf(Color(0xFF5B2A86), Color(0xFFE5547A), Color(0xFFFFA14A))))
             drawCircle(Color(0xFFFFE08A).copy(alpha = 0.9f), radius = h * 0.55f, center = Offset(w * 0.9f, h * (0.85f - 0.05f * sin(t * 2 * PI.toFloat()))))
         }
-        "plate_demon" -> { drawDemonPlate(t); drawDemonPlateDetail(t) }
+        "plate_demon" -> { drawDemonPlate(t); drawDemonPlateDetail(t); demonPlateExtra(t) }
         "plate_storm", "plate_slayer", "plate_phoenix", "plate_void" -> drawOwnerPlate(id, t)
         else -> PlateSpecs[id]?.let { drawSpecPlate(it, t) }
     }
@@ -647,6 +647,7 @@ fun ProfileEffect(effect: String?, modifier: Modifier = Modifier, entrance: Bool
                 }
             }
             "fx_demon" -> {
+                demonFxExtra(t, dens)
                 // asap gelap naik
                 for (i in 0 until ((7 * dens).toInt().coerceAtLeast(2))) {
                     val y = (t * (0.18f + 0.2f * rnd(i, 1)) + rnd(i, 2)) % 1f
@@ -803,6 +804,7 @@ private fun DemonBubble(shape: Shape, modifier: Modifier, spec: BubbleSpec, cont
             Modifier.padding(top = perch).clip(shape).drawWithContent {
                 drawDemonBubbleInterior(t)
                 drawDemonBubbleDetail(t)
+                demonBubbleExtra(t)
                 drawContent()
                 drawDemonBubbleBorder(t, 22.dp.toPx())
                 drawDemonBubbleGems(t)

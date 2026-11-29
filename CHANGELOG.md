@@ -1,3 +1,9 @@
+## 2.32.2
+- Raja Iblis diberi lapisan tambahan: lidah api neraka & tanduk tulang di bingkai, mata iblis berkedip, rune terbakar mengorbit, sungai magma + duri tulang + mata iblis di plat nama, api & tanduk di gelembung, kolom api & rune melayang di efek profil.
+
+## 2.32.1
+- Kosmetik owner (Dewa Petir, Pembunuh Naga, Burung Api, Kegelapan) diberi lapisan detail: cahaya plasma, cincin putar, komet berekor, permata, sinar suci, jambul api, orbit planet, partikel spiral, hiasan sudut & cahaya tepi pada plat dan gelembung. Label kelangkaan mythic jadi "Owner".
+
 ## 2.32.0
 - Panel Owner: halaman baru "Versi aplikasi pengguna" (sebaran versi dengan bar, daftar pengguna per versi, penanda versi lama, pintasan buat pengumuman update). Kosmetik: cari, urut per kelangkaan, pratinjau hidup (efek bisa diputar ulang), dan "Beri ke semua pengguna". Jalankan tahap45_owner_versi.sql.
 
