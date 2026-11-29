@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
@@ -111,7 +112,7 @@ fun MiniPlayer(
                 if (lockedByRoom) {
                     val rid = com.jimz.jimztune.data.social.RoomSession.roomId
                     Icon(
-                        imageVector = androidx.compose.material.icons.Icons.Rounded.Headphones,
+                        imageVector = Icons.Rounded.Headphones,
                         contentDescription = "Buka room",
                         tint = cover.accent,
                         modifier = Modifier.padding(end = 12.dp).size(26.dp).clickable {

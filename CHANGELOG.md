@@ -1,3 +1,6 @@
+## 2.33.2
+- Perbaikan build: import ikon Headphones di mini player.
+
 ## 2.33.1
 - Antrean dari pencarian: lagu yang diketuk langsung main, antreannya diisi lagu MIRIP (radio YouTube Music: genre, suasana, era) bukan urutan hasil pencarian. Cadangan: lagu lain dari artis yang sama.
 - Beranda: chip suasana (Bahagia, Santai, Perjalanan, Semangat, Galau, Fokus) kini mencari 3 kata kunci sekaligus tanpa kata "playlist" (yang tadinya mengembalikan kompilasi panjang lalu dibuang filter, jadi kosong). Rak Beranda kini mengutamakan rilisan lagu YouTube Music dan punya cadangan filter lebih longgar supaya tidak kosong.
