@@ -322,6 +322,7 @@ private fun DrawScope.drawDemonFrame(t: Float, c: Offset, sw: Float, rr: Float) 
         drawPath(horn, Brush.linearGradient(listOf(Color(0xFF0B0105), Color(0xFF5E0A18), Color(0xFFFFB199)), Offset(bx, by), Offset(tipX, tipY)))
         drawPath(horn, Color(0xFFFF5A4A).copy(alpha = 0.7f), style = Stroke(sw * 0.1f, cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
+    drawDemonFrameDetail(t, c, sw, rr)
     // naga kecil yang mengepak mengelilingi foto
     drawBabyDragon(c, rr + sw * 0.9f, sw * 0.8f, t)
     // percik bara
@@ -457,7 +458,7 @@ private fun DrawScope.drawPlate(id: String, t: Float) {
             drawRect(Brush.horizontalGradient(listOf(Color(0xFF5B2A86), Color(0xFFE5547A), Color(0xFFFFA14A))))
             drawCircle(Color(0xFFFFE08A).copy(alpha = 0.9f), radius = h * 0.55f, center = Offset(w * 0.9f, h * (0.85f - 0.05f * sin(t * 2 * PI.toFloat()))))
         }
-        "plate_demon" -> drawDemonPlate(t)
+        "plate_demon" -> { drawDemonPlate(t); drawDemonPlateDetail(t) }
         else -> PlateSpecs[id]?.let { drawSpecPlate(it, t) }
     }
 }
@@ -789,8 +790,10 @@ private fun DemonBubble(shape: Shape, modifier: Modifier, spec: BubbleSpec, cont
         Box(
             Modifier.padding(top = perch).clip(shape).drawWithContent {
                 drawDemonBubbleInterior(t)
+                drawDemonBubbleDetail(t)
                 drawContent()
                 drawDemonBubbleBorder(t, 22.dp.toPx())
+                drawDemonBubbleGems(t)
             },
             content = content
         )

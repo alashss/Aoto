@@ -182,7 +182,31 @@ class SearchRepository(
                 ranked += Ranked(item, score * 2 + officialBonus - (if (spammy) 2 else 0), order)
             }
         }
+        if (type == SearchType.SONG) {
+            // Artis yang namanya disebut di ketikan: lagu dari artis aslinya naik; kanal "mirip nama" (Iwan Fals Musica,
+            // Iwan Fals Official Fanpage, ...) turun, karena itu hanya akun unggahan, bukan penyanyinya.
+            val qn = norm(query)
+            val exact = ranked.map { artistKey(it.item) }.filter { it.length >= 4 && (qn == it || qn.contains(it)) }.toSet()
+            for (idx in ranked.indices) {
+                val r = ranked[idx]
+                val a = artistKey(r.item)
+                if (a.isEmpty()) continue
+                val adj = when {
+                    a in exact -> if (qn == a) 2 else 6
+                    exact.any { c -> a.startsWith(c) && a != c } ||
+                        (qn.length >= 4 && a.startsWith(qn) && a != qn && channelWords.any { a.removePrefix(qn).startsWith(it) }) -> -8
+                    else -> 0
+                }
+                if (adj != 0) ranked[idx] = Ranked(r.item, r.score + adj, r.order)
+            }
+        }
         return ranked.sortedWith(compareByDescending<Ranked> { it.score }.thenBy { it.order }).map { it.item }
+    }
+
+    /** Nama artis utama (tanpa "- Topic"/VEVO, tanpa artis tambahan) dalam bentuk huruf-angka kecil. */
+    private fun artistKey(item: SearchItem): String {
+        val first = item.subtitle.substringBefore(" • ").split(",", " & ", " feat.", " ft.", " x ").first()
+        return norm(first.replace(Regex("(?i)\\s*-\\s*topic\\s*$"), "").replace(Regex("(?i)vevo\\s*$"), ""))
     }
 
     private fun tokenize(q: String): List<String> =
@@ -216,6 +240,7 @@ class SearchRepository(
     }
 
     private companion object {
+        val channelWords = listOf("musica", "music", "official", "channel", "tv", "lirik", "lyrics", "lyric", "cover", "fanpage", "records", "production", "productions", "archive", "mania", "entertainment", "studio", "media", "story", "unofficial", "fans", "fan")
         val spamWords = setOf("lyric", "lyrics", "lirik", "cover", "karaoke", "nightcore", "slowed", "sped", "reverb", "8d")
         val spamRegex = Regex("(?i)(lyrics?|lirik|\\bcover\\b|karaoke|nightcore|slowed|sped up|reverb|8d audio)")
         val QUICK_SOURCES = setOf("YouTube Music", "YouTube")

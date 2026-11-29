@@ -88,12 +88,18 @@ object SuggestionEngine {
                 }
             }.awaitAll()
         }
+        // Hanya lagu yang artisnya memang artis acuan (bukan kanal "… Musica" atau unggahan lain); kalau tidak ada, apa adanya.
+        val lists2 = lists.mapIndexed { idx, l ->
+            val seed = seeds.getOrNull(idx).orEmpty()
+            val same = l.filter { artistOf(it).equals(seed, ignoreCase = true) }
+            if (same.size >= 3) same else l
+        }
         // Selang-seling antar artis acuan supaya saran beragam.
         val out = ArrayList<SearchItem>()
         val seen = HashSet<String>()
         var i = 0
-        while (out.size < 30 && lists.any { i < it.size }) {
-            for (l in lists) {
+        while (out.size < 30 && lists2.any { i < it.size }) {
+            for (l in lists2) {
                 val s = l.getOrNull(i) ?: continue
                 if (s.type != SearchType.SONG || s.isLongVersion || spam.containsMatchIn(s.title)) continue
                 if (s.id in have || s.title.lowercase().trim() in haveKeys) continue

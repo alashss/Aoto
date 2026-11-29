@@ -978,3 +978,185 @@ internal fun DrawScope.drawDemonBubbleBorder(t: Float, radius: Float) {
         drawPath(clip, Color(0xFFFFE9A0).copy(alpha = 0.9f))
     }
 }
+
+
+// ------------------------------------------------------------------------------------ lapisan detail Raja Iblis
+
+private fun Path.mv(o: Offset) = moveTo(o.x, o.y)
+private fun Path.ln(o: Offset) = lineTo(o.x, o.y)
+
+/** Rune kecil yang bersinar (salib / segitiga / berlian / chevron) berpusat di [p]. */
+private fun DrawScope.runeAt(p: Offset, s: Float, kind: Int, col: Color, sw: Float) {
+    val path = Path()
+    when (((kind % 4) + 4) % 4) {
+        0 -> { path.mv(Offset(p.x - s, p.y)); path.ln(Offset(p.x + s, p.y)); path.mv(Offset(p.x, p.y - s * 0.8f)); path.ln(Offset(p.x, p.y + s * 0.8f)); path.mv(Offset(p.x - s * 0.55f, p.y - s * 0.55f)); path.ln(Offset(p.x + s * 0.55f, p.y + s * 0.55f)) }
+        1 -> { path.mv(Offset(p.x, p.y - s)); path.ln(Offset(p.x + s * 0.9f, p.y + s * 0.7f)); path.ln(Offset(p.x - s * 0.9f, p.y + s * 0.7f)); path.close(); path.mv(Offset(p.x, p.y - s * 0.2f)); path.ln(Offset(p.x, p.y + s * 0.35f)) }
+        2 -> { path.mv(Offset(p.x, p.y - s)); path.ln(Offset(p.x + s * 0.7f, p.y)); path.ln(Offset(p.x, p.y + s)); path.ln(Offset(p.x - s * 0.7f, p.y)); path.close(); path.mv(Offset(p.x - s * 0.3f, p.y)); path.ln(Offset(p.x + s * 0.3f, p.y)) }
+        else -> { path.mv(Offset(p.x - s * 0.8f, p.y - s * 0.6f)); path.ln(Offset(p.x, p.y)); path.ln(Offset(p.x - s * 0.8f, p.y + s * 0.6f)); path.mv(Offset(p.x + s * 0.1f, p.y - s * 0.6f)); path.ln(Offset(p.x + s * 0.9f, p.y)); path.ln(Offset(p.x + s * 0.1f, p.y + s * 0.6f)) }
+    }
+    drawPath(path, col.copy(alpha = col.alpha * 0.35f), style = Stroke(sw * 3.2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(path, col, style = Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
+/** Titik di tepi persegi (searah jarum jam) untuk jarak [d] dari sudut kiri-atas, dengan inset. */
+private fun rectEdge(d0: Float, w: Float, h: Float, inset: Float): Offset {
+    val per = 2f * (w - 2f * inset + h - 2f * inset)
+    var d = ((d0 % per) + per) % per
+    val iw = w - 2f * inset; val ih = h - 2f * inset
+    return when {
+        d < iw -> Offset(inset + d, inset)
+        d - iw < ih -> Offset(inset + iw, inset + d - iw)
+        d - iw - ih < iw -> Offset(inset + iw - (d - iw - ih), inset + ih)
+        else -> Offset(inset, inset + ih - (d - 2f * iw - ih))
+    }
+}
+
+/** Detail tambahan isi gelembung: pita magma mengalir, asap hitam naik, rune berdenyut, bayangan tepi untuk kedalaman. */
+internal fun DrawScope.drawDemonBubbleDetail(t: Float) {
+    val w = size.width
+    val h = size.height
+    val dp = 1.dp.toPx()
+    val pulse = 0.55f + 0.45f * abs(sin(t * TAU * 2f))
+    // pita magma yang mengalir pelan melintang
+    for (k in 0 until 3) {
+        val y0 = h * (0.26f + 0.24f * k)
+        val amp = h * (0.05f + 0.015f * k)
+        val path = Path()
+        val steps = 14
+        for (i in 0..steps) {
+            val x = w * i / steps
+            val y = y0 + sin(i * 0.9f + t * TAU * (1 + k % 2) + k * 2f) * amp
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        drawPath(path, Color(0xFFFF3B1F).copy(alpha = 0.10f * pulse), style = Stroke(7f * dp, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(path, Color(0xFFFF8A3D).copy(alpha = 0.30f), style = Stroke(1.1f * dp, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+    // asap hitam yang naik dan memudar
+    for (i in 0 until 6) {
+        val life = (t + i / 6f) % 1f
+        val cx = w * (0.1f + 0.8f * rn(i, 9)) + sin(life * 5f + i) * 9f * dp
+        val cy = h * (0.9f - life * 0.9f)
+        val a = 0.20f * (1f - life) * sin(life * PI.toFloat())
+        drawCircle(Color.Black.copy(alpha = a), (7f + 16f * life) * dp, Offset(cx, cy))
+    }
+    // rune yang berdenyut bergantian
+    val count = (w / (46f * dp)).toInt().coerceIn(2, 7)
+    for (i in 0 until count) {
+        val x = w * (i + 0.5f) / count
+        val y = h * (0.3f + 0.4f * rn(i, 11))
+        val glow = abs(sin(t * TAU * 2f + i * 1.3f))
+        runeAt(Offset(x, y), 3.4f * dp, i + (rn(i, 12) * 4f).toInt(), Color(0xFFFFB347).copy(alpha = 0.10f + 0.45f * glow), 0.9f * dp)
+    }
+    // bayangan tepi: isi terasa cekung
+    drawRect(Brush.radialGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.42f)), center = Offset(w / 2f, h / 2f), radius = max(w, h) * 0.78f))
+}
+
+/** Detail plat nama: garis filigran emas, berlian hiasan, komet cahaya menyusuri tepi, rune di kedua ujung, asap. */
+internal fun DrawScope.drawDemonPlateDetail(t: Float) {
+    val w = size.width
+    val h = size.height
+    val dp = 1.dp.toPx()
+    val inset = 4.5f * dp
+    val gold = Color(0xFFFFE9A0)
+    // garis filigran
+    drawRoundRect(
+        gold.copy(alpha = 0.32f), Offset(inset, inset), androidx.compose.ui.geometry.Size(w - 2f * inset, h - 2f * inset),
+        androidx.compose.ui.geometry.CornerRadius(3f * dp), style = Stroke(0.8f * dp)
+    )
+    // berlian hiasan di sepanjang garis atas & bawah
+    val n = (w / (46f * dp)).toInt().coerceAtLeast(3)
+    for (i in 0 until n) {
+        val x = w * (i + 0.5f) / n
+        for (yy in listOf(inset, h - inset)) {
+            val s = 2.4f * dp
+            val d = Path().apply { moveTo(x, yy - s); lineTo(x + s * 1.2f, yy); lineTo(x, yy + s); lineTo(x - s * 1.2f, yy); close() }
+            drawPath(d, gold.copy(alpha = 0.75f))
+            drawPath(d, Color(0xFFD4142B).copy(alpha = 0.55f), style = Stroke(0.6f * dp))
+        }
+    }
+    // komet cahaya menyusuri tepi dalam
+    val per = 2f * (w - 2f * inset + h - 2f * inset)
+    for (k in 0 until 7) {
+        val d = ((t * 1f - k * 0.006f) % 1f + 1f) % 1f * per
+        val p = rectEdge(d, w, h, inset)
+        drawCircle(Color(0xFFFFB347).copy(alpha = 0.18f * (1f - k / 7f)), (4.5f - 0.4f * k) * dp, p)
+        drawCircle(Color.White.copy(alpha = 0.95f - k * 0.13f), (1.9f - 0.2f * k).coerceAtLeast(0.5f) * dp, p)
+    }
+    // rune di kedua ujung (area di luar tulisan nama)
+    val rs = h * 0.17f
+    for (i in 0 until 3) {
+        val glow = abs(sin(t * TAU * 2f + i * 1.1f))
+        val col = Color(0xFFFFB347).copy(alpha = 0.18f + 0.6f * glow)
+        runeAt(Offset(w * (0.05f + 0.035f * i), h * 0.5f), rs, i, col, 0.9f * dp)
+        runeAt(Offset(w * (0.95f - 0.035f * i), h * 0.5f), rs, i + 2, col, 0.9f * dp)
+    }
+    // asap tipis di bagian atas
+    for (i in 0 until 4) {
+        val life = (t + i / 4f) % 1f
+        drawCircle(Color.Black.copy(alpha = 0.14f * (1f - life) * sin(life * PI.toFloat())), (h * (0.25f + 0.35f * life)), Offset(w * (0.18f + 0.64f * rn(i, 13)) + sin(life * 4f + i) * 8f * dp, h * (0.55f - 0.55f * life)))
+    }
+}
+
+/** Permata rubi di tengah tiap sisi gelembung + pantulan cahaya yang berdenyut. Dipanggil setelah bingkai. */
+internal fun DrawScope.drawDemonBubbleGems(t: Float) {
+    val w = size.width
+    val h = size.height
+    val dp = 1.dp.toPx()
+    val glow = 0.55f + 0.45f * abs(sin(t * TAU * 2f))
+    val spots = listOf(Offset(w * 0.5f, 1.2f * dp), Offset(w * 0.5f, h - 1.2f * dp), Offset(1.2f * dp, h * 0.5f), Offset(w - 1.2f * dp, h * 0.5f))
+    spots.forEachIndexed { i, p ->
+        val r = (if (i < 2) 3.2f else 2.6f) * dp
+        drawCircle(Color(0xFFFF2D3F).copy(alpha = 0.30f * glow), r * 2.2f, p)
+        drawCircle(Color(0xFF7A0412), r, p)
+        drawCircle(Color(0xFFFF4D5E), r * 0.7f, p)
+        drawCircle(Color.White.copy(alpha = 0.85f), r * 0.26f, Offset(p.x - r * 0.25f, p.y - r * 0.28f))
+        drawCircle(Color(0xFFFFE9A0), r * 1.05f, p, style = Stroke(0.7f * dp))
+    }
+}
+
+/** Detail bingkai foto: cincin tanda emas yang berputar, cincin rune berlawanan arah, dan gelombang kejut jantung naga. */
+internal fun DrawScope.drawDemonFrameDetail(t: Float, c: Offset, sw: Float, rr: Float) {
+    val gold = Color(0xFFFFE9A0)
+    // gelombang kejut: mengembang dari pinggir foto lalu memudar (satu denyut per putaran)
+    for (k in 0 until 2) {
+        val life = (t * 2f + k * 0.5f) % 1f
+        drawCircle(Color(0xFFFF4D3A).copy(alpha = 0.40f * (1f - life)), rr + sw * (0.2f + 2.4f * life), c, style = Stroke(sw * 0.16f * (1f - life * 0.6f)))
+    }
+    // tanda-tanda emas yang berputar pelan
+    val ticks = 36
+    rotate(t * 360f, c) {
+        for (i in 0 until ticks) {
+            val a = TAU * i / ticks
+            val long = i % 3 == 0
+            val r0 = rr - sw * 0.52f
+            val r1 = r0 - sw * (if (long) 0.34f else 0.18f)
+            drawLine(gold.copy(alpha = if (long) 0.85f else 0.45f), Offset(c.x + cos(a) * r0, c.y + sin(a) * r0), Offset(c.x + cos(a) * r1, c.y + sin(a) * r1), strokeWidth = sw * 0.06f, cap = StrokeCap.Round)
+        }
+    }
+    // rune di cincin, berputar berlawanan arah dan berkedip bergantian
+    val runes = 10
+    for (i in 0 until runes) {
+        val a = TAU * i / runes - t * TAU
+        val glow = abs(sin(t * TAU * 2f + i * 0.9f))
+        runeAt(Offset(c.x + cos(a) * rr, c.y + sin(a) * rr), sw * 0.2f, i, Color(0xFFFFD27A).copy(alpha = 0.25f + 0.65f * glow), sw * 0.05f)
+    }
+    // lapis api kedua: lidah kecil di sela lidah utama
+    val n = 20
+    for (i in 0 until n) {
+        val a = TAU * (i + 0.5f) / n + t * TAU * 0.15f
+        val ux = cos(a); val uy = sin(a)
+        val tx = -uy; val ty = ux
+        val hgt = sw * (0.7f + 0.8f * abs(sin(t * TAU * 4f + i * 2.3f)))
+        val bx = c.x + ux * (rr + sw * 0.15f); val by = c.y + uy * (rr + sw * 0.15f)
+        val half = sw * 0.2f
+        val tipX = bx + ux * hgt + tx * sw * 0.2f * sin(t * TAU * 5f + i)
+        val tipY = by + uy * hgt + ty * sw * 0.2f * sin(t * TAU * 5f + i)
+        val path = Path().apply {
+            moveTo(bx - tx * half, by - ty * half)
+            quadraticBezierTo(bx + ux * hgt * 0.5f, by + uy * hgt * 0.5f, tipX, tipY)
+            quadraticBezierTo(bx + ux * hgt * 0.5f + tx * half, by + uy * hgt * 0.5f + ty * half, bx + tx * half, by + ty * half)
+            close()
+        }
+        drawPath(path, Brush.linearGradient(listOf(Color(0xFFFFE08A).copy(alpha = 0.9f), Color(0xFFFF7A2E).copy(alpha = 0.0f)), Offset(bx, by), Offset(tipX, tipY)), blendMode = BlendMode.Plus)
+    }
+}

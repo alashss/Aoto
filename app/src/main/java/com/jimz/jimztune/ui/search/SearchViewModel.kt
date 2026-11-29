@@ -219,7 +219,11 @@ class SearchViewModel : ViewModel() {
         }
         val artistD = async {
             try {
-                kotlinx.coroutines.withTimeoutOrNull(3_000) { repo.search(q, SearchType.ARTIST, quick = true).items.firstOrNull { it.type == SearchType.ARTIST } }
+                kotlinx.coroutines.withTimeoutOrNull(3_000) {
+                    val arts = repo.search(q, SearchType.ARTIST, quick = true).items.filter { it.type == SearchType.ARTIST }
+                    // Utamakan artis yang namanya persis sama dengan ketikan (bukan kanal "… Musica").
+                    arts.firstOrNull { a -> a.title.lowercase().filter { it.isLetterOrDigit() } == q.lowercase().filter { it.isLetterOrDigit() } } ?: arts.firstOrNull()
+                }
             } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
         }
         val songs0 = songsD.await()
@@ -228,7 +232,11 @@ class SearchViewModel : ViewModel() {
         fun norm(x: String) = x.lowercase().filter { it.isLetterOrDigit() }
         val qTokens = q.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length >= 2 }
         // rilis resmi yang judul/artisnya cocok dengan ketikan naik ke depan; sisanya (hasil biasa) menyusul tanpa duplikat
+        val qn0 = norm(q)
+        fun exactArtist(it0: SearchItem): Boolean { val a = norm(it0.subtitle.substringBefore(" • ").substringBefore(",")); return a.length >= 4 && qn0.contains(a) }
+        // rilis dari artis yang namanya persis disebut di ketikan didahulukan
         val official = ytm.filter { it0 -> val hay = norm(it0.title + " " + it0.subtitle); qTokens.isNotEmpty() && qTokens.all { tk -> hay.contains(tk) } }
+            .sortedBy { if (exactArtist(it)) 0 else 1 }
         val seenKeys = HashSet<String>()
         fun keyOf(it0: SearchItem) = norm(it0.title) + "|" + norm(it0.subtitle.substringBefore(" • ").substringBefore(","))
         val songs = songs0.copy(items = (official + songs0.items).filter { seenKeys.add(it.id) && seenKeys.add(keyOf(it)) })
