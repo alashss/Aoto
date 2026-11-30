@@ -296,14 +296,12 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
                     RoomLyrics(player, owner)
                     Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(28.dp).background(Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent))))
                     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(36.dp).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x66000000)))))
-                    if (st.song != null) Row(
-                        Modifier.align(Alignment.TopEnd).padding(10.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).border(1.dp, accent.copy(alpha = 0.5f), CircleShape)
-                            .clickable { com.jimz.jimztune.ui.player.LyricsMode.active = true }.padding(horizontal = 14.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    if (st.song != null) Box(
+                        Modifier.align(Alignment.TopEnd).padding(10.dp).size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).border(1.dp, accent.copy(alpha = 0.5f), CircleShape)
+                            .clickable { com.jimz.jimztune.ui.player.LyricsMode.active = true },
+                        contentAlignment = Alignment.Center
                     ) {
-                        Icon(Icons.Rounded.Headphones, null, tint = accent, modifier = Modifier.size(14.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Mode lirik", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Icon(androidx.compose.material.icons.Icons.Rounded.FormatQuote, contentDescription = "Mode lirik", tint = accent, modifier = Modifier.size(22.dp))
                     }
                 }
                 1 -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {

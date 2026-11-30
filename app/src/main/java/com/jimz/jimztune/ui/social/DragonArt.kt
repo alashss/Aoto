@@ -16,6 +16,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -395,54 +396,48 @@ internal fun DrawScope.dragonFire(origin: Offset, dir: Offset, len: Float, sprea
 
 // ------------------------------------------------------------------------------------ naga raksasa (intro profil)
 
-/** [p] 0..1 selama ±9 detik: masuk dari kiri bawah, berputar keliling layar sambil menyemburkan api, lalu melesat pergi. */
+/**
+ * Adegan film ±14 detik. 1) naga terbang melintasi layar sambil menyembur api dan keluar layar; 2) gelap, bumi bergemuruh, bara
+ * berhamburan ke arah penonton; 3) wajah naga muncul dari kejauhan, membesar sampai memenuhi layar, mengaum; 4) menyembur api ke layar;
+ * 5) kaca layar retak lalu pecah berhamburan; 6) naga surut jadi asap.
+ */
 internal fun DrawScope.drawDragonHero(p: Float) {
-    drawDragonEmblem(p)
-    val q = (p - 0.17f) / 0.83f
-    if (q < -0.02f) { drawHeroAtmosphere(p); return }
+    val w = size.width
+    val h = size.height
+    val dp = 1.dp.toPx()
+    val env = smooth(p / 0.05f) * smooth((0.96f - p) / 0.08f)
+    // suasana: tepi layar memerah
+    drawRect(Brush.radialGradient(listOf(Color.Transparent, Color(0xFF8A0A1A).copy(alpha = 0.34f * env)), Offset(w / 2f, h / 2f), max(w, h) * 0.75f))
+    drawRect(Color.Black.copy(alpha = 0.45f * env * (1f - smooth((p - 0.86f) / 0.1f))))
+    dragonFlyPass(p)
+    dragonApproach(p)
+}
+
+/** Babak 1: naga penuh melintas lalu keluar layar. */
+private fun DrawScope.dragonFlyPass(p: Float) {
+    val q = (p - 0.06f) / 0.3f
+    if (q < -0.02f || q > 1.3f) return
     val w = size.width
     val h = size.height
     val dp = 1.dp.toPx()
     val uH = 12.5f * dp
-    val env = smooth(p / 0.05f) * smooth((1f - p) / 0.07f)
-
-    // suasana neraka: tepi layar memerah, kilatan saat naga mengaum
-    drawRect(
-        Brush.radialGradient(listOf(Color.Transparent, Color(0xFF8A0A1A).copy(alpha = 0.30f * env)), Offset(w / 2f, h / 2f), max(w, h) * 0.75f)
-    )
-    val roar = (1f - abs(p - 0.17f) / 0.035f).coerceAtLeast(0f)
-    if (roar > 0f) {
-        drawRect(Color(0xFFFF6A3D).copy(alpha = 0.22f * roar))
-        val rr = ((p - 0.14f) / 0.12f).coerceIn(0f, 1f) * w * 0.9f
-        drawCircle(Color(0xFFFFB347).copy(alpha = 0.5f * roar), rr, Offset(w * 0.3f, h * 0.45f), style = Stroke(6f * dp))
-    }
-
-    // lintasan kepala
-    val start = Offset(-0.42f * w, 0.96f * h)
-    val cx = 0.5f * w; val cy = 0.44f * h; val rx = 0.37f * w; val ry = 0.29f * h
-    val c0 = Offset(cx - rx, cy)
-    val ctrl = Offset(cx - rx, cy + ry * 1.9f)
-    val turns = 1.25f
-    val thEnd = PI.toFloat() + turns * TAU
-    val circEnd = Offset(cx + rx * cos(thEnd), cy + ry * sin(thEnd))
-    val exitCtrl = Offset(circEnd.x + 0.45f * w, circEnd.y)
-    val exitEnd = Offset(1.55f * w, -0.2f * h)
+    val env = smooth(p / 0.05f)
+    val start = Offset(-0.4f * w, 0.78f * h)
+    val c1 = Offset(0.12f * w, -0.02f * h)
+    val mid = Offset(0.52f * w, 0.26f * h)
+    val c2 = Offset(0.92f * w, 0.52f * h)
+    val end = Offset(1.4f * w, 0.08f * h)
     val speed = 2900f * dp
     fun bez(a: Offset, b: Offset, c: Offset, s: Float): Offset {
         val k = 1f - s
         return Offset(k * k * a.x + 2f * k * s * b.x + s * s * c.x, k * k * a.y + 2f * k * s * b.y + s * s * c.y)
     }
     fun pos(u: Float): Offset = when {
-        u < 0f -> start + nrm(ctrl - start) * (u * speed)
-        u < 0.2f -> bez(start, ctrl, c0, u / 0.2f)
-        u < 0.8f -> {
-            val th = PI.toFloat() + turns * TAU * ((u - 0.2f) / 0.6f)
-            Offset(cx + rx * cos(th), cy + ry * sin(th))
-        }
-        u <= 1f -> bez(circEnd, exitCtrl, exitEnd, (u - 0.8f) / 0.2f)
-        else -> exitEnd + nrm(exitEnd - exitCtrl) * ((u - 1f) * speed)
+        u < 0f -> start + nrm(c1 - start) * (u * speed)
+        u < 0.5f -> bez(start, c1, mid, u / 0.5f)
+        u <= 1f -> bez(mid, c2, end, (u - 0.5f) / 0.5f)
+        else -> end + nrm(end - c2) * ((u - 1f) * speed)
     }
-
     // tulang punggung: ambil titik dengan jarak tetap menyusuri lintasan ke belakang kepala
     val headU = q * 1.13f
     val n = 46
@@ -502,13 +497,143 @@ internal fun DrawScope.drawDragonHero(p: Float) {
     // kepala + api
     val fwd = nrm(pts[0] - pts[2])
     val win = { a: Float, b: Float -> smooth((q - a) / 0.03f) * smooth((b - q) / 0.03f) }
-    val breath = max(max(win(0.12f, 0.32f), win(0.40f, 0.54f)), win(0.60f, 0.74f))
+    val breath = max(win(0.18f, 0.46f), win(0.56f, 0.8f))
     dragonHead(pts[0], fwd, uH, 0.12f + 0.88f * breath, p * 11f)
     if (breath > 0.03f) {
         val mouth = pts[0] + fwd * (uH * 2.5f) + dragonBack(fwd, 1f) * (uH * -0.5f)
         val dir = nrm(fwd + dragonBack(fwd, 1f) * -0.12f)
         drawCircle(Brush.radialGradient(listOf(Color(0xFFFFB347).copy(alpha = 0.5f * breath), Color.Transparent), mouth, uH * 5f), uH * 5f, mouth, blendMode = BlendMode.Plus)
         dragonFire(mouth, dir, uH * 19f, 0.2f, breath, p * 11f)
+    }
+}
+
+/** Babak 2-6: wajah naga datang dari jauh menghadap layar, mengaum, menyembur api, kaca retak dan pecah. */
+private fun DrawScope.dragonApproach(p: Float) {
+    if (p < 0.34f) return
+    val w = size.width
+    val h = size.height
+    val dp = 1.dp.toPx()
+    val R = hypot(w, h)
+    val c = Offset(w * 0.5f, h * 0.4f)
+    val tt = p * 11f
+    // babak 2: gemuruh, bara berhamburan ke arah penonton
+    val rumble = smooth((p - 0.34f) / 0.12f) * (1f - smooth((p - 0.78f) / 0.1f))
+    for (i in 0 until 60) {
+        val life = (p * 5f + rn(i, 1)) % 1f
+        val ang = rn(i, 2) * TAU
+        val d = life * life * R * 0.7f
+        val o = Offset(c.x + cos(ang) * d, c.y + sin(ang) * d)
+        val o2 = Offset(c.x + cos(ang) * d * 0.9f, c.y + sin(ang) * d * 0.9f)
+        drawLine(Color(0xFFFF9A4A).copy(alpha = life * 0.8f * rumble), o2, o, (1f + 2.5f * life) * dp, StrokeCap.Round, blendMode = BlendMode.Plus)
+    }
+    // wajah naga: kecil di kejauhan -> memenuhi layar
+    val grow = smooth((p - 0.42f) / 0.22f)
+    val push = smooth((p - 0.64f) / 0.14f)
+    val u = (w * 0.012f + w * 0.2f * grow.pow(3f)) * (1f + 0.22f * push)
+    val faceA = smooth((p - 0.42f) / 0.05f) * (1f - smooth((p - 0.8f) / 0.1f))
+    val mouth = 0.18f + 0.82f * smooth((p - 0.58f) / 0.07f)
+    val fc = Offset(c.x, c.y + h * 0.02f * push)
+    // cahaya merah di belakang wajah
+    drawCircle(Brush.radialGradient(listOf(Color(0xFFD0102A).copy(alpha = 0.55f * faceA), Color.Transparent), fc, u * 6f), u * 6f, fc, blendMode = BlendMode.Plus)
+    dragonFace(fc, u, mouth, tt, faceA)
+    // asap hidung
+    if (faceA > 0.3f) for (k in 0 until 8) {
+        val life = (p * 6f + k * 0.13f) % 1f
+        for (sgn in floatArrayOf(-1f, 1f)) {
+            val o = Offset(fc.x + sgn * u * (0.33f + 0.3f * life), fc.y + u * (0.7f + 1.3f * life))
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFAA64).copy(alpha = 0.25f * (1f - life) * faceA), Color.Transparent), o, u * (0.1f + 0.3f * life)), u * (0.1f + 0.3f * life), o)
+        }
+    }
+    // babak 4: bola api membesar dari mulut ke arah layar
+    val mouthP = Offset(fc.x, fc.y + u * 1.55f)
+    val fb = smooth((p - 0.69f) / 0.07f) * (1f - smooth((p - 0.82f) / 0.07f))
+    if (fb > 0.01f) {
+        val core = R * 0.9f * fb
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF6C8).copy(alpha = 0.95f * fb), Color(0xFFFFA52E).copy(alpha = 0.7f * fb), Color(0xFFD4142B).copy(alpha = 0.3f * fb), Color.Transparent), mouthP, core + 1f), core + 1f, mouthP, blendMode = BlendMode.Plus)
+        for (j in 0 until 70) {
+            val life = (p * 7f + rn(j, 3)) % 1f
+            val ang = rn(j, 4) * TAU
+            val d = R * 0.9f * life * fb
+            val o = Offset(mouthP.x + cos(ang) * d, mouthP.y + sin(ang) * d * 0.8f)
+            val rad = (u * 0.5f + R * 0.12f * life) * fb
+            val col = if (life < 0.35f) Color(0xFFFFE9A0) else if (life < 0.7f) Color(0xFFFF9A2E) else Color(0xFFE0200F)
+            drawCircle(Brush.radialGradient(listOf(col.copy(alpha = (1f - life) * 0.6f * fb), col.copy(alpha = 0f)), o, rad), rad, o, blendMode = BlendMode.Plus)
+        }
+    }
+    // kilat saat api menghantam kaca
+    val hit = (1f - abs(p - 0.755f) / 0.012f).coerceAtLeast(0f)
+    if (hit > 0f) drawRect(Color.White.copy(alpha = 0.85f * hit))
+    // babak 5: kaca retak lalu pecah
+    glassCrack(mouthP, p, R)
+}
+
+/** Retakan menjalar dari titik hantam (0.72-0.76), lalu pecah menjadi serpihan yang jatuh (0.76-0.92). */
+private fun DrawScope.glassCrack(o: Offset, p: Float, R: Float) {
+    if (p < 0.72f || p > 0.95f) return
+    val dp = 1.dp.toPx()
+    val crackT = smooth((p - 0.72f) / 0.04f)
+    val s = ((p - 0.756f) / 0.16f).coerceIn(0f, 1f)
+    val fade = 1f - smooth((p - 0.88f) / 0.07f)
+    val glass = Color(0xFFBFE8FF)
+    if (p < 0.756f) {
+        // retakan: garis radial bercabang + cincin retak
+        for (j in 0 until 18) {
+            val ang = TAU * (j + 0.4f * (rn(j, 1) - 0.5f)) / 18f
+            val len = R * (0.35f + 0.65f * rn(j, 2)) * crackT
+            var prev = o
+            val n = 7
+            for (k in 1..n) {
+                val f = k / n.toFloat()
+                val jag = (rn(j * 11 + k, 3) - 0.5f) * 0.12f
+                val pt = Offset(o.x + cos(ang + jag) * len * f, o.y + sin(ang + jag) * len * f)
+                drawLine(Color(0xFFFFB066).copy(alpha = 0.5f * (1f - f * 0.5f)), prev, pt, 4f * dp, StrokeCap.Round, blendMode = BlendMode.Plus)
+                drawLine(Color.White.copy(alpha = 0.9f * (1f - f * 0.6f)), prev, pt, 1.3f * dp, StrokeCap.Round)
+                prev = pt
+            }
+        }
+        for (k in 1..3) drawCircle(Color.White.copy(alpha = 0.55f * crackT), R * 0.13f * k * crackT, o, style = Stroke(1.2f * dp))
+        return
+    }
+    // pecah: sel-sel melingkar yang berhamburan keluar dan jatuh
+    val rings = floatArrayOf(0f, 0.12f, 0.3f, 0.6f, 1.1f)
+    val n = 16
+    for (ri in 0 until 4) for (ai in 0 until n) {
+        val a0 = TAU * (ai + 0.4f * (rn(ai, 1) - 0.5f)) / n
+        val a1 = TAU * (ai + 1 + 0.4f * (rn((ai + 1) % n, 1) - 0.5f)) / n
+        val r0 = R * rings[ri]
+        val r1 = R * rings[ri + 1]
+        val cell = ri * 31 + ai
+        val am = (a0 + a1) / 2f
+        val cen = Offset(o.x + cos(am) * (r0 + r1) / 2f, o.y + sin(am) * (r0 + r1) / 2f)
+        val ts = (s * 1.4f - ri * 0.04f).coerceIn(0f, 1f)
+        val gx = cos(am) * ts * R * 0.1f * (1f + ri)
+        val gy = ts * ts * R * (0.45f + 0.5f * rn(cell, 2)) + sin(am) * ts * R * 0.06f * (1f + ri)
+        val rot = (rn(cell, 3) - 0.5f) * ts * 2.2f
+        val cr = cos(rot)
+        val sr = sin(rot)
+        fun tf(x: Float, y: Float): Offset {
+            val dx = x - cen.x
+            val dy = y - cen.y
+            return Offset(cen.x + dx * cr - dy * sr + gx, cen.y + dx * sr + dy * cr + gy)
+        }
+        val path = Path().apply {
+            val p0 = tf(o.x + cos(a0) * r0, o.y + sin(a0) * r0); moveTo(p0.x, p0.y)
+            val p1 = tf(o.x + cos(a1) * r0, o.y + sin(a1) * r0); lineTo(p1.x, p1.y)
+            val p2 = tf(o.x + cos(a1) * r1, o.y + sin(a1) * r1); lineTo(p2.x, p2.y)
+            val p3 = tf(o.x + cos(a0) * r1, o.y + sin(a0) * r1); lineTo(p3.x, p3.y)
+            close()
+        }
+        val al = fade * (1f - 0.6f * ts)
+        drawPath(path, Brush.linearGradient(listOf(glass.copy(alpha = 0.28f * al), Color.White.copy(alpha = 0.06f * al)), tf(cen.x - 30f, cen.y - 30f), tf(cen.x + 30f, cen.y + 30f)))
+        drawPath(path, Color(0xFFFFB066).copy(alpha = 0.5f * (1f - ts) * fade), style = Stroke(4f * dp), blendMode = BlendMode.Plus)
+        drawPath(path, Color.White.copy(alpha = 0.7f * al), style = Stroke(1.2f * dp, join = StrokeJoin.Round))
+    }
+    // percikan kaca halus
+    for (i in 0 until 50) {
+        val ang = rn(i, 5) * TAU
+        val d = s * R * (0.1f + 0.7f * rn(i, 6))
+        val q = Offset(o.x + cos(ang) * d, o.y + sin(ang) * d + s * s * R * 0.3f)
+        drawCircle(Color.White.copy(alpha = (1f - s) * 0.8f * fade), (1f + 2f * rn(i, 7)) * dp, q)
     }
 }
 
@@ -605,97 +730,135 @@ private fun DrawScope.drawDragonEmblem(p: Float) {
     }
 }
 
-private val FH_HORN = floatArrayOf(0.0f, 0.35f, 1.05f, 2.0f, 0.8f, 2.0f, 1.7f, 2.1f, 2.5f, 3.0f, 2.0f, 2.1f, 1.8f, 1.5f, 1.2f, 1.0f, 0.7f, 4.0f)
-private val FH_FRILL = floatArrayOf(0.0f, 1.1f, 0.3f, 2.0f, 2.0f, 0.7f, 2.9f, 0.5f, 3.4f, -0.4f, 2.0f, 2.7f, -0.35f, 2.0f, -0.5f, 1.35f, -0.7f, 4.0f)
-private val FH_HEAD = floatArrayOf(0.0f, 0.0f, 1.4f, 2.0f, 0.55f, 1.4f, 1.05f, 1.2f, 1.3f, 0.7f, 2.0f, 1.55f, 0.2f, 1.45f, -0.3f, 1.15f, -0.7f, 2.0f, 0.9f, -1.1f, 0.55f, -1.5f, 0.0f, -1.6f, 1.0f, 0.0f, 1.4f, 4.0f)
-private val FH_SNOUT = floatArrayOf(0.0f, 0.0f, 0.55f, 2.0f, 0.25f, 0.5f, 0.42f, 0.2f, 0.48f, -0.2f, 2.0f, 0.52f, -0.55f, 0.4f, -0.85f, 0.0f, -0.9f, 1.0f, 0.0f, 0.55f, 4.0f)
-private val FH_EYE = floatArrayOf(0.0f, 0.25f, 0.32f, 2.0f, 0.5f, 0.52f, 0.9f, 0.72f, 1.18f, 0.66f, 2.0f, 0.98f, 0.36f, 0.62f, 0.2f, 0.25f, 0.32f, 4.0f)
-private val FH_BROW = floatArrayOf(0.0f, 0.15f, 0.62f, 2.0f, 0.6f, 0.95f, 1.0f, 1.0f, 1.3f, 0.85f, 2.0f, 1.0f, 0.72f, 0.6f, 0.55f, 0.15f, 0.4f, 4.0f)
-private val FH_CHEEK = floatArrayOf(0.0f, 1.2f, -0.1f, 1.0f, 2.2f, -0.5f, 1.0f, 1.35f, -0.5f, 4.0f)
+private val FACE_HORN = floatArrayOf(0.0f, 0.45f, 1.1f, 2.0f, 0.9f, 2.1f, 1.9f, 2.2f, 2.7f, 3.1f, 2.0f, 2.3f, 1.9f, 1.6f, 1.3f, 1.1f, 0.75f, 4.0f)
+private val FACE_HORN2 = floatArrayOf(0.0f, 1.0f, 0.9f, 2.0f, 1.7f, 1.5f, 2.7f, 1.5f, 3.3f, 2.0f, 2.0f, 2.7f, 1.2f, 2.1f, 0.9f, 1.5f, 0.5f, 4.0f)
+private val FACE_FRILL = floatArrayOf(0.0f, 1.3f, 0.4f, 2.0f, 2.2f, 0.8f, 3.1f, 0.6f, 3.7f, -0.5f, 2.0f, 3.0f, -0.4f, 2.3f, -0.55f, 1.5f, -0.8f, 4.0f)
+private val FACE_SKULL = floatArrayOf(0.0f, 0.0f, 1.45f, 2.0f, 0.6f, 1.45f, 1.15f, 1.25f, 1.4f, 0.75f, 2.0f, 1.65f, 0.25f, 1.6f, -0.3f, 1.3f, -0.8f, 2.0f, 1.1f, -1.0f, 0.9f, -1.2f, 0.62f, -1.25f, 1.0f, 0.0f, -1.25f, 4.0f)
+private val FACE_SNOUT = floatArrayOf(0.0f, 0.0f, 0.7f, 2.0f, 0.3f, 0.6f, 0.52f, 0.3f, 0.58f, -0.1f, 2.0f, 0.66f, -0.55f, 0.62f, -0.95f, 0.6f, -1.2f, 1.0f, 0.0f, -1.2f, 4.0f)
+private val FACE_NOSE = floatArrayOf(0.0f, 0.18f, -0.55f, 2.0f, 0.4f, -0.5f, 0.55f, -0.7f, 0.5f, -0.9f, 2.0f, 0.4f, -0.85f, 0.25f, -0.8f, 0.18f, -0.75f, 4.0f)
+private val FACE_JAW = floatArrayOf(0.0f, 1.3f, -0.8f, 2.0f, 1.3f, -1.5f, 0.95f, -2.05f, 0.0f, -2.3f, 1.0f, 0.0f, -1.45f, 2.0f, 0.3f, -1.45f, 0.5f, -1.35f, 0.62f, -1.25f, 1.0f, 1.0f, -1.0f, 4.0f)
+private val FACE_EYE = floatArrayOf(0.0f, 0.3f, 0.35f, 2.0f, 0.55f, 0.55f, 1.0f, 0.8f, 1.3f, 0.72f, 2.0f, 1.08f, 0.4f, 0.7f, 0.22f, 0.3f, 0.35f, 4.0f)
+private val FACE_BROW = floatArrayOf(0.0f, 0.2f, 0.7f, 2.0f, 0.7f, 1.05f, 1.15f, 1.1f, 1.45f, 0.9f, 2.0f, 1.1f, 0.8f, 0.7f, 0.6f, 0.2f, 0.42f, 4.0f)
+private val FACE_CHEEK = floatArrayOf(0.0f, 1.4f, -0.1f, 1.0f, 2.4f, -0.55f, 1.0f, 1.5f, -0.55f, 4.0f)
+private val FACE_CHEEK2 = floatArrayOf(0.0f, 1.35f, -0.55f, 1.0f, 2.2f, -1.1f, 1.0f, 1.3f, -1.0f, 4.0f)
 
-/** Wajah naga tampak depan (lambang di awal intro): tanduk, jumbai pipi, mata menyala, permata dahi, taring. [mouth] 0..1. */
-private fun DrawScope.dragonFrontHead(c: Offset, u: Float, mouth: Float, t: Float, alpha: Float) {
-    fun cc(col: Color) = col.copy(alpha = col.alpha * alpha)
+/**
+ * Wajah naga tampak DEPAN (menghadap penonton): tanduk melengkung, jumbai pipi bertulang, alis marah, mata menyala, permata dahi,
+ * moncong dengan taring, rahang bawah yang membuka lebar sesuai [mouth] (0..1), kumis berkibar. [a] = keburaman keseluruhan.
+ */
+internal fun DrawScope.dragonFace(c: Offset, u: Float, mouth: Float, t: Float, a: Float = 1f) {
+    if (a <= 0.01f || u < 1f) return
+    fun cc(col: Color) = col.copy(alpha = col.alpha * a)
     fun mk(s: Float): (Float, Float) -> Offset = { x, y -> Offset(c.x + s * x * u, c.y - y * u) }
     fun L(x: Float, y: Float) = Offset(c.x + x * u, c.y - y * u)
-    fun lw(k: Float) = (k * u / 12f).coerceAtLeast(0.6f)
+    fun lw(k: Float) = (k * u / 12f).coerceAtLeast(0.7f)
     val ember = Color(0xFFFF8250)
     val bone = Color(0xFFFFD7B9)
     val pulse = 0.85f + 0.15f * sin(t * TAU * 2f)
+    val blink = if (sin(t * TAU * 0.35f) > 0.985f) 0.15f else 1f
+    val cav = 0.9f * mouth
 
-    // jumbai pipi + tulang
     for (s in floatArrayOf(1f, -1f)) {
         val f = mk(s)
-        drawPath(pathOf(FH_FRILL, f), Brush.linearGradient(listOf(cc(Color(0xFFFF6432)), cc(Color(0xFF3C0612))), f(3.4f, -0.4f), f(1.1f, 0.3f)))
-        for (k in 0 until 4) drawLine(cc(Color(0xFF280408).copy(alpha = 0.7f)), f(1.2f, 0.1f - 0.1f * k), f(3.2f - 0.1f * k, -0.3f - 0.02f * k), lw(1.2f), StrokeCap.Round)
+        drawPath(pathOf(FACE_FRILL, f), Brush.linearGradient(listOf(cc(Color(0xFFFF6432)), cc(Color(0xFF3C0612))), f(3.7f, -0.5f), f(1.3f, 0.4f)))
+        for (k in 0 until 5) drawLine(cc(Color(0xFF280408).copy(alpha = 0.7f)), f(1.4f, 0.2f - 0.15f * k), f(3.5f - 0.12f * k + 0.1f * sin(t * TAU + k), -0.3f - 0.1f * k), lw(1.3f), StrokeCap.Round)
+        drawPath(pathOf(FACE_HORN2, f), Brush.linearGradient(listOf(cc(Color(0xFFBE785A)), cc(Color(0xFF28080E))), f(3.3f, 2f), f(1f, 0.9f)))
+        drawPath(pathOf(FACE_HORN, f), Brush.linearGradient(listOf(cc(bone), cc(Color(0xFF460E14))), f(2.7f, 3.1f), f(0.5f, 1f)))
+        for (k in 0 until 4) { val q = 0.25f + 0.17f * k; drawLine(cc(Color(0xFF280808).copy(alpha = 0.6f)), f(0.55f + q * 2f, 1.2f + q * 1.9f), f(1.0f + q * 2f, 1.0f + q * 1.9f), lw(1.4f), StrokeCap.Round) }
     }
-    // tanduk (bergerak sedikit mengikuti napas)
+    // rongga mulut (menyala saat terbuka)
+    val cavity = Path().apply {
+        val p0 = L(-0.62f, -1.2f); moveTo(p0.x, p0.y)
+        val b1 = L(-0.62f, -1.2f - cav * 1.2f); val b2 = L(0.62f, -1.2f - cav * 1.2f); val b3 = L(0.62f, -1.2f); cubicTo(b1.x, b1.y, b2.x, b2.y, b3.x, b3.y)
+        close()
+    }
+    drawPath(cavity, Brush.linearGradient(listOf(cc(Color(0xFFFFAA32)), cc(Color(0xFF46050A))), L(0f, -1.2f), L(0f, -1.2f - cav * 1.2f)))
     for (s in floatArrayOf(1f, -1f)) {
         val f = mk(s)
-        drawPath(pathOf(FH_HORN, f), Brush.linearGradient(listOf(cc(bone), cc(Color(0xFF460E14))), f(2.5f, 3f), f(0.6f, 0.8f)))
-        for (k in 0 until 4) { val q = 0.25f + 0.17f * k; drawLine(cc(Color(0xFF280808).copy(alpha = 0.6f)), f(0.5f + q * 1.9f, 1.1f + q * 1.8f), f(0.95f + q * 1.9f, 0.95f + q * 1.8f), lw(1f), StrokeCap.Round) }
+        drawPath(pathOf(FACE_CHEEK2, f), Brush.linearGradient(listOf(cc(bone), cc(Color(0xFF96322A))), f(2.2f, -1.1f), f(1.3f, -0.6f)))
+        drawPath(pathOf(FACE_CHEEK, f), Brush.linearGradient(listOf(cc(bone), cc(Color(0xFF96322A))), f(2.4f, -0.55f), f(1.4f, -0.1f)))
     }
+    // rahang bawah turun saat mulut terbuka
+    val dy = -cav * 0.9f
     for (s in floatArrayOf(1f, -1f)) {
         val f = mk(s)
-        drawPath(pathOf(FH_CHEEK, f), Brush.linearGradient(listOf(cc(bone), cc(Color(0xFF96322A))), f(2.2f, -0.5f), f(1.2f, -0.1f)))
+        val jw: (Float, Float) -> Offset = { x, y -> f(x, y + dy * ((-0.8f - y) / 0.45f).coerceIn(0f, 1f)) }
+        val jaw = pathOf(FACE_JAW, jw)
+        drawPath(jaw, Brush.linearGradient(listOf(cc(Color(0xFFAA2620)), cc(Color(0xFF320610))), jw(0f, -0.8f), jw(0f, -2.3f)))
+        drawPath(jaw, cc(ember.copy(alpha = 0.7f)), style = Stroke(lw(1.4f), join = StrokeJoin.Round))
     }
-    // kepala
+    // tengkorak
     for (s in floatArrayOf(1f, -1f)) {
         val f = mk(s)
-        drawPath(pathOf(FH_HEAD, f), Brush.linearGradient(listOf(cc(Color(0xFFAA2620)), cc(Color(0xFF2D050E))), f(0f, 1.4f), f(0f, -1.6f)))
-    }
-    // sisik di dahi
-    for (r in 0 until 6) for (q in -4..4) {
-        val x = q * 0.27f + (r % 2) * 0.13f
-        val y = 1.2f - r * 0.12f
-        if (abs(x) > 1.1f || abs(x) < 0.05f) continue
-        val ch = Path().apply { val a = L(x - 0.07f, y + 0.04f); moveTo(a.x, a.y); val b = L(x, y - 0.03f); lineTo(b.x, b.y); val d = L(x + 0.07f, y + 0.04f); lineTo(d.x, d.y) }
-        drawPath(ch, cc(Color(0xFF140206).copy(alpha = 0.4f)), style = Stroke(lw(0.8f), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(pathOf(FACE_SKULL, f), Brush.linearGradient(listOf(cc(Color(0xFFAF2820)), cc(Color(0xFF2D050E))), f(0f, 1.45f), f(0f, -1.25f)))
     }
     for (s in floatArrayOf(1f, -1f)) {
         val f = mk(s)
         val rim = Path().apply {
-            val a = f(0f, 1.4f); moveTo(a.x, a.y)
-            val b1 = f(0.55f, 1.4f); val b2 = f(1.05f, 1.2f); val b3 = f(1.3f, 0.7f); cubicTo(b1.x, b1.y, b2.x, b2.y, b3.x, b3.y)
-            val c1 = f(1.55f, 0.2f); val c2 = f(1.45f, -0.3f); val c3 = f(1.15f, -0.7f); cubicTo(c1.x, c1.y, c2.x, c2.y, c3.x, c3.y)
-            val d1 = f(0.9f, -1.1f); val d2 = f(0.55f, -1.5f); val d3 = f(0f, -1.6f); cubicTo(d1.x, d1.y, d2.x, d2.y, d3.x, d3.y)
+            val a0 = f(0f, 1.45f); moveTo(a0.x, a0.y)
+            val b1 = f(0.6f, 1.45f); val b2 = f(1.15f, 1.25f); val b3 = f(1.4f, 0.75f); cubicTo(b1.x, b1.y, b2.x, b2.y, b3.x, b3.y)
+            val c1 = f(1.65f, 0.25f); val c2 = f(1.6f, -0.3f); val c3 = f(1.3f, -0.8f); cubicTo(c1.x, c1.y, c2.x, c2.y, c3.x, c3.y)
+            val d1 = f(1.1f, -1.0f); val d2 = f(0.9f, -1.2f); val d3 = f(0.62f, -1.25f); cubicTo(d1.x, d1.y, d2.x, d2.y, d3.x, d3.y)
         }
-        drawPath(rim, cc(ember.copy(alpha = 0.85f)), style = Stroke(lw(1.5f), cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawPath(pathOf(FH_SNOUT, f), Brush.linearGradient(listOf(cc(Color(0xFFD74630)), cc(Color(0xFF6E0E1A))), f(0f, 0.5f), f(0f, -0.9f)))
-        drawPath(pathOf(FH_SNOUT, f), cc(Color(0xFF1E0308).copy(alpha = 0.8f)), style = Stroke(lw(1f), join = StrokeJoin.Round))
-        // lubang hidung
-        val nos = Path().apply { val a = f(0.15f, -0.35f); moveTo(a.x, a.y); val b = f(0.28f, -0.28f); lineTo(b.x, b.y); val d = f(0.26f, -0.45f); lineTo(d.x, d.y); close() }
-        drawPath(nos, cc(Color(0xFF0F0004)))
+        drawPath(rim, cc(ember.copy(alpha = 0.9f)), style = Stroke(lw(1.8f), cap = StrokeCap.Round, join = StrokeJoin.Round))
     }
-    // mata + alis
+    for (r in 0 until 8) for (q in -5..5) {
+        val x = q * 0.27f + (r % 2) * 0.13f
+        val y = 1.3f - r * 0.14f
+        if (abs(x) > 1.3f || abs(x) < 0.04f) continue
+        val ch = Path().apply { val p0 = L(x - 0.07f, y + 0.04f); moveTo(p0.x, p0.y); val p1 = L(x, y - 0.03f); lineTo(p1.x, p1.y); val p2 = L(x + 0.07f, y + 0.04f); lineTo(p2.x, p2.y) }
+        drawPath(ch, cc(Color(0xFF140206).copy(alpha = 0.4f)), style = Stroke(lw(0.9f), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+    // moncong, lubang hidung (membara), kumis
     for (s in floatArrayOf(1f, -1f)) {
         val f = mk(s)
-        val ec = f(0.7f, 0.5f)
-        drawCircle(Brush.radialGradient(listOf(cc(Color(0xFFFFAA28).copy(alpha = 0.85f * pulse)), Color.Transparent), ec, u * 0.8f), u * 0.8f, ec, blendMode = BlendMode.Plus)
-        drawPath(pathOf(FH_BROW, f), cc(Color(0xFF190208)))
-        drawPath(pathOf(FH_EYE, f), Brush.linearGradient(listOf(cc(Color(0xFFFFEC78)), cc(Color(0xFFFF7814))), f(0.25f, 0.6f), f(1.2f, 0.3f)))
-        drawLine(cc(Color(0xFF0F0000)), f(0.72f, 0.62f), f(0.7f, 0.28f), lw(1.2f), StrokeCap.Round)
+        drawPath(pathOf(FACE_SNOUT, f), Brush.linearGradient(listOf(cc(Color(0xFFE15032)), cc(Color(0xFF640C18))), f(0f, 0.7f), f(0f, -1.2f)))
+        drawPath(pathOf(FACE_SNOUT, f), cc(Color(0xFF1E0308).copy(alpha = 0.8f)), style = Stroke(lw(1.2f), join = StrokeJoin.Round))
+        drawPath(pathOf(FACE_NOSE, f), cc(Color(0xFF1E040A)))
+        val nc = f(0.33f, -0.7f)
+        drawCircle(Brush.radialGradient(listOf(cc(Color(0xFFFF7828).copy(alpha = 0.7f * pulse)), Color.Transparent), nc, u * 0.3f), u * 0.3f, nc, blendMode = BlendMode.Plus)
+        val wh = Path().apply {
+            val p0 = f(0.55f, -0.9f); moveTo(p0.x, p0.y)
+            for (i in 1 until 24) { val o = f(0.55f + i * 0.12f, -0.9f - 0.15f * i + sin(i * 0.7f + t * TAU * 2f) * 0.15f); lineTo(o.x, o.y) }
+        }
+        drawPath(wh, cc(ember.copy(alpha = 0.85f)), style = Stroke(lw(1.3f), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    }
+    // alis, mata menyala, duri alis
+    for (s in floatArrayOf(1f, -1f)) {
+        val f = mk(s)
+        val ec = f(0.85f, 0.55f)
+        drawCircle(Brush.radialGradient(listOf(cc(Color(0xFFFFAA28).copy(alpha = 0.95f * pulse)), Color.Transparent), ec, u * 0.85f), u * 0.85f, ec, blendMode = BlendMode.Plus)
+        drawPath(pathOf(FACE_BROW, f), cc(Color(0xFF190208)))
+        val eo = blink
+        val eyeP = pathOf(FACE_EYE) { x, y -> f(x, 0.55f + (y - 0.55f) * eo) }
+        drawPath(eyeP, Brush.linearGradient(listOf(cc(Color(0xFFFFEC78)), cc(Color(0xFFFF7814))), f(0.3f, 0.7f), f(1.3f, 0.4f)))
+        if (eo > 0.5f) drawLine(cc(Color(0xFF0F0000)), f(0.88f, 0.7f), f(0.84f, 0.34f), lw(1.5f), StrokeCap.Round)
+        val sp = Path().apply { val p0 = f(1.15f, 0.95f); moveTo(p0.x, p0.y); val p1 = f(1.6f, 1.45f); lineTo(p1.x, p1.y); val p2 = f(1.45f, 0.85f); lineTo(p2.x, p2.y); close() }
+        drawPath(sp, Brush.linearGradient(listOf(cc(bone), cc(Color(0xFF781E1C))), f(1.6f, 1.45f), f(1.2f, 0.9f)))
     }
     // jambul + permata dahi
-    val crest = Path().apply { val a = L(0f, 1.5f); moveTo(a.x, a.y); val b = L(0.1f, 0.95f); lineTo(b.x, b.y); val d = L(0f, 0.45f); lineTo(d.x, d.y); val e = L(-0.1f, 0.95f); lineTo(e.x, e.y); close() }
-    drawPath(crest, Brush.linearGradient(listOf(cc(Color(0xFFFF6E3C)), cc(Color(0xFF781419))), L(0f, 1.5f), L(0f, 0.45f)))
-    val gc = L(0f, 0.92f)
+    val crest = Path().apply { val p0 = L(0f, 1.6f); moveTo(p0.x, p0.y); val p1 = L(0.12f, 1.05f); lineTo(p1.x, p1.y); val p2 = L(0f, 0.5f); lineTo(p2.x, p2.y); val p3 = L(-0.12f, 1.05f); lineTo(p3.x, p3.y); close() }
+    drawPath(crest, Brush.linearGradient(listOf(cc(Color(0xFFFF6E3C)), cc(Color(0xFF781419))), L(0f, 1.6f), L(0f, 0.5f)))
+    val gc = L(0f, 1.0f)
     drawCircle(Brush.radialGradient(listOf(cc(Color(0xFFFF3C5A).copy(alpha = 0.9f * pulse)), Color.Transparent), gc, u * 0.5f), u * 0.5f, gc, blendMode = BlendMode.Plus)
-    val gem = Path().apply { val a = L(0f, 1.05f); moveTo(a.x, a.y); val b = L(0.08f, 0.92f); lineTo(b.x, b.y); val d = L(0f, 0.78f); lineTo(d.x, d.y); val e = L(-0.08f, 0.92f); lineTo(e.x, e.y); close() }
-    drawPath(gem, Brush.linearGradient(listOf(cc(Color(0xFFFF8096)), cc(Color(0xFFC80A32))), L(0f, 1.05f), L(0f, 0.78f)))
-    // mulut: rongga menyala + taring
-    val my = -1.05f
-    val mo = mouth.coerceIn(0f, 1f)
-    val cav = Path().apply {
-        val a = L(-0.55f, my); moveTo(a.x, a.y)
-        val b1 = L(-0.3f, my - 0.55f * mo); val b2 = L(0.3f, my - 0.55f * mo); val b3 = L(0.55f, my); cubicTo(b1.x, b1.y, b2.x, b2.y, b3.x, b3.y)
-        close()
+    val gem = Path().apply { val p0 = L(0f, 1.12f); moveTo(p0.x, p0.y); val p1 = L(0.09f, 0.98f); lineTo(p1.x, p1.y); val p2 = L(0f, 0.82f); lineTo(p2.x, p2.y); val p3 = L(-0.09f, 0.98f); lineTo(p3.x, p3.y); close() }
+    drawPath(gem, Brush.linearGradient(listOf(cc(Color(0xFFFF8096)), cc(Color(0xFFC80A32))), L(0f, 1.12f), L(0f, 0.82f)))
+    // lidah dan taring
+    if (mouth > 0.1f) {
+        val tg = Path().apply {
+            val p0 = L(-0.3f, -1.2f + dy * 0.9f); moveTo(p0.x, p0.y)
+            val b1 = L(-0.2f, -1.5f + dy * 0.9f); val b2 = L(0.2f, -1.5f + dy * 0.9f); val b3 = L(0.3f, -1.2f + dy * 0.9f); cubicTo(b1.x, b1.y, b2.x, b2.y, b3.x, b3.y)
+            val c1 = L(0.15f, -1.35f + dy); val c2 = L(-0.15f, -1.35f + dy); val c3 = L(-0.3f, -1.2f + dy * 0.9f); cubicTo(c1.x, c1.y, c2.x, c2.y, c3.x, c3.y)
+            close()
+        }
+        drawPath(tg, Brush.linearGradient(listOf(cc(Color(0xFFDC283C)), cc(Color(0xFF780A1E))), L(0f, -1.2f), L(0f, -1.7f + dy)))
     }
-    drawPath(cav, Brush.linearGradient(listOf(cc(Color(0xFFFF9628)), cc(Color(0xFF460508))), L(0f, my), L(0f, my - 0.6f)))
-    val lip = Path().apply { val a = L(-0.7f, my + 0.08f); moveTo(a.x, a.y); val b1 = L(-0.3f, my - 0.05f); val b2 = L(0.3f, my - 0.05f); val b3 = L(0.7f, my + 0.08f); cubicTo(b1.x, b1.y, b2.x, b2.y, b3.x, b3.y) }
-    drawPath(lip, cc(Color(0xFF190206)), style = Stroke(lw(1.8f), cap = StrokeCap.Round))
-    for (fx in floatArrayOf(-0.55f, -0.3f, 0.3f, 0.55f)) {
-        val fang = Path().apply { val a = L(fx - 0.07f, my + 0.02f); moveTo(a.x, a.y); val b = L(fx + 0.07f, my + 0.02f); lineTo(b.x, b.y); val d = L(fx, my - 0.3f - 0.15f * mo); lineTo(d.x, d.y); close() }
+    for (fx in floatArrayOf(-0.5f, -0.32f, -0.15f, 0.15f, 0.32f, 0.5f)) {
+        val fang = Path().apply { val p0 = L(fx - 0.07f, -1.18f); moveTo(p0.x, p0.y); val p1 = L(fx + 0.07f, -1.18f); lineTo(p1.x, p1.y); val p2 = L(fx, -1.58f); lineTo(p2.x, p2.y); close() }
+        drawPath(fang, cc(Color(0xFFFFF0DC)))
+    }
+    if (mouth > 0.1f) for (fx in floatArrayOf(-0.45f, -0.25f, 0.25f, 0.45f)) {
+        val fang = Path().apply { val y0 = -1.2f + dy * 0.9f; val p0 = L(fx - 0.06f, y0 - 0.02f); moveTo(p0.x, p0.y); val p1 = L(fx + 0.06f, y0 - 0.02f); lineTo(p1.x, p1.y); val p2 = L(fx, y0 + 0.3f); lineTo(p2.x, p2.y); close() }
         drawPath(fang, cc(Color(0xFFFFF0DC)))
     }
 }

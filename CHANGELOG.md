@@ -1,3 +1,11 @@
+## 2.37.0
+- Room: tombol Mode lirik diganti ikon kutip (") supaya tidak tertukar dengan pengaturan lirik.
+- Raja Iblis: adegan jadi film 14 dtk. Naga terbang melintas dan keluar layar; gelap + bumi bergemuruh + bara berhamburan; wajah naga (desain depan baru) muncul dari jauh, membesar memenuhi layar dan mengaum; menyemburkan api ke layar; kaca layar retak lalu pecah berhamburan; naga surut jadi asap. Ada suara raungan, gemuruh, api, dan kaca pecah.
+- Kegelapan: robekan ruang melebar jadi lubang hitam, nebula, galaksi spiral.
+- Dewa Petir: pusaran awan badai berputar, lalu awan terbelah dan berkas matahari emas turun di akhir.
+- Pembunuh Naga: naga bayangan mengamuk lalu terbelah dua oleh pedang yang jatuh dan terlempar ke kiri-kanan.
+- Burung Api: lahir dari bola api yang retak bercahaya, terbang ke atas, melintas, lalu menukik ke profil.
+
 ## 2.36.0
 - Navbar: Chat kini di tengah (Beranda, Cari, Chat, Koleksi, Setelan).
 - Room: tombol "Mode lirik" membuka Mode Lirik biasa (potret/lanskap); pemilik bisa prev/putar/next, anggota hanya mendengar.

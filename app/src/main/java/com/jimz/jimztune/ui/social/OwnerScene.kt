@@ -90,10 +90,14 @@ fun Modifier.heroWarp(): Modifier = graphicsLayer {
             translationX = jx * arrive * dp
         }
         "fx_demon" -> {
-            val a = burst(p, 0.14f, 0.1f, 10f) + burst(p, 0.5f, 0.1f, 12f) + burst(p, 0.83f, 0.12f, 14f)
-            translationX = (jx * (a + 0.8f)) * dp
-            translationY = (jy * (a + 0.8f) * 0.7f) * dp
+            val rumble = ez((p - 0.34f) / 0.3f) * (1f - ez((p - 0.76f) / 0.1f)) * 5f
+            val a = burst(p, 0.10f, 0.08f, 8f) + burst(p, 0.66f, 0.1f, 14f) + burst(p, 0.756f, 0.14f, 30f)
+            translationX = jx * (a + rumble + 0.6f) * dp
+            translationY = jy * (a + rumble + 0.6f) * 0.7f * dp
+            val sc = 1f - burst(p, 0.756f, 0.1f, 0.03f)
+            scaleX = sc; scaleY = sc
         }
+
     }
 }
 
@@ -207,6 +211,20 @@ internal object OwnerSfx {
         return x
     }
 
+    private fun glass(): FloatArray {
+        val x = mk(3f); val nz = noise(x.size); var y = 0f
+        val pings = FloatArray(40) { 2500f + rng.nextFloat() * 5500f }
+        val starts = FloatArray(40) { rng.nextFloat() * 1.4f }
+        for (i in x.indices) {
+            val t = i / SR.toFloat()
+            y += 0.7f * (nz[i] - y)
+            var s = (nz[i] - y) * exp(-t * 7f) * 1.6f
+            for (k in pings.indices) { val d = t - starts[k]; if (d > 0f) s += sin(TWO_PI * pings[k] * d) * exp(-d * 18f) * 0.1f }
+            x[i] = s
+        }
+        return x
+    }
+
     private fun crackle(sec: Float): FloatArray {
         val x = mk(sec); var y = 0f
         for (i in x.indices) {
@@ -265,8 +283,11 @@ internal object OwnerSfx {
             Cue(0.72f, 0.6f) { crackle(3.5f) }, Cue(0.74f, 0.7f) { screech(2.2f) }
         )
         "fx_demon" -> listOf(
-            Cue(0.10f, 0.9f) { roar(2.6f) }, Cue(0.12f, 0.7f) { boom(1.6f, 80f, 32f) }, Cue(0.16f, 0.5f) { whoosh(2.8f, true) },
-            Cue(0.45f, 0.9f) { roar(2.8f) }, Cue(0.48f, 0.5f) { crackle(3f) }, Cue(0.82f, 0.9f) { boom(2f, 90f, 30f) }, Cue(0.83f, 0.8f) { roar(2.4f) }
+            Cue(0.07f, 0.9f) { roar(2.4f) }, Cue(0.09f, 0.5f) { whoosh(3.5f, true) }, Cue(0.12f, 0.4f) { crackle(3f) },
+            Cue(0.34f, 0.7f) { hum(5f, 38f) }, Cue(0.42f, 0.7f) { whoosh(4f, true) },
+            Cue(0.60f, 1.0f) { roar(3f) }, Cue(0.62f, 0.8f) { boom(1.8f, 85f, 30f) },
+            Cue(0.69f, 0.7f) { whoosh(1.8f, true) }, Cue(0.70f, 0.6f) { crackle(3.5f) },
+            Cue(0.745f, 1.0f) { boom(2.2f, 95f, 28f) }, Cue(0.755f, 1.0f) { glass() }, Cue(0.80f, 0.6f) { whoosh(2f, false) }
         )
         else -> emptyList()
     }
