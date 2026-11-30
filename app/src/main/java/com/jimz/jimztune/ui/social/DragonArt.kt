@@ -536,7 +536,7 @@ private fun DrawScope.drawDragonEmblem(p: Float) {
     val shrink = 1f - smooth((p - 0.15f) / 0.05f)
     val tt = p * 11f
     val u = r * 0.3f * shrink * (1f + 0.025f * sin(tt * 6f))
-    val mouth = Offset(cx, cy + u * 1.4f)
+    val mouth = Offset(cx + u * 3.1f, cy + u * 0.35f)
 
     if (a > 0f) {
         drawCircle(Brush.radialGradient(listOf(Color(0xFFB3001B).copy(alpha = 0.5f * a), Color.Transparent), center, r * 1.5f), r * 1.5f, center)
@@ -562,7 +562,11 @@ private fun DrawScope.drawDragonEmblem(p: Float) {
             drawPath(star, Dragon.Glow.copy(alpha = 0.45f * a), style = Stroke(1.4f * dp, join = StrokeJoin.Round))
         }
     }
-    if (u > 0.5f) dragonFrontHead(center, u, 0.2f + 0.8f * burn, tt, a)
+    if (u > 0.5f) {
+        // kepala naga tampak samping (desain yang sama dengan di profil), menyemburkan api ke kanan
+        val hu = u * 1.25f
+        dragonHead(Offset(cx - 0.85f * hu, cy + 0.2f * hu), Offset(1f, 0f), hu, 0.2f + 0.8f * burn, tt)
+    }
 
     if (burn > 0f) {
         val reach = r * 2.6f
@@ -577,7 +581,7 @@ private fun DrawScope.drawDragonEmblem(p: Float) {
         // lidah api bergolak yang naik dan membesar
         for (j in 0 until 70) {
             val life = (tt * 1.4f + rn(j, 1)) % 1f
-            val ang = -PI.toFloat() / 2f + (rn(j, 2) - 0.5f) * 3.6f
+            val ang = (rn(j, 2) - 0.5f) * 1.9f
             val dist = reach * (0.15f + 0.85f * life) * burn
             val c = Offset(mouth.x + cos(ang) * dist, mouth.y + sin(ang) * dist - life * r * 0.45f)
             val rad = r * (0.1f + 0.34f * life) * (0.5f + 0.5f * burn)

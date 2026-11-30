@@ -148,7 +148,7 @@ private fun ProfileBody(p: UserProfile, busy: Boolean, info: String?, onInfoShow
     androidx.compose.runtime.LaunchedEffect(p.id) { com.jimz.jimztune.data.social.CosmeticsStore.request(p.id) }
     val eq = com.jimz.jimztune.data.social.CosmeticsStore.map[p.id]
     Box(Modifier.fillMaxSize()) {
-    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
+    Column(modifier = Modifier.fillMaxSize().heroWarp().verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
         // Banner + foto
         Box(modifier = Modifier.fillMaxWidth().height(190.dp)) {
             Box(

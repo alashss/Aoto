@@ -298,7 +298,7 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
                     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(36.dp).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x66000000)))))
                     if (st.song != null) Row(
                         Modifier.align(Alignment.TopEnd).padding(10.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).border(1.dp, accent.copy(alpha = 0.5f), CircleShape)
-                            .clickable { lyricMode = true }.padding(horizontal = 14.dp, vertical = 8.dp),
+                            .clickable { com.jimz.jimztune.ui.player.LyricsMode.active = true }.padding(horizontal = 14.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(Icons.Rounded.Headphones, null, tint = accent, modifier = Modifier.size(14.dp))
@@ -391,7 +391,6 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
         "queue" -> RoomSongPicker("Tambah ke antrean", "Ketuk lagu untuk menambahkan; bisa memilih beberapa", false, { s -> RoomApi.queueAdd(roomId, s) }) { picker = null }
         "request" -> RoomSongPicker("Request lagu", "Pemilik room yang memutuskan akan diputar atau tidak", false, { s -> RoomApi.request(roomId, s) }) { picker = null }
     }
-    if (lyricMode) RoomLyricMode(player, owner, accent) { lyricMode = false }
     if (inviting) InviteSheet(roomId, st?.members?.map { it.id }.orEmpty()) { inviting = false }
 }
 

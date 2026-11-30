@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
@@ -537,7 +538,21 @@ fun ProfileEffect(effect: String?, modifier: Modifier = Modifier, entrance: Bool
     LaunchedEffect(effect, entrance) { if (entrance) age.animateTo(1f, tween(6000, easing = androidx.compose.animation.core.LinearEasing)) }
     // Adegan pembuka khusus (naga, komet, pemindai, badai) untuk efek legendary & mythic, ~4 detik lalu hilang.
     val hero = remember(effect, entrance) { androidx.compose.animation.core.Animatable(if (entrance && effect in HeroEffects) 0f else 1f) }
-    LaunchedEffect(effect, entrance) { if (entrance && effect in HeroEffects) hero.animateTo(1f, tween(if (effect == "fx_demon") 11000 else if (effect in OwnerFx) 6500 else 4200, easing = androidx.compose.animation.core.LinearEasing)) }
+    LaunchedEffect(effect, entrance) {
+        if (entrance && effect in HeroEffects) {
+            val ownerScene = effect == "fx_demon" || effect in OwnerFx
+            val ms = if (effect == "fx_demon") 14000 else if (ownerScene) 12000 else 4200
+            if (ownerScene) { HeroScene.effect = effect; HeroScene.p = 0f }
+            try {
+                kotlinx.coroutines.coroutineScope {
+                    if (ownerScene) launch { OwnerSfx.run(effect, ms.toLong()) }
+                    hero.animateTo(1f, tween(ms, easing = androidx.compose.animation.core.LinearEasing)) { if (ownerScene) HeroScene.p = value }
+                }
+            } finally {
+                if (ownerScene) { HeroScene.effect = null; HeroScene.p = 1f }
+            }
+        }
+    }
     Canvas(modifier.fillMaxSize().graphicsLayer { alpha = (intro.value * 2.5f).coerceIn(0f, 1f) }) {
         val w = size.width
         val h = size.height

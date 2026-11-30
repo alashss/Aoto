@@ -389,7 +389,7 @@ fun JimzTuneApp() {
                 if (loggedIn && AppGraph.remote.featureOn("profile")) add(NavEntry(Icons.Rounded.Person, "Profil") { showProfile = true })
                 if (AppGraph.account.isOwner) add(NavEntry(Icons.Rounded.AdminPanelSettings, "Panel Owner") { showOwner = true })
             }
-            val barItems = if (chatChildren.isNotEmpty()) Dest.all + Dest.Chat else Dest.all
+            val barItems = if (chatChildren.isNotEmpty()) Dest.all.take(2) + Dest.Chat + Dest.all.drop(2) else Dest.all
             val circleW by animateDpAsState(
                 targetValue = if (barHidden) NavButtonSize + 10.dp else 0.dp,
                 animationSpec = tween(320, easing = FastOutSlowInEasing),
@@ -453,10 +453,10 @@ fun JimzTuneApp() {
                 }
                 JimzBottomBar(
                     items = barItems,
-                    selectedIndex = tabIndex(currentRoute),
+                    selectedIndex = barItems.indexOfFirst { it.route == currentRoute },
                     onSelect = { i ->
                         if (barItems[i] == Dest.Chat) { chatPopup = false; SocialNav.open(if (friendsOn) SocialPage.Inbox else SocialPage.GlobalChat) }
-                        else { chatPopup = false; goTo(Dest.all[i]) }
+                        else { chatPopup = false; goTo(barItems[i]) }
                     },
                     modifier = Modifier
                         .padding(horizontal = 16.dp)

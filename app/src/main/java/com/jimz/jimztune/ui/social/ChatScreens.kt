@@ -160,13 +160,15 @@ fun DmScreen(userId: String, name: String, avatar: String?, onBack: () -> Unit) 
     }
     // Buka chat langsung di pesan paling bawah (tanpa menggulir dari atas); setelahnya ikut turun hanya kalau sudah di bawah.
     var firstScrolled by remember(userId) { mutableStateOf(false) }
-    LaunchedEffect(msgs?.size, friendTyping) {
+    val dmIme = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+    LaunchedEffect(msgs?.size, friendTyping, dmIme) {
         val n = (msgs?.size ?: 0) + if (friendTyping) 1 else 0
         if (n <= 0) return@LaunchedEffect
         if (!firstScrolled) { listState.scrollToItem(n); firstScrolled = true }
         else {
             val lastVisible = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-            if (lastVisible >= n - 2 || msgs?.lastOrNull()?.mine == true) listState.animateScrollToItem(n)
+            // Saat keyboard terbuka atau pesan baru masuk dan kita dekat bawah, otomatis turun.
+            if (dmIme || lastVisible >= n - 3 || msgs?.lastOrNull()?.mine == true) listState.animateScrollToItem(n)
         }
     }
     var confirmClear by remember { mutableStateOf(false) }
@@ -394,7 +396,7 @@ fun GlobalChatScreen(onBack: () -> Unit) {
             val v = r.value
             if (v != null) {
                 val oldLast = snap?.messages?.lastOrNull()?.id
-                val atBottom = !listState.canScrollBackward
+                val atBottom = listState.firstVisibleItemIndex <= 1
                 val newCount = if (oldLast == null) 0 else v.messages.count { it.id > oldLast }
                 snap = v; failed = null
                 // Muat foto & kosmetik pengirim lebih dulu (sebelum baris tampil) supaya tidak "menyusul" satu per satu.
@@ -411,6 +413,10 @@ fun GlobalChatScreen(onBack: () -> Unit) {
         }
     }
     LaunchedEffect(listState.canScrollBackward) { if (!listState.canScrollBackward) unseen = 0 }
+    val gImeOpen = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+    LaunchedEffect(snap?.messages?.lastOrNull()?.id, gImeOpen) {
+        if (gImeOpen || listState.firstVisibleItemIndex <= 2) { listState.animateScrollToItem(0); unseen = 0 }
+    }
 
     Box(Modifier.fillMaxSize()) {
         val imeOpen = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0

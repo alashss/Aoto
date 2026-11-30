@@ -159,11 +159,16 @@ private fun RoundIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, des
 @Composable
 private fun Controls(player: PlayerViewModel, modifier: Modifier) {
     val ui = player.ui
+    val inRoom = com.jimz.jimztune.data.social.RoomSession.roomId != null
+    if (inRoom && !com.jimz.jimztune.data.social.RoomSession.isOwner) {
+        Text("Mendengar bersama pemilik room", color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = modifier)
+        return
+    }
     Row(modifier, horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Rounded.SkipPrevious, "Sebelumnya", tint = Color.White, modifier = Modifier.size(38.dp).clip(CircleShape).clickable { player.previous() })
+        Icon(Icons.Rounded.SkipPrevious, "Sebelumnya", tint = Color.White, modifier = Modifier.size(38.dp).clip(CircleShape).clickable { if (inRoom) com.jimz.jimztune.data.social.RoomSession.previous(player) else player.previous() })
         Box(Modifier.size(58.dp).clip(CircleShape).background(Color.White).clickable { player.togglePlay() }, Alignment.Center) {
             Icon(if (ui.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Putar/jeda", tint = Color.Black, modifier = Modifier.size(34.dp))
         }
-        Icon(Icons.Rounded.SkipNext, "Berikutnya", tint = Color.White, modifier = Modifier.size(38.dp).clip(CircleShape).clickable { player.next() })
+        Icon(Icons.Rounded.SkipNext, "Berikutnya", tint = Color.White, modifier = Modifier.size(38.dp).clip(CircleShape).clickable { if (inRoom) com.jimz.jimztune.data.social.RoomSession.skip(player) else player.next() })
     }
 }

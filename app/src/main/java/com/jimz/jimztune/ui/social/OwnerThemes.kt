@@ -28,6 +28,8 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.hypot
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
@@ -578,35 +580,129 @@ internal fun DrawScope.drawOwnerHero(id: String, p: Float) {
     }
 }
 
+
+
+
+
+private fun DrawScope.voidHero(p: Float, fade: Float) {
+    val w = size.width
+    val h = size.height
+    val dp = 1.dp.toPx()
+    val c = Offset(w * 0.5f, h * 0.38f)
+    val open = otEase(p / 0.12f)
+    val suck = otEase((p - 0.12f) / 0.43f)
+    val collapse = otEase((p - 0.75f) / 0.07f)
+    val r = w * 0.2f * open * (1f - collapse) * (1f + 0.12f * suck)
+    drawRect(Color.Black.copy(alpha = 0.8f * open * (1f - 0.85f * otEase((p - 0.78f) / 0.12f)) * fade))
+    // bintang ditarik dan memanjang (lensa gravitasi)
+    for (i in 0 until 80) {
+        val ph = (p * 1.6f + otr(i, 1)) % 1f
+        val rad = (1f - ph).pow(1.5f) * w * 0.9f * open + r * 1.6f
+        val ang = OT * otr(i, 2) + ph * ph * 6f
+        val p0 = Offset(c.x + cos(ang) * rad, c.y + sin(ang) * rad * 0.8f)
+        val p1 = Offset(c.x + cos(ang - 0.22f * ph) * rad * 1.05f, c.y + sin(ang - 0.22f * ph) * rad * 1.05f * 0.8f)
+        val al = sin(ph * PI.toFloat()) * 0.9f * fade * open
+        drawLine(Brush.linearGradient(listOf(Color.Transparent, Void3.copy(alpha = al)), p1, p0), p1, p0, (0.8f + 1.6f * otr(i, 3)) * dp, StrokeCap.Round)
+    }
+    // serpihan tampilan profil yang tersedot berputar masuk ke lubang
+    if (p > 0.12f && p < 0.66f) for (i in 0 until 52) {
+        val q = ((p - 0.12f) / 0.5f - otr(i, 5) * 0.35f).coerceIn(0f, 1f)
+        if (q <= 0f || q >= 1f) continue
+        val sx = w * otr(i, 6)
+        val sy = h * otr(i, 7)
+        val ang0 = atan2(sy - c.y, sx - c.x)
+        val rad0 = hypot(sx - c.x, sy - c.y)
+        val e = q.pow(1.6f)
+        val rad = otLerp(rad0, r * 1.25f, e)
+        val ang = ang0 + q.pow(1.2f) * 9f
+        val pos = Offset(c.x + cos(ang) * rad, c.y + sin(ang) * rad * 0.8f)
+        val tx = -sin(ang)
+        val ty = cos(ang) * 0.8f
+        val len = (6f + 46f * q) * dp
+        val sz = (10f * (1f - q) + 2f) * dp
+        val col = lerp(if (i % 2 == 0) Color.White else Void3, Color(0xFFFFB066), q)
+        drawLine(col.copy(alpha = (0.9f - 0.3f * q) * fade), pos, Offset(pos.x - tx * len, pos.y - ty * len), sz, StrokeCap.Round)
+    }
+    drawBlackHole(c, r, (p * 6f) % 1f, fade * (1f - collapse), 0.27f, -14f, 16)
+    // lubang menyempit lalu meledak: kilat, gelombang kejut, serpihan terlontar keluar
+    if (p > 0.78f) {
+        val s = ((p - 0.78f) / 0.22f).coerceIn(0f, 1f)
+        drawRect(Color.White.copy(alpha = (1f - s * 4f).coerceAtLeast(0f).pow(2f) * 0.6f * fade))
+        for (k in 0 until 3) {
+            val sk = (s - k * 0.08f).coerceIn(0f, 1f)
+            drawCircle(Void3.copy(alpha = (1f - sk) * fade), sk * w * (0.7f + 0.25f * k), c, style = Stroke((5f - 3f * sk) * dp))
+        }
+        for (i in 0 until 48) {
+            val ang = OT * otr(i, 8)
+            val rr = s * w * (0.15f + 0.8f * otr(i, 9))
+            val o = Offset(c.x + cos(ang) * rr, c.y + sin(ang) * rr * 0.9f)
+            otPuff(o, (3f + 4f * otr(i, 10)) * dp, if (i % 2 == 0) Void3 else Color(0xFFFFB066), (1f - s) * fade)
+        }
+    }
+}
+
 private fun DrawScope.stormHero(p: Float, fade: Float) {
     val w = size.width
     val h = size.height
     val dp = 1.dp.toPx()
-    drawRect(StormDark.copy(alpha = 0.55f * sin(p * PI.toFloat()) * fade))
-    val starts = floatArrayOf(0.10f, 0.32f, 0.54f)
-    for (k in 0 until 3) {
-        val local = (p - starts[k]) / 0.2f
-        if (local < 0f || local > 1f) continue
-        val x = w * (0.22f + 0.28f * k)
-        val tx = x + (otr(k, 9) - 0.5f) * w * 0.2f
-        val ty = h * 0.62f
-        val flick = if (floor(local * 9f).toInt() % 2 == 0) 1f else 0.7f
-        val a = (if (local < 0.5f) 1f else (1f - local) * 2f) * flick * fade
-        val main = otBolt(Offset(x, -10f * dp), Offset(tx, ty), k * 5 + floor(local * 4f).toInt(), w * 0.14f, 11)
-        otDrawBolt(main, StormHi, StormCore, 3f * dp, a)
-        val br = otBolt(Offset(x + (tx - x) * 0.45f, ty * 0.45f), Offset(tx + w * 0.22f * (if (k % 2 == 0) 1f else -1f), ty * 0.85f), k + 40, w * 0.1f, 6)
-        otDrawBolt(br, StormHi, StormCore, 1.6f * dp, a * 0.85f)
-        drawRect(Color.White.copy(alpha = (1f - local).coerceIn(0f, 1f) * (1f - local) * 0.35f * fade))
-        val rr = local * w * 0.35f
-        drawCircle(StormHi.copy(alpha = (1f - local) * 0.8f * fade), rr, Offset(tx, ty), style = Stroke(3f * dp))
-        drawCircle(Color(0xFFFFF3A8).copy(alpha = (1f - local) * 0.5f * fade), rr * 0.6f, Offset(tx, ty), style = Stroke(2f * dp))
+    val dark = otEase(p / 0.12f) * (1f - otEase((p - 0.84f) / 0.14f))
+    drawRect(StormDark.copy(alpha = 0.78f * dark * fade))
+    // awan badai yang bergeser, sesekali menyala dari dalam
+    for (i in 0 until 9) {
+        val x = ((otr(i, 1) + p * (0.15f + 0.2f * otr(i, 2))) % 1.3f - 0.15f) * w
+        val y = h * (0.02f + 0.16f * otr(i, 3))
+        val rr = w * (0.25f + 0.2f * otr(i, 4))
+        val c = Offset(x, y)
+        drawCircle(Brush.radialGradient(listOf(Color(0xFF10163A).copy(alpha = 0.85f * dark * fade), Color.Transparent), c, rr), rr, c)
+        if (otr(i, (p * 30f).toInt()) > 0.92f) otPuff(Offset(x, y + rr * 0.2f), rr * 0.8f, StormHi, 0.4f * dark * fade)
     }
-    if (p > 0.72f) {
+    // hujan deras miring
+    for (i in 0 until 90) {
+        val ph = (p * 7f * (0.8f + 0.4f * otr(i, 1)) + otr(i, 2)) % 1f
+        val x = w * otr(i, 3) + ph * w * 0.08f
+        val y = ph * h
+        drawLine(StormHi.copy(alpha = 0.35f * dark * fade), Offset(x, y), Offset(x - w * 0.012f, y - h * 0.035f), 1f * dp)
+    }
+    // empat sambaran: makin besar, terakhir tepat di profil
+    val starts = floatArrayOf(0.20f, 0.38f, 0.56f, 0.72f)
+    for (k in 0 until 4) {
+        val local = (p - starts[k]) / 0.09f
+        if (local < 0f || local > 1f) continue
+        val x = w * (0.3f + 0.13f * k)
+        val tx = x + (otr(k, 9) - 0.5f) * w * 0.12f
+        val ty = h * (0.36f + 0.03f * k)
+        val tick = floor(local * 9f).toInt()
+        val flick = if (tick % 2 == 0) 1f else 0.7f
+        val a = (if (local < 0.5f) 1f else (1f - local) * 2f) * flick * fade
+        val big = if (k == 3) 1.7f else 1f
+        otDrawBolt(otBolt(Offset(x, -10f * dp), Offset(tx, ty), k * 5 + tick, w * 0.14f, 14), StormHi, StormCore, 3.4f * big * dp, a)
+        for (b in 0 until 3) {
+            val f = 0.25f + 0.22f * b
+            val o = Offset(x + (tx - x) * f, ty * f)
+            val sgn = if ((b + k) % 2 == 0) 1f else -1f
+            otDrawBolt(otBolt(o, Offset(o.x + sgn * w * (0.12f + 0.06f * b), o.y + h * 0.1f), k * 9 + b + tick, w * 0.07f, 6), StormHi, StormCore, 1.5f * dp, a * 0.8f)
+        }
+        drawRect(Color.White.copy(alpha = (1f - local).coerceIn(0f, 1f) * (1f - local) * (if (k == 3) 0.75f else 0.4f) * fade))
+        val rr = local * w * 0.4f
+        drawCircle(StormHi.copy(alpha = (1f - local) * 0.8f * fade), rr, Offset(tx, ty), style = Stroke(3f * dp))
+        otPuff(Offset(tx, ty), w * 0.22f, StormHi, (1f - local) * 0.5f * fade)
+        // retakan listrik menjalar di layar dari titik sambar
+        for (j in 0 until 6) {
+            val ang = OT * j / 6f + k
+            val len = w * (0.15f + 0.3f * otr(j, k + 3)) * (0.4f + 0.6f * local)
+            otDrawBolt(otBolt(Offset(tx, ty), Offset(tx + cos(ang) * len, ty + sin(ang) * len * 0.8f), j * 3 + tick, w * 0.05f, 6), StormHi, StormCore, 1.2f * dp, (1f - local) * 0.9f * fade)
+        }
+    }
+    // setelah sambaran terakhir: busur listrik mengitari profil
+    if (p > 0.8f) {
         val tick = floor(p * 40f).toInt()
-        for (i in 0 until 4) {
-            val x = w * otr(tick, i + 20)
-            val y0 = h * 0.5f * otr(tick, i + 30)
-            if (otr(tick, i + 50) > 0.45f) otDrawBolt(otBolt(Offset(x, y0), Offset(x + (otr(tick, i + 60) - 0.5f) * w * 0.3f, y0 + h * 0.3f), tick + i, w * 0.1f, 6), StormHi, StormCore, 1.4f * dp, 0.8f * fade)
+        val al = (1f - otEase((p - 0.82f) / 0.16f)) * fade
+        for (i in 0 until 5) {
+            if (otr(tick, i + 50) < 0.4f) continue
+            val a0 = OT * i / 5f + p * 3f
+            val c0 = Offset(w * 0.5f + cos(a0) * w * 0.42f, h * 0.38f + sin(a0) * h * 0.3f)
+            val c1 = Offset(w * 0.5f + cos(a0 + 0.5f) * w * 0.42f, h * 0.38f + sin(a0 + 0.5f) * h * 0.3f)
+            otDrawBolt(otBolt(c0, c1, tick + i, w * 0.05f, 8), StormHi, StormCore, 1.4f * dp, al)
         }
     }
 }
@@ -616,66 +712,84 @@ private fun DrawScope.slayerHero(p: Float, fade: Float) {
     val h = size.height
     val dp = 1.dp.toPx()
     val cx = w / 2f
-    val land = 0.42f
-    val fall = otEase(p / land)
-    val len = h * 0.62f
-    val impactY = h * 0.60f
-    val tipY = otLerp(-h * 0.15f, impactY, fall)
-    drawRect(Color.Black.copy(alpha = 0.35f * sin(p * PI.toFloat()) * fade))
-    if (p < land) {
-        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Holy.copy(alpha = 0.55f * fade)), startY = 0f, endY = tipY), Offset(cx - 5f * dp, 0f), Size(10f * dp, max(tipY, 0f)))
+    val land = 0.34f
+    val fall = otEase((p - 0.16f) / (land - 0.16f))
+    val len = h * 0.5f
+    val impactY = h * 0.52f
+    val tipY = otLerp(-h * 0.2f, impactY, fall)
+    val dark = otEase(p / 0.1f) * (1f - otEase((p - 0.85f) / 0.13f))
+    drawRect(Color.Black.copy(alpha = 0.5f * dark * fade))
+    // berkas cahaya suci dari langit
+    for (k in 0 until 4) {
+        val x0 = w * (0.2f + 0.2f * k)
+        val sway = sin(p * OT * 2f + k) * w * 0.03f
+        val ray = Path().apply { moveTo(x0 + sway, 0f); lineTo(x0 + sway + w * 0.12f, 0f); lineTo(x0 + sway + w * 0.5f * (k - 1.5f) * 0.4f + w * 0.1f, h); lineTo(x0 + sway - w * 0.5f * (-(k - 1.5f)) * 0.4f - w * 0.02f, h); close() }
+        drawPath(ray, Brush.verticalGradient(listOf(Holy.copy(alpha = 0.18f * dark * fade), Color.Transparent), 0f, h), blendMode = BlendMode.Plus)
     }
-    val glow = if (p < land) 0.4f else 0.4f + 0.3f * sin((p - land) * OT * 3f)
-    drawCircle(Brush.radialGradient(listOf(Holy.copy(alpha = glow * fade), Color.Transparent), center = Offset(cx, tipY - len * 0.3f), radius = h * 0.55f), h * 0.55f, Offset(cx, tipY - len * 0.3f))
-    otSword(Offset(cx, tipY - len), PI.toFloat() / 2f, len, w * 0.02f, fade)
+    if (p in 0.1f..land) drawRect(Brush.verticalGradient(listOf(Color.Transparent, Holy.copy(alpha = 0.55f * fade)), startY = 0f, endY = tipY.coerceAtLeast(1f)), Offset(cx - 5f * dp, 0f), Size(10f * dp, max(tipY, 0f)))
+    val pulse = 0.4f + 0.3f * sin(p * OT * 6f)
+    otPuff(Offset(cx, tipY - len * 0.3f), h * 0.5f, Holy, pulse * fade * (if (p < 0.12f) 0f else 1f))
+    if (p > 0.1f) otSword(Offset(cx, tipY - len), PI.toFloat() / 2f, len, w * 0.03f, fade)
     if (p >= land) {
-        val s = ((p - land) / 0.35f).coerceIn(0f, 1f)
-        drawRect(Color.White.copy(alpha = (1f - s) * (1f - s) * 0.6f * fade))
-        drawCircle(SlayGold.copy(alpha = (1f - s) * fade), s * w * 0.9f, Offset(cx, impactY), style = Stroke(5f * dp * (1f - s) + 1f * dp))
-        drawCircle(Holy.copy(alpha = (1f - s) * 0.8f * fade), s * w * 0.6f, Offset(cx, impactY), style = Stroke(3f * dp))
-        for (i in 0 until 18) {
-            val a = OT * i / 18f
-            val r0 = s * w * 0.15f
-            val r1 = s * w * (0.35f + 0.4f * otr(i, 1))
-            drawLine(Holy.copy(alpha = (1f - s) * fade), Offset(cx + cos(a) * r0, impactY + sin(a) * r0 * 0.55f), Offset(cx + cos(a) * r1, impactY + sin(a) * r1 * 0.55f), 2f * dp, StrokeCap.Round)
+        val s = ((p - land) / (1f - land)).coerceIn(0f, 1f)
+        drawRect(Color.White.copy(alpha = (1f - s * 7f).coerceAtLeast(0f).pow(2f) * 0.7f * fade))
+        val impact = Offset(cx, impactY)
+        for (k in 0 until 3) {
+            val sk = (s * 4f - k * 0.25f).coerceIn(0f, 1f)
+            drawCircle((if (k == 1) Holy else SlayGold).copy(alpha = (1f - sk) * fade), sk * w * (0.9f - 0.15f * k), impact, style = Stroke((5f - 2f * k) * dp * (1f - sk) + 1f * dp))
         }
-        for (i in 0 until 14) {
-            val ph = ((p - land) * 1.4f + otr(i, 3)) % 1f
-            drawCircle(Holy.copy(alpha = (1f - ph) * 0.9f * fade), (1.2f + otr(i, 4) * 2f) * dp, Offset(cx + (otr(i, 5) - 0.5f) * w * 0.7f, impactY - ph * h * 0.5f))
+        // retakan emas di "lantai" dan layar
+        val crackA = (1f - otEase((s - 0.55f) / 0.4f)) * fade
+        for (j in 0 until 9) {
+            val ang = OT * j / 9f + 0.3f
+            val ln = w * (0.35f + 0.4f * otr(j, 1)) * otEase(s * 6f)
+            otDrawBolt(otBolt(impact, Offset(impact.x + cos(ang) * ln, impact.y + sin(ang) * ln * 0.75f), j * 7, w * 0.08f, 9), SlayGold, Color.White, 1.8f * dp, crackA * 0.9f)
+        }
+        // lingkaran sihir miring di bawah pedang
+        val ra = otEase(s * 5f) * (1f - otEase((s - 0.8f) / 0.2f)) * fade
+        rotate(0f, impact) {
+            scale(1f, 0.3f, impact) {
+                drawCircle(SlayGold.copy(alpha = 0.9f * ra), w * 0.38f, impact, style = Stroke(2.2f * dp))
+                drawCircle(Holy.copy(alpha = 0.7f * ra), w * 0.3f, impact, style = Stroke(1.2f * dp))
+                rotate(s * 360f * 2f, impact) {
+                    for (i in 0 until 24) {
+                        val a = OT * i / 24f
+                        drawLine(SlayGold.copy(alpha = 0.85f * ra), Offset(impact.x + cos(a) * w * 0.3f, impact.y + sin(a) * w * 0.3f), Offset(impact.x + cos(a) * w * (if (i % 3 == 0) 0.38f else 0.34f), impact.y + sin(a) * w * (if (i % 3 == 0) 0.38f else 0.34f)), 1.6f * dp)
+                    }
+                }
+                rotate(-s * 360f * 3f, impact) {
+                    val star = Path()
+                    for (i in 0..5) { val a = OT * ((i * 2) % 6) / 6f; val x = impact.x + cos(a) * w * 0.28f; val y = impact.y + sin(a) * w * 0.28f; if (i == 0) star.moveTo(x, y) else star.lineTo(x, y) }
+                    drawPath(star, Holy.copy(alpha = 0.6f * ra), style = Stroke(1.3f * dp))
+                }
+            }
+        }
+        // pilar cahaya naik dari titik hantam
+        val pw = w * 0.16f * (0.75f + 0.25f * sin(s * OT * 6f))
+        val pa = otEase(s * 8f) * (1f - otEase((s - 0.7f) / 0.3f)) * fade
+        drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Holy.copy(alpha = 0.5f * pa), Color.Transparent), cx - pw, cx + pw), Offset(cx - pw, 0f), Size(pw * 2f, impactY), blendMode = BlendMode.Plus)
+        // serpihan cahaya naik
+        for (i in 0 until 30) {
+            val ph = (s * 3f + otr(i, 3)) % 1f
+            otPuff(Offset(cx + (otr(i, 5) - 0.5f) * w * 0.7f, impactY - ph * h * 0.6f), (2.5f + 3f * otr(i, 4)) * dp, if (i % 3 == 0) SlayGold else Holy, (1f - ph) * 0.9f * fade * dark)
         }
     }
 }
 
-private fun DrawScope.phoenixHero(p: Float, fade: Float) {
-    val w = size.width
-    val h = size.height
-    val dp = 1.dp.toPx()
-    val rise = otEase(p / 0.8f)
-    val s = w * 0.25f
-    val px = w / 2f + sin(p * OT * 2f) * w * 0.04f
-    val py = otLerp(h * 1.15f, h * 0.32f, rise)
-    val flap = sin(p * OT * 4f)
+/** Burung api dari depan: ekor, dua lapis sayap berbulu, badan, kepala berjambul. [ph] = fase untuk goyangan. */
+private fun DrawScope.phoenixBird(px: Float, py: Float, s: Float, flap: Float, ph: Float, fade: Float) {
     val c = Offset(px, py)
-    drawRect(Color.Black.copy(alpha = 0.35f * sin(p * PI.toFloat()).coerceAtLeast(0f) * fade))
-    otPuff(c, s * 3.2f, Fire1, 0.55f * fade)
-    otPuff(c, s * 1.8f, Fire3, 0.35f * fade)
-    // bara dan percikan jatuh
-    for (i in 0 until 34) {
-        val ph = (p * 2f + otr(i, 1)) % 1f
-        otPuff(Offset(px + (otr(i, 3) - 0.5f) * s * 1.4f, py + s * 0.5f + ph * s * 3.2f), (3f + 5f * otr(i, 2)) * dp, if (i % 3 == 0) Fire3 else Fire2, (1f - ph) * 0.85f * fade)
-    }
-    // ekor panjang yang mengalir
+    otPuff(c, s * 2.6f, Fire1, 0.5f * fade)
+    otPuff(c, s * 1.4f, Fire3, 0.3f * fade)
     for (i in 0 until 7) {
         val f = (i - 3) / 3f
-        val ang = PI.toFloat() / 2f + f * 0.38f + sin(p * OT * 2f + i) * 0.1f
-        otFeather(Offset(px + f * s * 0.1f, py + s * 0.38f), ang, s * (2.6f - 0.35f * abs(f) * 2f), s * 0.13f, sin(p * OT * 2f + i * 0.9f) * s * 0.3f, Fire1.copy(alpha = fade), Fire3.copy(alpha = 0f))
+        val ang = PI.toFloat() / 2f + f * 0.38f + sin(ph * OT + i) * 0.1f
+        otFeather(Offset(px + f * s * 0.1f, py + s * 0.38f), ang, s * (2.6f - 0.7f * abs(f)), s * 0.13f, sin(ph * OT + i * 0.9f) * s * 0.3f, Fire1.copy(alpha = fade), Fire3.copy(alpha = 0f))
     }
-    // sayap: dua lapis bulu yang mengembang dan mengepak
     for (layer in 0 until 2) for (side in 0 until 2) {
         val sgn = if (side == 0) -1f else 1f
         val sh = Offset(px + sgn * s * 0.12f, py - s * 0.05f)
-        val n = 9
-        for (i in 0 until n) {
+        for (i in 0 until 9) {
             val a = 1.3f - i * 0.17f + flap * 0.32f - layer * 0.07f
             val ang = if (sgn > 0) -a else PI.toFloat() + a
             val len = s * (2.25f - 0.09f * i - 0.2f * layer) * (0.85f + 0.15f * sin(i * 0.4f + 1f))
@@ -684,7 +798,6 @@ private fun DrawScope.phoenixHero(p: Float, fade: Float) {
             otFeather(sh, ang, len, s * 0.17f, sgn * -s * 0.28f * (0.3f + 0.1f * i) * (if (flap > 0f) 1f else 0.7f), c0.copy(alpha = fade), c1.copy(alpha = 0f))
         }
     }
-    // badan, leher, kepala
     val body = Path().apply {
         moveTo(px, py - s * 0.35f)
         cubicTo(px + s * 0.3f, py - s * 0.2f, px + s * 0.26f, py + s * 0.35f, px, py + s * 0.55f)
@@ -702,43 +815,60 @@ private fun DrawScope.phoenixHero(p: Float, fade: Float) {
         val f = (i - 2) / 2f
         otFeather(Offset(px + f * s * 0.05f, hc.y - s * 0.1f), -PI.toFloat() / 2f + f * 0.5f, s * (0.75f - 0.1f * abs(f)), s * 0.06f, f * s * 0.1f, Fire2.copy(alpha = fade), Fire3.copy(alpha = 0f))
     }
-    if (p > 0.78f) {
-        val b = ((p - 0.78f) / 0.2f).coerceIn(0f, 1f)
-        drawCircle(Fire3.copy(alpha = (1f - b) * fade), b * s * 3f, c, style = Stroke(4f * dp * (1f - b) + 1f * dp))
-        for (i in 0 until 30) {
-            val an = OT * i / 30f
-            val r = b * s * (1.5f + otr(i, 1) * 2.2f)
-            otPuff(Offset(px + cos(an) * r, py + sin(an) * r), (3f + 3f * otr(i, 2)) * dp, Fire3, (1f - b) * fade)
-        }
-    }
 }
 
-private fun DrawScope.voidHero(p: Float, fade: Float) {
+private fun DrawScope.phoenixHero(p: Float, fade: Float) {
     val w = size.width
     val h = size.height
     val dp = 1.dp.toPx()
-    val cx = w / 2f
-    val cy = h * 0.42f
-    val open = otEase(p / 0.3f)
-    val collapse = ((p - 0.78f) / 0.08f).coerceIn(0f, 1f)
-    val r = w * 0.17f * open * (1f - collapse)
-    drawRect(Color.Black.copy(alpha = 0.72f * open * (1f - collapse * 0.7f) * fade))
-    val c = Offset(cx, cy)
-    // bintang ditarik dan memanjang menuju lubang (efek lensa gravitasi)
-    for (i in 0 until 70) {
-        val ph = (p * 1.6f + otr(i, 1)) % 1f
-        val rad = (1f - ph).pow(1.5f) * w * 0.9f * open + r * 1.6f
-        val ang = OT * otr(i, 2) + ph * ph * 6f
-        val p0 = Offset(cx + cos(ang) * rad, cy + sin(ang) * rad * 0.8f)
-        val p1 = Offset(cx + cos(ang - 0.22f * ph) * rad * 1.05f, cy + sin(ang - 0.22f * ph) * rad * 1.05f * 0.8f)
-        val al = sin(ph * PI.toFloat()) * 0.9f * fade * open
-        drawLine(Brush.linearGradient(listOf(Color.Transparent, Void3.copy(alpha = al)), p1, p0), p1, p0, (0.8f + 1.6f * otr(i, 3)) * dp, StrokeCap.Round)
+    val c = Offset(w * 0.5f, h * 0.38f)
+    val flap = sin(p * OT * 14f)
+    // dinding api naik dari bawah layar
+    val wall = otEase(p / 0.25f) * (1f - otEase((p - 0.78f) / 0.18f))
+    drawRect(Brush.verticalGradient(listOf(Color.Transparent, Fire1.copy(alpha = 0.35f * wall * fade)), h * 0.4f, h), blendMode = BlendMode.Plus)
+    for (i in 0 until 30) {
+        val x = w * (i + 0.5f) / 30f
+        val hh = h * (0.12f + 0.2f * otr(i, 1)) * wall * (0.7f + 0.3f * sin(p * OT * 9f + i))
+        otFlame(Offset(x, h + 6f * dp), Offset(x + sin(p * OT * 5f + i) * 14f * dp, h - hh), w * 0.03f, Fire2.copy(alpha = 0.7f * fade), Fire3.copy(alpha = 0.8f * fade))
     }
-    drawBlackHole(c, r, (p * 6f) % 1f, fade * (1f - collapse), 0.27f, -14f, 16)
-    if (p > 0.84f) {
-        val s = ((p - 0.84f) / 0.16f).coerceIn(0f, 1f)
-        drawCircle(Void3.copy(alpha = (1f - s) * fade), s * w * 0.85f, c, style = Stroke(4f * dp * (1f - s) + 1f * dp))
-        drawCircle(Color.White.copy(alpha = (1f - s) * 0.5f * fade), s * w * 0.6f, c, style = Stroke(2f * dp))
+    for (i in 0 until 40) {
+        val ph = (p * 2.2f + otr(i, 1)) % 1f
+        otPuff(Offset(w * otr(i, 2) + sin((ph * 3f + i) * PI.toFloat()) * 12f * dp, h * (1f - ph)), (3f + 5f * otr(i, 3)) * dp, if (i % 3 == 0) Fire3 else Fire2, (1f - ph) * 0.8f * wall * fade)
+    }
+    // lintasan terbang: melintas di langit, berputar, lalu menukik ke profil
+    when {
+        p in 0.2f..0.56f -> {
+            val q = otEase((p - 0.2f) / 0.36f)
+            val x = otLerp(-w * 0.15f, w * 1.15f, q)
+            val y = h * (0.75f - 0.55f * sin(q * PI.toFloat()) )
+            val bank = (if (q < 0.5f) -14f else 14f)
+            rotate(bank, Offset(x, y)) { phoenixBird(x, y, w * 0.12f, flap, p * 4f, fade) }
+        }
+        p in 0.56f..0.72f -> {
+            val q = otEase((p - 0.56f) / 0.16f)
+            val x = otLerp(w * 1.15f, c.x, q) + sin(q * PI.toFloat()) * w * 0.1f
+            val y = otLerp(h * 0.2f, c.y, q)
+            val s = otLerp(w * 0.12f, w * 0.27f, q)
+            phoenixBird(x, y, s, flap, p * 4f, fade)
+        }
+        p >= 0.72f -> {
+            val hover = sin(p * OT * 3f) * w * 0.012f
+            phoenixBird(c.x, c.y + hover, w * 0.27f * (1f + 0.04f * sin(p * OT * 6f)), flap * 0.8f, p * 3f, fade)
+        }
+    }
+    // kedatangan: cincin api, kilat, lalu hujan bara
+    if (p > 0.72f) {
+        val b = ((p - 0.72f) / 0.28f).coerceIn(0f, 1f)
+        drawRect(Color(0xFFFFE9B0).copy(alpha = (1f - b * 6f).coerceAtLeast(0f).pow(2f) * 0.5f * fade))
+        for (k in 0 until 2) {
+            val bk = (b * 2.2f - k * 0.2f).coerceIn(0f, 1f)
+            drawCircle(Fire3.copy(alpha = (1f - bk) * fade), bk * w * 0.9f, c, style = Stroke(5f * dp * (1f - bk) + 1f * dp))
+        }
+        for (i in 0 until 36) {
+            val an = OT * i / 36f
+            val r = b * w * (0.2f + 0.5f * otr(i, 1))
+            otPuff(Offset(c.x + cos(an) * r, c.y + sin(an) * r + b * b * h * 0.2f), (3f + 3f * otr(i, 2)) * dp, Fire3, (1f - b) * fade)
+        }
     }
 }
 

@@ -1,3 +1,14 @@
+## 2.36.0
+- Navbar: Chat kini di tengah (Beranda, Cari, Chat, Koleksi, Setelan).
+- Room: tombol "Mode lirik" membuka Mode Lirik biasa (potret/lanskap); pemilik bisa prev/putar/next, anggota hanya mendengar.
+- Chat teman & Chat Global: otomatis turun ke pesan terbaru saat keyboard terbuka atau pesan baru masuk.
+- Kosmetik owner: adegan pembuka kini 12 dtk (naga 14 dtk) dengan alur panjang per tema, efek suara yang dibuat langsung dari gelombang (tanpa berkas), dan tampilan profil ikut bereaksi: lubang hitam menyedot isi profil lalu memuntahkannya, petir mengguncang layar, pedang menghantam & meretakkan layar, api membuat tampilan bergelombang panas, naga membuat layar bergetar.
+- Lubang hitam: serpihan tampilan tersedot berputar, runtuh, ledakan gelombang kejut.
+- Dewa Petir: awan, hujan, empat sambaran bercabang, retakan listrik, busur listrik mengitari profil.
+- Pembunuh Naga: berkas cahaya, pedang jatuh, gelombang hantam, retakan emas, lingkaran sihir berputar, pilar cahaya.
+- Burung Api: dinding api, burung phoenix terbang melintas lalu menukik ke profil dengan ledakan api.
+- Raja Iblis: lambang intro memakai kepala naga tampak samping (desain baru) yang menyemburkan api.
+
 ## 2.35.1
 - Navbar: tombol tengah Chat kini langsung membuka Pesan (tanpa menu).
 - Beranda: ikon Teman (dengan lencana permintaan) di samping lonceng.
