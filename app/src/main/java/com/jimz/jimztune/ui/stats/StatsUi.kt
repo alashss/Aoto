@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.stats
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.animateFloat
 import android.widget.Toast
@@ -153,8 +154,8 @@ fun StreakCard() {
                     Modifier
                         .fillMaxWidth()
                         .height(5.dp)
+                        .glassLite(CircleShape)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.12f))
                 ) {
                     Box(
                         Modifier
@@ -391,8 +392,8 @@ private fun StreakHero(info: StreakInfo, tone: Color) {
                 Modifier
                     .fillMaxWidth()
                     .height(8.dp)
+                    .glassLite(CircleShape)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.12f))
             ) {
                 Box(
                     Modifier

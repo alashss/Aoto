@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.profile
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import com.jimz.jimztune.ui.theme.cardSurface
 import androidx.compose.foundation.border
@@ -109,8 +110,8 @@ fun ListeningSection(accent: Color) {
                 Modifier
                     .fillMaxWidth()
                     .height(8.dp)
+                    .glassLite(CircleShape)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.10f))
             ) {
                 Box(
                     Modifier
@@ -230,8 +231,8 @@ private fun HistoryRow(h: ListenApi.HistoryItem) {
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(46.dp)
+                .glassLite(RoundedCornerShape(10.dp))
                 .clip(RoundedCornerShape(10.dp))
-                .background(Color.White.copy(alpha = 0.08f))
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

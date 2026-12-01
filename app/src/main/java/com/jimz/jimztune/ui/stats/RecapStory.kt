@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.stats
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
@@ -496,8 +497,8 @@ private fun TopSongSlide(data: RecapData) {
                         scaleY = scale
                     }
                     .shadow(24.dp, RoundedCornerShape(28.dp))
+                    .glassLite(RoundedCornerShape(28.dp))
                     .clip(RoundedCornerShape(28.dp))
-                    .background(Color.White.copy(alpha = 0.12f))
             )
             Spacer(Modifier.height(26.dp))
             Reveal(1) {
@@ -554,8 +555,8 @@ private fun SongListSlide(data: RecapData) {
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(54.dp)
+                                .glassLite(RoundedCornerShape(12.dp))
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White.copy(alpha = 0.12f))
                         )
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {

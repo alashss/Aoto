@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.profile
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import com.jimz.jimztune.ui.theme.cardSurface
 import androidx.compose.foundation.border
@@ -243,8 +244,8 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
                         Spacer(Modifier.height(12.dp))
                         Row(
                             modifier = Modifier
+                                .glassLite(RoundedCornerShape(16.dp))
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(Color.White.copy(alpha = 0.09f))
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -425,8 +426,8 @@ private fun SyncIconButton(syncing: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(46.dp)
+            .glassLite(CircleShape)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.09f))
             .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
             .clickable(enabled = !syncing, onClick = onClick),
         contentAlignment = Alignment.Center

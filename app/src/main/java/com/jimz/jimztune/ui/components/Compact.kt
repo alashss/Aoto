@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.glassLite
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -119,8 +120,8 @@ fun DownloadAllIconButton(songs: List<SearchItem>, modifier: Modifier = Modifier
         running > 0 -> Box(
             modifier = modifier
                 .size(38.dp)
+                .glassLite(CircleShape)
                 .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.09f))
                 .border(1.dp, accent.copy(alpha = 0.45f), CircleShape)
                 .clickable(role = Role.Button) {
                     downloads.cancelAll(unique)

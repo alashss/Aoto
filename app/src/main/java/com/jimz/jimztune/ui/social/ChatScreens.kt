@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -92,7 +93,7 @@ private fun Composer(
     val ready = enabled && !sending && value.isNotBlank()
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(28.dp)).background(Color(0xFF262626)).padding(start = 18.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            .glassLite(RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).padding(start = 18.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.weight(1f).padding(vertical = 6.dp)) {
@@ -214,7 +215,7 @@ fun DmScreen(userId: String, name: String, avatar: String?, onBack: () -> Unit) 
                         CosmeticName(name, eq, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         Text(
                             "Lihat profil", color = LocalCoverTheme.current.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).clickable { SocialNav.openProfile(userId) }.padding(horizontal = 16.dp, vertical = 7.dp)
+                            modifier = Modifier.padding(top = 6.dp).glassLite(RoundedCornerShape(50)).clip(RoundedCornerShape(50)).clickable { SocialNav.openProfile(userId) }.padding(horizontal = 16.dp, vertical = 7.dp)
                         )
                     }
                 }
@@ -296,7 +297,7 @@ fun DmScreen(userId: String, name: String, avatar: String?, onBack: () -> Unit) 
         }
         val rt0 = replyTo
         if (rt0 != null) Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF1C1C1C)).height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).glassLite(RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)).height(androidx.compose.foundation.layout.IntrinsicSize.Min),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.width(4.dp).fillMaxHeight().background(LocalCoverTheme.current.accent))
@@ -332,7 +333,7 @@ private fun Bubble(m: DmMessage, first: Boolean, last: Boolean, isLast: Boolean,
     ) {
         if (quote != null) {
             Row(
-                Modifier.widthIn(max = 280.dp).padding(bottom = 3.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF1C1C1C)).height(androidx.compose.foundation.layout.IntrinsicSize.Min)
+                Modifier.widthIn(max = 280.dp).padding(bottom = 3.dp).glassLite(RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).height(androidx.compose.foundation.layout.IntrinsicSize.Min)
             ) {
                 Box(Modifier.width(4.dp).fillMaxHeight().background(accent))
                 Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -465,7 +466,7 @@ fun GlobalChatScreen(onBack: () -> Unit) {
                     }
                 }
                 if (unseen > 0) Row(
-                    Modifier.align(Alignment.BottomEnd).padding(12.dp).clip(RoundedCornerShape(50)).background(Color(0xFF2B2F3A))
+                    Modifier.align(Alignment.BottomEnd).padding(12.dp).glassLite(RoundedCornerShape(50)).clip(RoundedCornerShape(50))
                         .clickable { scope.launch { listState.animateScrollToItem(0); unseen = 0 } }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -481,7 +482,7 @@ fun GlobalChatScreen(onBack: () -> Unit) {
             else if (info != null && info.slow > 0) Text("Mode lambat: ${info.slow} detik antar pesan", color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp, modifier = Modifier.padding(horizontal = 20.dp))
             val rt = replyTo
             if (rt != null) Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B2028)).padding(10.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).glassLite(RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
@@ -521,7 +522,7 @@ fun GlobalChatScreen(onBack: () -> Unit) {
 @Composable
 private fun ChatComposer(value: String, onValueChange: (String) -> Unit, enabled: Boolean, maxLen: Int, sending: Boolean, onSend: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(Color(0xFF1B2028)).padding(horizontal = 16.dp, vertical = 9.dp)) {
+        Column(Modifier.weight(1f).glassLite(RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).padding(horizontal = 16.dp, vertical = 9.dp)) {
             Box {
                 if (value.isEmpty()) Text("Silakan masukkan pesan…", color = Color.White.copy(alpha = 0.4f), fontSize = 14.sp)
                 BasicTextField(
@@ -575,7 +576,7 @@ private fun ChatCardRow(m: ChatMessage, mine: Boolean, accent: Color, onLong: ()
                     }
                     if (quote != null) Text(
                         quote, color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(vertical = 4.dp).clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.06f)).padding(6.dp)
+                        modifier = Modifier.padding(vertical = 4.dp).glassLite(RoundedCornerShape(6.dp)).clip(RoundedCornerShape(6.dp)).padding(6.dp)
                     )
                     Text(body, color = Color.White, fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 2.dp))
                     Text(hourText(m.createdAt), color = Color.White.copy(alpha = 0.4f), fontSize = 10.sp, modifier = Modifier.align(Alignment.End).padding(top = 2.dp))
@@ -584,7 +585,7 @@ private fun ChatCardRow(m: ChatMessage, mine: Boolean, accent: Color, onLong: ()
             }
         } else PlateBox(eq?.plate, tapMod, shape) {
             Column(
-                Modifier.then(if (eq?.plate == null) Modifier.clip(shape).background(if (mine) accent.copy(alpha = 0.22f) else Color(0xFF1E2229)) else Modifier)
+                Modifier.then(if (eq?.plate == null) Modifier.glassLite(shape, if (mine) accent else null).clip(shape) else Modifier)
                     .padding(horizontal = 12.dp, vertical = 8.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -593,7 +594,7 @@ private fun ChatCardRow(m: ChatMessage, mine: Boolean, accent: Color, onLong: ()
                 }
                 if (quote != null) Text(
                     quote, color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(vertical = 4.dp).clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.06f)).padding(6.dp)
+                    modifier = Modifier.padding(vertical = 4.dp).glassLite(RoundedCornerShape(6.dp)).clip(RoundedCornerShape(6.dp)).padding(6.dp)
                 )
                 Text(body, color = Color.White, fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 2.dp))
                 Text(hourText(m.createdAt), color = Color.White.copy(alpha = 0.4f), fontSize = 10.sp, modifier = Modifier.align(Alignment.End).padding(top = 2.dp))
@@ -619,7 +620,7 @@ private fun dayStamp(ms: Long): String {
 private fun TypingDots() {
     val tr = androidx.compose.animation.core.rememberInfiniteTransition(label = "typing")
     Row(
-        Modifier.clip(RoundedCornerShape(22.dp)).background(Color(0xFF262626)).padding(horizontal = 16.dp, vertical = 14.dp),
+        Modifier.glassLite(RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically
     ) {
         for (i in 0 until 3) {

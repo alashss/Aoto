@@ -144,9 +144,9 @@ fun SearchScreen(
             shape = RoundedCornerShape(28.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = JimzBlueSoft,
-                unfocusedBorderColor = Color.White.copy(alpha = 0.16f),
-                focusedContainerColor = JimzSurface.copy(alpha = 0.6f),
-                unfocusedContainerColor = JimzSurface.copy(alpha = 0.6f),
+                unfocusedBorderColor = Color.White.copy(alpha = 0.30f),
+                focusedContainerColor = Color.White.copy(alpha = 0.10f),
+                unfocusedContainerColor = Color.White.copy(alpha = 0.07f),
                 cursorColor = JimzBlueSoft
             ),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

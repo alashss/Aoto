@@ -159,72 +159,85 @@ fun Modifier.realGlass(shape: Shape, accent: Color): Modifier = this
  *  - tepi berpendar: putih di sisi yang kena cahaya, sedikit sian di kanan atas dan magenta di kiri bawah
  *    (pecahan warna seperti kaca sungguhan), plus garis dalam tipis.
  */
-fun Modifier.liquidGlass(shape: Shape, accent: Color): Modifier = this
-    .background(
-        Brush.verticalGradient(
-            0f to Color.White.copy(alpha = 0.14f),
-            0.5f to Color.White.copy(alpha = 0.04f),
-            1f to lerp(Color.White, accent, 0.35f).copy(alpha = 0.09f)
-        ),
-        shape
-    )
-    .drawBehind {
-        val path = outlineToPath(shape.createOutline(size, layoutDirection, this))
-        val w = size.width
-        val h = size.height
-        clipPath(path) {
-            // lekuk cahaya atas
-            drawRect(
-                Brush.verticalGradient(
-                    0f to Color.White.copy(alpha = 0.34f),
-                    0.28f to Color.White.copy(alpha = 0.08f),
-                    0.5f to Color.Transparent,
-                    startY = 0f,
-                    endY = h
+fun Modifier.liquidGlass(shape: Shape, accent: Color): Modifier {
+    val refl = GlassStyle.reflection
+    val rim = GlassStyle.rim
+    val refr = GlassStyle.refraction
+    val sh = GlassStyle.shadow
+    return this
+        .then(
+            if (sh > 0.05f) Modifier.shadow(
+                (9.dp * sh), shape, clip = false,
+                ambientColor = Color.Black.copy(alpha = 0.5f), spotColor = Color.Black.copy(alpha = 0.55f)
+            ) else Modifier
+        )
+        .background(
+            Brush.verticalGradient(
+                0f to Color.White.copy(alpha = 0.13f),
+                0.5f to Color.White.copy(alpha = 0.05f),
+                1f to lerp(Color.White, accent, 0.35f).copy(alpha = 0.10f)
+            ),
+            shape
+        )
+        .drawBehind {
+            val path = outlineToPath(shape.createOutline(size, layoutDirection, this))
+            val w = size.width
+            val h = size.height
+            clipPath(path) {
+                // lekuk cahaya atas (pantulan)
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to Color.White.copy(alpha = (0.30f * refl).coerceAtMost(0.6f)),
+                        0.28f to Color.White.copy(alpha = (0.07f * refl).coerceAtMost(0.2f)),
+                        0.5f to Color.Transparent,
+                        startY = 0f, endY = h
+                    )
                 )
-            )
-            // bayangan dalam di dasar (kedalaman)
-            drawRect(
-                Brush.verticalGradient(
-                    0.6f to Color.Transparent,
-                    1f to Color.Black.copy(alpha = 0.16f),
-                    startY = 0f,
-                    endY = h
+                // bayangan dalam di dasar
+                drawRect(
+                    Brush.verticalGradient(
+                        0.6f to Color.Transparent,
+                        1f to Color.Black.copy(alpha = 0.18f),
+                        startY = 0f, endY = h
+                    )
                 )
-            )
-            // kilau titik di kiri atas
-            drawRect(
-                Brush.radialGradient(
-                    listOf(Color.White.copy(alpha = 0.40f), Color.Transparent),
-                    center = Offset(w * 0.10f, h * 0.02f),
-                    radius = maxOf(w, h) * 0.45f
+                // kilau titik kiri atas
+                drawRect(
+                    Brush.radialGradient(
+                        listOf(Color.White.copy(alpha = (0.36f * refl).coerceAtMost(0.7f)), Color.Transparent),
+                        center = Offset(w * 0.10f, h * 0.02f),
+                        radius = maxOf(w, h) * 0.45f
+                    )
                 )
-            )
-            // garis dalam
-            drawPath(
-                path,
-                Brush.linearGradient(
-                    listOf(Color.White.copy(alpha = 0.30f), Color.Transparent, Color.White.copy(alpha = 0.14f)),
-                    start = Offset(0f, 0f),
-                    end = Offset(w, h)
-                ),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4.dp.toPx())
-            )
+                // pembiasan: pinggiran warna di dalam tepi (sian kanan atas, magenta kiri bawah)
+                drawPath(
+                    path,
+                    Brush.linearGradient(
+                        0f to Color.Transparent,
+                        0.25f to Color(0xFF7FE8FF).copy(alpha = (0.22f * refr).coerceAtMost(0.55f)),
+                        0.5f to Color.Transparent,
+                        0.78f to Color(0xFFFF9CEB).copy(alpha = (0.22f * refr).coerceAtMost(0.55f)),
+                        1f to Color.Transparent,
+                        start = Offset(w, 0f), end = Offset(0f, h)
+                    ),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(width = (3f + 3f * refr).dp.toPx())
+                )
+            }
         }
-    }
-    .border(
-        1.4.dp,
-        Brush.linearGradient(
-            0f to Color.White.copy(alpha = 0.95f),
-            0.30f to Color(0xFF9FE9FF).copy(alpha = 0.40f),
-            0.55f to Color.White.copy(alpha = 0.10f),
-            0.80f to Color(0xFFFFA6F2).copy(alpha = 0.42f),
-            1f to Color.White.copy(alpha = 0.70f),
-            start = Offset.Zero,
-            end = Offset.Infinite
-        ),
-        shape
-    )
+        .border(
+            (0.8f + 0.8f * rim.coerceAtMost(1.5f)).dp,
+            Brush.linearGradient(
+                0f to Color.White.copy(alpha = (0.95f * rim).coerceAtMost(1f)),
+                0.30f to Color(0xFF9FE9FF).copy(alpha = (0.35f * rim).coerceAtMost(1f)),
+                0.55f to Color.White.copy(alpha = (0.08f * rim).coerceAtMost(1f)),
+                0.80f to Color(0xFFFFA6F2).copy(alpha = (0.38f * rim).coerceAtMost(1f)),
+                1f to Color.White.copy(alpha = (0.65f * rim).coerceAtMost(1f)),
+                start = Offset.Zero,
+                end = Offset.Infinite
+            ),
+            shape
+        )
+}
 
 /** Latar utama aplikasi sesuai pilihan "Latar aplikasi". [cover] dipakai kalau pilihannya "Ikuti lagu". */
 @Composable
@@ -241,6 +254,8 @@ fun Modifier.appBackground(cover: CoverTheme): Modifier {
         )
 
         BgFx.SOLID -> this.background(c.background)
+
+        BgFx.OCEAN -> this.oceanBackground(c.accent)
 
         BgFx.GRADIENT -> this.background(
             Brush.verticalGradient(
@@ -289,4 +304,51 @@ private fun Modifier.aurora(a: Color, b: Color): Modifier {
         drawCircle(Brush.radialGradient(listOf(a.copy(alpha = 0.38f), Color.Transparent), center = c1, radius = r), radius = r, center = c1)
         drawCircle(Brush.radialGradient(listOf(b.copy(alpha = 0.26f), Color.Transparent), center = c2, radius = r), radius = r, center = c2)
     }
+}
+
+/** Latar Samudra: gradasi teal-biru gelap dengan tiga gumpalan cahaya yang melayang pelan (kaca jadi tampak hidup). */
+@Composable
+fun Modifier.oceanBackground(accent: Color): Modifier {
+    val base = Brush.verticalGradient(
+        0f to Color(0xFF062E3A),
+        0.45f to Color(0xFF0A2A4A),
+        1f to Color(0xFF050D1E)
+    )
+    if (AppTheme.saver) return this.background(base)
+    val inf = rememberInfiniteTransition(label = "ocean")
+    val t by inf.animateFloat(0f, (2 * PI).toFloat(), infiniteRepeatable(tween(26000, easing = LinearEasing), RepeatMode.Restart), label = "oceanT")
+    return this.background(base).drawBehind {
+        val w = size.width; val h = size.height
+        fun orb(cx: Float, cy: Float, r: Float, col: Color) = drawRect(
+            Brush.radialGradient(listOf(col, Color.Transparent), center = Offset(cx, cy), radius = r)
+        )
+        orb(w * (0.20f + 0.10f * sin(t)), h * (0.18f + 0.05f * cos(t)), w * 0.75f, Color(0xFF14B8A6).copy(alpha = 0.32f))
+        orb(w * (0.85f + 0.08f * cos(t)), h * (0.45f + 0.06f * sin(t)), w * 0.80f, Color(0xFF2563EB).copy(alpha = 0.30f))
+        orb(w * (0.30f + 0.12f * sin(t + 2f)), h * (0.86f + 0.04f * cos(t)), w * 0.85f, lerp(Color(0xFF7C3AED), accent, 0.3f).copy(alpha = 0.22f))
+    }
+}
+
+/** Kaca ringan untuk daftar/gelembung chat (tanpa bayangan, murah digambar): isi bening bergradasi + tepi tipis. [tint] mewarnai kaca. */
+fun Modifier.glassLite(shape: Shape, tint: Color? = null): Modifier {
+    val rim = GlassStyle.rim
+    return this
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    (tint ?: Color.White).copy(alpha = if (tint != null) 0.30f else 0.12f),
+                    (tint ?: Color.White).copy(alpha = if (tint != null) 0.16f else 0.05f)
+                )
+            ),
+            shape
+        )
+        .border(
+            1.dp,
+            Brush.linearGradient(
+                0f to Color.White.copy(alpha = (0.55f * rim).coerceAtMost(1f)),
+                0.5f to Color.White.copy(alpha = (0.06f * rim).coerceAtMost(1f)),
+                1f to Color.White.copy(alpha = (0.30f * rim).coerceAtMost(1f)),
+                start = Offset.Zero, end = Offset.Infinite
+            ),
+            shape
+        )
 }

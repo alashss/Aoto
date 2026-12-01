@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.library
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -110,8 +111,8 @@ fun ReorderPlaylistDialog(playlistId: String, onDismiss: () -> Unit) {
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(44.dp)
+                                    .glassLite(RoundedCornerShape(8.dp))
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(Color.White.copy(alpha = 0.08f))
                             )
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {

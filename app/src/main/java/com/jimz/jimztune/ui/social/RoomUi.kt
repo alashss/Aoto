@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalAnimationApi
@@ -109,7 +110,7 @@ fun RoomHomeCard(modifier: Modifier = Modifier) {
                 .clickable { SocialNav.open(SocialPage.Room(id)) }.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(Modifier.size(58.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.08f)), Alignment.Center) {
+            Box(Modifier.size(58.dp).glassLite(RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)), Alignment.Center) {
                 val thumb = st?.song?.thumbnailUrl
                 if (thumb != null) AsyncImage(thumb, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 else Icon(Icons.Rounded.Headphones, null, tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(28.dp))
@@ -179,7 +180,7 @@ internal fun RoomNowPlaying(
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(74.dp).graphicsLayer { scaleX = scale; scaleY = scale }
-                    .border(2.dp, accent.copy(alpha = if (st.playing) glow + 0.3f else 0.2f), RoundedCornerShape(16.dp)).padding(2.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.08f))) {
+                    .border(2.dp, accent.copy(alpha = if (st.playing) glow + 0.3f else 0.2f), RoundedCornerShape(16.dp)).padding(2.dp).glassLite(RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp))) {
                     AsyncImage(song?.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }
                 Spacer(Modifier.width(14.dp))
@@ -203,7 +204,7 @@ internal fun RoomNowPlaying(
             }
             val target = if (ui.durationMs > 0 && ui.current?.id == song?.id) (ui.positionMs.toFloat() / ui.durationMs).coerceIn(0f, 1f) else 0f
             val progress by animateFloatAsState(target, tween(700, easing = LinearEasing), label = "npProg")
-            Box(Modifier.fillMaxWidth().padding(top = 12.dp).height(5.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f))) {
+            Box(Modifier.fillMaxWidth().padding(top = 12.dp).height(5.dp).glassLite(CircleShape).clip(CircleShape)) {
                 Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(CircleShape).background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.6f), accent))))
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -2,6 +2,10 @@
 
 package com.jimz.jimztune.ui.player
 
+import androidx.compose.foundation.border
+import com.jimz.jimztune.ui.components.bounceClick
+import com.jimz.jimztune.ui.theme.liquidGlass
+import com.jimz.jimztune.ui.components.GlassSlider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -285,13 +289,14 @@ fun PlayerScreen(
                   ) { shownPane ->
                     when (shownPane) {
                         PlayerPane.Cover -> {
-                            val shape = RoundedCornerShape(20.dp)
+                            val shape = RoundedCornerShape(30.dp)
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .aspectRatio(1f)
                                     .shadow(24.dp, shape)
                                     .clip(shape)
+                                    .border(1.2.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.7f), Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.4f))), shape)
                                     .background(MaterialTheme.colorScheme.surfaceVariant)
                             ) {
                                 AsyncImage(
@@ -375,18 +380,14 @@ fun PlayerScreen(
                 }
 
                 Spacer(Modifier.height(8.dp))
-                Slider(
+                GlassSlider(
                     value = sliderValue,
                     onValueChange = { dragging = it },
                     onValueChangeFinished = {
                         dragging?.let { onSeek((it * state.durationMs).toLong()) }
                         dragging = null
                     },
-                    colors = SliderDefaults.colors(
-                        thumbColor = Color.White,
-                        activeTrackColor = Color.White,
-                        inactiveTrackColor = Color.White.copy(alpha = 0.25f)
-                    )
+                    tint = Color.White
                 )
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(formatMs(shownPosition), style = MaterialTheme.typography.labelMedium, color = white70)
@@ -416,19 +417,20 @@ fun PlayerScreen(
                     }
                     Box(
                         modifier = Modifier
-                            .size(68.dp)
+                            .size(72.dp)
+                            .liquidGlass(CircleShape, com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent)
                             .clip(CircleShape)
-                            .background(Color.White)
-                            .clickable(onClick = onToggle),
+                            .background(com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent.copy(alpha = 0.28f))
+                            .bounceClick(0.92f, onToggle),
                         contentAlignment = Alignment.Center
                     ) {
                         if (state.isBuffering && !state.isPlaying) {
-                            CircularProgressIndicator(color = Color.Black, strokeWidth = 3.dp, modifier = Modifier.size(30.dp))
+                            CircularProgressIndicator(color = Color.White, strokeWidth = 3.dp, modifier = Modifier.size(30.dp))
                         } else {
                             Icon(
                                 imageVector = if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                 contentDescription = if (state.isPlaying) "Jeda" else "Putar",
-                                tint = Color.Black,
+                                tint = Color.White,
                                 modifier = Modifier.size(38.dp)
                             )
                         }

@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -135,8 +136,8 @@ private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, de
     Box(
         Modifier
             .size(36.dp)
+            .glassLite(CircleShape)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.09f))
             .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center

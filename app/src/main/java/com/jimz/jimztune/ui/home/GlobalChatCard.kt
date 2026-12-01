@@ -37,6 +37,7 @@ import com.jimz.jimztune.data.social.ChatMessage
 import com.jimz.jimztune.data.social.SocialApi
 import com.jimz.jimztune.data.social.SocialNav
 import com.jimz.jimztune.data.social.SocialPage
+import com.jimz.jimztune.ui.components.bounceClick
 import com.jimz.jimztune.ui.ranking.RankAvatar
 import com.jimz.jimztune.ui.theme.LocalCoverTheme
 import kotlinx.coroutines.delay
@@ -68,10 +69,11 @@ fun GlobalChatHomeCard() {
     val unread = msgs.count { it.id > GlobalSeen.id && it.userId != me }
     val shape = RoundedCornerShape(20.dp)
     Row(
-        Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth().clip(shape)
+        Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth()
+            .bounceClick { GlobalSeen.id = msgs.maxOfOrNull { it.id } ?: GlobalSeen.id; SocialNav.open(SocialPage.GlobalChat) }
+            .clip(shape)
             .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.22f), Color.White.copy(alpha = 0.06f))))
             .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
-            .clickable { GlobalSeen.id = msgs.maxOfOrNull { it.id } ?: GlobalSeen.id; SocialNav.open(SocialPage.GlobalChat) }
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -192,7 +193,7 @@ private fun ProfileBody(p: UserProfile, busy: Boolean, info: String?, onInfoShow
             if (p.statusText.isNotBlank() || p.statusEmoji.isNotBlank()) {
                 Spacer(Modifier.height(10.dp))
                 Row(
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).padding(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.glassLite(RoundedCornerShape(50)).clip(RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (p.statusEmoji.isNotBlank()) { Text(p.statusEmoji, fontSize = 16.sp); Spacer(Modifier.width(6.dp)) }
@@ -231,7 +232,7 @@ private fun ProfileBody(p: UserProfile, busy: Boolean, info: String?, onInfoShow
             if (p.restricted) {
                 Spacer(Modifier.height(28.dp))
                 Column(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White.copy(alpha = 0.06f)).padding(24.dp),
+                    modifier = Modifier.fillMaxWidth().glassLite(RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(Icons.Rounded.Lock, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(30.dp))
@@ -338,7 +339,7 @@ private fun Cover(url: String?, size: androidx.compose.ui.unit.Dp) {
 @Composable
 private fun StatTile(label: String, value: String, accent: Color, modifier: Modifier) {
     Column(
-        modifier = modifier.clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.06f)).padding(vertical = 12.dp),
+        modifier = modifier.glassLite(RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(value, color = accent, fontWeight = FontWeight.Black, fontSize = 17.sp, maxLines = 1)

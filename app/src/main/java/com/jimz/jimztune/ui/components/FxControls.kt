@@ -133,7 +133,7 @@ fun SwitchRow(
             }
         }
         Spacer(Modifier.width(12.dp))
-        Switch(
+        GlassSwitch(
             checked = checked,
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
@@ -178,19 +178,12 @@ fun LabeledSlider(
                     .padding(horizontal = 10.dp, vertical = 3.dp)
             )
         }
-        Slider(
+        GlassSlider(
             value = value.coerceIn(range.start, range.endInclusive),
             onValueChange = onChange,
             valueRange = range,
             enabled = enabled,
-            colors = SliderDefaults.colors(
-                thumbColor = accent,
-                activeTrackColor = accent,
-                inactiveTrackColor = Color.White.copy(alpha = 0.16f),
-                disabledThumbColor = Color.White.copy(alpha = 0.3f),
-                disabledActiveTrackColor = Color.White.copy(alpha = 0.25f),
-                disabledInactiveTrackColor = Color.White.copy(alpha = 0.1f)
-            )
+            tint = accent
         )
     }
 }

@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.liquidGlass
+import androidx.compose.ui.composed
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -113,9 +115,9 @@ fun SegmentedTabs(
                 .offset(x = x)
                 .width(itemWidth)
                 .fillMaxHeight()
+                .liquidGlass(inner, cover.accent)
                 .clip(inner)
-                .background(cover.accent.copy(alpha = 0.26f))
-                .border(1.dp, cover.accent.copy(alpha = 0.38f), inner)
+                .background(cover.accent.copy(alpha = 0.16f))
         )
         Row(modifier = Modifier.fillMaxSize()) {
             labels.forEachIndexed { i, label ->
@@ -213,8 +215,8 @@ fun TonalPillButton(
             }
             .height(46.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.09f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+            .liquidGlass(CircleShape, LocalCoverTheme.current.accent)
+            .clip(CircleShape)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
             .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -289,4 +291,17 @@ fun MiniEqualizer(modifier: Modifier = Modifier, color: Color = Color.White) {
             )
         }
     }
+}
+
+
+/** Klik dengan umpan balik tekan: mengecil sedikit lalu memantul kembali (pegas). */
+fun Modifier.bounceClick(pressed: Float = 0.96f, onClick: () -> Unit): Modifier = composed {
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val down by src.collectIsPressedAsState()
+    val sc by androidx.compose.animation.core.animateFloatAsState(
+        if (down) pressed else 1f,
+        androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 520f),
+        label = "bounce"
+    )
+    this.graphicsLayer { scaleX = sc; scaleY = sc }.clickable(interactionSource = src, indication = null, onClick = onClick)
 }

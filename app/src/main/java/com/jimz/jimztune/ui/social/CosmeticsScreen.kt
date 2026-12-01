@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -173,7 +174,7 @@ fun CosmeticsScreen(onBack: () -> Unit) {
 private fun CosmeticTile(item: CosmeticItem, selected: Boolean, accent: Color, onClick: () -> Unit) {
     val rc = rarityColor(item.rarity)
     Column(
-        Modifier.clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.07f))
+        Modifier.glassLite(RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp))
             .border(if (selected) 2.dp else 1.dp, if (selected) accent else rc.copy(alpha = 0.35f), RoundedCornerShape(18.dp))
             .clickable(onClick = onClick).padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally

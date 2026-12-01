@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.components
 
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -69,8 +70,8 @@ fun ViewModeButton() {
 @Composable
 fun SongGridTile(song: SearchItem, playing: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val accent = LocalCoverTheme.current.accent
-    val shape = RoundedCornerShape(16.dp)
-    Column(modifier.clip(shape).clickable(onClick = onClick)) {
+    val shape = RoundedCornerShape(8.dp)
+    Column(modifier.clip(shape).bounceClick(0.97f, onClick)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)) {
             AsyncImage(song.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             if (playing) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f)), contentAlignment = Alignment.Center) { MiniEqualizer(color = accent) }
@@ -78,10 +79,10 @@ fun SongGridTile(song: SearchItem, playing: Boolean, onClick: () -> Unit, modifi
                 SongMenuButton(song)
             }
         }
-        Spacer(Modifier.height(6.dp))
-        Text(song.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+        Spacer(Modifier.height(5.dp))
+        Text(song.title, style = MaterialTheme.typography.bodyMedium, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
             color = if (playing) accent else MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(song.subtitle.substringBefore(" • "), style = MaterialTheme.typography.bodySmall,
+        Text(song.subtitle.substringBefore(" • "), style = MaterialTheme.typography.bodySmall, fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

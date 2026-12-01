@@ -2,6 +2,7 @@
 
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.ui.theme.liquidGlass
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -66,9 +67,13 @@ fun MiniPlayer(
         onClick = onOpen,
         modifier = modifier
             .fillMaxWidth()
-            .border(1.dp, cover.accent.copy(alpha = 0.22f), shape),
+            .then(
+                if (com.jimz.jimztune.ui.theme.AppTheme.uiStyle == com.jimz.jimztune.ui.theme.UiStyle.LIQUID)
+                    Modifier.liquidGlass(shape, cover.accent)
+                else Modifier.border(1.dp, cover.accent.copy(alpha = 0.22f), shape)
+            ),
         shape = shape,
-        color = when (com.jimz.jimztune.ui.theme.AppTheme.miniBg) {
+        color = if (com.jimz.jimztune.ui.theme.AppTheme.uiStyle == com.jimz.jimztune.ui.theme.UiStyle.LIQUID) cover.mid.copy(alpha = 0.42f) else when (com.jimz.jimztune.ui.theme.AppTheme.miniBg) {
             com.jimz.jimztune.ui.theme.MiniBg.SOLID -> com.jimz.jimztune.ui.theme.JimzSurfaceHigh
             com.jimz.jimztune.ui.theme.MiniBg.ACCENT ->
                 androidx.compose.ui.graphics.lerp(com.jimz.jimztune.ui.theme.JimzSurface, cover.accent, 0.3f)

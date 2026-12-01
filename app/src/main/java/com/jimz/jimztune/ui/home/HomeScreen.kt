@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.home
 
+import com.jimz.jimztune.ui.theme.glassLite
+import com.jimz.jimztune.ui.components.bounceClick
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -387,8 +389,8 @@ private fun OfflineHome(currentId: String?, onPlay: (List<SearchItem>, Int) -> U
             Row(
                 modifier = Modifier
                     .padding(horizontal = 20.dp, vertical = 6.dp)
+                    .glassLite(RoundedCornerShape(50))
                     .clip(RoundedCornerShape(50))
-                    .background(Color.White.copy(alpha = 0.09f))
                     .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -467,8 +469,8 @@ internal fun Header(onOpenSearch: (() -> Unit)?) {
             Box(
                 modifier = Modifier
                     .size(44.dp)
+                    .glassLite(CircleShape)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.09f))
                     .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
                     .clickable(onClick = onOpenSearch),
                 contentAlignment = Alignment.Center
@@ -506,8 +508,8 @@ private fun MoodChips(busy: String?, onPick: (label: String, query: String) -> U
                 fontWeight = FontWeight.Medium,
                 color = if (loading) JimzBlueSoft else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
+                    .glassLite(RoundedCornerShape(50))
                     .clip(RoundedCornerShape(50))
-                    .background(Color.White.copy(alpha = 0.10f))
                     .clickable(enabled = busy == null) { onPick(label, query) }
                     .padding(horizontal = 16.dp, vertical = 9.dp)
             )
@@ -593,11 +595,11 @@ private fun QuickPicks(songs: List<SearchItem>, currentId: String?, onPlay: (Lis
 private fun QuickPickRow(song: SearchItem, playing: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
-            .width(300.dp)
-            .height(64.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 6.dp),
+            .width(264.dp)
+            .height(56.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (playing) JimzBlueSoft.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.07f))
+            .bounceClick(0.97f, onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
         AsyncImage(
@@ -605,15 +607,15 @@ private fun QuickPickRow(song: SearchItem, playing: Boolean, onClick: () -> Unit
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier
-                .size(52.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .size(56.dp)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         )
-        Spacer(Modifier.width(12.dp))
-        Column {
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f).padding(end = 8.dp)) {
             Text(
                 song.title,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
                 color = if (playing) JimzBlueSoft else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -633,7 +635,7 @@ private fun QuickPickRow(song: SearchItem, playing: Boolean, onClick: () -> Unit
 private fun SongRow(songs: List<SearchItem>, currentId: String?, onPlay: (List<SearchItem>, Int) -> Unit) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         itemsIndexed(songs) { index, song ->
             SongCard(song, playing = song.id == currentId) { onPlay(songs, index) }
@@ -643,17 +645,16 @@ private fun SongRow(songs: List<SearchItem>, currentId: String?, onPlay: (List<S
 
 @Composable
 private fun SongCard(song: SearchItem, playing: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(10.dp)
     Column(
         modifier = Modifier
-            .width(160.dp)
+            .width(132.dp)
             .clip(shape)
-            .clickable(onClick = onClick)
+            .bounceClick(0.97f, onClick)
     ) {
         Box(
             Modifier
-                .size(160.dp)
-                .shadow(10.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
+                .size(132.dp)
                 .clip(shape)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         ) {
@@ -663,26 +664,17 @@ private fun SongCard(song: SearchItem, playing: Boolean, onClick: () -> Unit) {
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
             )
-            Box(
-                Modifier.fillMaxSize()
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)), startY = 200f))
-            )
-            Box(
-                Modifier.align(Alignment.BottomEnd).padding(8.dp).size(32.dp)
-                    .clip(CircleShape).background(Color.White.copy(alpha = if (playing) 0.95f else 0.2f)),
+            if (playing) Box(
+                Modifier.align(Alignment.BottomStart).padding(6.dp).size(22.dp)
+                    .clip(CircleShape).background(Color.White.copy(alpha = 0.95f)),
                 contentAlignment = Alignment.Center
-            ) {
-                if (playing) com.jimz.jimztune.ui.components.MiniEqualizer(color = Color.Black)
-                else androidx.compose.material3.Icon(
-                    androidx.compose.material.icons.Icons.Rounded.PlayArrow, null,
-                    tint = Color.White, modifier = Modifier.size(20.dp)
-                )
-            }
+            ) { com.jimz.jimztune.ui.components.MiniEqualizer(color = Color.Black) }
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
             song.title,
             style = MaterialTheme.typography.bodyMedium,
+            fontSize = 13.sp,
             fontWeight = FontWeight.SemiBold,
             color = if (playing) JimzBlueSoft else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -692,6 +684,7 @@ private fun SongCard(song: SearchItem, playing: Boolean, onClick: () -> Unit) {
         Text(
             song.subtitle.substringBefore(" • "),
             style = MaterialTheme.typography.bodySmall,
+            fontSize = 12.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -705,7 +698,7 @@ private fun SongCard(song: SearchItem, playing: Boolean, onClick: () -> Unit) {
 private fun CompactTwoRows(songs: List<SearchItem>, currentId: String?, onPlay: (List<SearchItem>, Int) -> Unit) {
     LazyHorizontalGrid(
         rows = GridCells.Fixed(2),
-        modifier = Modifier.height(148.dp),
+        modifier = Modifier.height(120.dp),
         contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -714,19 +707,18 @@ private fun CompactTwoRows(songs: List<SearchItem>, currentId: String?, onPlay: 
             val playing = song.id == currentId
             Row(
                 modifier = Modifier
-                    .width(270.dp).height(70.dp)
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(if (playing) JimzBlueSoft.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.06f))
-                    .clickable { onPlay(songs, index) }
-                    .padding(8.dp),
+                    .width(252.dp).height(56.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (playing) JimzBlueSoft.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.07f))
+                    .bounceClick(0.97f) { onPlay(songs, index) },
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 AsyncImage(
                     model = song.thumbnailUrl, contentDescription = null, contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(54.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+                    modifier = Modifier.size(56.dp).background(MaterialTheme.colorScheme.surfaceVariant)
                 )
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f).padding(end = 8.dp)) {
                     Text(song.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
                         color = if (playing) JimzBlueSoft else MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(song.subtitle.substringBefore(" • "), style = MaterialTheme.typography.bodySmall,
@@ -761,8 +753,8 @@ private fun PlaceholderCards() {
         repeat(3) {
             Spacer(
                 Modifier
-                    .size(148.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .size(132.dp)
+                    .clip(RoundedCornerShape(10.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
             )
         }

@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -57,8 +58,8 @@ fun SheetHero(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(68.dp)
+                .glassLite(RoundedCornerShape(16.dp))
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color.White.copy(alpha = 0.08f))
         )
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {

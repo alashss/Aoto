@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.home
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import com.jimz.jimztune.ui.theme.cardSurface
 import androidx.compose.foundation.border
@@ -154,8 +155,8 @@ private fun ProfileCard(onOpenProfile: () -> Unit, onOpenAnnouncements: () -> Un
                 Box(
                     modifier = Modifier
                         .size(44.dp)
+                        .glassLite(CircleShape)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.08f))
                         .clickable { com.jimz.jimztune.data.social.SocialNav.open(com.jimz.jimztune.data.social.SocialPage.Friends) },
                     contentAlignment = Alignment.Center
                 ) {
@@ -175,8 +176,8 @@ private fun ProfileCard(onOpenProfile: () -> Unit, onOpenAnnouncements: () -> Un
             Box(
                 modifier = Modifier
                     .size(44.dp)
+                    .glassLite(CircleShape)
                     .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.08f))
                     .clickable(onClick = onOpenAnnouncements),
                 contentAlignment = Alignment.Center
             ) {
@@ -213,8 +214,8 @@ private fun ProfileCard(onOpenProfile: () -> Unit, onOpenAnnouncements: () -> Un
             modifier = Modifier
                 .fillMaxWidth()
                 .height(8.dp)
+                .glassLite(CircleShape)
                 .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.10f))
         ) {
             Box(
                 modifier = Modifier

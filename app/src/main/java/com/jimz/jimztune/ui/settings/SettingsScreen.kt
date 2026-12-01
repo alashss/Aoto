@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.settings
 
+import androidx.compose.material.icons.rounded.BlurOn
+import com.jimz.jimztune.ui.components.GlassSwitch
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -139,6 +141,7 @@ fun SettingsScreen(
     BackHandler(enabled = page != "hub") { page = "hub" }
     var showAudioFx by remember { mutableStateOf(false) }
     var showAppearance by remember { mutableStateOf(false) }
+    var showGlass by remember { mutableStateOf(false) }
     var showStreak by remember { mutableStateOf(false) }
     var showRecap by remember { mutableStateOf(false) }
     var showIsland by remember { mutableStateOf(false) }
@@ -205,7 +208,7 @@ fun SettingsScreen(
                             if (lsOn) "Aktif: saat layar menyala dan musik main, lirik muncul di layar kunci" else "Butuh izin \"tampil di atas aplikasi lain\"",
                             null,
                             trailing = {
-                                Switch(checked = lsOn, onCheckedChange = { on ->
+                                GlassSwitch(checked = lsOn, onCheckedChange = { on ->
                                     if (!on) { com.jimz.jimztune.util.LockScreenLyrics.set(ctx, false); lsOn = false }
                                     else {
                                         com.jimz.jimztune.util.LockScreenLyrics.set(ctx, true)
@@ -292,7 +295,7 @@ fun SettingsScreen(
                     title = "Profil publik",
                     subtitle = if (pubOn) "Aktif: link profilmu bisa dibuka tanpa aplikasi" else "Mati: tampilkan level, total dengar, dan 5 lagu teratas lewat link",
                     onClick = { if (pubReady) togglePub(!pubOn) },
-                    trailing = { Switch(checked = pubOn, enabled = pubReady, onCheckedChange = { togglePub(it) }) }
+                    trailing = { GlassSwitch(checked = pubOn, enabled = pubReady, onCheckedChange = { togglePub(it) }) }
                 )
                 if (pubOn) {
                     val link = com.jimz.jimztune.data.profile.PublicProfile.link()
@@ -391,6 +394,13 @@ fun SettingsScreen(
                 subtitle = "${if (com.jimz.jimztune.ui.theme.AppTheme.customOn) "Warna kustom" else com.jimz.jimztune.ui.theme.AppTheme.preset.label} · gaya ${com.jimz.jimztune.ui.theme.AppTheme.uiStyle.label}",
                 onClick = { showAppearance = true }
             )
+            RowDivider()
+            SettingRow(
+                icon = androidx.compose.material.icons.Icons.Rounded.BlurOn,
+                title = "Gaya kaca",
+                subtitle = "Blur, pembiasan, pantulan, tepi, bayangan",
+                onClick = { showGlass = true }
+            )
             if (remote.featureOn("streak")) {
                 RowDivider()
                 SettingRow(
@@ -430,7 +440,7 @@ fun SettingsScreen(
                 subtitle = "Minta layar 120 Hz kalau didukung (lebih mulus, sedikit lebih boros)",
                 onClick = null,
                 trailing = {
-                    Switch(checked = hiRefresh, onCheckedChange = {
+                    GlassSwitch(checked = hiRefresh, onCheckedChange = {
                         hiRefresh = it
                         com.jimz.jimztune.util.PrivacyPrefs.setHighRefresh(context, it)
                         (context as? android.app.Activity)?.let { a -> com.jimz.jimztune.util.PrivacyPrefs.applyRefresh(a) }
@@ -445,7 +455,7 @@ fun SettingsScreen(
                 subtitle = "Pukul 22.00 sampai 05.00 latar jadi hitam pekat dan aksen lebih lembut",
                 onClick = null,
                 trailing = {
-                    Switch(checked = autoNight, onCheckedChange = {
+                    GlassSwitch(checked = autoNight, onCheckedChange = {
                         autoNight = it
                         com.jimz.jimztune.ui.theme.AppTheme.updateAutoNight(it)
                     })
@@ -459,7 +469,7 @@ fun SettingsScreen(
                 subtitle = "Matikan blur latar, aurora, dan refresh rate tinggi sekaligus",
                 onClick = null,
                 trailing = {
-                    Switch(checked = saver, onCheckedChange = {
+                    GlassSwitch(checked = saver, onCheckedChange = {
                         saver = it
                         com.jimz.jimztune.ui.theme.AppTheme.updateSaver(it)
                         (context as? android.app.Activity)?.let { a -> com.jimz.jimztune.util.PrivacyPrefs.applyRefresh(a) }
@@ -475,7 +485,7 @@ fun SettingsScreen(
                     subtitle = "Bar bawah memburamkan isi di belakangnya (gaya Kaca/Liquid Glass). Matikan kalau terasa berat.",
                     onClick = null,
                     trailing = {
-                        Switch(checked = liveBlur, onCheckedChange = {
+                        GlassSwitch(checked = liveBlur, onCheckedChange = {
                             liveBlur = it
                             com.jimz.jimztune.ui.theme.AppTheme.updateLiveBlur(it)
                         })
@@ -644,7 +654,7 @@ fun SettingsScreen(
                     com.jimz.jimztune.util.ScreenGuard.set(context, blockShots)
                 },
                 trailing = {
-                    Switch(checked = blockShots, onCheckedChange = {
+                    GlassSwitch(checked = blockShots, onCheckedChange = {
                         blockShots = it
                         com.jimz.jimztune.util.ScreenGuard.set(context, it)
                     })
@@ -660,7 +670,7 @@ fun SettingsScreen(
                     com.jimz.jimztune.util.PrivacyPrefs.setBtResume(context, btResume)
                 },
                 trailing = {
-                    Switch(checked = btResume, onCheckedChange = {
+                    GlassSwitch(checked = btResume, onCheckedChange = {
                         btResume = it
                         com.jimz.jimztune.util.PrivacyPrefs.setBtResume(context, it)
                     })
@@ -793,6 +803,7 @@ fun SettingsScreen(
 
         }
         if (showAppearance) AppearanceSheet(onDismiss = { showAppearance = false })
+        if (showGlass) GlassStyleSheet(onDismiss = { showGlass = false })
         if (showStreak) com.jimz.jimztune.ui.stats.StreakSheet(onDismiss = { showStreak = false })
         if (showRecap) com.jimz.jimztune.ui.stats.RecapSheet(onDismiss = { showRecap = false })
         if (showIsland) IslandSheet(onDismiss = { showIsland = false })

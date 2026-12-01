@@ -1,3 +1,22 @@
+## 2.40.0
+- Liquid Glass merata: semua halaman sosial (Chat, Room, Catatan, Profil) kini berlatar Samudra, bukan hitam polos; gelembung chat, kolom ketik, chip, tombol ikon, dan baris di Beranda/Koleksi/Profil/Statistik/Room memakai kaca bening dengan tepi bercahaya.
+- Pemutar penuh: sampul bersudut 30 dp dengan tepi kaca, tombol putar kaca bertinta warna lagu.
+- Dialog, tab (indikator kaca), dan kolom pencarian bergaya kaca.
+
+## 2.39.0
+- Redesain Liquid Glass: gaya Liquid Glass + latar Samudra (teal-biru gelap dengan cahaya melayang) jadi bawaan; pengguna lama dipindah sekali (bisa diganti di Tampilan).
+- Saklar, slider, tombol bulat, tombol kapsul, sheet, navbar dan mini-player sekarang kaca: tepi bercahaya, pantulan, pembiasan warna, bayangan.
+- Halaman baru Setelan -> Gaya kaca: Blur, Pembiasan, Pantulan, Tepi, Bayangan dengan pratinjau langsung dan tombol reset.
+
+## 2.38.0
+- Desain kartu lagu lebih kecil dan rapat bergaya Spotify: kartu rak Beranda 160 -> 132 dp (sudut 10 dp, tanpa bayangan/gradien, penanda sedang diputar kecil di pojok), kotak pilihan cepat & daftar dua baris jadi ubin 56 dp dengan sampul rata kiri, baris lagu 48 dp, kotak di Koleksi/Pencarian sudut 8 dp, teks 13/12 sp.
+- Semua kartu dan baris lagu memantul halus saat ditekan.
+
+## 2.37.1
+- Perbaikan build: ikon kutip di Room (import FormatQuote).
+- Perpindahan halaman sosial (Pesan, Chat, Teman, Room, Profil, Kosmetik, dll) kini beranimasi: masuk dari bawah aplikasi dengan geser + fade + zoom, keluar dengan arah sebaliknya, dan antarhalaman geser maju/mundur dengan paralaks. Sebelumnya muncul dan hilang mendadak.
+- Umpan balik tekan memantul (pegas) pada kartu Chat Global dan baris lagu.
+
 ## 2.37.0
 - Room: tombol Mode lirik diganti ikon kutip (") supaya tidak tertukar dengan pengaturan lirik.
 - Raja Iblis: adegan jadi film 14 dtk. Naga terbang melintas dan keluar layar; gelap + bumi bergemuruh + bara berhamburan; wajah naga (desain depan baru) muncul dari jauh, membesar memenuhi layar dan mengaum; menyemburkan api ke layar; kaca layar retak lalu pecah berhamburan; naga surut jadi asap. Ada suara raungan, gemuruh, api, dan kaca pecah.

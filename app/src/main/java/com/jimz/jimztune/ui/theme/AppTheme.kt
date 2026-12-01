@@ -98,6 +98,7 @@ enum class Corner(val label: String, val scale: Float) {
 
 /** Latar utama aplikasi. */
 enum class BgFx(val label: String, val hint: String) {
+    OCEAN("Samudra", "Gradasi teal-biru gelap dengan cahaya yang melayang pelan, latar terbaik untuk kaca"),
     COVER("Ikuti lagu", "Warna latar dan aksen berubah mengikuti sampul lagu yang diputar"),
     GRADIENT("Gradasi tema", "Gradasi dari warna aksen tema, tetap sama di semua lagu"),
     DUO("Dua warna", "Gradasi diagonal aksen dan aksen lembut"),
@@ -129,9 +130,9 @@ object AppTheme {
     var customOn by mutableStateOf(false); private set
     var customHue by mutableStateOf(224f); private set
     var customSat by mutableStateOf(0.7f); private set
-    var uiStyle by mutableStateOf(UiStyle.GLASS); private set
+    var uiStyle by mutableStateOf(UiStyle.LIQUID); private set
     var corner by mutableStateOf(Corner.NORMAL); private set
-    var bgFx by mutableStateOf(BgFx.COVER); private set
+    var bgFx by mutableStateOf(BgFx.OCEAN); private set
     var playerBg by mutableStateOf(PlayerBg.COVER); private set
     var miniBg by mutableStateOf(MiniBg.COVER); private set
     /** Blur latar sungguhan di bar bawah (bisa dimatikan kalau HP terasa berat). */
@@ -151,14 +152,19 @@ object AppTheme {
         if (::prefs.isInitialized) return
         appContext = context.applicationContext
         prefs = appContext.getSharedPreferences("jimztune_theme", Context.MODE_PRIVATE)
+        GlassStyle.init(appContext)
+        if (!prefs.getBoolean("liquid_v239", false)) {
+            // Redesain Liquid Glass: pengguna lama dipindah sekali ke gaya Liquid Glass + latar Samudra (bisa diganti lagi).
+            prefs.edit().putString("style", UiStyle.LIQUID.name).putString("bg_fx", BgFx.OCEAN.name).putBoolean("liquid_v239", true).apply()
+        }
         mode = pick("mode", ThemeMode.DARK)
         preset = loadPreset()
         customOn = prefs.getBoolean("custom_on", false)
         customHue = prefs.getFloat("custom_hue", 224f).coerceIn(0f, 360f)
         customSat = prefs.getFloat("custom_sat", 0.7f).coerceIn(0.2f, 1f)
-        uiStyle = pick("style", UiStyle.GLASS)
+        uiStyle = pick("style", UiStyle.LIQUID)
         corner = pick("corner", Corner.NORMAL)
-        bgFx = pick("bg_fx", BgFx.COVER)
+        bgFx = pick("bg_fx", BgFx.OCEAN)
         playerBg = pick("player_bg", PlayerBg.COVER)
         miniBg = pick("mini_bg", MiniBg.COVER)
         liveBlur = prefs.getBoolean("live_blur", true)
@@ -219,7 +225,7 @@ object AppTheme {
     /** Kembali ke tampilan bawaan Aoto. */
     fun resetAll() {
         mode = ThemeMode.DARK; preset = ThemePreset.AOTO; customOn = false; customHue = 224f; customSat = 0.7f
-        uiStyle = UiStyle.GLASS; corner = Corner.NORMAL; bgFx = BgFx.COVER; playerBg = PlayerBg.COVER; miniBg = MiniBg.COVER
+        uiStyle = UiStyle.LIQUID; corner = Corner.NORMAL; bgFx = BgFx.OCEAN; playerBg = PlayerBg.COVER; miniBg = MiniBg.COVER
         persistAll()
         colors = compute()
         notifyChanged()

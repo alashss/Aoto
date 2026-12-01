@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.glassLite
+import com.jimz.jimztune.ui.theme.oceanBackground
+import com.jimz.jimztune.ui.components.GlassSwitch
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -32,6 +35,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.FormatQuote
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
@@ -168,7 +172,7 @@ private fun SongRow(song: SearchItem, sub: String? = null, onClick: (() -> Unit)
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(horizontal = 16.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AsyncImage(song.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.size(46.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.08f)))
+        AsyncImage(song.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.size(46.dp).glassLite(RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp)))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(song.title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -198,7 +202,7 @@ private fun RoomSongPicker(title: String, hint: String, closeOnPick: Boolean, on
         loading = false
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(Color(0xFF0B0E1F)).systemBarsPadding().imePadding()) {
+        Column(Modifier.fillMaxSize().oceanBackground(com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent).systemBarsPadding().imePadding()) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
@@ -206,7 +210,7 @@ private fun RoomSongPicker(title: String, hint: String, closeOnPick: Boolean, on
                 }
                 Text("Selesai", color = Color.Black, fontWeight = FontWeight.SemiBold, modifier = Modifier.clip(CircleShape).background(accent).clickable(onClick = onDismiss).padding(horizontal = 18.dp, vertical = 10.dp))
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.09f)).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).glassLite(RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Search, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f)) {
@@ -301,7 +305,7 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
                             .clickable { com.jimz.jimztune.ui.player.LyricsMode.active = true },
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(androidx.compose.material.icons.Icons.Rounded.FormatQuote, contentDescription = "Mode lirik", tint = accent, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Rounded.FormatQuote, contentDescription = "Mode lirik", tint = accent, modifier = Modifier.size(22.dp))
                     }
                 }
                 1 -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -337,7 +341,7 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
                                     Text("Mute semua", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                                     Text("Anggota tidak bisa chat/bicara supaya fokus mendengar", color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp)
                                 }
-                                Switch(checked = st.muteAll, onCheckedChange = { on -> scope.launch { toast(RoomApi.muteAll(roomId, on)) } })
+                                GlassSwitch(checked = st.muteAll, onCheckedChange = { on -> scope.launch { toast(RoomApi.muteAll(roomId, on)) } })
                             }
                             Spacer(Modifier.height(10.dp))
                             Box(Modifier.fillMaxWidth(), Alignment.CenterEnd) { ActionPill("Undang teman", true) { inviting = true } }
@@ -415,7 +419,7 @@ private fun RoomChat(roomId: String, owner: Boolean, muted: Boolean, msgs: List<
         }
         if (locked) Text("Chat dimatikan oleh pemilik room (mute).", color = Color(0xFFFF6B6B), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(10.dp))
         else Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(Color.White.copy(alpha = 0.09f)).padding(horizontal = 16.dp, vertical = 11.dp)) {
+            Box(Modifier.weight(1f).glassLite(RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).padding(horizontal = 16.dp, vertical = 11.dp)) {
                 if (text.isEmpty()) Text("Tulis pesan", color = Color.White.copy(alpha = 0.4f), fontSize = 15.sp)
                 BasicTextField(value = text, onValueChange = { if (it.length <= 300) text = it }, textStyle = TextStyle(color = Color.White, fontSize = 15.sp), cursorBrush = SolidColor(Color.White), maxLines = 3, modifier = Modifier.fillMaxWidth())
             }
@@ -435,7 +439,7 @@ private fun InviteSheet(roomId: String, already: List<String>, onDismiss: () -> 
     var sent by remember { mutableStateOf(setOf<String>()) }
     LaunchedEffect(Unit) { friends = SocialApi.friends().value ?: emptyList() }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(Color(0xFF0B0E1F)).systemBarsPadding()) {
+        Column(Modifier.fillMaxSize().oceanBackground(com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent).systemBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Undang teman", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f))
                 ActionPill("Selesai", true, onDismiss)

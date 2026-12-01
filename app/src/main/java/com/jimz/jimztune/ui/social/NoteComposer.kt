@@ -2,6 +2,8 @@
 
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.oceanBackground
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -133,7 +135,7 @@ fun NoteComposer(
     var lyric by remember { mutableStateOf<String?>(null) }
 
     BackHandler { if (stage == "edit") onClose() else stage = if (stage == "lyric") "song" else "edit" }
-    Box(Modifier.fillMaxSize().background(NoteBg).blockTouches()) {
+    Box(Modifier.fillMaxSize().oceanBackground(com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent).blockTouches()) {
         AnimatedContent(
             targetState = stage,
             transitionSpec = {
@@ -212,7 +214,7 @@ private fun EditStage(
                 if (song != null) SongImage(song.thumbnailUrl, song.id, Modifier.size(110.dp), CircleShape)
                 else AvatarWithDot(avatar, name, 110.dp, null, userId = userId)
                 Box(
-                    Modifier.align(Alignment.BottomEnd).size(34.dp).clip(CircleShape).background(Color(0xFF1B1F33)).border(2.dp, NoteBg, CircleShape).clickable(onClick = onPalette),
+                    Modifier.align(Alignment.BottomEnd).size(34.dp).glassLite(CircleShape).clip(CircleShape).border(2.dp, NoteBg, CircleShape).clickable(onClick = onPalette),
                     Alignment.Center
                 ) { Icon(Icons.Rounded.Palette, "Warna gelembung", tint = Color(0xFFFF4D8D), modifier = Modifier.size(18.dp)) }
             }
@@ -227,7 +229,7 @@ private fun EditStage(
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).padding(horizontal = 12.dp, vertical = 9.dp),
+                Modifier.glassLite(RoundedCornerShape(50)).clip(RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("Bagikan kepada teman", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -246,7 +248,7 @@ private fun EditStage(
 
 @Composable
 private fun RoundTool(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, onClick: () -> Unit) {
-    Box(Modifier.size(44.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.10f)).clickable(onClick = onClick), Alignment.Center) {
+    Box(Modifier.size(44.dp).glassLite(CircleShape).clip(CircleShape).clickable(onClick = onClick), Alignment.Center) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
     }
 }
@@ -254,7 +256,7 @@ private fun RoundTool(icon: androidx.compose.ui.graphics.vector.ImageVector, tin
 @Composable
 private fun ToolChip(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tint: Color, onClick: () -> Unit) {
     Row(
-        Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
+        Modifier.glassLite(RoundedCornerShape(50)).clip(RoundedCornerShape(50)).border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
             .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -329,7 +331,7 @@ private fun SongStage(player: com.jimz.jimztune.player.PlayerViewModel, sess: No
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", tint = Color.White, modifier = Modifier.padding(4.dp).size(26.dp).clickable(onClick = onBack))
             Row(
-                Modifier.padding(start = 8.dp).weight(1f).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.09f)).padding(horizontal = 12.dp, vertical = 10.dp),
+                Modifier.padding(start = 8.dp).weight(1f).glassLite(RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(Icons.Rounded.Search, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))

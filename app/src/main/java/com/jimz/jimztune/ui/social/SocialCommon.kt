@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.oceanBackground
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -84,7 +85,7 @@ fun SocialScaffold(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0B0E14))
+            .oceanBackground(com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent)
             .statusBarsPadding()
             .onGloballyPositioned { colBottom = it.boundsInWindow().bottom }
             .padding(bottom = bottomPad)

@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.detail
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.foundation.background
@@ -150,8 +151,8 @@ private fun AlbumContent(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(224.dp)
+                        .glassLite(RoundedCornerShape(18.dp))
                         .clip(RoundedCornerShape(18.dp))
-                        .background(Color.White.copy(alpha = 0.08f))
                 )
                 Spacer(Modifier.height(18.dp))
                 Text(

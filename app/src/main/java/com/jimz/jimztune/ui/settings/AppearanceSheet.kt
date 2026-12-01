@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.settings
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -218,8 +219,8 @@ private fun ThemePreview() {
                 ) { Text("Favorit", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                 Box(
                     Modifier
+                        .glassLite(CircleShape)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.08f))
                         .padding(horizontal = 14.dp, vertical = 7.dp)
                 ) { Text("Playlist", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp) }
             }

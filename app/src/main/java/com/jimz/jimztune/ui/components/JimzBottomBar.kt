@@ -113,7 +113,7 @@ fun JimzBottomBar(
             .fillMaxWidth()
             .height(BarHeight)
             // Mode Kaca: blur dari konten di belakang bar. Gaya lain: alas solid supaya isi layar tidak tembus.
-            .then(if (glassy) Modifier.glassBackdrop(shape, if (com.jimz.jimztune.ui.theme.AppTheme.uiStyle == com.jimz.jimztune.ui.theme.UiStyle.LIQUID) 14.dp else 22.dp) else Modifier)
+            .then(if (glassy) Modifier.glassBackdrop(shape, com.jimz.jimztune.ui.theme.GlassStyle.blurDp) else Modifier)
             .background(
                 Brush.verticalGradient(
                     listOf(

@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -127,8 +128,8 @@ fun AudioFxSheet(onDismiss: () -> Unit) {
             }
             Row(
                 Modifier
+                    .glassLite(RoundedCornerShape(50))
                     .clip(RoundedCornerShape(50))
-                    .background(Color.White.copy(alpha = 0.09f))
                     .clickable { AudioFx.resetAll() }
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -372,8 +373,8 @@ private fun EqBand(label: String, value: Float, accent: Color, active: Boolean, 
             Modifier
                 .height(150.dp)
                 .width(40.dp)
+                .glassLite(RoundedCornerShape(20.dp))
                 .clip(RoundedCornerShape(20.dp))
-                .background(Color.White.copy(alpha = 0.07f))
                 .onSizeChanged { heightPx = it.height.toFloat() }
                 .pointerInput(Unit) {
                     detectVerticalDragGestures(

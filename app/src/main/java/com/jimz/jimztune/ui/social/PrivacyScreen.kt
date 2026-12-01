@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.glassLite
+import com.jimz.jimztune.ui.components.GlassSwitch
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -122,7 +124,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
                 }
             }
             Row(
-                Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.07f))
+                Modifier.fillMaxWidth().padding(top = 10.dp).glassLite(RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp))
                     .clickable { SocialNav.open(SocialPage.Cosmetics) }.padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -189,7 +191,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
 @Composable
 private fun Segmented(options: List<Triple<String, String, ImageVector>>, selected: String, accent: Color, onSelect: (String) -> Unit) {
     val idx = options.indexOfFirst { it.first == selected }.coerceAtLeast(0)
-    BoxWithConstraints(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).padding(4.dp)) {
+    BoxWithConstraints(Modifier.fillMaxWidth().glassLite(RoundedCornerShape(50)).clip(RoundedCornerShape(50)).padding(4.dp)) {
         val w = maxWidth / options.size
         val x by animateFloatAsState(idx * w.value, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow), label = "seg")
         Box(Modifier.offset(x = x.dp).width(w).height(44.dp).clip(RoundedCornerShape(50)).background(accent))
@@ -216,7 +218,7 @@ private fun Label(text: String) {
 
 @Composable
 private fun Card(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White.copy(alpha = 0.06f))) { content() }
+    Column(Modifier.fillMaxWidth().glassLite(RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp))) { content() }
 }
 
 @Composable
@@ -230,6 +232,6 @@ private fun SwitchRow(icon: ImageVector, title: String, sub: String?, checked: B
             Text(title, color = Color.White, fontSize = 15.sp)
             if (sub != null) Text(sub, color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
         }
-        Switch(checked = checked, onCheckedChange = onChange, colors = SwitchDefaults.colors(checkedTrackColor = accent, checkedThumbColor = Color.Black))
+        GlassSwitch(checked = checked, onCheckedChange = onChange, colors = SwitchDefaults.colors(checkedTrackColor = accent, checkedThumbColor = Color.Black))
     }
 }

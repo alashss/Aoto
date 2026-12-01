@@ -23,6 +23,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.jimz.jimztune.AppGraph
 import com.jimz.jimztune.data.model.SearchItem
@@ -38,19 +39,19 @@ fun SongListRow(
     extraMenu: List<Pair<String, () -> Unit>> = emptyList()
 ) {
     val accent = LocalCoverTheme.current.accent
-    val thumbShape = RoundedCornerShape(12.dp)
+    val thumbShape = RoundedCornerShape(6.dp)
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .padding(horizontal = 8.dp, vertical = 0.dp)
+            .clip(RoundedCornerShape(8.dp))
             .background(if (playing) accent.copy(alpha = 0.10f) else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(start = 10.dp, end = 0.dp, top = 6.dp, bottom = 6.dp),
+            .bounceClick(0.98f, onClick)
+            .padding(start = 8.dp, end = 0.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.size(52.dp).clip(thumbShape)) {
+        Box(modifier = Modifier.size(48.dp).clip(thumbShape)) {
             AsyncImage(
                 model = song.thumbnailUrl,
                 contentDescription = null,
@@ -71,11 +72,12 @@ fun SongListRow(
                 ) { MiniEqualizer(color = accent) }
             }
         }
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 song.title,
                 style = MaterialTheme.typography.bodyLarge,
+                fontSize = 15.sp,
                 fontWeight = if (playing) FontWeight.SemiBold else FontWeight.Medium,
                 color = if (playing) accent else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
@@ -84,6 +86,7 @@ fun SongListRow(
             Text(
                 (if (AppGraph.downloads.isDownloaded(song.id)) "⬇ " else "") + song.subtitle.substringBefore(" • "),
                 style = MaterialTheme.typography.bodyMedium,
+                fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

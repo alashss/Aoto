@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.liquidGlass
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -74,9 +75,7 @@ fun PillTextButton(
     val bg = if (primary && enabled) {
         Modifier.background(Brush.horizontalGradient(listOf(accent, lerp(accent, Color.White, 0.38f))))
     } else {
-        Modifier
-            .background(Color.White.copy(alpha = if (enabled) 0.09f else 0.05f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+        Modifier.liquidGlass(CircleShape, accent)
     }
     Box(
         modifier = modifier
@@ -135,9 +134,9 @@ fun GlassIconButton(
                 scaleY = scale
             }
             .size(42.dp)
+            .liquidGlass(CircleShape, accent)
             .clip(CircleShape)
-            .background(if (pressed) accent.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.09f))
-            .border(1.dp, if (pressed) accent.copy(alpha = 0.5f) else Color.White.copy(alpha = 0.12f), CircleShape)
+            .background(if (pressed) accent.copy(alpha = 0.22f) else Color.Transparent)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -169,13 +168,9 @@ fun JimzDialog(
         Column(
             modifier = modifier
                 .fillMaxWidth()
+                .liquidGlass(shape, accent)
                 .clip(shape)
-                .background(Brush.verticalGradient(listOf(Color(0xFF1C2350), Color(0xFF0F1433))))
-                .border(
-                    1.dp,
-                    Brush.verticalGradient(listOf(accent.copy(alpha = 0.45f), Color.White.copy(alpha = 0.06f))),
-                    shape
-                )
+                .background(Brush.verticalGradient(listOf(Color(0xCC0E3347), Color(0xE6071A33))))
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -231,7 +226,7 @@ fun JimzBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = state,
-        containerColor = lerp(com.jimz.jimztune.ui.theme.JimzSurface, com.jimz.jimztune.ui.theme.JimzSurfaceHigh, 0.55f),
+        containerColor = lerp(com.jimz.jimztune.ui.theme.JimzSurface, com.jimz.jimztune.ui.theme.JimzSurfaceHigh, 0.55f).copy(alpha = if (com.jimz.jimztune.ui.theme.AppTheme.uiStyle == com.jimz.jimztune.ui.theme.UiStyle.LIQUID) 0.90f else 1f),
         contentColor = Color.White,
         scrimColor = Color.Black.copy(alpha = 0.55f),
         shape = RoundedCornerShape(topStart = com.jimz.jimztune.ui.theme.AppTheme.round(28.dp), topEnd = com.jimz.jimztune.ui.theme.AppTheme.round(28.dp)),

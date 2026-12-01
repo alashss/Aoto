@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.share
 
+import com.jimz.jimztune.ui.theme.glassLite
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -83,7 +84,7 @@ fun SharedPlaylistHost(player: PlayerViewModel) {
                         model = d.songs.firstOrNull()?.thumbnailUrl,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(84.dp).clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.08f))
+                        modifier = Modifier.size(84.dp).glassLite(RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp))
                     )
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
@@ -99,8 +100,8 @@ fun SharedPlaylistHost(player: PlayerViewModel) {
                     Modifier
                         .padding(horizontal = 24.dp, vertical = 10.dp)
                         .fillMaxWidth()
+                        .glassLite(RoundedCornerShape(16.dp))
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color.White.copy(alpha = 0.06f))
                         .padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -145,7 +146,7 @@ fun SharedPlaylistHost(player: PlayerViewModel) {
                             Text("${i + 1}", modifier = Modifier.width(28.dp), color = Color.White.copy(alpha = 0.45f), fontSize = 13.sp)
                             AsyncImage(
                                 model = s.thumbnailUrl, contentDescription = null, contentScale = ContentScale.Crop,
-                                modifier = Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.08f))
+                                modifier = Modifier.size(44.dp).glassLite(RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp))
                             )
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {

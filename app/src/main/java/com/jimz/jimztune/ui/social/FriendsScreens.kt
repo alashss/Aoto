@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -86,8 +87,8 @@ private fun EmptyHint(emoji: String, text: String) {
 @Composable
 private fun SearchPill(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.09f)).padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glassLite(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(50)).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.Search, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
@@ -498,7 +499,7 @@ private fun NoteReplySheet(f: FriendRow, accent: Color, player: com.jimz.jimztun
     if (clip.isNotEmpty()) ClipView(clip, clock, 19.sp, Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(top = 18.dp, start = 12.dp, end = 12.dp))
     Spacer(Modifier.height(16.dp))
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.09f)).padding(horizontal = 16.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().glassLite(RoundedCornerShape(50)).clip(RoundedCornerShape(50)).padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.weight(1f)) {

@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.owner
 
+import com.jimz.jimztune.ui.components.GlassSwitch
 import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -169,7 +170,7 @@ internal fun OwnerSwitchRow(
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(12.dp))
-        Switch(
+        GlassSwitch(
             checked = checked,
             onCheckedChange = onChange,
             enabled = enabled,
