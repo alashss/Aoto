@@ -30,12 +30,12 @@ object GlassStyle {
 
     val blurDp: Dp get() = (6f + 34f * blur).dp
 
-    fun setBlur(v: Float) { blur = v.coerceIn(0f, 1f); put("blur", blur) }
-    fun setRefraction(v: Float) { refraction = v.coerceIn(0f, 2f); put("refraction", refraction) }
-    fun setReflection(v: Float) { reflection = v.coerceIn(0f, 1.5f); put("reflection", reflection) }
-    fun setRim(v: Float) { rim = v.coerceIn(0f, 1.5f); put("rim", rim) }
-    fun setShadow(v: Float) { shadow = v.coerceIn(0f, 2f); put("shadow", shadow) }
-    fun reset() { setBlur(0.70f); setRefraction(1.20f); setReflection(0.78f); setRim(0.80f); setShadow(1.10f) }
+    fun updateBlur(v: Float) { blur = v.coerceIn(0f, 1f); put("blur", blur) }
+    fun updateRefraction(v: Float) { refraction = v.coerceIn(0f, 2f); put("refraction", refraction) }
+    fun updateReflection(v: Float) { reflection = v.coerceIn(0f, 1.5f); put("reflection", reflection) }
+    fun updateRim(v: Float) { rim = v.coerceIn(0f, 1.5f); put("rim", rim) }
+    fun updateShadow(v: Float) { shadow = v.coerceIn(0f, 2f); put("shadow", shadow) }
+    fun reset() { updateBlur(0.70f); updateRefraction(1.20f); updateReflection(0.78f); updateRim(0.80f); updateShadow(1.10f) }
 
     private fun put(k: String, v: Float) { if (::prefs.isInitialized) prefs.edit().putFloat(k, v).apply() }
 }

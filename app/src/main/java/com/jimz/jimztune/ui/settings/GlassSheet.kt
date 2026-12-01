@@ -71,11 +71,11 @@ fun GlassStyleSheet(onDismiss: () -> Unit) {
                 ) { Text("Liquid Glass", color = Color.White, fontWeight = FontWeight.SemiBold) }
             }
             Spacer(Modifier.height(10.dp))
-            Param("Blur", GlassStyle.blur, 0f..1f, GlassStyle::setBlur) { GlassStyle.setBlur(0.70f) }
-            Param("Pembiasan", GlassStyle.refraction, 0f..2f, GlassStyle::setRefraction) { GlassStyle.setRefraction(1.20f) }
-            Param("Pantulan", GlassStyle.reflection, 0f..1.5f, GlassStyle::setReflection) { GlassStyle.setReflection(0.78f) }
-            Param("Tepi", GlassStyle.rim, 0f..1.5f, GlassStyle::setRim) { GlassStyle.setRim(0.80f) }
-            Param("Bayangan", GlassStyle.shadow, 0f..2f, GlassStyle::setShadow) { GlassStyle.setShadow(1.10f) }
+            Param("Blur", GlassStyle.blur, 0f..1f, GlassStyle::updateBlur) { GlassStyle.updateBlur(0.70f) }
+            Param("Pembiasan", GlassStyle.refraction, 0f..2f, GlassStyle::updateRefraction) { GlassStyle.updateRefraction(1.20f) }
+            Param("Pantulan", GlassStyle.reflection, 0f..1.5f, GlassStyle::updateReflection) { GlassStyle.updateReflection(0.78f) }
+            Param("Tepi", GlassStyle.rim, 0f..1.5f, GlassStyle::updateRim) { GlassStyle.updateRim(0.80f) }
+            Param("Bayangan", GlassStyle.shadow, 0f..2f, GlassStyle::updateShadow) { GlassStyle.updateShadow(1.10f) }
             Spacer(Modifier.height(14.dp))
             PillTextButton(text = "Kembalikan ke bawaan", onClick = { GlassStyle.reset() }, primary = false, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(16.dp))

@@ -1,3 +1,6 @@
+## 2.40.1
+- Perbaikan build: bentrok nama setter di GlassStyle.
+
 ## 2.40.0
 - Liquid Glass merata: semua halaman sosial (Chat, Room, Catatan, Profil) kini berlatar Samudra, bukan hitam polos; gelembung chat, kolom ketik, chip, tombol ikon, dan baris di Beranda/Koleksi/Profil/Statistik/Room memakai kaca bening dengan tepi bercahaya.
 - Pemutar penuh: sampul bersudut 30 dp dengan tepi kaca, tombol putar kaca bertinta warna lagu.
