@@ -1,3 +1,10 @@
+## 2.41.0
+- Room: pemutar dikunci ke satu lagu room (antrean sisa/ulangi/acak dibuang tiap siklus), jadi habis lagu pemilik lanjut ke antrean room, bukan lagu lain.
+- Room: tombol mode lirik pindah ke kiri atas (sebelumnya menimpa tombol pengaturan lirik).
+- Liquid Glass: sorot putih di ujung/sudut dihapus; tepi kini gradasi halus atas-bawah.
+- Widget baru bertema "Liquid Glass" (id 12) dan tema Dynamic Island "Liquid Glass".
+- Phoenix didesain ulang: ekor merak bermata, sayap tiga lapis (jingga, biru-ungu, emas), jambul api, sisik dada.
+
 ## 2.40.1
 - Perbaikan build: bentrok nama setter di GlassStyle.
 

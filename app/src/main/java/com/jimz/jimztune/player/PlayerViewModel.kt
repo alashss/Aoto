@@ -517,6 +517,18 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
      * Dengar Bareng: ikutkan pemutar ke keadaan room. Lagu beda → putar lagu room dari posisi target;
      * lagu sama → geser posisi kalau melenceng, lalu samakan status putar/jeda.
      */
+    /** Di dalam room pemutar hanya boleh memutar satu lagu (lagu room): tanpa antrean sisa, ulangi, atau acak, supaya tidak lompat ke lagu lain. */
+    fun roomIsolate() = withController { c ->
+        val i = c.currentMediaItemIndex
+        if (c.mediaItemCount > 1) {
+            if (i < c.mediaItemCount - 1) c.removeMediaItems(i + 1, c.mediaItemCount)
+            if (i > 0) c.removeMediaItems(0, i)
+        }
+        if (c.repeatMode != Player.REPEAT_MODE_OFF) c.repeatMode = Player.REPEAT_MODE_OFF
+        if (c.shuffleModeEnabled) c.shuffleModeEnabled = false
+        queueSourceId = null
+    }
+
     fun applyRoom(song: SearchItem?, targetMs: Long, playing: Boolean) = withController { c ->
         if (song == null) {
             if (c.isPlaying) c.pause()

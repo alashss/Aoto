@@ -204,9 +204,9 @@ fun Modifier.liquidGlass(shape: Shape, accent: Color): Modifier {
                 // kilau titik kiri atas
                 drawRect(
                     Brush.radialGradient(
-                        listOf(Color.White.copy(alpha = (0.36f * refl).coerceAtMost(0.7f)), Color.Transparent),
-                        center = Offset(w * 0.10f, h * 0.02f),
-                        radius = maxOf(w, h) * 0.45f
+                        listOf(Color.White.copy(alpha = (0.16f * refl).coerceAtMost(0.4f)), Color.Transparent),
+                        center = Offset(w * 0.5f, 0f),
+                        radius = maxOf(w * 0.6f, h)
                     )
                 )
                 // pembiasan: pinggiran warna di dalam tepi (sian kanan atas, magenta kiri bawah)
@@ -225,15 +225,11 @@ fun Modifier.liquidGlass(shape: Shape, accent: Color): Modifier {
             }
         }
         .border(
-            (0.8f + 0.8f * rim.coerceAtMost(1.5f)).dp,
-            Brush.linearGradient(
-                0f to Color.White.copy(alpha = (0.95f * rim).coerceAtMost(1f)),
-                0.30f to Color(0xFF9FE9FF).copy(alpha = (0.35f * rim).coerceAtMost(1f)),
-                0.55f to Color.White.copy(alpha = (0.08f * rim).coerceAtMost(1f)),
-                0.80f to Color(0xFFFFA6F2).copy(alpha = (0.38f * rim).coerceAtMost(1f)),
-                1f to Color.White.copy(alpha = (0.65f * rim).coerceAtMost(1f)),
-                start = Offset.Zero,
-                end = Offset.Infinite
+            (0.8f + 0.6f * rim.coerceAtMost(1.5f)).dp,
+            Brush.verticalGradient(
+                0f to Color.White.copy(alpha = (0.50f * rim).coerceAtMost(1f)),
+                0.5f to Color.White.copy(alpha = (0.14f * rim).coerceAtMost(1f)),
+                1f to Color.White.copy(alpha = (0.26f * rim).coerceAtMost(1f))
             ),
             shape
         )
@@ -343,11 +339,9 @@ fun Modifier.glassLite(shape: Shape, tint: Color? = null): Modifier {
         )
         .border(
             1.dp,
-            Brush.linearGradient(
-                0f to Color.White.copy(alpha = (0.55f * rim).coerceAtMost(1f)),
-                0.5f to Color.White.copy(alpha = (0.06f * rim).coerceAtMost(1f)),
-                1f to Color.White.copy(alpha = (0.30f * rim).coerceAtMost(1f)),
-                start = Offset.Zero, end = Offset.Infinite
+            Brush.verticalGradient(
+                0f to Color.White.copy(alpha = (0.40f * rim).coerceAtMost(1f)),
+                1f to Color.White.copy(alpha = (0.12f * rim).coerceAtMost(1f))
             ),
             shape
         )

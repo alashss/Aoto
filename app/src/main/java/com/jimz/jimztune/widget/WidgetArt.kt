@@ -174,6 +174,35 @@ object WidgetArt {
         val c = Canvas(base)
         val rect = RectF(0f, 0f, w.toFloat(), h.toFloat())
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        if (theme.glass) {
+            // Liquid Glass: bening, diwarnai tipis dari sampul, sorot di atas, tepi halus, bayangan dalam di dasar.
+            val tintTop = Color.argb(120, Color.red(color), Color.green(color), Color.blue(color))
+            val tintBot = Color.argb(70, Color.red(color) / 2, Color.green(color) / 2, Color.blue(color) / 2)
+            paint.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), tintTop, tintBot, Shader.TileMode.CLAMP)
+            c.drawRoundRect(rect, radius, radius, paint)
+            val wash = Paint(Paint.ANTI_ALIAS_FLAG)
+            wash.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), intArrayOf(Color.argb(46, 255, 255, 255), Color.argb(8, 255, 255, 255), Color.argb(0, 255, 255, 255)), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
+            c.drawRoundRect(rect, radius, radius, wash)
+            val sheen = Paint(Paint.ANTI_ALIAS_FLAG)
+            sheen.shader = RadialGradient(w * 0.5f, 0f, maxOf(w * 0.7f, h * 0.9f), intArrayOf(Color.argb(60, 255, 255, 255), Color.argb(0, 255, 255, 255)), null, Shader.TileMode.CLAMP)
+            c.drawRoundRect(rect, radius, radius, sheen)
+            val shade = Paint(Paint.ANTI_ALIAS_FLAG)
+            shade.shader = LinearGradient(0f, h * 0.6f, 0f, h.toFloat(), Color.argb(0, 0, 0, 0), Color.argb(70, 0, 0, 0), Shader.TileMode.CLAMP)
+            c.drawRoundRect(rect, radius, radius, shade)
+            val rim = Paint(Paint.ANTI_ALIAS_FLAG)
+            rim.style = Paint.Style.STROKE
+            rim.strokeWidth = maxOf(2f, minOf(w, h) * 0.011f)
+            rim.shader = LinearGradient(0f, 0f, 0f, h.toFloat(), Color.argb(150, 255, 255, 255), Color.argb(40, 255, 255, 255), Shader.TileMode.CLAMP)
+            val ins = rim.strokeWidth / 2f
+            c.drawRoundRect(RectF(ins, ins, w - ins, h - ins), radius, radius, rim)
+            if (alpha >= 255) return base
+            val outG = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val fadeG = Paint(Paint.ANTI_ALIAS_FLAG)
+            fadeG.alpha = alpha.coerceIn(0, 255)
+            Canvas(outG).drawBitmap(base, 0f, 0f, fadeG)
+            base.recycle()
+            return outG
+        }
         val cols = theme.colors
         if (cols == null) {
             val hsv = FloatArray(3)

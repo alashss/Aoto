@@ -35,7 +35,8 @@ object IslandPrefs {
         IslandTheme("Sakura", intArrayOf(0xFFFFE4EC.toInt(), 0xFFFFC9DA.toInt()), light = true, accent = 0xFFD6336C.toInt(), stroke = 0x14000000),
         IslandTheme("Neon", intArrayOf(0xFF08080F.toInt()), accent = 0xFF21E6C1.toInt()),
         IslandTheme("Emas", intArrayOf(0xFF241A05.toInt(), 0xFF000000.toInt()), accent = 0xFFFFC94D.toInt()),
-        IslandTheme("Kaca", intArrayOf(0xCC141824.toInt()))
+        IslandTheme("Kaca", intArrayOf(0xCC141824.toInt())),
+        IslandTheme("Liquid Glass", intArrayOf(0xB0287C94.toInt(), 0xB00F2A55.toInt()), accent = 0xFF7FF0FF.toInt(), stroke = 0x77FFFFFF)
     )
     val STYLES: List<String> = THEMES.map { it.name }
 

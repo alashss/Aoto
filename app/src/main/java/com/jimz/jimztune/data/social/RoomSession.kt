@@ -66,6 +66,7 @@ object RoomSession {
                     fails = 0
                     if (st.closed) { notice = "Room sudah ditutup"; stop(); return@launch }
                     state = st
+                    player.roomIsolate()
                     if (st.ownerId == AppGraph.auth.session?.userId) ownerTick(player, st) else player.applyRoom(st.song, st.livePositionMs, st.playing)
                 }
                 delay(if (st?.ownerId == AppGraph.auth.session?.userId) 600 else 800)

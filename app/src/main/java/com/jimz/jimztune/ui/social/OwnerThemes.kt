@@ -833,44 +833,92 @@ private fun DrawScope.slayerHero(p: Float, fade: Float) {
     }
 }
 
-/** Burung api dari depan: ekor, dua lapis sayap berbulu, badan, kepala berjambul. [ph] = fase untuk goyangan. */
+/** Burung api dari depan: ekor merak panjang bermata, tiga lapis sayap berbulu (jingga, biru-ungu, emas), leher melengkung, jambul api. [ph] = fase goyangan. */
 private fun DrawScope.phoenixBird(px: Float, py: Float, s: Float, flap: Float, ph: Float, fade: Float) {
     val c = Offset(px, py)
-    otPuff(c, s * 2.6f, Fire1, 0.5f * fade)
-    otPuff(c, s * 1.4f, Fire3, 0.3f * fade)
-    for (i in 0 until 7) {
-        val f = (i - 3) / 3f
-        val ang = PI.toFloat() / 2f + f * 0.38f + sin(ph * OT + i) * 0.1f
-        otFeather(Offset(px + f * s * 0.1f, py + s * 0.38f), ang, s * (2.6f - 0.7f * abs(f)), s * 0.13f, sin(ph * OT + i * 0.9f) * s * 0.3f, Fire1.copy(alpha = fade), Fire3.copy(alpha = 0f))
-    }
-    for (layer in 0 until 2) for (side in 0 until 2) {
-        val sgn = if (side == 0) -1f else 1f
-        val sh = Offset(px + sgn * s * 0.12f, py - s * 0.05f)
-        for (i in 0 until 9) {
-            val a = 1.3f - i * 0.17f + flap * 0.32f - layer * 0.07f
-            val ang = if (sgn > 0) -a else PI.toFloat() + a
-            val len = s * (2.25f - 0.09f * i - 0.2f * layer) * (0.85f + 0.15f * sin(i * 0.4f + 1f))
-            val c0 = if (layer == 0) Color(0xFF8A1200) else Fire2
-            val c1 = if (layer == 0) Fire2 else Fire3
-            otFeather(sh, ang, len, s * 0.17f, sgn * -s * 0.28f * (0.3f + 0.1f * i) * (if (flap > 0f) 1f else 0.7f), c0.copy(alpha = fade), c1.copy(alpha = 0f))
+    val Ember = Color(0xFFFF5A1A)
+    val Gold = Color(0xFFFFD36A)
+    val Violet = Color(0xFF5B4BB5)
+    val Indigo = Color(0xFF2C2A7A)
+    val Azure = Color(0xFF3C86D6)
+    otPuff(c, s * 2.8f, Fire1, 0.42f * fade)
+    otPuff(c, s * 1.5f, Fire3, 0.28f * fade)
+    // semburan api di sisi ekor
+    for (side in 0 until 2) {
+        val sg = if (side == 0) -1f else 1f
+        for (i in 0 until 3) {
+            val sw = sin(ph * OT + i * 1.7f + side) * s * 0.25f
+            otFlame(Offset(px + sg * s * 0.18f, py + s * 0.5f), Offset(px + sg * s * (0.55f + 0.2f * i) + sw, py + s * (2.4f + 0.2f * i)), s * 0.16f, Fire2.copy(alpha = 0.75f * fade), Fire3.copy(alpha = 0.85f * fade))
         }
     }
+    // ekor merak: sembilan bulu panjang melengkung dengan mata (ocellus) di ujung
+    for (i in 0 until 9) {
+        val f = (i - 4) / 4f
+        val ang = PI.toFloat() / 2f + f * 0.5f + sin(ph * OT + i * 0.8f) * 0.07f
+        val len = s * (2.9f - 0.55f * abs(f)) * (0.92f + 0.08f * sin(ph * OT + i))
+        val base = Offset(px + f * s * 0.07f, py + s * 0.45f)
+        val sway = sin(ph * OT + i * 0.9f) * s * 0.3f - f * s * 0.45f
+        val col0 = if (i % 2 == 0) Violet else Azure
+        otFeather(base, ang, len, s * 0.16f, sway, col0.copy(alpha = fade), Indigo.copy(alpha = 0f))
+        val tip = Offset(base.x + cos(ang) * len * 0.93f + sway * 0.5f, base.y + sin(ang) * len * 0.93f)
+        drawCircle(Gold.copy(alpha = 0.95f * fade), s * 0.075f, tip)
+        drawCircle(Ember.copy(alpha = fade), s * 0.052f, tip)
+        drawCircle(Color(0xFF8A0F18).copy(alpha = fade), s * 0.026f, tip)
+    }
+    // sayap: tiga lapis, dari bulu utama jingga ke penutup biru-ungu dan bulu emas
+    for (side in 0 until 2) {
+        val sgn = if (side == 0) -1f else 1f
+        val sh = Offset(px + sgn * s * 0.14f, py - s * 0.08f)
+        for (layer in 0 until 3) {
+            val count = intArrayOf(12, 9, 7)[layer]
+            val reach = floatArrayOf(2.5f, 1.75f, 1.05f)[layer]
+            for (i in 0 until count) {
+                val t = i / (count - 1f)
+                val a = (1.45f - t * 1.35f) + flap * 0.30f - layer * 0.03f
+                val ang = if (sgn > 0) -a else PI.toFloat() + a
+                val len = s * reach * (0.82f + 0.18f * sin(t * 2.6f + 0.9f)) * (1f - 0.12f * t)
+                val c0 = when (layer) { 0 -> Color(0xFF9A1B0B); 1 -> Violet; else -> Color(0xFFE0922E) }
+                val c1 = when (layer) { 0 -> Fire2; 1 -> Azure; else -> Gold }
+                val curl = sgn * -s * 0.30f * (0.25f + 0.12f * i / count * 3f) * (if (flap > 0f) 1f else 0.75f)
+                otFeather(sh, ang, len, s * (0.19f - 0.03f * layer), curl, c0.copy(alpha = fade), c1.copy(alpha = 0f))
+            }
+        }
+        // garis tepi emas di sepanjang sayap
+        for (i in 0 until 5) {
+            val a = 1.35f - i * 0.28f + flap * 0.30f
+            val ang = if (sgn > 0) -a else PI.toFloat() + a
+            drawLine(Gold.copy(alpha = 0.55f * fade), sh, Offset(sh.x + cos(ang) * s * 1.3f, sh.y + sin(ang) * s * 1.3f), 1.2f * s * 0.02f)
+        }
+    }
+    // badan & leher: ungu di punggung, jingga di dada
     val body = Path().apply {
-        moveTo(px, py - s * 0.35f)
-        cubicTo(px + s * 0.3f, py - s * 0.2f, px + s * 0.26f, py + s * 0.35f, px, py + s * 0.55f)
-        cubicTo(px - s * 0.26f, py + s * 0.35f, px - s * 0.3f, py - s * 0.2f, px, py - s * 0.35f)
+        moveTo(px, py - s * 0.40f)
+        cubicTo(px + s * 0.30f, py - s * 0.22f, px + s * 0.27f, py + s * 0.38f, px, py + s * 0.62f)
+        cubicTo(px - s * 0.27f, py + s * 0.38f, px - s * 0.30f, py - s * 0.22f, px, py - s * 0.40f)
         close()
     }
-    drawPath(body, Brush.verticalGradient(listOf(Fire3.copy(alpha = fade), Fire2.copy(alpha = fade), Fire1.copy(alpha = fade)), py - s * 0.35f, py + s * 0.55f))
-    drawPath(Path().apply { moveTo(px, py - s * 0.15f); cubicTo(px + s * 0.12f, py, px + s * 0.1f, py + s * 0.3f, px, py + s * 0.4f); cubicTo(px - s * 0.1f, py + s * 0.3f, px - s * 0.12f, py, px, py - s * 0.15f); close() }, Color.White.copy(alpha = 0.45f * fade))
-    val hc = Offset(px, py - s * 0.45f)
-    drawCircle(Brush.radialGradient(listOf(Fire3.copy(alpha = fade), Fire2.copy(alpha = fade)), hc, s * 0.17f), s * 0.17f, hc)
-    drawPath(Path().apply { moveTo(px - s * 0.07f, hc.y + s * 0.02f); lineTo(px, hc.y + s * 0.22f); lineTo(px + s * 0.07f, hc.y + s * 0.02f); close() }, Color(0xFFFFC040).copy(alpha = fade))
-    drawCircle(Color.White.copy(alpha = fade), s * 0.035f, Offset(px - s * 0.07f, hc.y - s * 0.02f))
-    drawCircle(Color.White.copy(alpha = fade), s * 0.035f, Offset(px + s * 0.07f, hc.y - s * 0.02f))
-    for (i in 0 until 5) {
-        val f = (i - 2) / 2f
-        otFeather(Offset(px + f * s * 0.05f, hc.y - s * 0.1f), -PI.toFloat() / 2f + f * 0.5f, s * (0.75f - 0.1f * abs(f)), s * 0.06f, f * s * 0.1f, Fire2.copy(alpha = fade), Fire3.copy(alpha = 0f))
+    drawPath(body, Brush.verticalGradient(listOf(Fire3.copy(alpha = fade), Fire2.copy(alpha = fade), Violet.copy(alpha = fade), Indigo.copy(alpha = fade)), py - s * 0.40f, py + s * 0.62f))
+    // sisik bulu dada
+    for (r in 0 until 5) for (k in 0 until 3 + r) {
+        val y = py - s * 0.18f + r * s * 0.1f
+        val x = px + (k - (2 + r) / 2f) * s * 0.075f
+        drawArc(Gold.copy(alpha = 0.55f * fade), 0f, 180f, false, Offset(x - s * 0.035f, y), Size(s * 0.07f, s * 0.06f), style = Stroke(s * 0.012f))
+    }
+    drawPath(Path().apply { moveTo(px, py - s * 0.15f); cubicTo(px + s * 0.1f, py, px + s * 0.08f, py + s * 0.3f, px, py + s * 0.4f); cubicTo(px - s * 0.08f, py + s * 0.3f, px - s * 0.1f, py, px, py - s * 0.15f); close() }, Color.White.copy(alpha = 0.28f * fade))
+    // kepala
+    val hc = Offset(px, py - s * 0.52f)
+    drawCircle(Brush.radialGradient(listOf(Fire3.copy(alpha = fade), Fire2.copy(alpha = fade)), hc, s * 0.18f), s * 0.18f, hc)
+    drawPath(Path().apply { moveTo(px - s * 0.075f, hc.y + s * 0.02f); quadraticTo(px, hc.y + s * 0.30f, px + s * 0.075f, hc.y + s * 0.02f); close() }, Color(0xFFFFB02E).copy(alpha = fade))
+    for (e in intArrayOf(-1, 1)) {
+        val ec = Offset(px + e * s * 0.075f, hc.y - s * 0.02f)
+        drawCircle(Azure.copy(alpha = fade), s * 0.045f, ec)
+        drawCircle(Color.White.copy(alpha = fade), s * 0.028f, ec)
+        drawCircle(Color(0xFF0B1A3A).copy(alpha = fade), s * 0.013f, ec)
+    }
+    // jambul api
+    for (i in 0 until 7) {
+        val f = (i - 3) / 3f
+        otFeather(Offset(px + f * s * 0.05f, hc.y - s * 0.12f), -PI.toFloat() / 2f + f * 0.6f, s * (0.85f - 0.14f * abs(f)), s * 0.07f, f * s * 0.14f + sin(ph * OT + i) * s * 0.05f, Fire2.copy(alpha = fade), Gold.copy(alpha = 0f))
     }
 }
 

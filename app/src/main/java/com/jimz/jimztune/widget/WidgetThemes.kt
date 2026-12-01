@@ -10,7 +10,8 @@ class WidgetTheme(
     val name: String,
     val colors: IntArray?,
     val light: Boolean = false,
-    val stroke: Int = 0
+    val stroke: Int = 0,
+    val glass: Boolean = false
 ) {
     val main: Int get() = if (light) 0xFF14172B.toInt() else 0xFFFFFFFF.toInt()
     val soft: Int get() = if (light) 0xAA14172B.toInt() else 0x99FFFFFF.toInt()
@@ -30,7 +31,8 @@ object WidgetThemes {
         WidgetTheme(8, "Sakura", intArrayOf(0xFFFFE6EE.toInt(), 0xFFFFC2D6.toInt()), light = true),
         WidgetTheme(9, "Mentega", intArrayOf(0xFFFFF4C9.toInt(), 0xFFFFDC8A.toInt()), light = true),
         WidgetTheme(10, "Neon", intArrayOf(0xFF0A0A12.toInt(), 0xFF14101F.toInt()), stroke = 0xFF21E6C1.toInt()),
-        WidgetTheme(11, "Kaca", intArrayOf(0xCC1B2030.toInt(), 0xCC0E111C.toInt()), stroke = 0x33FFFFFF)
+        WidgetTheme(11, "Kaca", intArrayOf(0xCC1B2030.toInt(), 0xCC0E111C.toInt()), stroke = 0x33FFFFFF),
+        WidgetTheme(12, "Liquid Glass", null, glass = true)
     )
 
     fun get(id: Int): WidgetTheme = ALL.getOrElse(id) { ALL[0] }
