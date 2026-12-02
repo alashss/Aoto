@@ -155,6 +155,7 @@ fun LyricsPane(
                     songTitle = songTitle,
                     songArtist = songArtist,
                     songCover = songCover,
+                    onTranscribe = onTranscribe,
                     onRetry = onRetry,
                     onNextSource = onNextSource,
                     onPickSource = onPickSource,

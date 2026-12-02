@@ -198,7 +198,7 @@ private fun otFlamePath(b: Offset, tip: Offset, wd: Float, k: Float, seed: Float
 }
 
 /** Lidah api berlapis: halo, badan [outer], tengah campuran, inti terang [inner]; bentuk berkelok dan hidup. */
-private fun DrawScope.otFlame(b: Offset, tip: Offset, wd: Float, outer: Color, inner: Color) {
+internal fun DrawScope.otFlame(b: Offset, tip: Offset, wd: Float, outer: Color, inner: Color) {
     val seed = b.x * 0.013f + b.y * 0.017f
     val w0 = wd * 1.15f
     val mid = lerp(outer, inner, 0.55f).copy(alpha = outer.alpha)
@@ -855,11 +855,11 @@ private fun DrawScope.slayerHero(p: Float, fade: Float) {
     if (p > 0.03f && p < 0.72f) {
         val sp = otEase((p - land) / 0.3f)
         val mouthO = 0.5f + 0.5f * sin(p * OT * 5f)
-        if (p < land) dragonHead(dpos, Offset(1f, 0f), du, mouthO, p * 11f)
+        if (p < land) dragonFull(dpos, du, mouthO, p * 11f)
         else {
             val sh = 1f + 0.0f
-            clipRect(right = cx) { translate(-sp * w * 0.7f, sp * h * 0.25f) { rotate(-18f * sp, Offset(cx, h * 0.3f)) { dragonHead(dpos, Offset(1f, 0f), du, 0.9f, p * 11f) } } }
-            clipRect(left = cx) { translate(sp * w * 0.7f, sp * h * 0.15f) { rotate(14f * sp, Offset(cx, h * 0.3f)) { dragonHead(dpos, Offset(1f, 0f), du, 0.9f, p * 11f) } } }
+            clipRect(right = cx) { translate(-sp * w * 0.7f, sp * h * 0.25f) { rotate(-18f * sp, Offset(cx, h * 0.3f)) { dragonFull(dpos, du, 0.9f, p * 11f) } } }
+            clipRect(left = cx) { translate(sp * w * 0.7f, sp * h * 0.15f) { rotate(14f * sp, Offset(cx, h * 0.3f)) { dragonFull(dpos, du, 0.9f, p * 11f) } } }
         }
     }
     // berkas cahaya suci dari langit

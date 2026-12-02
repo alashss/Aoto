@@ -51,6 +51,19 @@ object AudioTranscriber {
         Result.Ok(lyrics)
     }
 
+    class Quota(val limit: Int, val remaining: Int, val resetAt: Long)
+
+    /** Sisa kesempatan membuat lirik dari audio hari ini; null kalau belum login / gagal. */
+    suspend fun quota(token: String?): Quota? {
+        if (token == null || !CloudApi.configured) return null
+        val r = CloudApi.json("POST", "/functions/v1/transcribe-lyrics?quota=1", "{}", token)
+        if (!r.ok) return null
+        return try {
+            val o = JSONObject(r.body)
+            Quota(o.optInt("limit"), o.optInt("remaining"), o.optLong("resetAt"))
+        } catch (_: Exception) { null }
+    }
+
     private class Audio(val data: ByteArray, val ext: String, val mime: String)
 
     private suspend fun download(videoId: String): Audio? {

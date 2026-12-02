@@ -75,7 +75,8 @@ fun LyricsSettingsButton(
     songArtist: String = "",
     songCover: String? = null,
     onPickSource: (Int) -> Unit = {},
-    onStartTapSync: () -> Unit = {}
+    onStartTapSync: () -> Unit = {},
+    onTranscribe: (() -> Unit)? = null
 ) {
     var open by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf(false) }
@@ -141,7 +142,26 @@ fun LyricsSettingsButton(
             }
 
             SectionHeader("Lirik dari audio")
+            var quota by remember { mutableStateOf<com.jimz.jimztune.data.lyrics.AudioTranscriber.Quota?>(null) }
+            androidx.compose.runtime.LaunchedEffect(open) {
+                quota = com.jimz.jimztune.data.lyrics.AudioTranscriber.quota(AppGraph.auth.validToken())
+            }
             SoftCard {
+                if (onTranscribe != null) {
+                    val q = quota
+                    val resetText = if (q != null && q.resetAt > 0) java.text.SimpleDateFormat("HH.mm", java.util.Locale.getDefault()).format(java.util.Date(q.resetAt)) else null
+                    MenuRow(
+                        icon = Icons.Rounded.AutoAwesome,
+                        label = "Lirik salah? Buat dari audio",
+                        subtitle = when {
+                            q == null -> "AI mendengarkan lagu dan menulis liriknya dengan waktu per kata"
+                            q.remaining <= 0 -> "Kesempatan hari ini habis · reset jam ${resetText ?: "besok"}"
+                            else -> "Sisa ${q.remaining} dari ${q.limit} hari ini" + (resetText?.let { " · reset jam $it" } ?: "")
+                        },
+                        onClick = { open = false; onTranscribe() }
+                    )
+                    MenuDivider()
+                }
                 SwitchRow(
                     "Buat otomatis kalau tidak ada",
                     "Lagu tanpa lirik di sumber mana pun didengarkan AI dan diubah jadi teks bersinkron. Butuh login, dibatasi per hari.",

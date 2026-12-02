@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -114,6 +115,57 @@ private fun DrawScope.star(c: Offset, r: Float, color: Color) {
     drawPath(p, color, style = Fill)
 }
 
+
+/** Bintang 4 sudut berkilau dengan halo. */
+private fun DrawScope.sparkle(c: Offset, r: Float, color: Color, a: Float = 1f) {
+    if (r <= 0.5f || a <= 0.01f) return
+    drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.5f * a), Color.Transparent), c, r * 1.8f), r * 1.8f, c, blendMode = BlendMode.Plus)
+    val p = Path().apply {
+        moveTo(c.x, c.y - r)
+        quadraticBezierTo(c.x + r * 0.12f, c.y - r * 0.12f, c.x + r, c.y)
+        quadraticBezierTo(c.x + r * 0.12f, c.y + r * 0.12f, c.x, c.y + r)
+        quadraticBezierTo(c.x - r * 0.12f, c.y + r * 0.12f, c.x - r, c.y)
+        quadraticBezierTo(c.x - r * 0.12f, c.y - r * 0.12f, c.x, c.y - r)
+        close()
+    }
+    drawPath(p, color.copy(alpha = a))
+    drawCircle(Color.White.copy(alpha = a), r * 0.16f, c)
+}
+
+/** Cincin timbul: bayangan, badan [brush] (boleh berputar sebesar [spin] derajat), kilap tepi atas-kiri dan bayangan sisi dalam. */
+private fun DrawScope.glossRing(c: Offset, rr: Float, sw: Float, brush: Brush, spin: Float = 0f) {
+    drawCircle(Color.Black.copy(alpha = 0.32f), rr, c, style = Stroke(sw * 1.28f))
+    rotate(spin, c) { drawCircle(brush, rr, c, style = Stroke(sw)) }
+    val a = Offset(c.x - rr, c.y - rr)
+    val b = Offset(c.x + rr, c.y + rr)
+    drawCircle(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.85f), Color.Transparent, Color.White.copy(alpha = 0.3f)), a, b), rr + sw * 0.36f, c, style = Stroke(sw * 0.15f))
+    drawCircle(Brush.linearGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.4f)), a, b), rr - sw * 0.36f, c, style = Stroke(sw * 0.2f))
+}
+
+/** Permata bulat berkilap. */
+private fun DrawScope.gem(c: Offset, r: Float, color: Color) {
+    drawCircle(Color.Black.copy(alpha = 0.35f), r * 1.25f, c)
+    drawCircle(Brush.radialGradient(listOf(Color.White, color, color.copy(alpha = 0.7f)), Offset(c.x - r * 0.3f, c.y - r * 0.35f), r * 1.4f), r, c)
+    drawCircle(Color.White.copy(alpha = 0.85f), r * 0.22f, Offset(c.x - r * 0.35f, c.y - r * 0.38f))
+}
+
+/** Bunga sakura 5 kelopak. */
+private fun DrawScope.blossom(c: Offset, r: Float, rot: Float, light: Color, dark: Color) {
+    for (k in 0 until 5) rotate(rot + k * 72f, c) {
+        val p = Path().apply {
+            moveTo(c.x, c.y)
+            cubicTo(c.x + r * 0.75f, c.y - r * 0.35f, c.x + r * 0.55f, c.y - r * 1.0f, c.x + r * 0.08f, c.y - r)
+            lineTo(c.x, c.y - r * 0.86f)
+            lineTo(c.x - r * 0.08f, c.y - r)
+            cubicTo(c.x - r * 0.55f, c.y - r * 1.0f, c.x - r * 0.75f, c.y - r * 0.35f, c.x, c.y)
+            close()
+        }
+        drawPath(p, Brush.linearGradient(listOf(dark, light), c, Offset(c.x, c.y - r)))
+    }
+    drawCircle(Color(0xFFFFE066), r * 0.2f, c)
+    drawCircle(Color(0xFFFF9F1C), r * 0.08f, Offset(c.x + r * 0.05f, c.y - r * 0.04f))
+}
+
 // ============================================================ bingkai foto profil
 
 /**
@@ -141,118 +193,152 @@ private fun DrawScope.drawFrame(id: String, t: Float) {
     val rr = ar + sw * 0.15f                      // jari-jari tengah cincin
     when (id) {
         "frame_gold" -> {
-            rotate(t * 360f, c) {
-                drawCircle(
-                    Brush.sweepGradient(0f to GoldLight, 0.25f to Gold, 0.5f to GoldLight, 0.75f to GoldDark, 1f to GoldLight, center = c),
-                    radius = rr, style = Stroke(sw)
-                )
+            val gb = Brush.sweepGradient(0f to GoldLight, 0.25f to Gold, 0.5f to GoldLight, 0.75f to GoldDark, 1f to GoldLight, center = c)
+            for (k in 2 downTo 1) drawCircle(Gold.copy(alpha = 0.08f), rr, c, style = Stroke(sw * (1f + k * 0.8f)))
+            glossRing(c, rr, sw * 0.9f, gb, t * 360f)
+            // untaian mutiara di cincin dalam
+            for (i in 0 until 24) {
+                val a = (2 * PI * i / 24).toFloat()
+                drawCircle(Color.White.copy(alpha = 0.8f), sw * 0.07f, Offset(c.x + cos(a) * (rr - sw * 0.1f), c.y + sin(a) * (rr - sw * 0.1f)))
             }
-            drawCircle(Color.White.copy(alpha = 0.35f), radius = rr - sw / 2f, style = Stroke(1.2f))
-            // mahkota kecil di atas
-            val w = ar * 0.62f
+            for (sg in listOf(-1f, 1f)) gem(Offset(c.x + sg * rr, c.y), sw * 0.3f, Color(0xFF3FA9FF))
+            // mahkota
+            val w = ar * 0.7f
             val baseY = c.y - rr - sw * 0.1f
-            val h = ar * 0.42f
+            val h = ar * 0.5f
             val crown = Path().apply {
                 moveTo(c.x - w / 2, baseY)
-                lineTo(c.x - w / 2, baseY - h * 0.55f)
-                lineTo(c.x - w / 4, baseY - h * 0.25f)
+                lineTo(c.x - w / 2, baseY - h * 0.6f)
+                lineTo(c.x - w / 4, baseY - h * 0.3f)
                 lineTo(c.x, baseY - h)
-                lineTo(c.x + w / 4, baseY - h * 0.25f)
-                lineTo(c.x + w / 2, baseY - h * 0.55f)
+                lineTo(c.x + w / 4, baseY - h * 0.3f)
+                lineTo(c.x + w / 2, baseY - h * 0.6f)
                 lineTo(c.x + w / 2, baseY)
                 close()
             }
             drawPath(crown, Brush.verticalGradient(listOf(GoldLight, Gold, GoldDark), startY = baseY - h, endY = baseY))
-            drawCircle(Color(0xFFFF4D6D), radius = ar * 0.06f, center = Offset(c.x, baseY - h * 0.45f))
-            // kilau berputar
+            drawPath(crown, GoldDark, style = Stroke(sw * 0.08f, join = StrokeJoin.Round))
+            drawLine(Color.White.copy(alpha = 0.5f), Offset(c.x - w * 0.42f, baseY - h * 0.15f), Offset(c.x + w * 0.42f, baseY - h * 0.15f), sw * 0.1f)
+            gem(Offset(c.x, baseY - h * 0.5f), ar * 0.07f, Color(0xFFFF3D5E))
+            for (sg in listOf(-1f, 1f)) { gem(Offset(c.x + sg * w * 0.5f, baseY - h * 0.6f), ar * 0.04f, Color(0xFF4DE3FF)); gem(Offset(c.x + sg * w * 0.25f, baseY - h * 0.3f), ar * 0.035f, Color(0xFF7CFF9E)) }
             val a = (t * 2 * PI).toFloat()
-            star(Offset(c.x + cos(a) * rr, c.y + sin(a) * rr), sw * 0.9f * (0.6f + 0.4f * sin(t * 12f).let { abs(it) }), Color.White)
+            sparkle(Offset(c.x + cos(a) * rr, c.y + sin(a) * rr), sw * (0.9f + 0.5f * abs(sin(t * 12f))), Color.White)
         }
         "frame_lace" -> {
-            drawCircle(Color.White.copy(alpha = 0.95f), radius = rr, style = Stroke(sw * 0.55f))
-            val n = 18
+            val n = 20
+            glossRing(c, rr, sw * 0.5f, Brush.linearGradient(listOf(Color.White, Color(0xFFFFD6E7), Color.White), Offset(c.x - rr, c.y - rr), Offset(c.x + rr, c.y + rr)))
             for (i in 0 until n) {
                 val a = (2 * PI * i / n).toFloat()
-                drawCircle(Color.White, radius = sw * 0.5f, center = Offset(c.x + cos(a) * (rr + sw * 0.42f), c.y + sin(a) * (rr + sw * 0.42f)))
+                val o = Offset(c.x + cos(a) * (rr + sw * 0.4f), c.y + sin(a) * (rr + sw * 0.4f))
+                drawCircle(Brush.radialGradient(listOf(Color.White, Color(0xFFFFE1EE), Color(0xFFF3B8D2)), o, sw * 0.6f), sw * 0.55f, o)
+                drawCircle(Color(0xFFF7A9C8).copy(alpha = 0.7f), sw * 0.3f, o, style = Stroke(sw * 0.07f))
+                drawCircle(Color(0xFFF7A9C8), sw * 0.07f, o)
             }
-            drawCircle(Color(0xFFFFD6E7), radius = rr - sw * 0.3f, style = Stroke(1.5f))
             for (i in 0 until n) {
                 val a = (2 * PI * i / n + PI / n).toFloat()
-                drawCircle(Color(0xFFE8EEF9), radius = sw * 0.2f, center = Offset(c.x + cos(a) * (rr + sw * 0.05f), c.y + sin(a) * (rr + sw * 0.05f)))
+                drawCircle(Color(0xFFFFB6D1), sw * 0.13f, Offset(c.x + cos(a) * (rr - sw * 0.05f), c.y + sin(a) * (rr - sw * 0.05f)))
             }
+            // pita di atas
+            val bw = ar * 0.5f
+            val by = c.y - rr - sw * 0.5f
+            for (sg in listOf(-1f, 1f)) drawPath(Path().apply { moveTo(c.x, by); cubicTo(c.x + sg * bw * 0.6f, by - bw * 0.7f, c.x + sg * bw, by - bw * 0.3f, c.x + sg * bw * 0.95f, by + bw * 0.25f); cubicTo(c.x + sg * bw * 0.6f, by + bw * 0.05f, c.x + sg * bw * 0.3f, by + bw * 0.1f, c.x, by); close() }, Brush.linearGradient(listOf(Color(0xFFFFB6D1), Color(0xFFFF6FA3)), Offset(c.x, by - bw), Offset(c.x + sg * bw, by + bw * 0.3f)))
+            gem(Offset(c.x, by), sw * 0.32f, Color(0xFFFF6FA3))
         }
         "frame_neon" -> {
             val pulse = 0.55f + 0.45f * abs(sin(t * 2 * PI.toFloat()))
+            val flick = if (sin(t * 90f) > 0.92f) 0.55f else 1f
             val cy = Color(0xFF29F0FF)
-            for (k in 3 downTo 1) drawCircle(cy.copy(alpha = 0.10f * pulse), radius = rr, style = Stroke(sw * (1f + k * 0.7f)))
-            drawCircle(Color(0xFF3D7BFF), radius = rr, style = Stroke(sw * 0.7f))
-            drawCircle(cy.copy(alpha = 0.6f + 0.4f * pulse), radius = rr, style = Stroke(sw * 0.28f))
+            val mg = Color(0xFFFF2BD6)
+            for (k in 4 downTo 1) drawCircle(cy.copy(alpha = 0.09f * pulse * flick), rr, c, style = Stroke(sw * (0.9f + k * 0.75f)))
+            drawCircle(Brush.sweepGradient(listOf(Color(0xFF3D7BFF), mg, Color(0xFF3D7BFF), cy, Color(0xFF3D7BFF)), c), rr, c, style = Stroke(sw * 0.7f))
+            drawCircle(cy.copy(alpha = (0.65f + 0.35f * pulse) * flick), rr, c, style = Stroke(sw * 0.3f))
+            drawCircle(Color.White.copy(alpha = 0.9f * flick), rr, c, style = Stroke(sw * 0.1f))
+            for (i in 0 until 4) {
+                val a = (PI / 2 * i + t * 2 * PI).toFloat()
+                sparkle(Offset(c.x + cos(a) * rr, c.y + sin(a) * rr), sw * 0.55f, if (i % 2 == 0) cy else mg, 0.9f)
+            }
         }
         "frame_flame" -> {
-            drawCircle(Brush.sweepGradient(0f to Color(0xFFFFD23F), 0.5f to Color(0xFFFF5A1F), 1f to Color(0xFFFFD23F), center = c), radius = rr, style = Stroke(sw * 0.8f))
-            val n = 14
+            val tau = (2 * PI).toFloat()
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFF7A1F).copy(alpha = 0.0f), Color(0xFFFF5A1F).copy(alpha = 0.28f), Color.Transparent), c, rr + sw * 3f), rr + sw * 3f, c)
+            glossRing(c, rr, sw * 0.75f, Brush.sweepGradient(0f to Color(0xFFFFD23F), 0.5f to Color(0xFFD63A0A), 1f to Color(0xFFFFD23F), center = c), t * 360f)
+            val n = 12
             for (i in 0 until n) {
-                val a = (2 * PI * i / n).toFloat()
-                val flick = 0.7f + 0.5f * abs(sin((t * 6f + rnd(i, 1) * 6f) * PI.toFloat()))
-                val len = sw * 2.3f * flick
-                rotate(Math.toDegrees(a.toDouble()).toFloat() + 90f, Offset(c.x + cos(a) * rr, c.y + sin(a) * rr)) {
-                    val bx = c.x + cos(a) * rr
-                    val by = c.y + sin(a) * rr
-                    val p = Path().apply {
-                        moveTo(bx - sw * 0.5f, by + sw * 0.3f)
-                        quadraticBezierTo(bx - sw * 0.3f, by - len * 0.5f, bx, by - len)
-                        quadraticBezierTo(bx + sw * 0.3f, by - len * 0.5f, bx + sw * 0.5f, by + sw * 0.3f)
-                        close()
-                    }
-                    drawPath(p, Brush.verticalGradient(listOf(Color(0xFFFFE27A), Color(0xFFFF5A1F)), startY = by - len, endY = by + sw * 0.3f))
-                }
+                val a = tau * i / n
+                val flick = 0.65f + 0.35f * sin(t * tau * 3f + i * 1.9f)
+                val dx = cos(a); val dy = sin(a)
+                val b = Offset(c.x + dx * (rr + sw * 0.1f), c.y + dy * (rr + sw * 0.1f))
+                val len = sw * 2.6f * flick * (if (i % 2 == 0) 1f else 0.72f)
+                val sway = sin(t * tau * 2f + i) * sw * 0.35f
+                otFlame(b, Offset(b.x + dx * len - dy * sway, b.y + dy * len + dx * sway), sw * 0.42f, Color(0xFFFF5A1F).copy(alpha = 0.95f), Color(0xFFFFE27A))
             }
         }
         "frame_frost" -> {
-            drawCircle(Brush.sweepGradient(0f to Color(0xFFE3F7FF), 0.5f to Color(0xFF6CC8FF), 1f to Color(0xFFE3F7FF), center = c), radius = rr, style = Stroke(sw * 0.7f))
-            val n = 10
+            val tau = (2 * PI).toFloat()
+            drawCircle(Color(0xFF9FE3FF).copy(alpha = 0.10f), rr, c, style = Stroke(sw * 3f))
+            glossRing(c, rr, sw * 0.7f, Brush.sweepGradient(0f to Color(0xFFE3F7FF), 0.5f to Color(0xFF5BB8F5), 1f to Color(0xFFE3F7FF), center = c))
+            val n = 12
             for (i in 0 until n) {
-                val a = (2 * PI * i / n).toFloat()
-                val len = sw * (if (i % 2 == 0) 2.2f else 1.4f)
-                val bx = c.x + cos(a) * (rr + sw * 0.2f)
-                val by = c.y + sin(a) * (rr + sw * 0.2f)
-                val tx = c.x + cos(a) * (rr + sw * 0.2f + len)
-                val ty = c.y + sin(a) * (rr + sw * 0.2f + len)
-                val nx = -sin(a) * sw * 0.45f
-                val ny = cos(a) * sw * 0.45f
-                val p = Path().apply { moveTo(bx + nx, by + ny); lineTo(tx, ty); lineTo(bx - nx, by - ny); close() }
-                drawPath(p, Color(0xFFD9F3FF))
+                val a = tau * i / n
+                val big = i % 2 == 0
+                val len = sw * (if (big) 2.5f else 1.4f)
+                val bx = c.x + cos(a) * (rr + sw * 0.25f)
+                val by = c.y + sin(a) * (rr + sw * 0.25f)
+                val tx = c.x + cos(a) * (rr + sw * 0.25f + len)
+                val ty = c.y + sin(a) * (rr + sw * 0.25f + len)
+                val nx = -sin(a) * sw * (if (big) 0.5f else 0.38f)
+                val ny = cos(a) * sw * (if (big) 0.5f else 0.38f)
+                val mx = (bx + tx) / 2f; val my = (by + ty) / 2f
+                // kristal 2 sisi: sisi terang & sisi gelap, supaya terlihat bersegi
+                drawPath(Path().apply { moveTo(bx + nx, by + ny); lineTo(mx + nx * 1.1f, my + ny * 1.1f); lineTo(tx, ty); lineTo(mx, my); close() }, Brush.linearGradient(listOf(Color.White, Color(0xFFBDEBFF)), Offset(bx, by), Offset(tx, ty)))
+                drawPath(Path().apply { moveTo(bx - nx, by - ny); lineTo(mx - nx * 1.1f, my - ny * 1.1f); lineTo(tx, ty); lineTo(mx, my); close() }, Brush.linearGradient(listOf(Color(0xFF8FD3FF), Color(0xFF4A9BE0)), Offset(bx, by), Offset(tx, ty)))
+                drawLine(Color.White.copy(alpha = 0.9f), Offset(bx, by), Offset(tx, ty), sw * 0.06f)
             }
-            val a = (t * 2 * PI).toFloat()
-            star(Offset(c.x + cos(a) * rr, c.y + sin(a) * rr), sw * 0.8f, Color.White)
+            for (k in 0 until 2) {
+                val a = ((t + k * 0.5f) * tau)
+                sparkle(Offset(c.x + cos(a) * (rr + sw * 0.5f), c.y + sin(a) * (rr + sw * 0.5f)), sw * (0.7f + 0.3f * abs(sin(t * 9f + k))), Color(0xFFBFF0FF))
+            }
         }
         "frame_sakura" -> {
-            drawCircle(Color(0xFFFFB7D5), radius = rr, style = Stroke(sw * 0.5f))
-            val n = 8
+            val tau = (2 * PI).toFloat()
+            drawCircle(Color(0xFFFF9FC6).copy(alpha = 0.10f), rr, c, style = Stroke(sw * 3f))
+            glossRing(c, rr, sw * 0.5f, Brush.sweepGradient(0f to Color(0xFFFFD6E7), 0.5f to Color(0xFFFF9EC4), 1f to Color(0xFFFFD6E7), center = c))
+            val n = 7
             for (i in 0 until n) {
-                val a = (2 * PI * i / n).toFloat() + t * 0.6f
-                val bx = c.x + cos(a) * rr
-                val by = c.y + sin(a) * rr
-                for (k in 0 until 5) {
-                    val pa = (2 * PI * k / 5).toFloat() + a
-                    drawCircle(Color(0xFFFF8FBF), radius = sw * 0.42f, center = Offset(bx + cos(pa) * sw * 0.5f, by + sin(pa) * sw * 0.5f))
-                }
-                drawCircle(Color(0xFFFFE066), radius = sw * 0.2f, center = Offset(bx, by))
+                val a = tau * i / n + t * 0.3f
+                blossom(Offset(c.x + cos(a) * rr, c.y + sin(a) * rr), sw * (if (i % 2 == 0) 0.95f else 0.7f), (a * 57.3f), Color(0xFFFFE3EE), Color(0xFFFF7FB0))
+            }
+            // kelopak jatuh
+            for (k in 0 until 4) {
+                val ph = (t * (0.7f + 0.1f * k) + k / 4f) % 1f
+                val a = tau * (k / 4f) + 0.6f
+                val o = Offset(c.x + cos(a) * (rr + sw * 0.8f) + sin(ph * 6f) * sw * 0.5f, c.y + sin(a) * (rr + sw * 0.8f) + ph * sw * 2.2f)
+                drawOval(Color(0xFFFFB7D5).copy(alpha = 1f - ph), Offset(o.x - sw * 0.22f, o.y - sw * 0.13f), Size(sw * 0.44f, sw * 0.26f))
             }
         }
         "frame_shark" -> {
-            drawCircle(Brush.sweepGradient(0f to Color(0xFF3A0A12), 0.5f to Color(0xFF9B1B30), 1f to Color(0xFF3A0A12), center = c), radius = rr, style = Stroke(sw * 0.9f))
-            val n = 16
+            val tau = (2 * PI).toFloat()
+            for (k in 2 downTo 1) drawCircle(Color(0xFF9B1B30).copy(alpha = 0.10f), rr, c, style = Stroke(sw * (1f + k * 0.9f)))
+            glossRing(c, rr, sw * 0.95f, Brush.sweepGradient(0f to Color(0xFF3A0A12), 0.5f to Color(0xFFB02040), 1f to Color(0xFF3A0A12), center = c))
+            val n = 18
+            val chomp = 0.85f + 0.15f * sin(t * tau * 2f)
             for (i in 0 until n) {
-                val a = (2 * PI * i / n).toFloat()
-                val ox = c.x + cos(a) * (rr + sw * 0.45f)
-                val oy = c.y + sin(a) * (rr + sw * 0.45f)
-                val ix = c.x + cos(a) * (rr - sw * 0.9f)
-                val iy = c.y + sin(a) * (rr - sw * 0.9f)
-                val nx = -sin(a) * sw * 0.42f
-                val ny = cos(a) * sw * 0.42f
-                drawPath(Path().apply { moveTo(ox + nx, oy + ny); lineTo(ix, iy); lineTo(ox - nx, oy - ny); close() }, Color.White)
+                val a = tau * i / n
+                val big = i % 2 == 0
+                val o = rr + sw * 0.5f
+                val inn = rr - sw * (if (big) 1.2f else 0.8f) * chomp
+                val ox = c.x + cos(a) * o; val oy = c.y + sin(a) * o
+                val ix = c.x + cos(a) * inn; val iy = c.y + sin(a) * inn
+                val nx = -sin(a) * sw * 0.36f; val ny = cos(a) * sw * 0.36f
+                val tooth = Path().apply { moveTo(ox + nx, oy + ny); quadraticBezierTo((ox + ix) / 2f + nx * 0.5f, (oy + iy) / 2f + ny * 0.5f, ix, iy); quadraticBezierTo((ox + ix) / 2f - nx * 0.5f, (oy + iy) / 2f - ny * 0.5f, ox - nx, oy - ny); close() }
+                drawPath(tooth, Brush.linearGradient(listOf(Color(0xFFD7DCE6), Color.White), Offset(ox, oy), Offset(ix, iy)))
+                drawPath(tooth, Color(0xFF3A0A12).copy(alpha = 0.7f), style = Stroke(sw * 0.05f))
             }
+            // sirip punggung di atas
+            val fb = Offset(c.x, c.y - rr - sw * 0.2f)
+            val fin = Path().apply { moveTo(fb.x - sw * 1.1f, fb.y + sw * 0.2f); quadraticBezierTo(fb.x - sw * 0.2f, fb.y - sw * 0.6f, fb.x + sw * 0.15f, fb.y - ar * 0.62f); quadraticBezierTo(fb.x + sw * 0.5f, fb.y - sw * 0.5f, fb.x + sw * 1.3f, fb.y + sw * 0.2f); close() }
+            drawPath(fin, Brush.linearGradient(listOf(Color(0xFF6B7488), Color(0xFF232833)), Offset(fb.x, fb.y - ar * 0.6f), Offset(fb.x, fb.y + sw * 0.2f)))
+            drawPath(fin, Color.White.copy(alpha = 0.35f), style = Stroke(sw * 0.07f, join = StrokeJoin.Round))
         }
         "frame_demon" -> { drawDemonFrame(t, c, sw, rr); demonFrameExtra(t, c, sw, rr) }
         "frame_storm", "frame_slayer", "frame_phoenix", "frame_void" -> drawOwnerFrame(id, t, c, sw, rr)
@@ -291,24 +377,17 @@ private fun DrawScope.drawDemonFrame(t: Float, c: Offset, sw: Float, rr: Float) 
     val sweep = Brush.sweepGradient(*cols.mapIndexed { i, col -> i / 4f to col }.toTypedArray(), center = c)
     rotate(t * 360f, c) { drawCircle(sweep, rr, c, style = Stroke(sw * 0.95f)) }
     drawCircle(Color.White.copy(alpha = 0.12f), rr - sw * 0.35f, c, style = Stroke(sw * 0.12f))
-    // lidah api
-    val n = 20
-    for (i in 0 until n) {
-        val a = tau * i / n + t * tau * 0.15f
-        val ux = cos(a); val uy = sin(a)
-        val tx = -uy; val ty = ux
-        val hgt = sw * (1.5f + 1.1f * abs(sin(t * tau * 3f + i * 1.7f)))
-        val bx = c.x + ux * (rr + sw * 0.2f); val by = c.y + uy * (rr + sw * 0.2f)
-        val half = sw * 0.38f
-        val tipX = bx + ux * hgt + tx * sw * 0.25f * sin(t * tau * 4f + i)
-        val tipY = by + uy * hgt + ty * sw * 0.25f * sin(t * tau * 4f + i)
-        val path = Path().apply {
-            moveTo(bx - tx * half, by - ty * half)
-            quadraticBezierTo(bx - tx * half * 0.9f + ux * hgt * 0.55f, by - ty * half * 0.9f + uy * hgt * 0.55f, tipX, tipY)
-            quadraticBezierTo(bx + tx * half * 0.9f + ux * hgt * 0.55f, by + ty * half * 0.9f + uy * hgt * 0.55f, bx + tx * half, by + ty * half)
-            close()
+    // lidah api (lengkung berkelok, bukan runcing)
+    run {
+        val n = 14
+        for (i in 0 until n) {
+            val a = tau * i / n + t * tau * 0.15f
+            val ux = cos(a); val uy = sin(a)
+            val hgt = sw * (1.5f + 1.0f * abs(sin(t * tau * 3f + i * 1.7f)))
+            val bx = c.x + ux * (rr + sw * 0.15f); val by = c.y + uy * (rr + sw * 0.15f)
+            val sway = sw * 0.4f * sin(t * tau * 2f + i)
+            otFlame(Offset(bx, by), Offset(bx + ux * hgt - uy * sway, by + uy * hgt + ux * sway), sw * 0.45f, Color(0xFFE0102A).copy(alpha = 0.95f), Color(0xFFFFB34A))
         }
-        drawPath(path, Brush.linearGradient(listOf(Color(0xFFFFB34A).copy(alpha = 0.95f), Color(0xFFE0102A).copy(alpha = 0.8f), Color(0xFF3A0A5E).copy(alpha = 0.0f)), Offset(bx, by), Offset(tipX, tipY)))
     }
     // tanduk
     for (sg in listOf(-1f, 1f)) {
@@ -342,47 +421,63 @@ private fun DrawScope.heart(c: Offset, r: Float, color: Color) {
 }
 
 private fun DrawScope.drawSpecFrame(spec: FrameSpec, t: Float, c: Offset, ar: Float, sw: Float, rr: Float) {
+    val tau = (2 * PI).toFloat()
     val cols = spec.colors + spec.colors.first()
     val stops = cols.mapIndexed { i, col -> i / (cols.size - 1f) to col }.toTypedArray()
     val sweep = Brush.sweepGradient(*stops, center = c)
     val tl = Offset(c.x - rr, c.y - rr)
     val sz = Size(rr * 2, rr * 2)
+    val main = spec.colors[spec.colors.size / 2]
+    val accent = spec.colors.last()
+    val pulse = 0.6f + 0.4f * abs(sin(t * tau))
+    // halo lembut di luar cincin
+    for (k in 3 downTo 1) drawCircle(main.copy(alpha = (if (spec.mode == 2) 0.15f * pulse else 0.07f)), rr, c, style = Stroke(sw * (1f + k * 0.75f)))
     when (spec.mode) {
-        0 -> drawCircle(sweep, rr, style = Stroke(sw * 0.8f))
-        1 -> {
-            drawCircle(spec.colors[0].copy(alpha = 0.16f), rr, style = Stroke(sw * 2f))
-            rotate(t * 360f, c) { drawCircle(sweep, rr, style = Stroke(sw * 0.85f)) }
-        }
-        2 -> {
-            val p = 0.55f + 0.45f * abs(sin(t * 2 * PI.toFloat()))
-            for (k in 3 downTo 1) drawCircle(spec.colors.last().copy(alpha = 0.11f * p), rr, style = Stroke(sw * (1f + k * 0.8f)))
-            drawCircle(sweep, rr, style = Stroke(sw * 0.8f))
-        }
+        0 -> glossRing(c, rr, sw * 0.85f, sweep)
+        1 -> glossRing(c, rr, sw * 0.85f, sweep, t * 360f)
+        2 -> glossRing(c, rr, sw * 0.85f, sweep)
         else -> {
-            val n = 20
+            drawCircle(Color.Black.copy(alpha = 0.32f), rr, c, style = Stroke(sw * 1.1f))
+            val n = 18
             val seg = 360f / n
-            for (i in 0 until n) drawArc(spec.colors[i % spec.colors.size], i * seg + t * 360f, seg * 0.62f, false, tl, sz, style = Stroke(sw * 0.85f))
+            for (i in 0 until n) drawArc(spec.colors[i % spec.colors.size], i * seg + t * 360f, seg * 0.66f, false, tl, sz, style = Stroke(sw * 0.85f))
+            drawCircle(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.55f), Color.Transparent), tl, Offset(c.x + rr, c.y + rr)), rr + sw * 0.4f, c, style = Stroke(sw * 0.12f))
         }
     }
+    // permata di empat sudut untuk bingkai bertingkat
+    if (spec.colors.size >= 3 && spec.mode != 3) for (i in 0 until 4) {
+        val a = (PI / 2 * i + PI / 4).toFloat()
+        gem(Offset(c.x + cos(a) * rr, c.y + sin(a) * rr), sw * 0.26f, spec.colors[(i + 1) % spec.colors.size].let { if (it.red + it.green + it.blue < 0.9f) accent else it })
+    }
     when (spec.deco) {
-        1 -> for (k in 0 until 2) {
-            val a = ((t + k * 0.5f) * 2 * PI).toFloat()
-            star(Offset(c.x + cos(a) * rr, c.y + sin(a) * rr), sw * (0.7f + 0.3f * abs(sin(t * 10f + k))), Color.White)
+        1 -> for (k in 0 until 3) {
+            val a = (t + k / 3f) * tau
+            sparkle(Offset(c.x + cos(a) * (rr + sw * 0.15f), c.y + sin(a) * (rr + sw * 0.15f)), sw * (0.75f + 0.35f * abs(sin(t * 10f + k * 2f))), if (k == 0) Color.White else accent)
         }
-        2 -> for (k in 0 until 3) {
-            val a = ((t + k / 3f) * 2 * PI).toFloat()
-            heart(Offset(c.x + cos(a) * (rr + sw * 0.3f), c.y + sin(a) * (rr + sw * 0.3f)), sw * 0.55f, Color(0xFFFF8FB0))
+        2 -> for (k in 0 until 4) {
+            val a = (t + k / 4f) * tau
+            val o = Offset(c.x + cos(a) * (rr + sw * 0.35f), c.y + sin(a) * (rr + sw * 0.35f))
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFF8FB0).copy(alpha = 0.45f), Color.Transparent), o, sw * 1.2f), sw * 1.2f, o)
+            heart(o, sw * 0.5f, Color(0xFFFF7FA3))
+            drawCircle(Color.White.copy(alpha = 0.8f), sw * 0.1f, Offset(o.x - sw * 0.25f, o.y - sw * 0.28f))
         }
         3 -> if (sin(t * 70f) > -0.15f) for (i in 0 until 6) {
             val a = (2 * PI * i / 6 + 0.4).toFloat()
             val x0 = c.x + cos(a) * rr; val y0 = c.y + sin(a) * rr
             val x1 = c.x + cos(a) * (rr + sw * 1.1f); val y1 = c.y + sin(a) * (rr + sw * 1.1f)
             val x2 = c.x + cos(a + 0.18f) * (rr + sw * 2.1f); val y2 = c.y + sin(a + 0.18f) * (rr + sw * 2.1f)
-            drawPath(Path().apply { moveTo(x0, y0); lineTo(x1 + sw * 0.3f, y1 - sw * 0.2f); lineTo(x1 - sw * 0.2f, y1 + sw * 0.2f); lineTo(x2, y2) }, Color.White, style = Stroke(sw * 0.22f, cap = StrokeCap.Round))
+            val bolt = Path().apply { moveTo(x0, y0); lineTo(x1 + sw * 0.3f, y1 - sw * 0.2f); lineTo(x1 - sw * 0.2f, y1 + sw * 0.2f); lineTo(x2, y2) }
+            drawPath(bolt, main.copy(alpha = 0.5f), style = Stroke(sw * 0.5f, cap = StrokeCap.Round, join = StrokeJoin.Round), blendMode = BlendMode.Plus)
+            drawPath(bolt, Color.White, style = Stroke(sw * 0.2f, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
-        4 -> for (k in 0 until 6) {
-            val a = ((t + k / 6f) * 2 * PI).toFloat()
-            drawCircle(Color.White.copy(alpha = 0.55f + 0.4f * abs(sin(t * 8f + k))), sw * 0.26f, Offset(c.x + cos(a) * (rr + sw * 0.1f), c.y + sin(a) * (rr + sw * 0.1f)))
+        4 -> for (k in 0 until 3) {
+            // komet mengorbit dengan ekor
+            val head = (t + k / 3f) * tau
+            for (j in 0 until 7) {
+                val a = head - j * 0.09f
+                val o = Offset(c.x + cos(a) * (rr + sw * 0.05f), c.y + sin(a) * (rr + sw * 0.05f))
+                drawCircle((if (j == 0) Color.White else accent).copy(alpha = (1f - j / 7f) * 0.9f), sw * (0.3f - 0.03f * j), o)
+            }
         }
     }
 }
@@ -415,50 +510,119 @@ fun PlateBox(plate: String?, modifier: Modifier = Modifier, shape: Shape = Round
 }
 
 private fun DrawScope.drawPlate(id: String, t: Float) {
+    drawPlateBase(id, t)
+    if (id != "plate_demon" && id != "plate_storm" && id != "plate_slayer" && id != "plate_phoenix" && id != "plate_void") plateGloss(t)
+}
+
+/** Lapisan kaca di atas plat: kilap atas, bayangan bawah, vignette tepi dan garis tepi terang. */
+private fun DrawScope.plateGloss(t: Float) {
     val w = size.width
     val h = size.height
+    drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.Transparent), 0f, h * 0.55f))
+    drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.30f)), h * 0.45f, h))
+    drawRect(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.22f), Color.Transparent, Color.Transparent, Color.Black.copy(alpha = 0.22f))))
+    drawRect(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.3f)), Offset(0f, 0f), Offset(w, h)), style = Stroke(3f))
+}
+
+private fun DrawScope.drawPlateBase(id: String, t: Float) {
+    val w = size.width
+    val h = size.height
+    val tau = (2 * PI).toFloat()
     when (id) {
         "plate_gold" -> {
-            drawRect(Brush.horizontalGradient(listOf(Color(0xFF3B2A06), Color(0xFF8A6410), Color(0xFFE2B007))))
+            drawRect(Brush.horizontalGradient(listOf(Color(0xFF3B2A06), Color(0xFF9A7012), Color(0xFFF2C21A), Color(0xFF9A7012))))
+            // ukiran berlian diagonal
+            for (i in -4 until 22) {
+                val x = i * h * 0.55f
+                drawLine(Color(0xFFFFE9A0).copy(alpha = 0.10f), Offset(x, 0f), Offset(x + h, h), 1.5f)
+                drawLine(Color(0xFF3B2A06).copy(alpha = 0.18f), Offset(x + h, 0f), Offset(x, h), 1.5f)
+            }
             val x = (t * 1.6f - 0.3f) * w
-            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.28f), Color.Transparent), startX = x - w * 0.15f, endX = x + w * 0.15f))
-            for (i in 0 until 4) drawLine(GoldLight.copy(alpha = 0.35f), Offset(w * (0.62f + i * 0.09f), h), Offset(w * (0.70f + i * 0.09f), 0f), 2f)
+            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.40f), Color.Transparent), startX = x - w * 0.12f, endX = x + w * 0.12f))
+            for (i in 0 until 5) {
+                val a = abs(sin((t * 2f + rnd(i, 1)) * PI.toFloat()))
+                sparkle(Offset(w * (0.55f + 0.4f * rnd(i, 2)), h * (0.2f + 0.6f * rnd(i, 3))), h * 0.12f * a, Color(0xFFFFF4C2), a)
+            }
         }
         "plate_shark" -> {
-            drawRect(Brush.horizontalGradient(listOf(Color(0xFF1D0A10), Color(0xFF5C0F1F), Color(0xFF9B1B30))))
-            val fin = Path().apply { moveTo(w * 0.72f, h); lineTo(w * 0.86f, h * 0.1f); lineTo(w * 0.94f, h); close() }
-            drawPath(fin, Color(0xFF2A2F3A))
-            val fin2 = Path().apply { moveTo(w * 0.84f, h); lineTo(w * 0.95f, h * 0.35f); lineTo(w * 1.02f, h); close() }
-            drawPath(fin2, Color(0xFF4A5060))
+            drawRect(Brush.verticalGradient(listOf(Color(0xFF2B0C16), Color(0xFF6A1226), Color(0xFF14070C))))
+            // berkas cahaya dari permukaan
+            for (k in 0 until 4) {
+                val x0 = w * (0.1f + 0.25f * k) + sin(t * tau + k) * w * 0.03f
+                drawPath(Path().apply { moveTo(x0, 0f); lineTo(x0 + w * 0.08f, 0f); lineTo(x0 + w * 0.2f, h); lineTo(x0 + w * 0.05f, h); close() }, Brush.verticalGradient(listOf(Color(0xFFFFB3C0).copy(alpha = 0.16f), Color.Transparent), 0f, h), blendMode = BlendMode.Plus)
+            }
+            // hiu berenang melintas
+            val sx = ((t * 1.3f) % 1.3f - 0.15f) * w
+            val sy = h * 0.55f
+            val body = Path().apply {
+                moveTo(sx + h * 1.3f, sy)
+                cubicTo(sx + h * 0.8f, sy - h * 0.34f, sx + h * 0.2f, sy - h * 0.3f, sx - h * 0.5f, sy - h * 0.06f)
+                lineTo(sx - h * 0.75f, sy - h * 0.3f)
+                lineTo(sx - h * 0.68f, sy + h * 0.02f)
+                lineTo(sx - h * 0.8f, sy + h * 0.3f)
+                lineTo(sx - h * 0.5f, sy + h * 0.08f)
+                cubicTo(sx + h * 0.2f, sy + h * 0.28f, sx + h * 0.8f, sy + h * 0.22f, sx + h * 1.3f, sy)
+                close()
+            }
+            drawPath(body, Brush.verticalGradient(listOf(Color(0xFF59627A), Color(0xFF1C2230), Color(0xFFB8C0D0)), sy - h * 0.34f, sy + h * 0.28f))
+            drawPath(Path().apply { moveTo(sx + h * 0.4f, sy - h * 0.27f); lineTo(sx + h * 0.15f, sy - h * 0.55f); lineTo(sx - h * 0.1f, sy - h * 0.2f); close() }, Color(0xFF39414F))
+            drawCircle(Color.White, h * 0.025f, Offset(sx + h * 1.0f, sy - h * 0.06f))
             for (i in 0 until 6) {
                 val y = ((t * (0.6f + rnd(i, 4)) + rnd(i, 5)) % 1f)
-                drawCircle(Color.White.copy(alpha = 0.25f * (1f - y)), radius = h * (0.05f + 0.05f * rnd(i, 6)), center = Offset(w * (0.5f + 0.4f * rnd(i, 7)), h * (1f - y)), style = Stroke(1.5f))
+                drawCircle(Color.White.copy(alpha = 0.3f * (1f - y)), radius = h * (0.04f + 0.04f * rnd(i, 6)), center = Offset(w * (0.5f + 0.45f * rnd(i, 7)), h * (1f - y)), style = Stroke(1.5f))
             }
         }
         "plate_night" -> {
-            drawRect(Brush.horizontalGradient(listOf(Color(0xFF080B24), Color(0xFF1B1F5C), Color(0xFF3B2A7A))))
-            for (i in 0 until 14) {
+            drawRect(Brush.verticalGradient(listOf(Color(0xFF05071C), Color(0xFF1B1F5C), Color(0xFF4B2A8A))))
+            for (i in 0 until 16) {
                 val a = 0.3f + 0.7f * abs(sin((t * 2f + rnd(i, 1)) * PI.toFloat()))
-                star(Offset(w * rnd(i, 2), h * rnd(i, 3)), h * (0.06f + 0.08f * rnd(i, 4)), Color.White.copy(alpha = a))
+                sparkle(Offset(w * rnd(i, 2), h * rnd(i, 3) * 0.8f), h * (0.05f + 0.07f * rnd(i, 4)) * a, Color.White, a)
+            }
+            // bulan sabit
+            val mc = Offset(w * 0.87f, h * 0.42f)
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF6C8).copy(alpha = 0.5f), Color.Transparent), mc, h * 1.0f), h * 1.0f, mc)
+            drawCircle(Color(0xFFFFF1B8), h * 0.34f, mc)
+            drawCircle(Color(0xFF2A2272), h * 0.3f, Offset(mc.x + h * 0.16f, mc.y - h * 0.06f))
+            // bintang jatuh
+            val p = (t * 1.5f) % 1f
+            if (p < 0.4f) {
+                val q = p / 0.4f
+                val x = w * (0.1f + 0.5f * q); val y = h * (0.05f + 0.5f * q)
+                drawLine(Brush.linearGradient(listOf(Color.Transparent, Color.White), Offset(x - w * 0.12f, y - h * 0.3f), Offset(x, y)), Offset(x - w * 0.12f, y - h * 0.3f), Offset(x, y), 2.5f, StrokeCap.Round)
             }
         }
         "plate_wave" -> {
-            drawRect(Brush.horizontalGradient(listOf(Color(0xFF0B3B7A), Color(0xFF1E88E5), Color(0xFF4FC3F7))))
-            for (k in 0 until 2) {
+            drawRect(Brush.verticalGradient(listOf(Color(0xFF4FC3F7), Color(0xFF1E88E5), Color(0xFF0B3B7A))))
+            for (k in 0 until 3) {
                 val p = Path()
                 p.moveTo(0f, h)
                 var x = 0f
-                while (x <= w) {
-                    p.lineTo(x, h * (0.7f - 0.1f * k) + sin((x / w * 4f + t * 2f * (if (k == 0) 1f else -1f)) * PI.toFloat()) * h * 0.08f)
+                val dir = if (k % 2 == 0) 1f else -1f
+                while (x <= w + 6f) {
+                    p.lineTo(x, h * (0.78f - 0.17f * k) + sin((x / w * (3f + k) + t * 2f * dir) * PI.toFloat()) * h * (0.07f + 0.02f * k))
                     x += 6f
                 }
                 p.lineTo(w, h); p.close()
-                drawPath(p, Color.White.copy(alpha = 0.16f))
+                drawPath(p, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.34f - 0.07f * k), Color(0xFF0B3B7A).copy(alpha = 0.18f)), h * (0.5f - 0.1f * k), h))
+            }
+            for (i in 0 until 8) {
+                val x = w * ((rnd(i, 1) + t * (0.2f + 0.3f * rnd(i, 2))) % 1f)
+                drawCircle(Color.White.copy(alpha = 0.7f), h * 0.025f, Offset(x, h * (0.45f + 0.35f * rnd(i, 3))))
             }
         }
         "plate_sunset" -> {
-            drawRect(Brush.horizontalGradient(listOf(Color(0xFF5B2A86), Color(0xFFE5547A), Color(0xFFFFA14A))))
-            drawCircle(Color(0xFFFFE08A).copy(alpha = 0.9f), radius = h * 0.55f, center = Offset(w * 0.9f, h * (0.85f - 0.05f * sin(t * 2 * PI.toFloat()))))
+            drawRect(Brush.verticalGradient(listOf(Color(0xFF3B1E6E), Color(0xFFE5547A), Color(0xFFFFB04A))))
+            val sc = Offset(w * 0.78f, h * (0.78f - 0.04f * sin(t * tau)))
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE9A0).copy(alpha = 0.6f), Color.Transparent), sc, h * 1.6f), h * 1.6f, sc)
+            drawCircle(Color(0xFFFFF0B8), h * 0.42f, sc)
+            // awan tipis
+            for (k in 0 until 3) {
+                val x = ((t * (0.3f + 0.1f * k) + k * 0.33f) % 1.3f - 0.15f) * w
+                drawOval(Color.White.copy(alpha = 0.22f), Offset(x, h * (0.2f + 0.18f * k)), Size(w * 0.22f, h * 0.1f))
+            }
+            // siluet bukit
+            val hill = Path().apply { moveTo(0f, h); lineTo(0f, h * 0.8f); cubicTo(w * 0.2f, h * 0.6f, w * 0.35f, h * 0.95f, w * 0.55f, h * 0.78f); cubicTo(w * 0.75f, h * 0.62f, w * 0.9f, h * 0.9f, w, h * 0.74f); lineTo(w, h); close() }
+            drawPath(hill, Brush.verticalGradient(listOf(Color(0xFF3A1252), Color(0xFF1E0A30)), h * 0.6f, h))
         }
         "plate_demon" -> { drawDemonPlate(t); drawDemonPlateDetail(t); demonPlateExtra(t) }
         "plate_storm", "plate_slayer", "plate_phoenix", "plate_void" -> drawOwnerPlate(id, t)
@@ -485,9 +649,19 @@ private val PlateSpecs = mapOf(
 private fun DrawScope.drawSpecPlate(spec: PlateSpec, t: Float) {
     val w = size.width
     val h = size.height
-    drawRect(Brush.horizontalGradient(spec.colors))
+    drawRect(Brush.linearGradient(spec.colors, Offset(0f, 0f), Offset(w, h * 1.4f)))
+    // bokeh melayang
+    for (i in 0 until 5) {
+        val bx = w * ((rnd(i, 11) + t * (0.05f + 0.06f * rnd(i, 12))) % 1f)
+        val by = h * (0.2f + 0.6f * rnd(i, 13))
+        val br = h * (0.35f + 0.4f * rnd(i, 14))
+        drawCircle(Brush.radialGradient(listOf(spec.colors.last().copy(alpha = 0.22f), Color.Transparent), Offset(bx, by), br), br, Offset(bx, by))
+    }
     when (spec.deco) {
-        1 -> for (i in 0 until 12) star(Offset(w * rnd(i, 2), h * rnd(i, 3)), h * (0.05f + 0.07f * rnd(i, 4)), Color.White.copy(alpha = 0.3f + 0.7f * abs(sin((t * 2f + rnd(i, 1)) * PI.toFloat()))))
+        1 -> for (i in 0 until 12) {
+            val a = 0.3f + 0.7f * abs(sin((t * 2f + rnd(i, 1)) * PI.toFloat()))
+            sparkle(Offset(w * rnd(i, 2), h * rnd(i, 3)), h * (0.06f + 0.08f * rnd(i, 4)) * a, Color.White, a)
+        }
         2 -> for (i in 0 until 7) {
             val y = (t * (0.5f + rnd(i, 4)) + rnd(i, 5)) % 1f
             drawCircle(Color.White.copy(alpha = 0.4f * (1f - y)), h * (0.06f + 0.07f * rnd(i, 6)), Offset(w * rnd(i, 7), h * (1f - y)), style = Stroke(1.5f))
@@ -594,40 +768,62 @@ fun ProfileEffect(effect: String?, modifier: Modifier = Modifier, entrance: Bool
         when (effect) {
             "fx_sparkle" -> for (i in 0 until ((22 * dens).toInt().coerceAtLeast(2))) {
                 val a = abs(sin((t * 2f + rnd(i, 1)) * PI.toFloat()))
-                star(Offset(w * rnd(i, 2), h * rnd(i, 3)), 4.dp.toPx() + 8.dp.toPx() * rnd(i, 4) * a, (if (i % 3 == 0) Color.White else Gold).copy(alpha = a))
+                sparkle(Offset(w * rnd(i, 2), h * rnd(i, 3)), 4.dp.toPx() + 9.dp.toPx() * rnd(i, 4) * a, if (i % 3 == 0) Color.White else Gold, a)
             }
             "fx_bubbles" -> for (i in 0 until ((16 * dens).toInt().coerceAtLeast(2))) {
                 val y = (t * (0.5f + rnd(i, 1)) + rnd(i, 2)) % 1f
                 val r = 4.dp.toPx() + 10.dp.toPx() * rnd(i, 3)
                 val x = w * rnd(i, 4) + sin((y * 6f + i) * PI.toFloat()) * 8.dp.toPx()
-                drawCircle(Color(0xFF9BE7FF).copy(alpha = 0.55f * (1f - y)), r, Offset(x, h * (1f - y)), style = Stroke(1.6.dp.toPx()))
-                drawCircle(Color.White.copy(alpha = 0.35f * (1f - y)), r * 0.25f, Offset(x - r * 0.3f, h * (1f - y) - r * 0.3f))
+                val o = Offset(x, h * (1f - y))
+                val al = 1f - y
+                drawCircle(Brush.radialGradient(listOf(Color.Transparent, Color(0xFF9BE7FF).copy(alpha = 0.35f * al)), o, r), r, o)
+                drawCircle(Brush.sweepGradient(listOf(Color(0xFF9BE7FF).copy(alpha = 0.8f * al), Color(0xFFFFB3F0).copy(alpha = 0.5f * al), Color(0xFF9BFFD0).copy(alpha = 0.7f * al), Color(0xFF9BE7FF).copy(alpha = 0.8f * al)), o), r, o, style = Stroke(1.5.dp.toPx()))
+                drawArc(Color.White.copy(alpha = 0.8f * al), 200f, 60f, false, Offset(o.x - r * 0.65f, o.y - r * 0.65f), Size(r * 1.3f, r * 1.3f), style = Stroke(1.6.dp.toPx(), cap = StrokeCap.Round))
             }
             "fx_petals" -> for (i in 0 until ((14 * dens).toInt().coerceAtLeast(2))) {
                 val y = (t * (0.35f + 0.5f * rnd(i, 1)) + rnd(i, 2)) % 1f
                 val x = w * rnd(i, 3) + sin((y * 3f + rnd(i, 5)) * 2f * PI.toFloat()) * 18.dp.toPx()
-                rotate(y * 360f * (if (i % 2 == 0) 1f else -1f), Offset(x, h * y)) {
-                    drawOval(Color(0xFFFF9FC6).copy(alpha = 0.85f), Offset(x - 5.dp.toPx(), h * y - 3.dp.toPx()), Size(10.dp.toPx(), 6.dp.toPx()))
+                val r = 6.dp.toPx() + 4.dp.toPx() * rnd(i, 6)
+                val o = Offset(x, h * y)
+                rotate(y * 360f * (if (i % 2 == 0) 1f else -1f), o) {
+                    val pt = Path().apply {
+                        moveTo(o.x, o.y - r)
+                        cubicTo(o.x + r * 0.9f, o.y - r * 0.4f, o.x + r * 0.6f, o.y + r * 0.8f, o.x, o.y + r)
+                        cubicTo(o.x - r * 0.6f, o.y + r * 0.8f, o.x - r * 0.9f, o.y - r * 0.4f, o.x, o.y - r)
+                    }
+                    drawPath(pt, Brush.linearGradient(listOf(Color(0xFFFFD6E7), Color(0xFFFF7FB0)), Offset(o.x, o.y - r), Offset(o.x, o.y + r)), alpha = 0.9f)
+                    drawLine(Color(0xFFFF5C9A).copy(alpha = 0.5f), Offset(o.x, o.y - r * 0.8f), Offset(o.x, o.y + r * 0.8f), 1.dp.toPx())
                 }
             }
             "fx_snow" -> for (i in 0 until ((26 * dens).toInt().coerceAtLeast(2))) {
                 val y = (t * (0.25f + 0.5f * rnd(i, 1)) + rnd(i, 2)) % 1f
                 val x = w * rnd(i, 3) + sin((y * 3f + i) * PI.toFloat()) * 10.dp.toPx()
-                drawCircle(Color.White.copy(alpha = 0.85f), 1.5.dp.toPx() + 2.5.dp.toPx() * rnd(i, 4), Offset(x, h * y))
+                val r = 1.5.dp.toPx() + 3.dp.toPx() * rnd(i, 4)
+                val o = Offset(x, h * y)
+                drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.95f), Color.White.copy(alpha = 0f)), o, r * 1.7f), r * 1.7f, o)
+                if (r > 3.dp.toPx()) rotate(y * 180f, o) { for (k in 0 until 3) { val a = (PI * k / 3).toFloat(); drawLine(Color.White.copy(alpha = 0.9f), Offset(o.x - cos(a) * r * 1.5f, o.y - sin(a) * r * 1.5f), Offset(o.x + cos(a) * r * 1.5f, o.y + sin(a) * r * 1.5f), 0.9.dp.toPx(), StrokeCap.Round) } }
             }
             "fx_rain" -> for (i in 0 until ((30 * dens).toInt().coerceAtLeast(2))) {
                 val y = (t * (1.6f + 1.2f * rnd(i, 1)) * 2f + rnd(i, 2)) % 1f
                 val x = w * rnd(i, 3) + y * 14.dp.toPx()
-                drawLine(Color(0xFF8CC8FF).copy(alpha = 0.55f), Offset(x, h * y), Offset(x - 3.dp.toPx(), h * y + 12.dp.toPx()), 1.4.dp.toPx())
+                val a0 = Offset(x - 5.dp.toPx(), h * y - 18.dp.toPx())
+                val a1 = Offset(x, h * y)
+                drawLine(Brush.linearGradient(listOf(Color.Transparent, Color(0xFFB5DCFF).copy(alpha = 0.75f)), a0, a1), a0, a1, 1.5.dp.toPx(), StrokeCap.Round)
+                if (y > 0.9f) drawOval(Color(0xFFB5DCFF).copy(alpha = (1f - y) * 6f), Offset(x - 6.dp.toPx() * (y - 0.9f) * 10f, h - 2.dp.toPx()), Size(12.dp.toPx() * (y - 0.9f) * 10f, 3.dp.toPx()), style = Stroke(1.dp.toPx()))
             }
             "fx_stars" -> for (i in 0 until ((26 * dens).toInt().coerceAtLeast(2))) {
                 val a = abs(sin((t * 2f + rnd(i, 1)) * PI.toFloat()))
-                star(Offset(w * rnd(i, 2), h * rnd(i, 3)), 3.dp.toPx() + 6.dp.toPx() * rnd(i, 4) * a, (if (i % 2 == 0) Color.White else Color(0xFFB3D4FF)).copy(alpha = 0.3f + 0.7f * a))
+                sparkle(Offset(w * rnd(i, 2), h * rnd(i, 3)), (3.dp.toPx() + 7.dp.toPx() * rnd(i, 4)) * (0.4f + 0.6f * a), if (i % 2 == 0) Color.White else Color(0xFFB3D4FF), 0.3f + 0.7f * a)
             }
             "fx_hearts" -> for (i in 0 until ((12 * dens).toInt().coerceAtLeast(2))) {
                 val y = (t * (0.3f + 0.5f * rnd(i, 1)) + rnd(i, 2)) % 1f
                 val x = w * rnd(i, 3) + sin((y * 3f + i) * PI.toFloat()) * 12.dp.toPx()
-                heart(Offset(x, h * (1f - y)), (4.dp.toPx() + 5.dp.toPx() * rnd(i, 4)), Color(0xFFFF5A8A).copy(alpha = 0.8f * (1f - y * 0.7f)))
+                val o = Offset(x, h * (1f - y))
+                val r = 4.dp.toPx() + 6.dp.toPx() * rnd(i, 4)
+                val al = 1f - y * 0.7f
+                drawCircle(Brush.radialGradient(listOf(Color(0xFFFF5A8A).copy(alpha = 0.35f * al), Color.Transparent), o, r * 2.4f), r * 2.4f, o)
+                heart(o, r, Color(0xFFFF5A8A).copy(alpha = 0.9f * al))
+                drawCircle(Color.White.copy(alpha = 0.75f * al), r * 0.2f, Offset(o.x - r * 0.55f, o.y - r * 0.5f))
             }
             "fx_fireflies" -> for (i in 0 until ((14 * dens).toInt().coerceAtLeast(2))) {
                 val a = (t * 2f * PI + rnd(i, 1) * 6.28f).toFloat()
@@ -641,7 +837,12 @@ fun ProfileEffect(effect: String?, modifier: Modifier = Modifier, entrance: Bool
                 val y = (t * (0.4f + 0.6f * rnd(i, 1)) + rnd(i, 2)) % 1f
                 val x = w * rnd(i, 3) + sin((y * 4f + i) * PI.toFloat()) * 10.dp.toPx()
                 val col = listOf(Color(0xFFFFD23F), Color(0xFFFF5A8A), Color(0xFF4FC3F7), Color(0xFF8CFF6B), Color(0xFFC77DFF))[i % 5]
-                rotate(y * 540f + i * 30f, Offset(x, h * y)) { drawRect(col, Offset(x - 3.dp.toPx(), h * y - 2.dp.toPx()), Size(6.dp.toPx(), 4.dp.toPx())) }
+                val flip = abs(cos((y * 6f + i) * PI.toFloat()))
+                val o = Offset(x, h * y)
+                rotate(y * 360f + i * 30f, o) {
+                    if (i % 4 == 0) drawLine(col, Offset(o.x, o.y - 6.dp.toPx()), Offset(o.x + 3.dp.toPx() * flip, o.y + 6.dp.toPx()), 2.dp.toPx(), StrokeCap.Round)
+                    else drawRect(col.copy(alpha = 0.55f + 0.45f * flip), Offset(o.x - 3.5.dp.toPx(), o.y - 2.5.dp.toPx() * flip), Size(7.dp.toPx(), 5.dp.toPx() * flip + 0.5f))
+                }
             }
             "fx_frost" -> {
                 // serpihan es jatuh berputar
@@ -686,15 +887,23 @@ fun ProfileEffect(effect: String?, modifier: Modifier = Modifier, entrance: Bool
             "fx_matrix" -> for (i in 0 until ((16 * dens).toInt().coerceAtLeast(2))) {
                 val head = (t * (0.7f + 0.8f * rnd(i, 1)) * 2f + rnd(i, 2)) % 1.4f
                 val x = w * (i + 0.5f) / 16f
-                for (k in 0 until 9) {
-                    val y = (head - k * 0.045f) * h
-                    if (y in 0f..h) drawRect(Color(0xFF00FF66).copy(alpha = (1f - k / 9f) * 0.8f), Offset(x, y), Size(3.dp.toPx(), 7.dp.toPx()))
+                for (k in 0 until 11) {
+                    val y = (head - k * 0.04f) * h
+                    if (y in 0f..h) {
+                        val col = if (k == 0) Color(0xFFE8FFEF) else Color(0xFF00FF66)
+                        if (k == 0) drawCircle(Brush.radialGradient(listOf(Color(0xFF00FF66).copy(alpha = 0.5f), Color.Transparent), Offset(x + 1.5.dp.toPx(), y), 10.dp.toPx()), 10.dp.toPx(), Offset(x + 1.5.dp.toPx(), y))
+                        drawRect(col.copy(alpha = (1f - k / 11f) * 0.9f), Offset(x, y), Size(3.dp.toPx(), 7.dp.toPx()))
+                    }
                 }
             }
             "fx_embers" -> for (i in 0 until ((20 * dens).toInt().coerceAtLeast(2))) {
                 val y = (t * (0.4f + 0.8f * rnd(i, 1)) + rnd(i, 2)) % 1f
                 val x = w * rnd(i, 3) + sin((y * 4f + i) * PI.toFloat()) * 10.dp.toPx()
-                drawCircle(Color(0xFFFF8A3D).copy(alpha = 1f - y), 1.5.dp.toPx() + 2.5.dp.toPx() * rnd(i, 4), Offset(x, h * (1f - y)))
+                val o = Offset(x, h * (1f - y))
+                val r = 1.5.dp.toPx() + 2.5.dp.toPx() * rnd(i, 4)
+                drawCircle(Brush.radialGradient(listOf(Color(0xFFFF8A3D).copy(alpha = 0.5f * (1f - y)), Color.Transparent), o, r * 3.5f), r * 3.5f, o, blendMode = BlendMode.Plus)
+                drawLine(Brush.linearGradient(listOf(Color(0xFFFF5A1F).copy(alpha = 0.6f * (1f - y)), Color.Transparent), o, Offset(o.x, o.y + r * 5f)), o, Offset(o.x, o.y + r * 5f), r * 0.8f, StrokeCap.Round)
+                drawCircle(Color(0xFFFFE9A0).copy(alpha = 1f - y), r * 0.8f, o)
             }
         }
         if (entrance && effect in HeroEffects && hero.value < 1f) drawHeroIntro(effect, hero.value)
@@ -765,12 +974,20 @@ fun CosmeticBubble(id: String?, shape: Shape, modifier: Modifier = Modifier, fal
                 Brush.linearGradient(spec.colors + spec.colors.first(), Offset(w * (t * 2f - 1f), 0f), Offset(w * (t * 2f), h), androidx.compose.ui.graphics.TileMode.Mirror)
             else Brush.linearGradient(spec.colors, Offset(0f, 0f), Offset(w, h))
             drawRect(brush)
+            // kilap kaca: terang di atas, gelap di bawah
+            drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.26f), Color.White.copy(alpha = 0.04f), Color.Transparent), 0f, h * 0.6f))
+            drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.22f)), h * 0.5f, h))
+            bubbleDeco(id, t, w, h)
             if (spec.anim == 1 || spec.anim == 5) {
                 val x = ((t * 1.6f) % 1.6f - 0.3f) * w
                 drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.30f), Color.Transparent), startX = x - w * 0.15f, endX = x + w * 0.15f))
             }
             drawContent()
             val b = spec.border
+            if (b == null) {
+                val rr0 = (shape as? RoundedCornerShape)?.let { 22.dp.toPx() } ?: 16.dp.toPx()
+                drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.5f), Color.White.copy(alpha = 0.08f))), cornerRadius = androidx.compose.ui.geometry.CornerRadius(rr0), style = Stroke(1.dp.toPx()))
+            }
             if (b != null) {
                 val a = if (spec.anim == 2 || spec.anim == 5) 0.45f + 0.55f * abs(sin(t * 2 * PI.toFloat())) else 1f
                 val r = (shape as? RoundedCornerShape)?.let { 22.dp.toPx() } ?: 16.dp.toPx()
@@ -779,6 +996,46 @@ fun CosmeticBubble(id: String?, shape: Shape, modifier: Modifier = Modifier, fal
         },
         content = content
     )
+}
+
+/** Hiasan kecil di dalam gelembung chat sesuai temanya. */
+private fun DrawScope.bubbleDeco(id: String?, t: Float, w: Float, h: Float) {
+    val dp = 1.dp.toPx()
+    when (id) {
+        "bubble_sakura" -> {
+            blossom(Offset(w - 14 * dp, 13 * dp), 9 * dp, 20f + t * 40f, Color(0xFFFFF0F6), Color(0xFFFF7FB0))
+            blossom(Offset(w - 32 * dp, h - 10 * dp), 6 * dp, -15f, Color(0xFFFFF0F6), Color(0xFFFF7FB0))
+        }
+        "bubble_ocean" -> for (i in 0 until 4) {
+            val y = (t * (0.4f + 0.2f * i) + i * 0.25f) % 1f
+            drawCircle(Color.White.copy(alpha = 0.5f * (1f - y)), (2f + i) * dp, Offset(w * (0.15f + 0.22f * i), h * (1f - y)), style = Stroke(1.dp.toPx()))
+        }
+        "bubble_mint" -> for (i in 0 until 3) {
+            drawOval(Color.White.copy(alpha = 0.18f), Offset(w - (20 + 18 * i) * dp, h * 0.1f + 6 * i * dp), Size(14 * dp, 7 * dp))
+        }
+        "bubble_sunset" -> {
+            val sc = Offset(w - 16 * dp, h - 4 * dp)
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE9A0).copy(alpha = 0.6f), Color.Transparent), sc, 40 * dp), 40 * dp, sc)
+        }
+        "bubble_candy" -> for (i in 0 until 8) {
+            val c = listOf(Color(0xFFFFF176), Color(0xFF80F0FF), Color(0xFFFFFFFF), Color(0xFFFFB3D9))[i % 4]
+            drawCircle(c.copy(alpha = 0.75f), 2 * dp, Offset(w * rnd(i, 1), h * rnd(i, 2)))
+        }
+        "bubble_midnight", "bubble_galaxy" -> for (i in 0 until 8) {
+            val a = abs(sin((t * 2f + rnd(i, 1)) * PI.toFloat()))
+            sparkle(Offset(w * rnd(i, 2), h * rnd(i, 3)), 4 * dp * a, Color.White, a)
+        }
+        "bubble_lava" -> for (i in 0 until 6) {
+            val y = (t * (0.5f + rnd(i, 4)) + rnd(i, 5)) % 1f
+            drawCircle(Color(0xFFFFC857).copy(alpha = 1f - y), (1f + 1.5f * rnd(i, 6)) * dp, Offset(w * rnd(i, 7), h * (1f - y)))
+        }
+        "bubble_gold" -> {
+            for (i in -4 until 24) drawLine(Color.White.copy(alpha = 0.08f), Offset(i * 14 * dp, 0f), Offset(i * 14 * dp + h, h), 1f)
+            val a = abs(sin(t * PI.toFloat() * 2f))
+            sparkle(Offset(w - 14 * dp, 12 * dp), 6 * dp * a, Color.White, a)
+        }
+        "bubble_neon" -> drawRoundRect(Color(0xFF29F0FF).copy(alpha = 0.12f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(22 * dp), style = Stroke(6 * dp))
+    }
 }
 
 fun bubbleTextColor(id: String?): Color? = id?.let { BubbleSpecs[it]?.text }

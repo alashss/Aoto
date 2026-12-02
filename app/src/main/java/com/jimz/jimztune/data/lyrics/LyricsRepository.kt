@@ -94,9 +94,9 @@ class LyricsRepository(context: Context) {
                 if (best != null && graceEnd == Long.MAX_VALUE) {
                     val l = best.candidate.lyrics
                     val wait = when {
-                        l.wordSynced -> 350L
-                        l.synced -> 900L
-                        else -> 2_500L
+                        l.wordSynced -> 250L
+                        l.synced -> 600L
+                        else -> 1_500L
                     }
                     graceEnd = System.currentTimeMillis() + wait
                 }
@@ -197,8 +197,8 @@ class LyricsRepository(context: Context) {
     }
 
     private companion object {
-        const val PROVIDER_TIMEOUT_MS = 7_000L
-        const val HARD_LIMIT_MS = 8_000L
+        const val PROVIDER_TIMEOUT_MS = 4_500L
+        const val HARD_LIMIT_MS = 5_500L
         const val MAX_OPTIONS = 5
         const val PRIMARY = "BetterLyrics"
     }

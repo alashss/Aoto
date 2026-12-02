@@ -690,7 +690,7 @@ private fun DrawScope.drawDragonEmblem(p: Float) {
     if (u > 0.5f) {
         // kepala naga tampak samping (desain yang sama dengan di profil), menyemburkan api ke kanan
         val hu = u * 1.25f
-        dragonHead(Offset(cx - 0.85f * hu, cy + 0.2f * hu), Offset(1f, 0f), hu, 0.2f + 0.8f * burn, tt)
+        dragonFull(Offset(cx - 0.85f * hu, cy - 0.5f * hu), hu, 0.2f + 0.8f * burn, tt)
     }
 
     if (burn > 0f) {
@@ -861,6 +861,35 @@ internal fun DrawScope.dragonFace(c: Offset, u: Float, mouth: Float, t: Float, a
         val fang = Path().apply { val y0 = -1.2f + dy * 0.9f; val p0 = L(fx - 0.06f, y0 - 0.02f); moveTo(p0.x, p0.y); val p1 = L(fx + 0.06f, y0 - 0.02f); lineTo(p1.x, p1.y); val p2 = L(fx, y0 + 0.3f); lineTo(p2.x, p2.y); close() }
         drawPath(fang, cc(Color(0xFFFFF0DC)))
     }
+}
+
+// ------------------------------------------------------------------------------------ naga utuh (leher, badan, sayap, ekor)
+
+/**
+ * Naga utuh menghadap kanan: kepala di [head], leher & badan menjuntai berkelok ke kiri-bawah menyempit jadi ekor,
+ * sepasang sayap mengepak dari pundak. Dipakai supaya kepala tidak pernah tampil sendirian.
+ */
+internal fun DrawScope.dragonFull(head: Offset, u: Float, mouth: Float, t: Float) {
+    val n = 26
+    val pts = List(n) { i ->
+        val k = i / (n - 1f)
+        val sx = sin(k * 5.2f - t * TAU * 0.5f) * u * 0.9f * k
+        Offset(head.x - u * (0.5f + 5.2f * k) + sx * 0.4f, head.y + u * (0.6f + 7.5f * k * k) + sx)
+    }
+    val half = List(n) { i ->
+        val k = i / (n - 1f)
+        u * (0.95f * (1f - k).coerceAtLeast(0f).pow(0.8f) + 0.08f) * (if (k < 0.12f) 0.8f + k * 1.6f else 1f)
+    }
+    val sh = 6
+    val f = nrm(pts[sh - 1] - pts[sh + 1])
+    val up = dragonBack(f, 1f)
+    val trail = f * -1f
+    val phase = t * TAU * 1.5f
+    dragonWing(pts[sh - 1] + up * (half[sh] * 0.6f), nrm(up * 0.8f + trail * 0.5f), trail, u * 5.6f, phase + 0.9f, 0.55f)
+    dragonBody(pts, half, u)
+    dragonWing(pts[sh] + up * (half[sh] * 0.7f), up, trail, u * 7.2f, phase, 1f)
+    val fwd = nrm(nrm(pts[0] - pts[2]) * 0.4f + Offset(1f, 0f))
+    dragonHead(pts[0] + Offset(u * 0.2f, -u * 0.1f), fwd, u, mouth, t)
 }
 
 // ------------------------------------------------------------------------------------ naga kecil mengorbit foto profil

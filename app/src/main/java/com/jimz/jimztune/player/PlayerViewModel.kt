@@ -234,7 +234,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         lyrics = LyricsState.Loading
         lyricsJob = viewModelScope.launch {
             // Beri jaringan ke pencarian audio dulu; lirik menyusul sebentar kemudian.
-            if (!refresh && !lyricsRepo.hasCache(song.id)) delay(150)
+            if (!refresh && !lyricsRepo.hasCache(song.id)) delay(60)
             lyrics = try {
                 val options = lyricsRepo.get(song, durationSec, refresh)
                 if (options.isEmpty()) {

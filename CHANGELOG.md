@@ -1,3 +1,8 @@
+## 2.46.0
+- Semua kosmetik non-owner digambar ulang: bingkai (cincin timbul + permata + kilau, Emas bermahkota, Sakura berbunga, Hiu bersirip, Api & Es berbentuk baru), plat nama (lapisan kaca, bulan/hiu/matahari/ombak berlapis), gelembung chat (kilap kaca + hiasan per tema), efek profil (kilau, gelembung pelangi, kelopak, salju, hujan percik, hati, konfeti 3D, matrix, bara).
+- Kepala naga tidak lagi tampil sendirian: emblem Raja Iblis dan adegan Slayer kini menampilkan naga utuh (leher, badan, sayap, ekor). Lidah api bingkai Raja Iblis memakai bentuk api berkelok.
+- Lirik: batas waktu penyedia dipercepat (7 -> 4,5 dtk). Pengaturan lirik menampilkan sisa kesempatan "Buat dari audio" dan jam reset.
+
 ## 2.45.0
 - Lirik dari audio: kalau lagu tidak punya lirik di sumber mana pun, tombol "Buat lirik dari audio" mengirim audio lagu ke Whisper (Edge Function transcribe-lyrics) dan menghasilkan teks bersinkron per baris dan per kata. Hasil disimpan di perangkat. Opsi otomatis di Pengaturan lirik.
 
