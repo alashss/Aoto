@@ -1,3 +1,8 @@
+## 2.46.1
+- Pencarian dirombak dan dipakai di SEMUA tempat (Cari, Dengar Bareng, tambah ke playlist, catatan): ketik "artis judul" atau "judul artis" -> kartu artis di paling atas, lagu yang dimaksud tepat di bawahnya. Judul yang persis sama ("Nak") kini menang atas yang mirip ("Nak..").
+- Pencari lagu Dengar Bareng: fokus otomatis, tombol hapus, kartu artis, lebih cepat (300 ms).
+- Lirik dari audio: audio diunduh 4 potongan sekaligus (jauh lebih cepat) dan layar lirik menampilkan tahap ("Mengunduh audio 45%", "Mentranskripsi di server").
+
 ## 2.46.0
 - Semua kosmetik non-owner digambar ulang: bingkai (cincin timbul + permata + kilau, Emas bermahkota, Sakura berbunga, Hiu bersirip, Api & Es berbentuk baru), plat nama (lapisan kaca, bulan/hiu/matahari/ombak berlapis), gelembung chat (kilap kaca + hiasan per tema), efek profil (kilau, gelembung pelangi, kelopak, salju, hujan percik, hati, konfeti 3D, matrix, bara).
 - Kepala naga tidak lagi tampil sendirian: emblem Raja Iblis dan adegan Slayer kini menampilkan naga utuh (leher, badan, sayap, ekor). Lidah api bingkai Raja Iblis memakai bentuk api berkelok.

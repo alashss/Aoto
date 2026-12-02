@@ -186,6 +186,11 @@ class SearchRepository(
                 val official = Regex("(?i)(- topic|vevo|official|records|recordings|music)\\s*$").containsMatchIn(item.subtitle.substringBefore(" • ")) ||
                     item.subtitle.contains(" • ")
                 val officialBonus = if (official && score >= 2) 1 else 0
+                // judul persis sama dengan ketikan ("Nak") menang atas yang mirip ("Nak.."), lalu yang sama setelah tanda baca dibuang
+                val qs = query.trim().lowercase()
+                if (type == SearchType.SONG && qs.isNotEmpty()) {
+                    if (item.title.trim().lowercase() == qs) score += 3 else if (titleN == norm(query)) score += 1
+                }
                 var order = o.index * 1000 + i
                 // Mix / kumpulan lagu jangan mengalahkan lagu biasa, kecuali kata kuncinya memang meminta itu
                 // ("mix", "jam", "loop", "full album", ...).

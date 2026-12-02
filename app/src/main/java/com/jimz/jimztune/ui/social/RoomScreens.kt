@@ -61,6 +61,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -192,13 +193,15 @@ private fun RoomSongPicker(title: String, hint: String, closeOnPick: Boolean, on
     var loading by remember { mutableStateOf(false) }
     var done by remember { mutableStateOf(setOf<String>()) }
     var source by remember { mutableStateOf(com.jimz.jimztune.data.search.SearchSource.MUSIC) }
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { try { focus.requestFocus() } catch (_: Exception) {} }
 
     LaunchedEffect(query, source) {
         val q = query.trim()
         if (q.length < 2) { results = null; return@LaunchedEffect }
-        delay(450)
+        delay(300)
         loading = true
-        results = try { AppGraph.searchRepository.searchSongs(q, source).items.filter { it.type == SearchType.SONG } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { emptyList() }
+        results = try { com.jimz.jimztune.data.search.SmartSearch.songs(q, source).items.filter { it.type == SearchType.SONG || it.type == SearchType.ARTIST } } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { emptyList() }
         loading = false
     }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -215,8 +218,9 @@ private fun RoomSongPicker(title: String, hint: String, closeOnPick: Boolean, on
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) Text("Cari lagu atau artis", color = Color.White.copy(alpha = 0.4f), fontSize = 15.sp)
-                    BasicTextField(value = query, onValueChange = { query = it }, singleLine = true, textStyle = TextStyle(color = Color.White, fontSize = 15.sp), cursorBrush = SolidColor(Color.White), modifier = Modifier.fillMaxWidth())
+                    BasicTextField(value = query, onValueChange = { query = it }, singleLine = true, textStyle = TextStyle(color = Color.White, fontSize = 15.sp), cursorBrush = SolidColor(Color.White), modifier = Modifier.fillMaxWidth().focusRequester(focus))
                 }
+                if (query.isNotEmpty()) Icon(Icons.Rounded.Close, "Hapus", tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(20.dp).clip(CircleShape).clickable { query = "" })
             }
             com.jimz.jimztune.ui.components.SourceToggle(
                 selected = source, onSelect = { source = it }, accent = accent, textColor = Color.White,
@@ -230,6 +234,17 @@ private fun RoomSongPicker(title: String, hint: String, closeOnPick: Boolean, on
                     r.isEmpty() -> Text("Tidak ditemukan.", color = Color.White.copy(alpha = 0.5f), modifier = Modifier.padding(24.dp))
                     else -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                         items(r, key = { it.id }) { s ->
+                            if (s.type == SearchType.ARTIST) {
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).glassLite(RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    AsyncImage(s.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.size(56.dp).clip(CircleShape))
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(s.title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text("Artis", color = accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    }
+                                }
+                                return@items
+                            }
                             SongRow(s, onClick = {
                                 scope.launch {
                                     val err = onPick(s)

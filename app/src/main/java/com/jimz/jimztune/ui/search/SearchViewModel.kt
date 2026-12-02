@@ -206,7 +206,7 @@ class SearchViewModel : ViewModel() {
                     val result = when {
                         type != SearchType.SONG -> repo.search(q, type)
                         songSource == com.jimz.jimztune.data.search.SearchSource.YOUTUBE -> repo.searchSongs(q, songSource)
-                        else -> withArtistOnTop(q)
+                        else -> com.jimz.jimztune.data.search.SmartSearch.songs(q)
                     }
                     // Siapkan alamat audio 3 hasil teratas: ketukan pertama langsung berbunyi.
                     result.items.filter { it.type == SearchType.SONG }.take(3).forEach { com.jimz.jimztune.data.stream.StreamResolver.prefetch(it.id) }
@@ -218,87 +218,6 @@ class SearchViewModel : ViewModel() {
                 SearchUiState.Error("Semua sumber sedang bermasalah. Coba lagi sebentar lagi.")
             }
         }
-    }
-
-    /**
-     * Kalau ketikan cocok dengan nama artis: kartu artis di paling atas, lalu lagu populernya dari halaman artis,
-     * baru hasil pencarian biasa (lagu yang memang dibawakan artis itu didahulukan dari cover / lagu orang lain).
-     */
-    private suspend fun withArtistOnTop(q: String): com.jimz.jimztune.data.model.SearchResult = kotlinx.coroutines.coroutineScope {
-        val songsD = async { repo.searchSongs(q, com.jimz.jimztune.data.search.SearchSource.MUSIC) }
-        // Sumber resmi (YouTube Music): rilis dari artisnya sendiri, diurutkan menurut kepopuleran.
-        val ytmD = async {
-            try {
-                kotlinx.coroutines.withTimeoutOrNull(3_000) { repo.search(q, SearchType.SONG, fastest = true).items }.orEmpty()
-            } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
-        }
-        val artistD = async {
-            try {
-                kotlinx.coroutines.withTimeoutOrNull(3_000) {
-                    val arts = repo.search(q, SearchType.ARTIST, quick = true).items.filter { it.type == SearchType.ARTIST }
-                    // Utamakan artis yang namanya persis sama dengan ketikan (bukan kanal "… Musica").
-                    arts.firstOrNull { a -> a.title.lowercase().filter { it.isLetterOrDigit() } == q.lowercase().filter { it.isLetterOrDigit() } } ?: arts.firstOrNull()
-                }
-            } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
-        }
-        val songs0 = songsD.await()
-        val ytm = ytmD.await().filter { it.type == SearchType.SONG }
-        val artist = artistD.await()
-        fun norm(x: String) = x.lowercase().filter { it.isLetterOrDigit() }
-        val qTokens = q.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length >= 2 }
-        // rilis resmi yang judul/artisnya cocok dengan ketikan naik ke depan; sisanya (hasil biasa) menyusul tanpa duplikat
-        val qn0 = norm(q)
-        fun exactArtist(it0: SearchItem): Boolean { val a = norm(it0.subtitle.substringBefore(" • ").substringBefore(",")); return a.length >= 4 && qn0.contains(a) }
-        // rilis dari artis yang namanya persis disebut di ketikan didahulukan
-        val official = ytm.filter { it0 -> val hay = norm(it0.title + " " + it0.subtitle); qTokens.isNotEmpty() && qTokens.all { tk -> hay.contains(tk) } }
-            .sortedBy { if (exactArtist(it)) 0 else 1 }
-        val seenKeys = HashSet<String>()
-        fun keyOf(it0: SearchItem) = norm(it0.title) + "|" + norm(it0.subtitle.substringBefore(" • ").substringBefore(","))
-        val songs = songs0.copy(items = (official + songs0.items).filter { seenKeys.add(it.id) && seenKeys.add(keyOf(it)) })
-        fun n(x: String) = x.lowercase().filter { it.isLetterOrDigit() }
-        val key = n(q); val an = artist?.let { n(it.title) }.orEmpty()
-        // Tab Lagu hanya berisi lagu: artis (juga playlist/album) dibuang dari hasil.
-        val onlySongs0 = songs.copy(items = songs.items.filter { it.type == SearchType.SONG })
-        val onlySongs = if (official.isEmpty()) onlySongs0.copy(items = promoteOfficial(onlySongs0.items)) else onlySongs0
-        // Kartu artis hanya untuk artis yang benar-benar terkenal (>= 300 rb subscriber); artis kecil cukup di tab Artis.
-        if (artist == null || key.length < 3 || an.length < 3 || !(an == key || an.startsWith(key) || key.startsWith(an)) || subscribersOf(artist.subtitle) < 300_000L) return@coroutineScope onlySongs
-        val top = try {
-            kotlinx.coroutines.withTimeoutOrNull(3_500) { AppGraph.detail.artist(artist.id).topSongs }.orEmpty()
-        } catch (e: CancellationException) { throw e } catch (_: Exception) { emptyList() }
-        val rest = onlySongs.items
-        val (own, other) = rest.partition { n(it.subtitle.substringBefore(" • ")).contains(an) }
-        val seen = HashSet<String>()
-        val merged = (listOf(artist) + top.filter { it.type == SearchType.SONG } + own + other)
-            .filter { seen.add(it.id) }
-        onlySongs.copy(items = merged)
-    }
-
-    /**
-     * Hasil teratas sering unggahan label/kanal lain ("Neck Deep - December" dari Hopeless Records). Cari versi resmi
-     * dari artisnya di YouTube Music dan taruh di paling atas kalau ada.
-     */
-    private suspend fun promoteOfficial(items: List<SearchItem>): List<SearchItem> {
-        val top = items.firstOrNull { it.type == SearchType.SONG } ?: return items
-        val (title, artist) = com.jimz.jimztune.data.lyrics.LyricsMatch.splitTitleArtist(top.title, top.subtitle.substringBefore(" • "))
-        if (artist.isBlank() || title.isBlank()) return items
-        val found = try {
-            kotlinx.coroutines.withTimeoutOrNull(2_500) { repo.search("$artist $title", SearchType.SONG, fastest = true).items }
-        } catch (e: CancellationException) { throw e } catch (_: Exception) { null } ?: return items
-        fun n(x: String) = x.lowercase().filter { it.isLetterOrDigit() }
-        val official = found.firstOrNull {
-            it.type == SearchType.SONG && n(it.title) == n(title) &&
-                com.jimz.jimztune.data.lyrics.LyricsMatch.artistSimilarity(artist, it.subtitle.substringBefore(" • ")) >= 0.8
-        } ?: return items
-        if (official.id == top.id) return items
-        return listOf(official) + items.filter { it.id != official.id }
-    }
-
-    /** "10,9 rb subscriber" -> 10900; "1,2 jt" -> 1200000; "3.4M" -> 3400000. 0 kalau tidak terbaca. */
-    private fun subscribersOf(text: String): Long {
-        val m = Regex("(?i)([0-9]+(?:[.,][0-9]+)?)\\s*(rb|ribu|k|jt|juta|m|miliar|b)?\\b").find(text.substringAfter("•", text)) ?: return 0L
-        val n = m.groupValues[1].replace(',', '.').toDoubleOrNull() ?: return 0L
-        val mult = when (m.groupValues[2].lowercase()) { "rb", "ribu", "k" -> 1_000.0; "jt", "juta", "m" -> 1_000_000.0; "miliar", "b" -> 1_000_000_000.0; else -> 1.0 }
-        return (n * mult).toLong()
     }
 
     /** Lagu yang liriknya mengandung [q]: cari di NetEase, cocokkan ke lagu yang bisa diputar, lalu lengkapi dengan pencarian biasa. */

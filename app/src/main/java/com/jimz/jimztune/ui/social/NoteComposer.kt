@@ -321,7 +321,7 @@ private fun SongStage(player: com.jimz.jimztune.player.PlayerViewModel, sess: No
         if (q.isNotBlank()) delay(400)
         loading = true
         items = try {
-            AppGraph.searchRepository.search(query, SearchType.SONG, quick = true).items.filter { it.type == SearchType.SONG }.take(25)
+            (if (q.trim().length >= 2) com.jimz.jimztune.data.search.SmartSearch.songs(query).items else AppGraph.searchRepository.search(query, SearchType.SONG, quick = true).items).filter { it.type == SearchType.SONG }.take(25)
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Throwable) { emptyList() }
         loading = false
         items?.take(4)?.forEach { com.jimz.jimztune.data.stream.StreamResolver.prefetch(it.id) }

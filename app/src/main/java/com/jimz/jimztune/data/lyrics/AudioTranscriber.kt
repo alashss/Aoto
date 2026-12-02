@@ -3,7 +3,12 @@ package com.jimz.jimztune.data.lyrics
 import com.jimz.jimztune.data.cloud.CloudApi
 import com.jimz.jimztune.data.model.SearchItem
 import com.jimz.jimztune.data.stream.StreamResolver
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -22,6 +27,10 @@ object AudioTranscriber {
     private const val MAX_BYTES = 22L * 1024 * 1024
     private const val MAX_SECONDS = 720
 
+    /** Tahap yang sedang berjalan (untuk teks di layar lirik); null kalau tidak sedang membuat. */
+    var phase by mutableStateOf<String?>(null)
+        private set
+
     sealed interface Result {
         class Ok(val lyrics: Lyrics) : Result
         class Fail(val message: String) : Result
@@ -33,12 +42,18 @@ object AudioTranscriber {
         .callTimeout(120, TimeUnit.SECONDS)
         .build()
 
-    suspend fun transcribe(song: SearchItem, durationSec: Int, token: String?): Result = withContext(Dispatchers.IO) {
+    suspend fun transcribe(song: SearchItem, durationSec: Int, token: String?): Result {
+        phase = "Menyiapkan audio…"
+        try { return transcribe0(song, durationSec, token) } finally { phase = null }
+    }
+
+    private suspend fun transcribe0(song: SearchItem, durationSec: Int, token: String?): Result = withContext(Dispatchers.IO) {
         if (token == null) return@withContext Result.Fail("Masuk dulu untuk membuat lirik dari audio.")
         if (!CloudApi.configured) return@withContext Result.Fail("Server belum dikonfigurasi.")
         if (durationSec > MAX_SECONDS) return@withContext Result.Fail("Lagu terlalu panjang untuk ditranskripsi.")
         val audio = try { download(song.id) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
             ?: return@withContext Result.Fail("Tidak bisa mengambil audio lagu.")
+        phase = "Mentranskripsi di server…"
         val q = "?title=" + URLEncoder.encode(song.title.take(120), "UTF-8") +
             "&artist=" + URLEncoder.encode(song.subtitle.take(120), "UTF-8") + "&ext=" + audio.ext
         val r = CloudApi.bytes("/functions/v1/transcribe-lyrics$q", audio.data, audio.mime, token)
@@ -74,6 +89,7 @@ object AudioTranscriber {
             val ext = f.extension.ifBlank { "m4a" }
             return Audio(f.readBytes(), ext, "audio/$ext")
         }
+        rangedDownload(url)?.let { return it }
         val req = Request.Builder().url(url).header("User-Agent", "Mozilla/5.0").build()
         client.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) return null
@@ -92,6 +108,50 @@ object AudioTranscriber {
             return Audio(bytes, ext, mime.ifBlank { "audio/mp4" })
         }
     }
+
+    /** Unduh 4 potongan sekaligus (Range): jauh lebih cepat dari satu sambungan yang dibatasi. null kalau server tidak mendukung. */
+    private suspend fun rangedDownload(url: String): Audio? = try {
+        val probe = Request.Builder().url(url).header("User-Agent", "Mozilla/5.0").header("Range", "bytes=0-0").build()
+        val (total, mime0) = client.newCall(probe).execute().use { r ->
+            val cr = r.header("Content-Range") ?: return null
+            val tot = cr.substringAfter('/').toLongOrNull() ?: return null
+            tot to (r.header("Content-Type") ?: "")
+        }
+        if (total <= 0 || total > MAX_BYTES) return null
+        val parts = 4
+        val size = (total + parts - 1) / parts
+        var done = 0L
+        val chunks = coroutineScope {
+            (0 until parts).map { i ->
+                async(Dispatchers.IO) {
+                    val a = i * size
+                    val b = minOf(total - 1, a + size - 1)
+                    if (a > b) ByteArray(0) else {
+                        val rq = Request.Builder().url(url).header("User-Agent", "Mozilla/5.0").header("Range", "bytes=$a-$b").build()
+                        client.newCall(rq).execute().use { r ->
+                            if (r.code != 206 && r.code != 200) throw java.io.IOException("range ${r.code}")
+                            val bytes = r.body!!.bytes()
+                            synchronized(this@AudioTranscriber) { done += bytes.size; phase = "Mengunduh audio ${(done * 100 / total).toInt()}%" }
+                            bytes
+                        }
+                    }
+                }
+            }.map { it.await() }
+        }
+        val all = ByteArray(chunks.sumOf { it.size })
+        var off = 0
+        for (c in chunks) { System.arraycopy(c, 0, all, off, c.size); off += c.size }
+        if (all.size.toLong() != total) null else {
+            val mime = mime0.ifBlank { guessMime(url) }
+            val ext = when {
+                mime.contains("webm") -> "webm"
+                mime.contains("mpeg") -> "mp3"
+                mime.contains("ogg") -> "ogg"
+                else -> "m4a"
+            }
+            Audio(all, ext, mime.ifBlank { "audio/mp4" })
+        }
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
 
     private fun guessMime(url: String): String {
         val m = Regex("mime=([^&]+)").find(url)?.groupValues?.get(1) ?: return ""

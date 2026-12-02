@@ -97,7 +97,7 @@ fun AddSongsDialog(playlistId: String, onDismiss: () -> Unit) {
         delay(450)
         state = AddState.Loading
         state = try {
-            AddState.Done(AppGraph.searchRepository.searchSongs(q, source).items.filter { it.type == SearchType.SONG })
+            AddState.Done(com.jimz.jimztune.data.search.SmartSearch.songs(q, source).items.filter { it.type == SearchType.SONG })
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {

@@ -109,8 +109,10 @@ fun LyricsPane(
     modifier: Modifier = Modifier
 ) {
     when (state) {
-        LyricsState.Idle, LyricsState.Loading -> Box(modifier.fillMaxSize(), Alignment.Center) {
+        LyricsState.Idle, LyricsState.Loading -> Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             CircularProgressIndicator(color = Color.White, strokeWidth = 3.dp)
+            val ph = com.jimz.jimztune.data.lyrics.AudioTranscriber.phase
+            if (ph != null) Text(ph, color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 14.dp))
         }
         LyricsState.NotFound -> Column(
             modifier = modifier.fillMaxSize(),
