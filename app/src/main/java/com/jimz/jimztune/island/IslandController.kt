@@ -434,6 +434,7 @@ class IslandController(private val context: Context, private val player: Player)
                 }
             }
             elevation = dpf(8f)
+            if (IslandPrefs.theme(style).name == "Liquid Glass") foreground = GlassOverlay { bg.cornerRadius }
         }
 
         // --- bentuk ringkas ---

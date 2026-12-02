@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.liquidGlass
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -193,19 +194,15 @@ fun JimzBottomBar(
                     scaleX = pillScale
                     scaleY = pillScale
                 }
+                .liquidGlass(RoundedCornerShape(com.jimz.jimztune.ui.theme.AppTheme.round(24.dp)), accent)
                 .clip(RoundedCornerShape(com.jimz.jimztune.ui.theme.AppTheme.round(24.dp)))
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            accent.copy(alpha = if (pressing) 0.38f else 0.28f),
-                            accent.copy(alpha = if (pressing) 0.22f else 0.14f)
+                            accent.copy(alpha = if (pressing) 0.30f else 0.18f),
+                            accent.copy(alpha = if (pressing) 0.16f else 0.08f)
                         )
                     )
-                )
-                .border(
-                    0.5.dp,
-                    accent.copy(alpha = 0.30f),
-                    RoundedCornerShape(com.jimz.jimztune.ui.theme.AppTheme.round(24.dp))
                 )
         )
 

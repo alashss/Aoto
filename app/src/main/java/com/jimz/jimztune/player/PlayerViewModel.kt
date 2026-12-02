@@ -238,7 +238,9 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             lyrics = try {
                 val options = lyricsRepo.get(song, durationSec, refresh)
                 if (options.isEmpty()) {
-                    LyricsState.NotFound
+                    if (AppGraph.lyricsPrefs.autoTranscribe && AppGraph.auth.session != null) {
+                        transcribeNow(song, durationSec)
+                    } else LyricsState.NotFound
                 } else {
                     lyricsOptions = options
                     lyricsIndex = AppGraph.lyricsPrefs.choice(song.id).coerceIn(0, options.lastIndex)
@@ -249,6 +251,39 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             } catch (_: Exception) {
                 LyricsState.NotFound
             }
+            refreshTranslation()
+        }
+    }
+
+    /** Membuat lirik dari audio; mengembalikan keadaan lirik akhir (Ready atau NotFound). */
+    private suspend fun transcribeNow(song: SearchItem, durationSec: Int): LyricsState {
+        lyrics = LyricsState.Loading
+        val token = AppGraph.auth.validToken()
+        return when (val r = lyricsRepo.transcribe(song, durationSec, token)) {
+            is com.jimz.jimztune.data.lyrics.AudioTranscriber.Result.Ok -> {
+                lyricsOptions = listOf(r.lyrics)
+                lyricsIndex = 0
+                readyState(song.id)
+            }
+            is com.jimz.jimztune.data.lyrics.AudioTranscriber.Result.Fail -> {
+                transcribeError = r.message
+                LyricsState.NotFound
+            }
+        }
+    }
+
+    var transcribeError by mutableStateOf<String?>(null)
+        private set
+
+    /** Tombol "Buat lirik dari audio". */
+    fun transcribeLyrics() {
+        val song = ui.current ?: return
+        lyricsFor = song.id
+        val sec = if (ui.durationMs > 0) (ui.durationMs / 1000).toInt() else 0
+        lyricsJob?.cancel()
+        transcribeError = null
+        lyricsJob = viewModelScope.launch {
+            lyrics = try { transcribeNow(song, sec) } catch (e: CancellationException) { throw e } catch (_: Exception) { LyricsState.NotFound }
             refreshTranslation()
         }
     }
@@ -529,6 +564,8 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
         queueSourceId = null
     }
 
+    private var lastRoomSeek = 0L
+
     fun applyRoom(song: SearchItem?, targetMs: Long, playing: Boolean) = withController { c ->
         if (song == null) {
             if (c.isPlaying) c.pause()
@@ -544,7 +581,11 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
             return@withController
         }
         val drift = kotlin.math.abs(c.currentPosition - target)
-        if (drift > (if (playing) 1300L else 600L) && c.playbackState != Player.STATE_BUFFERING) c.seekTo(target)
+        val nowMs = android.os.SystemClock.elapsedRealtime()
+        if (drift > (if (playing) 450L else 300L) && c.playbackState != Player.STATE_BUFFERING && nowMs - lastRoomSeek > 2000L) {
+            lastRoomSeek = nowMs
+            c.seekTo(target)
+        }
         if (playing && !c.isPlaying && c.playbackState != Player.STATE_BUFFERING) {
             if (c.playbackState == Player.STATE_IDLE || c.playbackState == Player.STATE_ENDED) c.prepare()
             c.play()

@@ -1,3 +1,26 @@
+## 2.45.0
+- Lirik dari audio: kalau lagu tidak punya lirik di sumber mana pun, tombol "Buat lirik dari audio" mengirim audio lagu ke Whisper (Edge Function transcribe-lyrics) dan menghasilkan teks bersinkron per baris dan per kata. Hasil disimpan di perangkat. Opsi otomatis di Pengaturan lirik.
+
+## 2.44.1
+- Api digambar ulang di semua kosmetik owner (bingkai, plat, gelembung, efek, adegan Phoenix): bukan lagi paku runcing, tapi lidah api berkelok dengan badan bulat, ujung menekuk, empat lapis warna (halo, merah-jingga, kuning, inti terang).
+
+## 2.44.0
+- Plat nama owner digambar ulang (prototipe teruji): Storm (awan, hujan, petir berkedip), Slayer (baja sikat + pedang diagonal + bingkai emas + kilau menyapu), Phoenix (api naik + bara + bulu emas).
+- Gelembung chat owner: kilap kaca, hujan (Storm), ornamen sudut emas (Slayer), cahaya api (Phoenix), nebula (Void), garis dalam di tepi.
+- Efek latar: riak air + awan gelap (Storm), lingkaran sihir emas (Slayer), bulu api melayang (Phoenix).
+
+## 2.43.1
+- Bingkai owner digambar ulang (diuji lewat prototipe): Storm = cincin awan petir + petir bercabang yang berkedip; Slayer = cincin baja-emas bergerigi, sinar suci berputar, empat pedang menyilang, permata; Phoenix = sayap kecil tiga lapis di kiri-kanan cincin api.
+
+## 2.43.0
+- Phoenix digambar ulang (sudah diuji lewat prototipe): sayap terbuka tiga lapis, ekor merak dengan mata tepat di ujung bulu, lidah api di antara bulu, badan lebih besar.
+- Raja Iblis: naga kini hitam arang dengan cahaya tepi merah, mata merah menyala, membran sayap gelap, duri/jambul bercahaya merah.
+
+## 2.42.0
+- Navbar: gelembung penanda kini kaca (rim, sorot, pembiasan, bayangan).
+- Dynamic Island tema "Liquid Glass": lapisan kaca (sorot atas, bayangan dasar, tepi gradasi).
+- Dengar Bareng lebih rapat: polling 350/450 ms, toleransi drift 450 ms (jeda 2 dtk antar seek), pemilik menyiarkan posisi tiap 1,5 dtk dan langsung saat loncat >0,7 dtk.
+
 ## 2.41.0
 - Room: pemutar dikunci ke satu lagu room (antrean sisa/ulangi/acak dibuang tiap siklus), jadi habis lagu pemilik lanjut ke antrean room, bukan lagu lain.
 - Room: tombol mode lirik pindah ke kiri atas (sebelumnya menimpa tombol pengaturan lirik).

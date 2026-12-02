@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.player
 
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.animateFloatAsState
@@ -103,6 +104,8 @@ fun LyricsPane(
     songCover: String? = null,
     translation: TranslationState = TranslationState.Off,
     onTranslationSettingsChanged: () -> Unit = {},
+    onTranscribe: (() -> Unit)? = null,
+    transcribeError: String? = null,
     modifier: Modifier = Modifier
 ) {
     when (state) {
@@ -120,6 +123,17 @@ fun LyricsPane(
                 color = Color.White.copy(alpha = 0.7f)
             )
             TonalPillButton("Coba lagi", Icons.Rounded.Refresh, onRetry)
+            if (onTranscribe != null) {
+                androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 8.dp))
+                TonalPillButton("Buat lirik dari audio", Icons.Rounded.AutoAwesome, onTranscribe)
+                if (transcribeError != null) Text(
+                    transcribeError,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.White.copy(alpha = 0.6f),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 32.dp, vertical = 6.dp)
+                )
+            }
         }
         is LyricsState.Unavailable -> Box(modifier.fillMaxSize(), Alignment.Center) {
             Text(

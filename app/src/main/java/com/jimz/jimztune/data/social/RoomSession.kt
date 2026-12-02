@@ -69,7 +69,7 @@ object RoomSession {
                     player.roomIsolate()
                     if (st.ownerId == AppGraph.auth.session?.userId) ownerTick(player, st) else player.applyRoom(st.song, st.livePositionMs, st.playing)
                 }
-                delay(if (st?.ownerId == AppGraph.auth.session?.userId) 600 else 800)
+                delay(if (st?.ownerId == AppGraph.auth.session?.userId) 350 else 450)
             }
         }
     }
@@ -92,8 +92,8 @@ object RoomSession {
         st.queue.firstOrNull()?.let { com.jimz.jimztune.data.stream.StreamResolver.prefetch(it.song.id) }
         val sig = (cur?.id ?: "") + "|" + p.isPlaying
         val expected = lastPubPos + if (lastPubPlaying) now - lastPubAt else 0L
-        val jumped = kotlin.math.abs(p.positionMs - expected) > 2000
-        if (sig != lastSig || jumped || now - lastPubAt > 3000) {
+        val jumped = kotlin.math.abs(p.positionMs - expected) > 700
+        if (sig != lastSig || jumped || now - lastPubAt > 1500) {
             lastSig = sig; lastPubAt = now; lastPubPos = p.positionMs; lastPubPlaying = p.isPlaying
             withContext(Dispatchers.IO) { try { RoomApi.setPlayback(id, cur, p.positionMs, p.isPlaying) } catch (_: Exception) { } }
         }

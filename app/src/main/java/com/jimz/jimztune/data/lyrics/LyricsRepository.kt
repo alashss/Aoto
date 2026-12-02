@@ -109,6 +109,14 @@ class LyricsRepository(context: Context) {
         return options
     }
 
+    /** Membuat lirik dari audio (hanya saat tidak ada lirik dari sumber lain) dan menyimpannya di cache. */
+    suspend fun transcribe(song: SearchItem, durationSec: Int, token: String?): AudioTranscriber.Result {
+        val duration = if (durationSec > 0) durationSec else (parseDurationMs(song.durationText) / 1000).toInt()
+        val r = AudioTranscriber.transcribe(song, duration, token)
+        if (r is AudioTranscriber.Result.Ok) writeCache(song.id, listOf(r.lyrics))
+        return r
+    }
+
     /** Memeriksa setiap kandidat dan mengurutkannya. Hanya satu hasil terbaik per sumber. */
     private fun rank(all: List<LyricsCandidate>, q: LyricsQuery): List<Scored> =
         all.mapNotNull { c ->

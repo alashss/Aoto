@@ -492,6 +492,8 @@ fun JimzTuneApp() {
                     onSkipTo = player::skipTo,
                     lyrics = player.lyrics,
                     onRetryLyrics = player::retryLyrics,
+                    onTranscribeLyrics = player::transcribeLyrics,
+                    transcribeError = player.transcribeError,
                     onNextLyricsSource = player::nextLyricsSource,
                     onPickLyricsSource = player::pickLyricsSource,
                     translation = player.translation,

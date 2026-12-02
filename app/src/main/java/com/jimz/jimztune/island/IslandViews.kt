@@ -285,3 +285,34 @@ class IslandProgressView(context: Context) : View(context) {
         return true
     }
 }
+
+/** Lapisan kaca di atas pil: sorot lengkung di atas, bayangan dasar, dan tepi bercahaya bergradasi (tanpa ujung putih). */
+class GlassOverlay(private val radius: () -> Float) : android.graphics.drawable.Drawable() {
+    private val sheen = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val shade = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val rect = RectF()
+
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        if (b.isEmpty) return
+        val w = b.width().toFloat()
+        val h = b.height().toFloat()
+        val r = minOf(radius(), h / 2f)
+        rect.set(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), b.bottom.toFloat())
+        sheen.shader = LinearGradient(0f, rect.top, 0f, rect.top + h * 0.55f, 0x55FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(rect, r, r, sheen)
+        shade.shader = LinearGradient(0f, rect.top + h * 0.55f, 0f, rect.bottom, 0x00000000, 0x40000000, Shader.TileMode.CLAMP)
+        canvas.drawRoundRect(rect, r, r, shade)
+        val sw = (h * 0.035f).coerceIn(1.5f, 3.5f)
+        rim.strokeWidth = sw
+        rim.shader = LinearGradient(0f, rect.top, 0f, rect.bottom, 0x99FFFFFF.toInt(), 0x2EFFFFFF, Shader.TileMode.CLAMP)
+        val i = sw / 2f
+        canvas.drawRoundRect(RectF(rect.left + i, rect.top + i, rect.right - i, rect.bottom - i), r, r, rim)
+    }
+
+    override fun setAlpha(alpha: Int) {}
+    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {}
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
+}

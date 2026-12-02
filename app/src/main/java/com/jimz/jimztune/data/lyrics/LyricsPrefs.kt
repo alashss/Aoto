@@ -52,6 +52,15 @@ class LyricsPrefs(context: Context) {
     var preview by mutableIntStateOf(prefs.getInt("preview", 1))
         private set
 
+    /** Kalau lirik tidak ditemukan di sumber mana pun, buat otomatis dari audio lagu (butuh login, dibatasi per hari). */
+    var autoTranscribe by mutableStateOf(prefs.getBoolean("auto_transcribe", false))
+        private set
+
+    fun updateAutoTranscribe(v: Boolean) {
+        autoTranscribe = v
+        prefs.edit().putBoolean("auto_transcribe", v).apply()
+    }
+
     /** Naik setiap geseran waktu berubah, supaya tampilan lirik ikut menyegarkan. */
     var offsetVersion by mutableIntStateOf(0)
         private set

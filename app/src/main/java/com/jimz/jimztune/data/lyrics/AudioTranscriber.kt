@@ -1,0 +1,129 @@
+package com.jimz.jimztune.data.lyrics
+
+import com.jimz.jimztune.data.cloud.CloudApi
+import com.jimz.jimztune.data.model.SearchItem
+import com.jimz.jimztune.data.stream.StreamResolver
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONObject
+import java.io.File
+import java.net.URLEncoder
+import java.util.concurrent.TimeUnit
+
+/**
+ * Membuat lirik langsung dari AUDIO lagu: audio diunduh dari sumber pemutaran, dikirim ke Edge Function
+ * "transcribe-lyrics" (Whisper), lalu hasilnya (teks + waktu per baris dan per kata) dijadikan [Lyrics].
+ * Hanya dipakai kalau tidak ada lirik dari sumber mana pun. Butuh login; server membatasi jumlah per hari.
+ */
+object AudioTranscriber {
+    const val SOURCE = "Transkripsi AI"
+    private const val MAX_BYTES = 22L * 1024 * 1024
+    private const val MAX_SECONDS = 720
+
+    sealed interface Result {
+        class Ok(val lyrics: Lyrics) : Result
+        class Fail(val message: String) : Result
+    }
+
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(40, TimeUnit.SECONDS)
+        .callTimeout(120, TimeUnit.SECONDS)
+        .build()
+
+    suspend fun transcribe(song: SearchItem, durationSec: Int, token: String?): Result = withContext(Dispatchers.IO) {
+        if (token == null) return@withContext Result.Fail("Masuk dulu untuk membuat lirik dari audio.")
+        if (!CloudApi.configured) return@withContext Result.Fail("Server belum dikonfigurasi.")
+        if (durationSec > MAX_SECONDS) return@withContext Result.Fail("Lagu terlalu panjang untuk ditranskripsi.")
+        val audio = try { download(song.id) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+            ?: return@withContext Result.Fail("Tidak bisa mengambil audio lagu.")
+        val q = "?title=" + URLEncoder.encode(song.title.take(120), "UTF-8") +
+            "&artist=" + URLEncoder.encode(song.subtitle.take(120), "UTF-8") + "&ext=" + audio.ext
+        val r = CloudApi.bytes("/functions/v1/transcribe-lyrics$q", audio.data, audio.mime, token)
+        if (!r.ok) {
+            val msg = try { JSONObject(r.body).optString("error") } catch (_: Exception) { "" }
+            return@withContext Result.Fail(msg.ifBlank { CloudApi.errorText(r) })
+        }
+        val lyrics = try { parse(JSONObject(r.body)) } catch (_: Exception) { null }
+            ?: return@withContext Result.Fail("Tidak ada suara nyanyian yang bisa ditranskripsi.")
+        Result.Ok(lyrics)
+    }
+
+    private class Audio(val data: ByteArray, val ext: String, val mime: String)
+
+    private suspend fun download(videoId: String): Audio? {
+        val url = StreamResolver.resolve(videoId)
+        if (url.startsWith("file:")) {
+            val f = File(android.net.Uri.parse(url).path ?: return null)
+            if (!f.exists() || f.length() > MAX_BYTES) return null
+            val ext = f.extension.ifBlank { "m4a" }
+            return Audio(f.readBytes(), ext, "audio/$ext")
+        }
+        val req = Request.Builder().url(url).header("User-Agent", "Mozilla/5.0").build()
+        client.newCall(req).execute().use { resp ->
+            if (!resp.isSuccessful) return null
+            val body = resp.body ?: return null
+            if (body.contentLength() > MAX_BYTES) return null
+            val mime = (resp.header("Content-Type") ?: "").ifBlank { guessMime(url) }
+            val bytes = body.byteStream().use { it.readBytes() }
+            if (bytes.size > MAX_BYTES || bytes.isEmpty()) return null
+            val ext = when {
+                mime.contains("webm") -> "webm"
+                mime.contains("mp4") || mime.contains("m4a") -> "m4a"
+                mime.contains("mpeg") -> "mp3"
+                mime.contains("ogg") -> "ogg"
+                else -> "m4a"
+            }
+            return Audio(bytes, ext, mime.ifBlank { "audio/mp4" })
+        }
+    }
+
+    private fun guessMime(url: String): String {
+        val m = Regex("mime=([^&]+)").find(url)?.groupValues?.get(1) ?: return ""
+        return java.net.URLDecoder.decode(m, "UTF-8")
+    }
+
+    /** JSON dari server: {segments:[{start,end,text}], words:[{start,end,word}]} (detik). */
+    private fun parse(o: JSONObject): Lyrics? {
+        val segs = o.optJSONArray("segments") ?: return null
+        val words = o.optJSONArray("words")
+        val lines = ArrayList<LyricLine>()
+        var wi = 0
+        for (i in 0 until segs.length()) {
+            val s = segs.getJSONObject(i)
+            val text = s.optString("text").trim()
+            if (text.length < 2 || isNoise(text)) continue
+            val start = (s.optDouble("start") * 1000).toLong()
+            val end = (s.optDouble("end") * 1000).toLong()
+            val ws = ArrayList<LyricWord>()
+            if (words != null) {
+                var cursor = 0
+                while (wi < words.length()) {
+                    val w = words.getJSONObject(wi)
+                    val ws0 = (w.optDouble("start") * 1000).toLong()
+                    if (ws0 >= end) break
+                    val token = w.optString("word").trim()
+                    if (ws0 >= start - 80 && token.isNotEmpty()) {
+                        val idx = text.indexOf(token, cursor, ignoreCase = true)
+                        if (idx >= 0) {
+                            ws += LyricWord(ws0, (w.optDouble("end") * 1000).toLong().coerceAtLeast(ws0 + 40), idx, idx + token.length)
+                            cursor = idx + token.length
+                        }
+                    }
+                    wi++
+                }
+            }
+            lines += LyricLine(start, text, if (ws.size >= 2) ws else emptyList())
+        }
+        if (lines.size < 3) return null
+        return Lyrics(lines, synced = true, source = SOURCE)
+    }
+
+    /** Halusinasi Whisper yang umum pada bagian instrumental. */
+    private fun isNoise(t: String): Boolean {
+        val l = t.lowercase()
+        return listOf("thanks for watching", "terima kasih telah menonton", "subscribe", "amara.org", "subtitles by", "♪").any { l.contains(it) } && l.length < 40
+    }
+}

@@ -140,6 +140,16 @@ fun LyricsSettingsButton(
                 SwitchRow("Buramkan baris lain", "Baris yang belum / sudah lewat dibuat buram", prefs.blurOthers, prefs::updateBlurOthers)
             }
 
+            SectionHeader("Lirik dari audio")
+            SoftCard {
+                SwitchRow(
+                    "Buat otomatis kalau tidak ada",
+                    "Lagu tanpa lirik di sumber mana pun didengarkan AI dan diubah jadi teks bersinkron. Butuh login, dibatasi per hari.",
+                    prefs.autoTranscribe,
+                    prefs::updateAutoTranscribe
+                )
+            }
+
             // ---------------------------------------------------------- bahasa
             SectionHeader("Bahasa")
             SoftCard {

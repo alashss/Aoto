@@ -32,7 +32,7 @@ private const val TAU = (2 * PI).toFloat()
 
 internal object Dragon {
     val Dark = Color(0xFF15030A)
-    val Mid = Color(0xFF5E0A18)
+    val Mid = Color(0xFF1B1620)
     val Red = Color(0xFFD4142B)
     val Glow = Color(0xFFFF5A3A)
     val Belly = Color(0xFF9A3A22)
@@ -87,7 +87,7 @@ internal fun DrawScope.dragonBody(pts: List<Offset>, half: List<Float>, u: Float
     for (i in 0 until n - 1) {
         val a1 = side(i, 1f); val a2 = side(i + 1, 1f); val b1 = side(i + 1, -1f); val b2 = side(i, -1f)
         val seg = Path().apply { moveTo(a1.x, a1.y); lineTo(a2.x, a2.y); lineTo(b1.x, b1.y); lineTo(b2.x, b2.y); close() }
-        val br = Brush.linearGradient(listOf(Color(0xFF2A0610), Color(0xFFA81628), Color(0xFFE2702C), Color(0xFFFFC27A)), side(i, 1f), side(i, -1f))
+        val br = Brush.linearGradient(listOf(Color(0xFF07070C), Color(0xFF17131B), Color(0xFF2C2128), Color(0xFF8E2A24)), side(i, 1f), side(i, -1f))
         drawPath(seg, br)
         drawPath(seg, br, style = Stroke(0.7f))
     }
@@ -124,7 +124,7 @@ internal fun DrawScope.dragonBody(pts: List<Offset>, half: List<Float>, u: Float
         val ca = a + up[i] * (sh * 0.95f)
         val cb = b + up[i] * (sh * 0.3f) - fwd[i] * (u * 0.15f)
         val sp = Path().apply { moveTo(a.x, a.y); quadraticBezierTo(ca.x, ca.y, tip.x, tip.y); quadraticBezierTo(cb.x, cb.y, b.x, b.y); close() }
-        drawPath(sp, Brush.linearGradient(listOf(Color(0xFFFF8A4A), Color(0xFF6A0A1C)), tip, base))
+        drawPath(sp, Brush.linearGradient(listOf(Color(0xFFE0302A), Color(0xFF14070C)), tip, base))
         drawPath(sp, Dragon.Dark.copy(alpha = 0.55f), style = Stroke((u * 0.06f).coerceAtLeast(0.5f), join = StrokeJoin.Round))
     }
     // ujung ekor: bilah berurat
@@ -139,7 +139,7 @@ internal fun DrawScope.dragonBody(pts: List<Offset>, half: List<Float>, u: Float
         cubicTo(b1.x, b1.y, b2.x, b2.y, c0.x, c0.y)
         close()
     }
-    drawPath(blade, Brush.linearGradient(listOf(Dragon.Red, Color(0xFFFFB35A)), c0, c0 + tailDir * (u * 3.2f)))
+    drawPath(blade, Brush.linearGradient(listOf(Dragon.Red, Color(0xFF7A1A18)), c0, c0 + tailDir * (u * 3.2f)))
     drawLine(Color(0xFF2A0610).copy(alpha = 0.7f), c0, c0 + tailDir * (u * 3.0f), lw * 0.8f, StrokeCap.Round)
     drawPath(blade, Dragon.Dark.copy(alpha = 0.7f), style = Stroke(lw * 0.8f, join = StrokeJoin.Round))
 }
@@ -198,7 +198,7 @@ internal fun DrawScope.dragonHead(pos: Offset, fwd: Offset, u: Float, mouth: Flo
             val c2 = F(bx - 1.0f, by); val g = F(bx + 0.05f, by - 0.35f); quadraticBezierTo(c2.x, c2.y, g.x, g.y)
             close()
         }
-        drawPath(sp, Brush.linearGradient(listOf(Color(0xFFFF6A2A), Color(0xFF5A0A18)), F(tx, ty), F(bx, by)))
+        drawPath(sp, Brush.linearGradient(listOf(Color(0xFFD4142B), Color(0xFF14070C)), F(tx, ty), F(bx, by)))
     }
     // tanduk belakang (lebih gelap) dan tanduk utama
     drawPath(pathOf(HEAD_HORN2, ::F), Brush.linearGradient(listOf(Color(0xFFBE785A), Color(0xFF28080E)), F(-3.4f, 1.9f), F(-0.7f, 0.8f)))
@@ -220,7 +220,7 @@ internal fun DrawScope.dragonHead(pos: Offset, fwd: Offset, u: Float, mouth: Flo
     }
     // rahang bawah
     val jaw = pathOf(HEAD_JAW, ::J)
-    drawPath(jaw, Brush.linearGradient(listOf(Color(0xFFA02823), Color(0xFF3C0812)), J(1f, -0.3f), J(1f, -1.0f)))
+    drawPath(jaw, Brush.linearGradient(listOf(Color(0xFF2A1F27), Color(0xFF0B0910)), J(1f, -0.3f), J(1f, -1.0f)))
     drawPath(jaw, ember.copy(alpha = 0.7f), style = Stroke(lw(0.9f), join = StrokeJoin.Round))
     for (fx in floatArrayOf(2.55f, 1.95f, 1.35f)) {
         val fang = Path().apply {
@@ -230,7 +230,7 @@ internal fun DrawScope.dragonHead(pos: Offset, fwd: Offset, u: Float, mouth: Flo
     }
     // tengkorak
     val skull = pathOf(HEAD_SKULL, ::F)
-    drawPath(skull, Brush.linearGradient(listOf(Color(0xFF3C0610), Color(0xFFAF2820)), F(1f, 1.3f), F(1f, -0.2f)))
+    drawPath(skull, Brush.linearGradient(listOf(Color(0xFF0B0910), Color(0xFF2B222B)), F(1f, 1.3f), F(1f, -0.2f)))
     // sisi bawah lebih terang (cahaya api dari mulut)
     val belly = Path().apply {
         val a = F(-1.7f, 0.1f); moveTo(a.x, a.y)
@@ -265,7 +265,7 @@ internal fun DrawScope.dragonHead(pos: Offset, fwd: Offset, u: Float, mouth: Flo
         val e1 = F(2.7f, 0.66f); val e2 = F(2.8f, 0.86f); val e3 = F(3.0f, 0.72f); cubicTo(e1.x, e1.y, e2.x, e2.y, e3.x, e3.y)
         val g1 = F(3.2f, 0.62f); val g2 = F(3.4f, 0.5f); val g3 = F(3.4f, 0.22f); cubicTo(g1.x, g1.y, g2.x, g2.y, g3.x, g3.y)
     }
-    drawPath(crest, Color(0xFFFF8C5A).copy(alpha = 0.9f), style = Stroke(lw(1.3f), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(crest, Color(0xFFFF3B2A).copy(alpha = 0.95f), style = Stroke(lw(1.3f), cap = StrokeCap.Round, join = StrokeJoin.Round))
     drawPath(skull, Color(0xFF1E0308).copy(alpha = 0.85f), style = Stroke(lw(0.8f), join = StrokeJoin.Round))
     // taring atas
     for (fx in floatArrayOf(2.8f, 2.25f, 1.7f)) {
@@ -293,9 +293,9 @@ internal fun DrawScope.dragonHead(pos: Offset, fwd: Offset, u: Float, mouth: Flo
     val eo = eye.coerceIn(0.12f, 1f)
     fun E(x: Float, y: Float) = F(x, 0.55f + (y - 0.55f) * eo)
     val ec = F(0.65f, 0.55f)
-    drawCircle(Brush.radialGradient(listOf(Color(0xFFFFAA28).copy(alpha = 0.85f * eo), Color.Transparent), ec, u * 0.95f), u * 0.95f, ec, blendMode = BlendMode.Plus)
+    drawCircle(Brush.radialGradient(listOf(Color(0xFFFF2A2A).copy(alpha = 0.85f * eo), Color.Transparent), ec, u * 0.95f), u * 0.95f, ec, blendMode = BlendMode.Plus)
     val eyeP = pathOf(HEAD_EYE, ::E)
-    drawPath(eyeP, Brush.linearGradient(listOf(Color(0xFFFFEB78), Color(0xFFFF7814)), E(0.15f, 0.7f), E(1.1f, 0.4f)))
+    drawPath(eyeP, Brush.linearGradient(listOf(Color(0xFFFF8A7A), Color(0xFFE0141E)), E(0.15f, 0.7f), E(1.1f, 0.4f)))
     if (eo > 0.4f) drawLine(Color(0xFF0F0000), F(0.66f, 0.73f), F(0.66f, 0.38f), lw(0.8f), StrokeCap.Round)
     // kumis
     if (big) {
@@ -345,7 +345,7 @@ internal fun DrawScope.dragonWing(root: Offset, up: Offset, trail: Offset, span:
         lineTo(root.x, root.y)
         close()
     }
-    drawPath(membrane, Brush.linearGradient(listOf(Color(0xFF2A0610).copy(alpha = shade), Color(0xFFC0182E).copy(alpha = shade)), root, tips[1]))
+    drawPath(membrane, Brush.linearGradient(listOf(Color(0xFF08080E).copy(alpha = shade), Color(0xFF6E1020).copy(alpha = shade)), root, tips[1]))
     drawPath(membrane, Brush.radialGradient(listOf(Color(0xFFFF8A3D).copy(alpha = 0.30f * shade), Color.Transparent), mix(wrist, tips[1], 0.5f), span * 0.7f))
     val bw = (span * 0.032f).coerceAtLeast(0.8f)
     drawLine(Dragon.Dark.copy(alpha = shade), root, wrist, bw * 2.2f, StrokeCap.Round)
@@ -784,13 +784,13 @@ internal fun DrawScope.dragonFace(c: Offset, u: Float, mouth: Float, t: Float, a
         val f = mk(s)
         val jw: (Float, Float) -> Offset = { x, y -> f(x, y + dy * ((-0.8f - y) / 0.45f).coerceIn(0f, 1f)) }
         val jaw = pathOf(FACE_JAW, jw)
-        drawPath(jaw, Brush.linearGradient(listOf(cc(Color(0xFFAA2620)), cc(Color(0xFF320610))), jw(0f, -0.8f), jw(0f, -2.3f)))
+        drawPath(jaw, Brush.linearGradient(listOf(cc(Color(0xFF2A2029)), cc(Color(0xFF0A0810))), jw(0f, -0.8f), jw(0f, -2.3f)))
         drawPath(jaw, cc(ember.copy(alpha = 0.7f)), style = Stroke(lw(1.4f), join = StrokeJoin.Round))
     }
     // tengkorak
     for (s in floatArrayOf(1f, -1f)) {
         val f = mk(s)
-        drawPath(pathOf(FACE_SKULL, f), Brush.linearGradient(listOf(cc(Color(0xFFAF2820)), cc(Color(0xFF2D050E))), f(0f, 1.45f), f(0f, -1.25f)))
+        drawPath(pathOf(FACE_SKULL, f), Brush.linearGradient(listOf(cc(Color(0xFF2E252E)), cc(Color(0xFF090710))), f(0f, 1.45f), f(0f, -1.25f)))
     }
     for (s in floatArrayOf(1f, -1f)) {
         val f = mk(s)
@@ -812,7 +812,7 @@ internal fun DrawScope.dragonFace(c: Offset, u: Float, mouth: Float, t: Float, a
     // moncong, lubang hidung (membara), kumis
     for (s in floatArrayOf(1f, -1f)) {
         val f = mk(s)
-        drawPath(pathOf(FACE_SNOUT, f), Brush.linearGradient(listOf(cc(Color(0xFFE15032)), cc(Color(0xFF640C18))), f(0f, 0.7f), f(0f, -1.2f)))
+        drawPath(pathOf(FACE_SNOUT, f), Brush.linearGradient(listOf(cc(Color(0xFF3A2F38)), cc(Color(0xFF12101A))), f(0f, 0.7f), f(0f, -1.2f)))
         drawPath(pathOf(FACE_SNOUT, f), cc(Color(0xFF1E0308).copy(alpha = 0.8f)), style = Stroke(lw(1.2f), join = StrokeJoin.Round))
         drawPath(pathOf(FACE_NOSE, f), cc(Color(0xFF1E040A)))
         val nc = f(0.33f, -0.7f)
@@ -827,11 +827,11 @@ internal fun DrawScope.dragonFace(c: Offset, u: Float, mouth: Float, t: Float, a
     for (s in floatArrayOf(1f, -1f)) {
         val f = mk(s)
         val ec = f(0.85f, 0.55f)
-        drawCircle(Brush.radialGradient(listOf(cc(Color(0xFFFFAA28).copy(alpha = 0.95f * pulse)), Color.Transparent), ec, u * 0.85f), u * 0.85f, ec, blendMode = BlendMode.Plus)
+        drawCircle(Brush.radialGradient(listOf(cc(Color(0xFFFF2A2A).copy(alpha = 0.95f * pulse)), Color.Transparent), ec, u * 0.85f), u * 0.85f, ec, blendMode = BlendMode.Plus)
         drawPath(pathOf(FACE_BROW, f), cc(Color(0xFF190208)))
         val eo = blink
         val eyeP = pathOf(FACE_EYE) { x, y -> f(x, 0.55f + (y - 0.55f) * eo) }
-        drawPath(eyeP, Brush.linearGradient(listOf(cc(Color(0xFFFFEC78)), cc(Color(0xFFFF7814))), f(0.3f, 0.7f), f(1.3f, 0.4f)))
+        drawPath(eyeP, Brush.linearGradient(listOf(cc(Color(0xFFFF8A7A)), cc(Color(0xFFE0141E))), f(0.3f, 0.7f), f(1.3f, 0.4f)))
         if (eo > 0.5f) drawLine(cc(Color(0xFF0F0000)), f(0.88f, 0.7f), f(0.84f, 0.34f), lw(1.5f), StrokeCap.Round)
         val sp = Path().apply { val p0 = f(1.15f, 0.95f); moveTo(p0.x, p0.y); val p1 = f(1.6f, 1.45f); lineTo(p1.x, p1.y); val p2 = f(1.45f, 0.85f); lineTo(p2.x, p2.y); close() }
         drawPath(sp, Brush.linearGradient(listOf(cc(bone), cc(Color(0xFF781E1C))), f(1.6f, 1.45f), f(1.2f, 0.9f)))
