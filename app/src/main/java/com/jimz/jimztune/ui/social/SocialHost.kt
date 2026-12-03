@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.social
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import com.jimz.jimztune.ui.theme.oceanBackground
@@ -61,7 +63,7 @@ fun SocialHost(tabs: Boolean = false, bottomPad: androidx.compose.ui.unit.Dp = 0
         exit = slideOutHorizontally(tween(300, easing = FastOutSlowInEasing)) { (it * 0.3f).toInt() } + fadeOut(tween(240)) + scaleOut(tween(300), targetScale = 0.96f)
     ) {
         val shown = lastTop ?: return@AnimatedVisibility
-        val imeOpen = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+        val imeOpen = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
         Box(Modifier.fillMaxSize().oceanBackground(com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent).blockTouches()) {
             Box(Modifier.fillMaxSize().padding(bottom = if (tabs && !imeOpen) bottomPad else 0.dp)) {
             AnimatedContent(
