@@ -192,10 +192,35 @@ object AudioTranscriber {
                     wi++
                 }
             }
-            lines += LyricLine(start, text, if (ws.size >= 2) ws else emptyList())
+            lines += splitLong(start, end, text, if (ws.size >= 2) ws else emptyList())
         }
         if (lines.size < 3) return null
-        return Lyrics(lines, synced = true, source = SOURCE)
+        val web = o.optInt("webLines", 0)
+        val src = if (web > 0) "$SOURCE + web ($web/${lines.size} baris)" else "$SOURCE (tanpa rujukan web)"
+        return Lyrics(lines, synced = true, source = src)
+    }
+
+    /** Kalimat panjang dipecah dua di batas kata (utamakan setelah koma) supaya tampilannya tidak menumpuk. */
+    private fun splitLong(start: Long, end: Long, text: String, ws: List<LyricWord>): List<LyricLine> {
+        if (text.length <= 44) return listOf(LyricLine(start, text, ws))
+        val mid = text.length / 2
+        var cut = -1
+        var best = Int.MAX_VALUE
+        for (i in 1 until text.length - 1) if (text[i] == ' ') {
+            val d = kotlin.math.abs(i - mid) + (if (text[i - 1] == ',') -6 else 0)
+            if (d < best) { best = d; cut = i }
+        }
+        if (cut < 8 || text.length - cut < 8) return listOf(LyricLine(start, text, ws))
+        val a = text.substring(0, cut).trim()
+        val b = text.substring(cut).trim()
+        val off = text.indexOf(b, cut)
+        val wsA = ws.filter { it.charEnd <= cut }
+        val wsB = ws.filter { it.charStart >= off }.map { LyricWord(it.startMs, it.endMs, it.charStart - off, it.charEnd - off) }
+        val startB = wsB.firstOrNull()?.startMs ?: (start + (end - start) * cut / text.length)
+        return listOf(
+            LyricLine(start, a, if (wsA.size >= 2) wsA else emptyList()),
+            LyricLine(startB, b, if (wsB.size >= 2) wsB else emptyList())
+        )
     }
 
     /** Halusinasi Whisper yang umum pada bagian instrumental. */

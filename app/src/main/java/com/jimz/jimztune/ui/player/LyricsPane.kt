@@ -348,7 +348,7 @@ private fun LyricsList(
                 ) { a ->
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
                         horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start
                     ) {
                         val prev = (a - 1 downTo 0).firstOrNull { lines[it].text.isNotBlank() }

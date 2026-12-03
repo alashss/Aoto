@@ -1,3 +1,8 @@
+## 2.48.2
+- Lirik AI: kalimat panjang dipecah dua dan jarak antarbaris dilebarkan supaya tidak menumpuk.
+- Sumber lirik AI kini menampilkan status rujukan web ("+ web (x/y baris)" atau "tanpa rujukan web") agar kelihatan apakah koreksi web jalan.
+- Server: pencarian lirik punya cadangan Bing dan lyrics.ovh kalau DuckDuckGo diblokir.
+
 ## 2.48.1
 - Perbaikan build (SocialHost ime).
 
