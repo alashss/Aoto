@@ -1,3 +1,6 @@
+## 2.47.1
+- Lirik AI diubah total: lirik dari web jadi acuan utama (dicari di beberapa situs, AI hanya menyalin & memverifikasi bahwa itu lagu yang benar), hasil dengar Whisper hanya memberi waktu. Tiap baris dicocokkan: yang mirip memakai teks web, yang sangat berbeda mencari sumber lain, dan kalau benar-benar tidak ada baru memakai hasil dengar AI.
+
 ## 2.47.0
 - Fitur kosmetik dihapus: menu Kosmetik di Setelan & Privasi, halaman kosmetik, panel owner Kosmetik, dan semua tampilan bingkai/plat/efek/bubble kosmetik di profil dan chat.
 - Lirik: judul pendek kembar ("Nak" vs "Nak.." vs "Nak.") dibedakan dari titik dan durasi (selisih maksimal 5 dtk); cache lirik lama dibuang.
