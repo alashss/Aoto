@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.liquidGlass
 import com.jimz.jimztune.ui.theme.glassLite
 import com.jimz.jimztune.ui.theme.oceanBackground
 import com.jimz.jimztune.ui.components.GlassSwitch
@@ -114,7 +115,7 @@ fun RoomsHomeScreen(onBack: () -> Unit) {
             val active = RoomSession.roomId
             if (active != null) item {
                 Row(
-                    Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(18.dp)).background(accent.copy(alpha = 0.18f))
+                    Modifier.fillMaxWidth().padding(16.dp).liquidGlass(RoundedCornerShape(18.dp), accent).clip(RoundedCornerShape(18.dp))
                         .clickable { SocialNav.open(SocialPage.Room(active)) }.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -144,7 +145,7 @@ fun RoomsHomeScreen(onBack: () -> Unit) {
             if (inv == null) item { Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp), strokeWidth = 2.dp) } }
             else if (inv.isEmpty()) item { Text("Belum ada undangan.", color = Color.White.copy(alpha = 0.5f), fontSize = 14.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) }
             else items(inv, key = { it.roomId }) { i ->
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glassLite(RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     AvatarWithDot(i.ownerAvatar, i.ownerName, 46.dp, null)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
@@ -311,7 +312,7 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
                 label = "roomTab"
             ) { cur ->
             when (cur) {
-                0 -> Box(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp).clip(RoundedCornerShape(22.dp)).background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.03f))))) {
+                0 -> Box(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp).glassLite(RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp))) {
                     RoomLyrics(player, owner)
                     Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(28.dp).background(Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent))))
                     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(36.dp).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x66000000)))))
@@ -348,7 +349,7 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
                 }
                 3 -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                     if (owner) item {
-                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(RoundedCornerShape(18.dp)).background(Panel).padding(14.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glassLite(RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).padding(14.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(if (st.muteAll) Icons.Rounded.MicOff else Icons.Rounded.Mic, null, tint = if (st.muteAll) Color(0xFFFF6B6B) else Color.White, modifier = Modifier.size(22.dp))
                                 Spacer(Modifier.width(10.dp))
@@ -394,7 +395,7 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
     }
 
     if (confirmLeave) Dialog(onDismissRequest = { confirmLeave = false }) {
-        Column(Modifier.clip(RoundedCornerShape(22.dp)).background(Color(0xFF1B2050)).padding(20.dp)) {
+        Column(Modifier.liquidGlass(RoundedCornerShape(22.dp), accent).clip(RoundedCornerShape(22.dp)).background(Color(0xCC0B2A3A)).padding(20.dp)) {
             Text(if (owner) "Tutup room?" else "Keluar dari room?", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Text(if (owner) "Semua anggota akan terputus dan sesi berakhir." else "Kamu bisa gabung lagi kalau diundang.", color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {

@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.liquidGlass
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -398,9 +399,7 @@ internal fun RoomCreateCard(name: String, onName: (String) -> Unit, busy: Boolea
     val bob by tr.animateFloat(0.94f, 1.06f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "bob")
     val shape = RoundedCornerShape(26.dp)
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(shape)
-            .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.30f), Color(0xFF171A3A))))
-            .border(1.dp, accent.copy(alpha = 0.35f), shape).padding(18.dp)
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).liquidGlass(shape, accent).clip(shape).padding(18.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(62.dp), Alignment.Center) {

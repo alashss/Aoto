@@ -71,6 +71,7 @@ import com.jimz.jimztune.ui.components.LocalOverlayPadding
 import com.jimz.jimztune.ui.home.HomeScreen
 import com.jimz.jimztune.ui.library.LibraryScreen
 import com.jimz.jimztune.ui.player.MiniPlayer
+import com.jimz.jimztune.ui.social.isTabPage
 import com.jimz.jimztune.ui.player.PlayerScreen
 import com.jimz.jimztune.ui.search.SearchScreen
 import com.jimz.jimztune.ui.settings.SettingsScreen
@@ -185,6 +186,7 @@ fun JimzTuneApp() {
     LaunchedEffect(AppGraph.account.isOwner) { if (!AppGraph.account.isOwner) showOwner = false }
 
     fun goTo(dest: Dest) {
+        SocialNav.closeAll()
         detailState.value = emptyList()
         nav.navigate(dest.route) {
             popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -360,6 +362,9 @@ fun JimzTuneApp() {
               }
             }
 
+            // Halaman Pesan/Teman/Chat global/Ruang: di bawah navbar, jadi navbar tetap muncul seperti Beranda.
+            com.jimz.jimztune.ui.social.SocialHost(tabs = true, bottomPad = (overlay - 24.dp - navInset).coerceAtLeast(0.dp))
+
             // Pudar lembut di dasar layar agar navbar kaca tetap jelas di atas konten.
             Box(
                 modifier = Modifier
@@ -453,7 +458,7 @@ fun JimzTuneApp() {
                 }
                 JimzBottomBar(
                     items = barItems,
-                    selectedIndex = barItems.indexOfFirst { it.route == currentRoute },
+                    selectedIndex = if (SocialNav.stack.any { it.isTabPage() } && barItems.contains(Dest.Chat)) barItems.indexOf(Dest.Chat) else barItems.indexOfFirst { it.route == currentRoute },
                     onSelect = { i ->
                         if (barItems[i] == Dest.Chat) { chatPopup = false; SocialNav.open(if (friendsOn) SocialPage.Inbox else SocialPage.GlobalChat) }
                         else { chatPopup = false; goTo(barItems[i]) }
@@ -550,7 +555,7 @@ fun JimzTuneApp() {
                 Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { } }) { OwnerPanelScreen(onBack = { showOwner = false }) }
             }
 
-            com.jimz.jimztune.ui.social.SocialHost()
+            com.jimz.jimztune.ui.social.SocialHost(tabs = false)
             com.jimz.jimztune.ui.player.LockModeHost(player)
             com.jimz.jimztune.ui.player.LyricsModeHost(player)
 

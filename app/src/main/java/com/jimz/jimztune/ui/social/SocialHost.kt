@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.social
 
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import com.jimz.jimztune.ui.theme.oceanBackground
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -33,17 +35,19 @@ import com.jimz.jimztune.data.social.SocialPage
  * perpindahan antarhalaman (mis. Pesan -> Chat teman) geser maju/mundur dengan halaman lama ikut bergeser (paralaks).
  */
 @Composable
-fun SocialHost() {
-    LaunchedEffect(Unit) { SocialNav.startBadgePolling() }
+fun SocialHost(tabs: Boolean = false, bottomPad: androidx.compose.ui.unit.Dp = 0.dp) {
+    if (!tabs) LaunchedEffect(Unit) { SocialNav.startBadgePolling() }
     val context = androidx.compose.ui.platform.LocalContext.current
     val msg = SocialNav.message
     LaunchedEffect(msg) {
-        if (msg != null) {
+        if (msg != null && !tabs) {
             android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
             SocialNav.message = null
         }
     }
-    val top = SocialNav.stack.lastOrNull()
+    // Halaman bertab (Pesan, Teman, Chat global, Ruang) tampil DI BAWAH navbar supaya navbar tetap kelihatan seperti Beranda;
+    // halaman lain (chat pribadi, ruang, profil, privasi) menutupi layar penuh.
+    val top = if (tabs) SocialNav.stack.lastOrNull { it.isTabPage() } else SocialNav.stack.lastOrNull()?.takeIf { !it.isTabPage() }
     var lastTop by remember { mutableStateOf<SocialPage?>(null) }
     if (top != null) lastTop = top
     val depth = SocialNav.stack.size
@@ -57,7 +61,9 @@ fun SocialHost() {
         exit = slideOutHorizontally(tween(300, easing = FastOutSlowInEasing)) { (it * 0.3f).toInt() } + fadeOut(tween(240)) + scaleOut(tween(300), targetScale = 0.96f)
     ) {
         val shown = lastTop ?: return@AnimatedVisibility
+        val imeOpen = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
         Box(Modifier.fillMaxSize().oceanBackground(com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent).blockTouches()) {
+            Box(Modifier.fillMaxSize().padding(bottom = if (tabs && !imeOpen) bottomPad else 0.dp)) {
             AnimatedContent(
                 targetState = shown,
                 transitionSpec = {
@@ -85,6 +91,10 @@ fun SocialHost() {
                     is SocialPage.Dm -> DmScreen(page.userId, page.name, page.avatar, back)
                 }
             }
+            }
         }
     }
 }
+
+/** Halaman yang tampil di antara konten dan navbar (navbar tetap terlihat). */
+fun SocialPage.isTabPage(): Boolean = this is SocialPage.Inbox || this is SocialPage.Friends || this is SocialPage.GlobalChat || this is SocialPage.Rooms
