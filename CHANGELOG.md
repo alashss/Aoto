@@ -1,3 +1,6 @@
+## 2.46.2
+- Perbaikan build (AudioTranscriber).
+
 ## 2.46.1
 - Pencarian dirombak dan dipakai di SEMUA tempat (Cari, Dengar Bareng, tambah ke playlist, catatan): ketik "artis judul" atau "judul artis" -> kartu artis di paling atas, lagu yang dimaksud tepat di bawahnya. Judul yang persis sama ("Nak") kini menang atas yang mirip ("Nak..").
 - Pencari lagu Dengar Bareng: fokus otomatis, tombol hapus, kartu artis, lebih cepat (300 ms).

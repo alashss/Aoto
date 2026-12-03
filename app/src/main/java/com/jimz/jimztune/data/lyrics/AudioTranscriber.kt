@@ -110,7 +110,10 @@ object AudioTranscriber {
     }
 
     /** Unduh 4 potongan sekaligus (Range): jauh lebih cepat dari satu sambungan yang dibatasi. null kalau server tidak mendukung. */
-    private suspend fun rangedDownload(url: String): Audio? = try {
+    private suspend fun rangedDownload(url: String): Audio? = try { rangedDownload0(url) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+
+    private suspend fun rangedDownload0(url: String): Audio? {
+        return run {
         val probe = Request.Builder().url(url).header("User-Agent", "Mozilla/5.0").header("Range", "bytes=0-0").build()
         val (total, mime0) = client.newCall(probe).execute().use { r ->
             val cr = r.header("Content-Range") ?: return null
@@ -151,7 +154,8 @@ object AudioTranscriber {
             }
             Audio(all, ext, mime.ifBlank { "audio/mp4" })
         }
-    } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+        }
+    }
 
     private fun guessMime(url: String): String {
         val m = Regex("mime=([^&]+)").find(url)?.groupValues?.get(1) ?: return ""
