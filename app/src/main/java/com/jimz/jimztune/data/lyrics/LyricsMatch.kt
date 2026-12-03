@@ -32,7 +32,12 @@ object LyricsMatch {
     /** Judul berakhiran titik-titik ("Nak...", "Nak…"): lagu yang berbeda dari "Nak" biasa. */
     private val trailingEllipsis = Regex("(\\.{2,}|…|\\.\\s\\.\\s\\.)\\s*$")
 
-    fun hasEllipsis(title: String): Boolean = trailingEllipsis.containsMatchIn(title.replace(brackets, " ").trim())
+    fun hasEllipsis(title: String): Boolean {
+        val t = title.replace(brackets, " ").trim()
+        if (trailingEllipsis.containsMatchIn(t)) return true
+        // Judul pendek yang berakhir satu titik ("Nak.") juga lagu yang berbeda dari "Nak".
+        return t.endsWith(".") && normalize(t).length <= 6
+    }
 
     /**
      * Penanda versi yang ada di judul (termasuk di dalam kurung). Dua judul harus punya penanda yang sama.
@@ -173,6 +178,8 @@ object LyricsMatch {
         val dd = if (q.durationSec > 0 && candidateDurationSec > 0) abs(q.durationSec - candidateDurationSec) else -1
 
         if (dd > 15) return null
+        // Judul pendek/kembar ('Nak' vs 'Nak..') hanya bisa dibedakan dari durasi: selisih kecil saja yang diterima.
+        if (normalize(q.title).length <= 6 && dd > 5) return null
         if (dd > 6 && !(tSim >= 0.9 && aSim >= 0.6)) return null
         if (aSim in 0.0..0.45 && tSim < 0.97) return null
         // Tanpa durasi pembanding dan tanpa artis yang meyakinkan, hanya judul yang nyaris identik yang diterima.

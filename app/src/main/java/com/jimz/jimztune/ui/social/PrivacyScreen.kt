@@ -123,19 +123,6 @@ fun PrivacyScreen(onBack: () -> Unit) {
                     }
                 }
             }
-            Row(
-                Modifier.fillMaxWidth().padding(top = 10.dp).glassLite(RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp))
-                    .clickable { SocialNav.open(SocialPage.Cosmetics) }.padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(Icons.Rounded.AutoAwesome, null, tint = Gold)
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text("Kosmetik profil", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-                    Text("Bingkai foto, plat nama, efek profil", color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp)
-                }
-                Icon(Icons.Rounded.ChevronRight, null, tint = Color.White.copy(alpha = 0.5f))
-            }
 
             Label("Siapa yang bisa melihat profilmu")
             Segmented(

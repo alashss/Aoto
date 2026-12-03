@@ -1,3 +1,8 @@
+## 2.47.0
+- Fitur kosmetik dihapus: menu Kosmetik di Setelan & Privasi, halaman kosmetik, panel owner Kosmetik, dan semua tampilan bingkai/plat/efek/bubble kosmetik di profil dan chat.
+- Lirik: judul pendek kembar ("Nak" vs "Nak.." vs "Nak.") dibedakan dari titik dan durasi (selisih maksimal 5 dtk); cache lirik lama dibuang.
+- Lirik AI: lirik rujukan dari web dicari dulu dan dipakai sebagai petunjuk kosakata untuk Whisper, lalu dipakai lagi untuk koreksi (kata seperti "nak" tidak jadi "nah").
+
 ## 2.46.3
 - Bug "Nak" vs "Nak..": hasil pencarian dengan judul beda tanda baca tidak lagi dianggap duplikat, jadi dua-duanya muncul dan yang persis sama didahulukan. Lirik juga tidak lagi tertukar antar judul yang beda titik.
 - Lirik dari audio: server mencari lirik rujukan di web, lalu AI membetulkan kata yang salah dengar / berlebih sebelum ditampilkan.

@@ -120,6 +120,8 @@ object CosmeticsStore {
     fun put(id: String, e: Equipped) { map[id] = e; asked[id] = System.currentTimeMillis() }
 
     fun request(id: String) {
+        // Fitur kosmetik dihapus: tidak ada lagi yang diambil dari server.
+        if (true) return
         if (id.isBlank()) return
         val last = asked[id]
         if (last != null && System.currentTimeMillis() - last < 90_000) return

@@ -587,12 +587,6 @@ fun SettingsScreen(
                         { com.jimz.jimztune.data.social.SocialNav.open(com.jimz.jimztune.data.social.SocialPage.Privacy) },
                         trailing = { HubChevron() }
                     )
-                    SettingRow(
-                        Icons.Rounded.Lock, "Kosmetik profil",
-                        "Bingkai foto, plat nama, dan efek profil",
-                        { com.jimz.jimztune.data.social.SocialNav.open(com.jimz.jimztune.data.social.SocialPage.Cosmetics) },
-                        trailing = { HubChevron() }
-                    )
                 }
             }
         // ---- Privasi & cadangan ----

@@ -22,7 +22,7 @@ import java.io.File
  * Daftar hasil (satu per sumber) disimpan di perangkat; user bisa berganti sumber kalau yang pertama kurang pas.
  */
 class LyricsRepository(context: Context) {
-    private val dir = File(context.filesDir, "lyrics_v6").apply { mkdirs() }
+    private val dir = File(context.filesDir, "lyrics_v7").apply { mkdirs() }
 
     init {
         // Cache lama tidak membedakan "Nak" dan "Nak..." (dan versi v1 tidak diperiksa sama sekali), jadi bisa

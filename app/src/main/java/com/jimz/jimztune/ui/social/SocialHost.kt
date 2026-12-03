@@ -80,7 +80,6 @@ fun SocialHost() {
                     SocialPage.Friends -> FriendsScreen(back)
                     SocialPage.GlobalChat -> GlobalChatScreen(back)
                     SocialPage.Privacy -> PrivacyScreen(back)
-                    SocialPage.Cosmetics -> CosmeticsScreen(back)
                     SocialPage.Rooms -> RoomsHomeScreen(back)
                     is SocialPage.Room -> RoomScreen(page.roomId, back)
                     is SocialPage.Dm -> DmScreen(page.userId, page.name, page.avatar, back)
