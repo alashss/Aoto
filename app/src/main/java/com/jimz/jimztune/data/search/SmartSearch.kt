@@ -76,7 +76,7 @@ object SmartSearch {
         val official = ytm.filter { it0 -> val hay = n(it0.title + " " + it0.subtitle); qTokens.isNotEmpty() && qTokens.all { tk -> hay.contains(tk) } }
             .sortedWith(compareBy<SearchItem>({ titleRank(it, q, an.ifEmpty { null }) }, { if (exactArtist(it)) 0 else 1 }))
         val seen0 = HashSet<String>()
-        fun keyOf(it0: SearchItem) = n(it0.title) + "|" + artistOf(it0)
+        fun keyOf(it0: SearchItem) = it0.title.trim().lowercase().replace(Regex("\\s+"), " ") + "|" + artistOf(it0)
         val merged0 = (official + songs0.items).filter { seen0.add(it.id) && seen0.add(keyOf(it)) }.filter { it.type == SearchType.SONG }
         val sorted0 = merged0.withIndex().sortedWith(compareBy<IndexedValue<SearchItem>>({ titleRank(it.value, q, an.ifEmpty { null }) }, { it.index })).map { it.value }
         val base = SearchResult(if (official.isEmpty()) promoteOfficial(sorted0) else sorted0, songs0.source)

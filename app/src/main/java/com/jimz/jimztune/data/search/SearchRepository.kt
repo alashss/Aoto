@@ -167,7 +167,7 @@ class SearchRepository(
         for (o in results) {
             o.items.orEmpty().forEachIndexed { i, item ->
                 if (!seenIds.add(item.id)) return@forEachIndexed
-                val key = norm(item.title) + "|" + norm(item.subtitle.substringBefore(" • "))
+                val key = item.title.trim().lowercase().replace(Regex("\\s+"), " ") + "|" + norm(item.subtitle.substringBefore(" • "))
                 if (!seenKeys.add(key)) return@forEachIndexed
 
                 val titleN = norm(item.title)

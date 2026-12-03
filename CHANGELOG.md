@@ -1,3 +1,7 @@
+## 2.46.3
+- Bug "Nak" vs "Nak..": hasil pencarian dengan judul beda tanda baca tidak lagi dianggap duplikat, jadi dua-duanya muncul dan yang persis sama didahulukan. Lirik juga tidak lagi tertukar antar judul yang beda titik.
+- Lirik dari audio: server mencari lirik rujukan di web, lalu AI membetulkan kata yang salah dengar / berlebih sebelum ditampilkan.
+
 ## 2.46.2
 - Perbaikan build (AudioTranscriber).
 

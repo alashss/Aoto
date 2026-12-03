@@ -159,6 +159,8 @@ object LyricsMatch {
             return 100.0
         }
         if (variants.isEmpty()) return null
+        // "Nak" dan "Nak.." adalah dua lagu berbeda: titik-titik yang tidak sama berarti bukan lagu ini.
+        if (title.isNotBlank() && ellipsisConflict(variants, title)) return null
         val tSim = variants.maxOf { similarity(it, title) }
         if (tSim < 0.82) return null
 
