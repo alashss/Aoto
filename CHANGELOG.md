@@ -1,3 +1,9 @@
+## 2.50.0
+- Poster lirik dirombak: pratinjau tetap di atas, tab Lirik/Gaya/Teks, slider berpersen (keburaman, kegelapan, kepekatan kaca, lengkung sudut, ukuran huruf, jarak baris, bayangan, warna sendiri), tombol Atur ulang.
+- Logo Aoto kini permanen di poster lirik dan kartu lagu (opsi "Tanpa" dihapus).
+- Pemilih lirik baru (poster dan catatan lagu): kolom cari, nomor urut, penanda baris yang sedang diputar.
+- Catatan lagu: lirik 3 hasil teratas dimuat lebih awal supaya tahap pilih potongan langsung siap.
+
 ## 2.49.0
 - Chat: navbar kini tembus pandang (blur) seperti halaman lain, dan tetap tampil di semua tab chat.
 - Navbar otomatis turun saat membuka/menulis catatan.

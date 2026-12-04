@@ -80,13 +80,7 @@ object SongCard {
         text("SEDANG KUPUTAR", 28f, true, 150, 1, top - 64f)
         y += text(title, if (story) 68f else 58f, true, 255, 2, y) + 10f
         text(artist, if (story) 44f else 38f, false, 200, 1, y)
-        if (watermark) {
-            val fp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-                textSize = 32f; color = Color.WHITE; alpha = 160; typeface = Typeface.DEFAULT_BOLD
-                textAlign = Paint.Align.CENTER
-            }
-            c.drawText("Aoto", w / 2f, h - (if (story) 150f else 40f), fp)
-        }
+        LyricCard.drawLogo(c, w / 2f - 95f, h - (if (story) 110f else 28f), accent)
         return bmp
     }
 }

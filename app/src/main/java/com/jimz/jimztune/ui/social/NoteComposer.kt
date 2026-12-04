@@ -326,6 +326,7 @@ private fun SongStage(player: com.jimz.jimztune.player.PlayerViewModel, sess: No
         } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Throwable) { emptyList() }
         loading = false
         items?.take(4)?.forEach { com.jimz.jimztune.data.stream.StreamResolver.prefetch(it.id) }
+        items?.take(3)?.forEach { player.prefetchLyrics(it) }
     }
     Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().navigationBarsPadding()) {
         Box(Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp).width(40.dp).height(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.35f)))
@@ -446,17 +447,13 @@ private fun LyricStage(song: SearchItem?, player: com.jimz.jimztune.player.Playe
         if (l == null) Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) { CircularProgressIndicator(color = Color.White) }
         else if (l.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth().padding(32.dp), Alignment.Center) {
             Text("Lirik lagu ini tidak ditemukan. Catatan tetap bisa dibagikan, lagunya tetap terdengar.", color = Color.White.copy(alpha = 0.6f), textAlign = TextAlign.Center)
-        } else LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            itemsIndexed(l) { i, line ->
-                val inSel = start != null && i >= start!! && i < start!! + NoteClip.MAX_LINES
-                val a by androidx.compose.animation.animateColorAsState(if (inSel) Color(0xFF4F5BFF).copy(alpha = 0.55f) else Color.White.copy(alpha = 0.07f), tween(220), label = "lsel")
-                Text(
-                    line.text, color = Color.White, fontSize = 16.sp, fontWeight = if (inSel) FontWeight.SemiBold else FontWeight.Normal,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(a)
-                        .clickable { start = i; if (line.ms >= 0) player.seekTo(line.ms) }.padding(horizontal = 16.dp, vertical = 13.dp)
-                )
-            }
-        }
+        } else com.jimz.jimztune.ui.components.LyricLinePicker(
+            lines = remember(l) { l.map { it.text } },
+            orderOf = { i -> val st = start; if (st != null && i >= st && i < st + NoteClip.MAX_LINES) i - st + 1 else 0 },
+            onTap = { i -> start = i; val ms = l[i].ms; if (ms >= 0) player.seekTo(ms) },
+            modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 8.dp),
+            accent = Color(0xFF6F7BFF)
+        )
         androidx.compose.animation.AnimatedVisibility(visible = sel.isNotEmpty()) {
             Text(
                 "Gunakan ${sel.size} baris", color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,

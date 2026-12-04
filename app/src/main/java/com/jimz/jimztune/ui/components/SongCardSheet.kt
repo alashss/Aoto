@@ -110,14 +110,6 @@ fun SongCardSheet(song: SearchItem, onDismiss: () -> Unit) {
                     OptionChip("Story 9:16", story, { story = true })
                 }
             }
-            Spacer(Modifier.height(6.dp))
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
-                Text("Tanda", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.55f), modifier = Modifier.width(56.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OptionChip("Logo Aoto", watermark, { watermark = true })
-                    OptionChip("Tanpa", !watermark, { watermark = false })
-                }
-            }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(

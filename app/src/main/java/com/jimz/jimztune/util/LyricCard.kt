@@ -38,8 +38,24 @@ object LyricCard {
         val bold: Boolean = true,
         val ink: Ink = Ink.AUTO,
         val showCover: Boolean = true,
-        val watermark: Boolean = true
+        /** 0..1: seberapa buram sampul di latar (Buram/Kaca). */
+        val blur: Float = 0.8f,
+        /** 0..1: seberapa gelap lapisan di atas latar. */
+        val dim: Float = 0.35f,
+        /** Skala ukuran huruf lirik, 0,6..1,4. */
+        val textScale: Float = 1f,
+        /** Jarak antarbaris, 0,9..1,6. */
+        val lineSpacing: Float = 1.14f,
+        /** 0..1: kepekatan kartu kaca. */
+        val glassOpacity: Float = 0.5f,
+        /** Kelengkungan sudut kartu kaca (px pada kanvas 1080). */
+        val corner: Float = 56f,
+        /** 0..1: bayangan teks. */
+        val shadow: Float = 0f,
+        /** Warna teks buatan sendiri; menimpa [ink] kalau tidak null. */
+        val customInk: Int? = null
     )
+    // Catatan: logo Aoto SELALU digambar (lihat [drawLogo]); tidak ada opsi untuk mematikannya.
 
     private fun faceOf(f: Font, bold: Boolean): Typeface {
         val style = if (bold) Typeface.BOLD else Typeface.NORMAL
@@ -54,19 +70,52 @@ object LyricCard {
         }
     }
 
-    /** Buram murah tapi halus: perkecil sangat jauh lalu perbesar dengan filter (dua kali). */
-    internal fun blurred(src: Bitmap, w: Int, h: Int): Bitmap {
-        val small = Bitmap.createScaledBitmap(src, 24, 24, true)
-        val mid = Bitmap.createScaledBitmap(small, 96, 96, true)
-        // isi penuh (crop tengah)
+    /** Buram murah tapi halus: perkecil lalu perbesar dengan filter. [amount] 0 = tajam, 1 = sangat buram. */
+    internal fun blurred(src: Bitmap, w: Int, h: Int, amount: Float = 0.8f): Bitmap {
+        val n = (180f - 168f * amount.coerceIn(0f, 1f)).toInt().coerceAtLeast(8)
+        val small = Bitmap.createScaledBitmap(src, n, n, true)
+        val m = (n * 4).coerceAtMost(360)
+        val mid = if (m > n) Bitmap.createScaledBitmap(small, m, m, true) else small
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
-        val s = maxOf(w, h) / 96f
+        val sc = maxOf(w, h) / m.toFloat()
         val p = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
-        c.translate((w - 96 * s) / 2f, (h - 96 * s) / 2f)
-        c.scale(s, s)
+        c.translate((w - m * sc) / 2f, (h - m * sc) / 2f)
+        c.scale(sc, sc)
         c.drawBitmap(mid, 0f, 0f, p)
         return out
+    }
+
+    /**
+     * Logo Aoto: kapsul gelap dengan ikon putar dan tulisan AOTO. Selalu digambar paling akhir di atas segalanya,
+     * dengan warna tetap (tidak ikut warna teks), supaya tidak bisa dihilangkan atau tersamarkan.
+     * [x] = tepi kiri kapsul, [baseY] = garis bawah kapsul.
+     */
+    fun drawLogo(c: Canvas, x: Float, baseY: Float, accent: Int, size: Float = 1f) {
+        val hgt = 56f * size
+        val top = baseY - hgt
+        val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = 28f * size; color = Color.WHITE; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); letterSpacing = 0.18f
+        }
+        val tw = tp.measureText("AOTO")
+        val wid = hgt + tw + 24f * size
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        val r = RectF(x, top, x + wid, baseY)
+        p.color = Color.argb(150, 0, 0, 0)
+        c.drawRoundRect(r, hgt / 2, hgt / 2, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = 2f; p.color = Color.argb(90, 255, 255, 255)
+        c.drawRoundRect(r, hgt / 2, hgt / 2, p)
+        p.style = Paint.Style.FILL
+        val cx = x + hgt / 2; val cy = top + hgt / 2; val rad = hgt * 0.32f
+        p.color = Color.HSVToColor(FloatArray(3).also { Color.colorToHSV(accent, it); it[1] = it[1].coerceAtLeast(0.55f); it[2] = 1f })
+        c.drawCircle(cx, cy, rad, p)
+        p.color = Color.WHITE
+        val tri = Path().apply {
+            moveTo(cx - rad * 0.28f, cy - rad * 0.5f); lineTo(cx + rad * 0.55f, cy); lineTo(cx - rad * 0.28f, cy + rad * 0.5f); close()
+        }
+        c.drawPath(tri, p)
+        val fm = tp.fontMetrics
+        c.drawText("AOTO", x + hgt - 4f * size, cy - (fm.ascent + fm.descent) / 2f, tp)
     }
 
     fun render(
@@ -91,8 +140,8 @@ object LyricCard {
         // ---- latar ----
         val useCover = cover != null && (o.bg == Bg.BLUR || o.bg == Bg.GLASS)
         if (useCover) {
-            c.drawBitmap(blurred(cover!!, w, h), 0f, 0f, null)
-            p.color = Color.argb(if (o.bg == Bg.BLUR) 120 else 90, 0, 0, 0)
+            c.drawBitmap(blurred(cover!!, w, h, o.blur), 0f, 0f, null)
+            p.color = Color.argb((o.dim.coerceIn(0f, 1f) * 255).toInt(), 0, 0, 0)
             c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
         } else if (o.bg == Bg.SOLID) {
             c.drawColor(Color.HSVToColor(floatArrayOf(hsv[0], 0.45f, 0.16f)))
@@ -111,13 +160,15 @@ object LyricCard {
         val margin = if (glass) 64f else 0f
         val card = RectF(margin, margin + if (o.story) 120f else 0f, w - margin, h - margin - if (o.story) 120f else 0f)
         if (glass) {
-            val r = 56f
+            val r = o.corner
+            val k = (o.glassOpacity.coerceIn(0f, 1f) * 2f)
+            fun al(v: Int) = (v * k).toInt().coerceIn(0, 255)
             p.style = Paint.Style.FILL
             p.shader = LinearGradient(card.left, card.top, card.right, card.bottom,
-                intArrayOf(Color.argb(70, 255, 255, 255), Color.argb(22, 255, 255, 255), Color.argb(44, 255, 255, 255)), null, Shader.TileMode.CLAMP)
+                intArrayOf(Color.argb(al(70), 255, 255, 255), Color.argb(al(22), 255, 255, 255), Color.argb(al(44), 255, 255, 255)), null, Shader.TileMode.CLAMP)
             c.drawRoundRect(card, r, r, p)
             p.shader = LinearGradient(card.left, card.top, card.right, card.bottom,
-                intArrayOf(Color.argb(210, 255, 255, 255), Color.argb(30, 255, 255, 255), Color.argb(120, 255, 255, 255)), null, Shader.TileMode.CLAMP)
+                intArrayOf(Color.argb(al(210), 255, 255, 255), Color.argb(al(30), 255, 255, 255), Color.argb(al(120), 255, 255, 255)), null, Shader.TileMode.CLAMP)
             p.style = Paint.Style.STROKE
             p.strokeWidth = 3f
             c.drawRoundRect(card, r, r, p)
@@ -126,7 +177,7 @@ object LyricCard {
         }
 
         // Otomatis: putih yang sedikit condong ke warna sampul; pilihan lain memakai warna tetapnya.
-        val ink = o.ink.rgb ?: Color.HSVToColor(floatArrayOf(hsv[0], 0.08f, 1f))
+        val ink = o.customInk ?: o.ink.rgb ?: Color.HSVToColor(floatArrayOf(hsv[0], 0.08f, 1f))
         val pad = if (glass) 56f else 84f
         val left = card.left + pad
         val textW = (card.width() - pad * 2).toInt()
@@ -164,16 +215,17 @@ object LyricCard {
         val footerH = 80f
         val avail = card.bottom - footerH - pad * 0.5f - y
         val text = lines.joinToString("\n")
-        var size = if (o.story) 84f else 70f
+        var size = (if (o.story) 84f else 70f) * o.textScale.coerceIn(0.5f, 1.6f)
         var layout: StaticLayout? = null
         val align = when (o.align) {
             Align.LEFT -> Layout.Alignment.ALIGN_NORMAL
             Align.CENTER -> Layout.Alignment.ALIGN_CENTER
             Align.RIGHT -> Layout.Alignment.ALIGN_OPPOSITE
         }
-        while (size >= 28f) {
-            val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = size; color = ink; typeface = faceOf(o.font, o.bold) }
-            val l = StaticLayout.Builder.obtain(text, 0, text.length, tp, textW).setAlignment(align).setLineSpacing(0f, 1.14f).build()
+        while (size >= 22f) {
+            val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = size; color = ink; typeface = faceOf(o.font, o.bold)
+                if (o.shadow > 0f) setShadowLayer(18f * o.shadow, 0f, 5f, Color.argb((200 * o.shadow).toInt(), 0, 0, 0)) }
+            val l = StaticLayout.Builder.obtain(text, 0, text.length, tp, textW).setAlignment(align).setLineSpacing(0f, o.lineSpacing.coerceIn(0.9f, 1.8f)).build()
             layout = l
             if (l.height <= avail) break
             size -= 4f
@@ -186,8 +238,7 @@ object LyricCard {
         }
 
         // ---- kaki ----
-        val fp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 32f; color = ink; alpha = 170; typeface = Typeface.DEFAULT_BOLD }
-        if (o.watermark) c.drawText("Aoto", left, card.bottom - pad * 0.7f, fp)
+        drawLogo(c, left, card.bottom - pad * 0.55f, accent)
         return bmp
     }
 }
