@@ -1,3 +1,6 @@
+## 2.48.3
+- Lirik AI: koreksi dengan lirik web sekarang juga dijalankan langsung dari HP (tidak lagi bergantung pada server yang harus di-deploy ulang). Aplikasi mencari halaman lirik, memilih yang paling cocok dengan hasil dengar, lalu mengganti baris yang mirip dengan teks aslinya.
+
 ## 2.48.2
 - Lirik AI: kalimat panjang dipecah dua dan jarak antarbaris dilebarkan supaya tidak menumpuk.
 - Sumber lirik AI kini menampilkan status rujukan web ("+ web (x/y baris)" atau "tanpa rujukan web") agar kelihatan apakah koreksi web jalan.

@@ -61,7 +61,20 @@ object AudioTranscriber {
             val msg = try { JSONObject(r.body).optString("error") } catch (_: Exception) { "" }
             return@withContext Result.Fail(msg.ifBlank { CloudApi.errorText(r) })
         }
-        val lyrics = try { parse(JSONObject(r.body)) } catch (_: Exception) { null }
+        val lyrics = try {
+            val obj = JSONObject(r.body)
+            var override: List<String>? = null
+            var webCount = obj.optInt("webLines", 0)
+            val segs = obj.optJSONArray("segments")
+            if (webCount == 0 && segs != null) {
+                // Server belum mengoreksi (belum di-deploy / pencarian gagal): cocokkan dengan lirik web langsung dari HP.
+                phase = "Mencocokkan dengan lirik web…"
+                val texts = List(segs.length()) { segs.getJSONObject(it).optString("text").trim() }
+                val fx = try { WebLyricsFixer.fix(texts, song.title, song.subtitle.substringBefore(" • ")) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
+                if (fx != null) { override = fx.lines; webCount = fx.matched }
+            }
+            parse(obj, override, webCount)
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
             ?: return@withContext Result.Fail("Tidak ada suara nyanyian yang bisa ditranskripsi.")
         Result.Ok(lyrics)
     }
@@ -163,19 +176,21 @@ object AudioTranscriber {
     }
 
     /** JSON dari server: {segments:[{start,end,text}], words:[{start,end,word}]} (detik). */
-    private fun parse(o: JSONObject): Lyrics? {
+    private fun parse(o: JSONObject, override: List<String>? = null, webCount: Int = 0): Lyrics? {
         val segs = o.optJSONArray("segments") ?: return null
         val words = o.optJSONArray("words")
         val lines = ArrayList<LyricLine>()
         var wi = 0
         for (i in 0 until segs.length()) {
             val s = segs.getJSONObject(i)
-            val text = s.optString("text").trim()
+            val orig = s.optString("text").trim()
+            val text = (override?.getOrNull(i) ?: orig).trim()
+            val changed = text != orig
             if (text.length < 2 || isNoise(text)) continue
             val start = (s.optDouble("start") * 1000).toLong()
             val end = (s.optDouble("end") * 1000).toLong()
             val ws = ArrayList<LyricWord>()
-            if (words != null) {
+            if (words != null && !changed) {
                 var cursor = 0
                 while (wi < words.length()) {
                     val w = words.getJSONObject(wi)
@@ -195,7 +210,7 @@ object AudioTranscriber {
             lines += splitLong(start, end, text, if (ws.size >= 2) ws else emptyList())
         }
         if (lines.size < 3) return null
-        val web = o.optInt("webLines", 0)
+        val web = maxOf(webCount, o.optInt("webLines", 0))
         val src = if (web > 0) "$SOURCE + web ($web/${lines.size} baris)" else "$SOURCE (tanpa rujukan web)"
         return Lyrics(lines, synced = true, source = src)
     }
