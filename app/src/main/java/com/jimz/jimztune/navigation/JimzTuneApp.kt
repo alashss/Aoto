@@ -359,11 +359,10 @@ fun JimzTuneApp() {
                         }
                     }
                 }
+                // Halaman Pesan/Teman/Chat global/Ruang: ikut menjadi sumber blur, jadi navbar kaca tembus pandang seperti di Beranda.
+                com.jimz.jimztune.ui.social.SocialHost(tabs = true, bottomPad = (overlay - 24.dp - navInset).coerceAtLeast(0.dp))
               }
             }
-
-            // Halaman Pesan/Teman/Chat global/Ruang: di bawah navbar, jadi navbar tetap muncul seperti Beranda.
-            com.jimz.jimztune.ui.social.SocialHost(tabs = true, bottomPad = (overlay - 24.dp - navInset).coerceAtLeast(0.dp))
 
             // Pudar lembut di dasar layar agar navbar kaca tetap jelas di atas konten.
             Box(
@@ -371,6 +370,7 @@ fun JimzTuneApp() {
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
                     .height(overlay)
+                    .graphicsLayer { alpha = if (SocialNav.overlays > 0) 0f else 1f }
                     .background(Brush.verticalGradient(listOf(Color.Transparent, JimzBackground.copy(alpha = if (com.jimz.jimztune.ui.theme.AppTheme.uiStyle.isGlassy && com.jimz.jimztune.ui.theme.backdropSupported) 0.30f else 0.92f))))
             )
 
@@ -395,6 +395,8 @@ fun JimzTuneApp() {
                 if (AppGraph.account.isOwner) add(NavEntry(Icons.Rounded.AdminPanelSettings, "Panel Owner") { showOwner = true })
             }
             val barItems = if (chatChildren.isNotEmpty()) Dest.all.take(2) + Dest.Chat + Dest.all.drop(2) else Dest.all
+            // Navbar turun keluar layar saat ada lembar/penyusun catatan terbuka di halaman sosial.
+            val overlayDrop by animateDpAsState(if (SocialNav.overlays > 0) 280.dp else 0.dp, tween(280, easing = FastOutSlowInEasing), label = "overlayDrop")
             val circleW by animateDpAsState(
                 targetValue = if (barHidden) NavButtonSize + 10.dp else 0.dp,
                 animationSpec = tween(320, easing = FastOutSlowInEasing),
@@ -407,7 +409,7 @@ fun JimzTuneApp() {
                     .navigationBarsPadding()
                     .padding(bottom = 12.dp)
                     .fillMaxWidth()
-                    .offset { androidx.compose.ui.unit.IntOffset(0, miniDrop.roundToPx()) }
+                    .offset { androidx.compose.ui.unit.IntOffset(0, miniDrop.roundToPx() + overlayDrop.roundToPx()) }
             ) {
                 // Menu bertingkat dari tombol tiga garis (hanya saat ada mini player) dan menu Chat dari navbar.
                 Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {

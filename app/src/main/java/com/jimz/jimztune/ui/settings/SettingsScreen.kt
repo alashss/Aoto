@@ -118,6 +118,7 @@ import com.jimz.jimztune.ui.gate.UpdateDialog
 import com.jimz.jimztune.ui.theme.LocalCoverTheme
 import kotlinx.coroutines.launch
 import java.io.File
+import androidx.compose.animation.togetherWith
 import com.jimz.jimztune.ui.components.JimzDialog
 import com.jimz.jimztune.util.openUrl
 
@@ -156,6 +157,17 @@ fun SettingsScreen(
             .verticalScroll(rememberScrollState())
             .padding(bottom = overlay)
     ) {
+        androidx.compose.animation.AnimatedContent(
+            targetState = page,
+            transitionSpec = {
+                val into = targetState != "hub"
+                (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260, delayMillis = 60)) +
+                    androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(320)) { if (into) it / 6 else -it / 6 }) togetherWith
+                    (androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(160)) +
+                        androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(280)) { if (into) -it / 6 else it / 6 })
+            },
+            label = "settingsPage"
+        ) { page ->
         if (page == "hub") {
             ScreenHeader("Setelan", "Akun, audio, tampilan, dan privasi")
         } else {
@@ -561,19 +573,6 @@ fun SettingsScreen(
                     } else confirmClearDownloads = true
                 }
             )
-            if (remote.featureOn("widget")) {
-                RowDivider()
-                SettingRow(
-                    icon = Icons.Rounded.Subtitles,
-                    title = "Hapus cache lirik",
-                    subtitle = "Lirik akan diunduh ulang saat dibutuhkan",
-                    onClick = {
-                        val files: List<File> = listOf("lyrics_v3", "lyrics_tr_v3").flatMap { File(context.filesDir, it).listFiles()?.toList().orEmpty() }
-                        files.forEach { it.delete() }
-                        Toast.makeText(context, "${files.size} lirik dihapus dari cache", Toast.LENGTH_SHORT).show()
-                    }
-                )
-            }
         }
 
         }
@@ -824,6 +823,7 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+            }
     }
 
     updateToShow?.let { UpdateDialog(it) { updateToShow = null } }

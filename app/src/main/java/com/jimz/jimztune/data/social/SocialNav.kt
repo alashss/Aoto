@@ -31,6 +31,8 @@ object SocialNav {
     val stack = mutableStateListOf<SocialPage>()
     var badges by mutableStateOf(SocialBadges())
         private set
+    /** Jumlah lembar/penyusun yang sedang terbuka di halaman sosial; > 0 berarti navbar disembunyikan. */
+    var overlays by mutableStateOf(0)
     var message by mutableStateOf<String?>(null)
 
     val isOpen: Boolean get() = stack.isNotEmpty()

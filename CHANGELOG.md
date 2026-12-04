@@ -1,3 +1,11 @@
+## 2.49.0
+- Chat: navbar kini tembus pandang (blur) seperti halaman lain, dan tetap tampil di semua tab chat.
+- Navbar otomatis turun saat membuka/menulis catatan.
+- Room: lanjut ke antrean berikutnya saat lagu habis diperbaiki (cadangan jika RPC gagal).
+- Dynamic island: tema Liquid Glass kini netral (bukan biru); tahan lalu geser pil untuk memindahkan, posisi tersimpan.
+- Beranda: kartu "Acak lagu" memutar antrean acak hingga 150 lagu.
+- Setelan: animasi geser/pudar antar subhalaman; fitur "Hapus cache lirik" dihapus.
+
 ## 2.48.3
 - Lirik AI: koreksi dengan lirik web sekarang juga dijalankan langsung dari HP (tidak lagi bergantung pada server yang harus di-deploy ulang). Aplikasi mencari halaman lirik, memilih yang paling cocok dengan hasil dengar, lalu mengganti baris yang mirip dengan teks aslinya.
 

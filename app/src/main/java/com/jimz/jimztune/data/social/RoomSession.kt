@@ -46,6 +46,7 @@ object RoomSession {
     private var lastPubPos = 0L
     private var lastPubPlaying = false
     private var endedFor: String? = null
+    private var lastAdvanceFail = 0L
 
     fun start(player: PlayerViewModel, id: String) {
         if (roomId == id && job?.isActive == true) return
@@ -83,10 +84,11 @@ object RoomSession {
         // Lagu habis → ulangi / lanjut ke berikutnya.
         val ended = cur != null && (p.ended || (p.durationMs > 0 && p.positionMs >= p.durationMs - 800 && !p.isPlaying && !p.isBuffering))
         if (!ended && endedFor != null && endedFor != cur?.id) endedFor = null
-        if (ended && endedFor != cur?.id) {
+        if (ended && (endedFor != cur?.id || (st.queue.isNotEmpty() && now - lastAdvanceFail > 2500))) {
             endedFor = cur?.id
             if (repeat == 2) { player.play(listOf(cur!!), 0); lastSig = ""; endedFor = null; return }
             if (advance(player, id, quiet = true)) { lastSig = ""; return }
+            lastAdvanceFail = now
         }
         // Siapkan lagu antrean teratas lebih awal supaya perpindahan tanpa jeda.
         st.queue.firstOrNull()?.let { com.jimz.jimztune.data.stream.StreamResolver.prefetch(it.song.id) }
@@ -111,6 +113,13 @@ object RoomSession {
         if (idx in 0 until played.lastIndex) { idx++; player.play(listOf(played[idx]), 0); return true }
         val next = withContext(Dispatchers.IO) { try { RoomApi.queuePop(id) } catch (_: Exception) { null } }
         if (next != null) { player.play(listOf(next), 0); return true }
+        // Cadangan: kalau RPC pop gagal/tidak terbaca, ambil langsung dari antrean yang sudah kita punya dan hapus di server.
+        val head = state?.queue?.firstOrNull()
+        if (head != null) {
+            withContext(Dispatchers.IO) { try { RoomApi.queueRemove(id, head.id) } catch (_: Exception) { } }
+            player.play(listOf(head.song), 0)
+            return true
+        }
         if (repeat == 1 && played.size > 1) { idx = 0; player.play(listOf(played[0]), 0); return true }
         if (repeat == 1 && played.size == 1) { player.play(listOf(played[0]), 0); return true }
         if (!quiet) notice = "Antrean kosong"

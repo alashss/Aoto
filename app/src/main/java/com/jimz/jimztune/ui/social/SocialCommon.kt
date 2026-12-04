@@ -145,6 +145,7 @@ fun AvatarWithDot(url: String?, name: String, size: Dp, online: Boolean?, ring: 
 /** Lembar dari bawah (gaya Instagram): latar gelap meredup, tarikan kecil di atas, isi di dalam. */
 @Composable
 fun BottomSheetLite(visible: Boolean, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    HideNavbar(visible)
     androidx.compose.animation.AnimatedVisibility(
         visible = visible,
         enter = androidx.compose.animation.fadeIn(),
@@ -199,3 +200,12 @@ fun parseHex(hex: String, fallback: Color = Color(0xFF6C93FF)): Color =
     } catch (_: Exception) {
         fallback
     }
+
+/** Selama [visible] true, navbar utama turun dari layar (dipakai lembar bawah dan penyusun catatan). */
+@Composable
+fun HideNavbar(visible: Boolean) {
+    androidx.compose.runtime.DisposableEffect(visible) {
+        if (visible) SocialNav.overlays++
+        onDispose { if (visible) SocialNav.overlays = (SocialNav.overlays - 1).coerceAtLeast(0) }
+    }
+}

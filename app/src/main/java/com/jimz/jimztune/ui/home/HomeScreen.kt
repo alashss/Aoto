@@ -69,6 +69,7 @@ import com.jimz.jimztune.data.stats.RankKind
 import com.jimz.jimztune.data.stats.RankPeriod
 import com.jimz.jimztune.R
 import com.jimz.jimztune.data.model.SearchItem
+import com.jimz.jimztune.data.model.isLongVersion
 import com.jimz.jimztune.ui.components.LocalOverlayPadding
 import com.jimz.jimztune.ui.components.PlaylistCover
 import com.jimz.jimztune.ui.theme.LocalCoverTheme
@@ -168,6 +169,19 @@ fun HomeScreen(
                 vm.playMood(label, query, onResult = { onPlay(it, 0) }, onFail = {
                     android.widget.Toast.makeText(ctx, "Belum bisa memuat lagu. Coba lagi.", android.widget.Toast.LENGTH_SHORT).show()
                 })
+            }
+        }
+
+        item {
+            val pool = {
+                (vm.shelves.flatMap { it.items } + recent + AppGraph.library.favorites + dial)
+                    .filter { it.type == com.jimz.jimztune.data.model.SearchType.SONG && !it.isLongVersion }
+                    .distinctBy { it.id }
+            }
+            ShuffleAllCard(count = pool().size) {
+                val all = pool().shuffled().take(150)
+                if (all.isEmpty()) android.widget.Toast.makeText(ctx, "Belum ada lagu untuk diacak", android.widget.Toast.LENGTH_SHORT).show()
+                else onPlay(all, 0)
             }
         }
 
@@ -808,3 +822,35 @@ private fun Modifier.fadeTopEdge(height: Dp = 22.dp): Modifier = this
             blendMode = BlendMode.DstIn
         )
     }
+
+
+/** Kartu "Acak lagu": memutar antrean besar (sampai 150 lagu) dari semua rak, favorit, dan riwayat, urutannya diacak. */
+@androidx.compose.runtime.Composable
+private fun ShuffleAllCard(count: Int, onClick: () -> Unit) {
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
+    androidx.compose.foundation.layout.Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 6.dp)
+            .clip(shape)
+            .background(androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+    ) {
+        androidx.compose.material3.Icon(
+            Icons.Rounded.Shuffle, null,
+            tint = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(26.dp)
+        )
+        androidx.compose.foundation.layout.Column(Modifier.weight(1f).padding(start = 14.dp)) {
+            androidx.compose.material3.Text("Acak lagu", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+            androidx.compose.material3.Text(
+                if (count > 0) "Antrean acak hingga 150 lagu dari $count pilihan" else "Menunggu lagu dimuat",
+                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        androidx.compose.material3.Icon(Icons.Rounded.PlayArrow, null, tint = androidx.compose.material3.MaterialTheme.colorScheme.primary)
+    }
+}

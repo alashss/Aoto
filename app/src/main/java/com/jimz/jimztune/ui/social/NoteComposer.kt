@@ -134,6 +134,7 @@ fun NoteComposer(
     var song by remember { mutableStateOf<SearchItem?>(null) }
     var lyric by remember { mutableStateOf<String?>(null) }
 
+    HideNavbar(true)
     BackHandler { if (stage == "edit") onClose() else stage = if (stage == "lyric") "song" else "edit" }
     Box(Modifier.fillMaxSize().oceanBackground(com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent).blockTouches()) {
         AnimatedContent(

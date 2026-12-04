@@ -36,7 +36,7 @@ object IslandPrefs {
         IslandTheme("Neon", intArrayOf(0xFF08080F.toInt()), accent = 0xFF21E6C1.toInt()),
         IslandTheme("Emas", intArrayOf(0xFF241A05.toInt(), 0xFF000000.toInt()), accent = 0xFFFFC94D.toInt()),
         IslandTheme("Kaca", intArrayOf(0xCC141824.toInt())),
-        IslandTheme("Liquid Glass", intArrayOf(0xB0287C94.toInt(), 0xB00F2A55.toInt()), accent = 0xFF7FF0FF.toInt(), stroke = 0x77FFFFFF)
+        IslandTheme("Liquid Glass", intArrayOf(0xCC2A2D36.toInt(), 0xCC0C0D12.toInt()), accent = 0xFFFFFFFF.toInt(), stroke = 0x66FFFFFF)
     )
     val STYLES: List<String> = THEMES.map { it.name }
 
@@ -54,6 +54,16 @@ object IslandPrefs {
     var glowEdge by mutableStateOf(true); private set
     var onChange: (() -> Unit)? = null
 
+    /** Geseran pil dari posisi bawaan (px). Disimpan supaya tidak balik saat dibuka ulang. */
+    var offsetX by mutableIntStateOf(0); private set
+    var offsetY by mutableIntStateOf(0); private set
+
+    fun updateOffset(x: Int, y: Int) {
+        offsetX = x
+        offsetY = y
+        prefs?.edit()?.putInt("off_x", x)?.putInt("off_y", y)?.apply()
+    }
+
     fun init(context: Context) {
         if (prefs != null) return
         val p = context.applicationContext.getSharedPreferences("jimztune_island", Context.MODE_PRIVATE)
@@ -65,6 +75,8 @@ object IslandPrefs {
         keepPaused = p.getBoolean("keep_paused", true)
         spinCover = p.getBoolean("spin_cover", true)
         glowEdge = p.getBoolean("glow_edge", true)
+        offsetX = p.getInt("off_x", 0)
+        offsetY = p.getInt("off_y", 0)
     }
 
     fun updateShowLyrics(v: Boolean) {

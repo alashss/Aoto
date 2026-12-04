@@ -619,7 +619,9 @@ class IslandController(private val context: Context, private val player: Player)
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             val pillTop = ((statusBar - compactH) / 2).coerceAtLeast(dp(6))
-            y = (pillTop - touchPad).coerceAtLeast(0)
+            baseY = (pillTop - touchPad).coerceAtLeast(0)
+            x = IslandPrefs.offsetX
+            y = (baseY + IslandPrefs.offsetY).coerceAtLeast(0)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
@@ -703,23 +705,33 @@ class IslandController(private val context: Context, private val player: Player)
      * Penanganan sentuhan sendiri (bukan GestureDetector) supaya ketukan tidak hilang kalau jari bergeser sedikit.
      * Ketuk = jarak kecil dan singkat. Pil mengecil sedikit saat ditekan.
      */
+    private var baseY = 0
+
     private fun touchListener(pill: View): View.OnTouchListener {
         val slop = ViewConfiguration.get(context).scaledTouchSlop * 2
         var downX = 0f
         var downY = 0f
         var downT = 0L
         var longDone = false
+        var dragging = false
+        var startOffX = 0
+        var startOffY = 0
         val longPress = Runnable {
             longDone = true
-            openMain()
+            dragging = true
+            pill.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            pill.animate().scaleX(1.06f).scaleY(1.06f).setDuration(140L).start()
         }
         fun release() {
             main.removeCallbacks(longPress)
             pill.animate().scaleX(1f).scaleY(1f).setDuration(260L).setInterpolator(OvershootInterpolator(2.4f)).start()
         }
-        return View.OnTouchListener { _, ev ->
+        return View.OnTouchListener { v, ev ->
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
+                    dragging = false
+                    startOffX = IslandPrefs.offsetX
+                    startOffY = IslandPrefs.offsetY
                     downX = ev.rawX
                     downY = ev.rawY
                     downT = ev.eventTime
@@ -731,12 +743,27 @@ class IslandController(private val context: Context, private val player: Player)
                     true
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    if (abs(ev.rawX - downX) > slop * 2 || abs(ev.rawY - downY) > slop * 2) main.removeCallbacks(longPress)
+                    if (dragging) {
+                        val wlp = v.layoutParams as? WindowManager.LayoutParams
+                        if (wlp != null) {
+                            val maxX = context.resources.displayMetrics.widthPixels / 2 - dp(40)
+                            wlp.x = (startOffX + (ev.rawX - downX).toInt()).coerceIn(-maxX, maxX)
+                            wlp.y = (baseY + startOffY + (ev.rawY - downY).toInt()).coerceAtLeast(0)
+                            try { wm.updateViewLayout(v, wlp) } catch (_: Exception) {}
+                        }
+                    } else if (abs(ev.rawX - downX) > slop * 2 || abs(ev.rawY - downY) > slop * 2) main.removeCallbacks(longPress)
                     true
                 }
                 MotionEvent.ACTION_UP -> {
                     release()
-                    if (!longDone) {
+                    if (dragging) {
+                        dragging = false
+                        val wlp = v.layoutParams as? WindowManager.LayoutParams
+                        if (wlp != null) {
+                            if (abs(ev.rawX - downX) < slop && abs(ev.rawY - downY) < slop) openMain()
+                            else IslandPrefs.updateOffset(wlp.x, wlp.y - baseY)
+                        }
+                    } else if (!longDone) {
                         val dx = ev.rawX - downX
                         val dy = ev.rawY - downY
                         val min = dpf(24f)
@@ -755,6 +782,7 @@ class IslandController(private val context: Context, private val player: Player)
                     true
                 }
                 MotionEvent.ACTION_CANCEL -> {
+                    dragging = false
                     release()
                     true
                 }
