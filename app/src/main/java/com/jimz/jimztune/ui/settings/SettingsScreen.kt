@@ -167,8 +167,8 @@ fun SettingsScreen(
                         androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(280)) { if (into) -it / 6 else it / 6 })
             },
             label = "settingsPage"
-        ) { page ->
-        if (page == "hub") {
+        ) { pg ->
+        if (pg == "hub") {
             ScreenHeader("Setelan", "Akun, audio, tampilan, dan privasi")
         } else {
             Row(
@@ -178,7 +178,7 @@ fun SettingsScreen(
                 com.jimz.jimztune.ui.components.GlassIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", onClick = { page = "hub" })
                 Spacer(Modifier.width(14.dp))
                 Text(
-                    when (page) {
+                    when (pg) {
                         "akun" -> "Akun"; "privasi" -> "Privasi"; "tampilan" -> "Tampilan"; "audio" -> "Audio"
                         "pemutaran" -> "Pemutaran"; "data" -> "Penyimpanan"; else -> "Tentang & bantuan"
                     },
@@ -186,7 +186,7 @@ fun SettingsScreen(
                 )
             }
         }
-        if (page == "hub") {
+        if (pg == "hub") {
             GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
                 SettingRow(Icons.Rounded.Person, "Akun", "Profil, login, profil publik", { page = "akun" }, trailing = { HubChevron() })
                 RowDivider()
@@ -243,7 +243,7 @@ fun SettingsScreen(
         }
 
 
-        if (page == "akun") {
+        if (pg == "akun") {
         // ---- Akun ----
         if (com.jimz.jimztune.data.cloud.CloudApi.configured) {
             Section("Akun")
@@ -353,7 +353,7 @@ fun SettingsScreen(
         }
 
         }
-        if (page == "audio") {
+        if (pg == "audio") {
         // ---- Audio ----
         Section("Audio")
         GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
@@ -396,7 +396,7 @@ fun SettingsScreen(
 
         if (showAudioFx) com.jimz.jimztune.ui.player.AudioFxSheet(onDismiss = { showAudioFx = false })
         }
-        if (page == "tampilan") {
+        if (pg == "tampilan") {
 
         Section("Tampilan & fitur")
         GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
@@ -507,7 +507,7 @@ fun SettingsScreen(
         }
 
         }
-        if (page == "pemutaran") {
+        if (pg == "pemutaran") {
         // ---- Pemutaran (log hanya untuk owner; user biasa tidak melihatnya) ----
         if (AppGraph.account.isOwner) {
         Section("Pemutaran")
@@ -552,7 +552,7 @@ fun SettingsScreen(
         }
 
         }
-        if (page == "data") {
+        if (pg == "data") {
         // ---- Penyimpanan ----
         Section("Penyimpanan")
         GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
@@ -576,7 +576,7 @@ fun SettingsScreen(
         }
 
         }
-        if (page == "privasi") {
+        if (pg == "privasi") {
             if (AppGraph.auth.isLoggedIn) {
                 Section("Profil sosial")
                 GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
@@ -700,7 +700,7 @@ fun SettingsScreen(
         }
 
         }
-        if (page == "aplikasi") {
+        if (pg == "aplikasi") {
         // ---- Aplikasi ----
         Section("Aplikasi")
         val announcements = remote.activeAnnouncements()

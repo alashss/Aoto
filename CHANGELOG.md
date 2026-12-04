@@ -1,3 +1,6 @@
+## 2.50.1
+- Perbaikan build: Setelan (animasi halaman) dan import SocialNav.
+
 ## 2.50.0
 - Poster lirik dirombak: pratinjau tetap di atas, tab Lirik/Gaya/Teks, slider berpersen (keburaman, kegelapan, kepekatan kaca, lengkung sudut, ukuran huruf, jarak baris, bayangan, warna sendiri), tombol Atur ulang.
 - Logo Aoto kini permanen di poster lirik dan kartu lagu (opsi "Tanpa" dihapus).

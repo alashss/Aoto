@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.data.social.SocialNav
 import com.jimz.jimztune.ui.theme.oceanBackground
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
