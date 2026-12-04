@@ -185,6 +185,8 @@ class IslandController(private val context: Context, private val player: Player)
         val want = IslandPrefs.enabled && canDraw() && !AppGraph.appVisible &&
             player.currentMediaItem != null && alive
         if (!want) {
+            // Pil kembali ke posisi semula setiap kali menghilang (misalnya saat Aoto dibuka lagi).
+            if (IslandPrefs.offsetX != 0 || IslandPrefs.offsetY != 0) IslandPrefs.updateOffset(0, 0)
             hide()
             return
         }

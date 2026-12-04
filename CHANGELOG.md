@@ -1,3 +1,8 @@
+## 2.50.2
+- Setelan: animasi halaman kini hanya fade+geser masuk (tidak lagi bertumpuk dengan halaman lama).
+- Antrean: geser urutan tidak lagi bolak-balik/glitch (penukaran menunggu tata letak terbaru).
+- Dynamic island: posisi kembali normal setiap kali pil menghilang dan muncul lagi.
+
 ## 2.50.1
 - Perbaikan build: Setelan (animasi halaman) dan import SocialNav.
 

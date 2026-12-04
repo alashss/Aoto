@@ -157,17 +157,18 @@ fun SettingsScreen(
             .verticalScroll(rememberScrollState())
             .padding(bottom = overlay)
     ) {
-        androidx.compose.animation.AnimatedContent(
-            targetState = page,
-            transitionSpec = {
-                val into = targetState != "hub"
-                (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260, delayMillis = 60)) +
-                    androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(320)) { if (into) it / 6 else -it / 6 }) togetherWith
-                    (androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(160)) +
-                        androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(280)) { if (into) -it / 6 else it / 6 })
-            },
-            label = "settingsPage"
-        ) { pg ->
+        val enter = remember { androidx.compose.animation.core.Animatable(1f) }
+        androidx.compose.runtime.LaunchedEffect(page) {
+            enter.snapTo(0f)
+            enter.animateTo(1f, androidx.compose.animation.core.tween(300, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        }
+        val pg = page
+        Column(
+            Modifier.fillMaxWidth().graphicsLayer {
+                alpha = enter.value
+                translationX = (1f - enter.value) * 36.dp.toPx()
+            }
+        ) {
         if (pg == "hub") {
             ScreenHeader("Setelan", "Akun, audio, tampilan, dan privasi")
         } else {

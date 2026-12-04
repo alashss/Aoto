@@ -218,6 +218,12 @@ fun QueuePane(
                                             val infos = listState.layoutInfo.visibleItemsInfo
                                             val me = infos.firstOrNull { it.key == entry.key }
                                                 ?: return@detectDragGesturesAfterLongPress
+                                            // Tata letak belum menyusul pemindahan sebelumnya: tunggu, jangan tukar lagi (penyebab bolak-balik).
+                                            val shownKeys = infos.map { it.key }
+                                            val at = local.indexOfFirst { it.key == shownKeys.firstOrNull() }
+                                            if (at < 0 || at + shownKeys.size > local.size ||
+                                                shownKeys.indices.any { local[at + it].key != shownKeys[it] }
+                                            ) return@detectDragGesturesAfterLongPress
                                             val center = me.offset + me.size / 2f + dragDelta
                                             val target = infos.firstOrNull {
                                                 it.key != entry.key &&
