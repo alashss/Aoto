@@ -259,7 +259,7 @@ private fun LyricsList(
         val item = info.visibleItemsInfo.firstOrNull { it.index == activeIndex }
         if (item != null) {
             val delta = item.offset + item.size / 2f - targetY
-            listState.animateScrollBy(delta, tween(600, easing = FastOutSlowInEasing))
+            listState.animateScrollBy(delta, tween(720, easing = androidx.compose.animation.core.CubicBezierEasing(0.22f, 1f, 0.36f, 1f)))
         } else {
             listState.scrollToItem(activeIndex, -targetY.toInt())
         }
@@ -476,9 +476,19 @@ internal fun LyricRow(
     }
     val targetBlur = if (!synced || active || !blurOthers) 0f else (distance * 1.4f).coerceAtMost(6f)
 
-    val alpha by animateFloatAsState(targetAlpha, tween(400), label = "lyricAlpha")
-    val blurRadius by animateFloatAsState(targetBlur, tween(400), label = "lyricBlur")
-    val scale by animateFloatAsState(if (!synced || active) 1f else 0.92f, tween(400), label = "lyricScale")
+    val alpha by animateFloatAsState(targetAlpha, tween(520), label = "lyricAlpha")
+    val blurRadius by animateFloatAsState(targetBlur, tween(520), label = "lyricBlur")
+    val scale by animateFloatAsState(
+        if (!synced || active) 1f else 0.9f,
+        androidx.compose.animation.core.spring(dampingRatio = 0.72f, stiffness = 170f),
+        label = "lyricScale"
+    )
+    // Baris aktif terangkat sedikit lalu mendarat dengan pegas, seperti Apple Music.
+    val lift by animateFloatAsState(
+        if (synced && active) -3f else 0f,
+        androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 140f),
+        label = "lyricLift"
+    )
     // Bagian yang belum "dinyanyikan" di baris aktif dibuat lebih redup daripada bagian yang sudah terisi.
     val baseAlpha by animateFloatAsState(if (active) 0.40f else 1f, tween(400), label = "lyricBase")
     val sweepAlpha by animateFloatAsState(if (active) 1f else 0f, tween(300), label = "lyricSweep")
@@ -511,6 +521,7 @@ internal fun LyricRow(
                 scaleX = scale
                 scaleY = scale
                 translationX = slideX * density
+                translationY = lift * density
                 transformOrigin = TransformOrigin(if (center) 0.5f else 0f, 0.5f)
             }
             .then(

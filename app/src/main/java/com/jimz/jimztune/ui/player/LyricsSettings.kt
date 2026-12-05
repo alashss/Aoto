@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Timer
@@ -80,6 +81,9 @@ fun LyricsSettingsButton(
 ) {
     var open by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf(false) }
+    var pickingSource by remember { mutableStateOf(false) }
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val ctx = androidx.compose.ui.platform.LocalContext.current
 
     IconButton(
         onClick = { open = true },
@@ -94,6 +98,9 @@ fun LyricsSettingsButton(
 
     if (sharing) {
         LyricShareSheet(state.lyrics, positionMs, songTitle, songArtist, songCover, onDismiss = { sharing = false })
+    }
+    if (pickingSource) {
+        LyricSourceSheet(state, songTitle, onPick = onPickSource, onDismiss = { pickingSource = false })
     }
     if (!open) return
     val prefs = AppGraph.lyricsPrefs
@@ -241,19 +248,14 @@ fun LyricsSettingsButton(
             }
 
             // ---------------------------------------------------------- sumber
-            if (state.optionCount > 1) {
-                SectionHeader("Sumber lirik")
-                MenuGroupFlat {
-                    state.optionInfos.forEachIndexed { i, info ->
-                        if (i > 0) MenuDivider()
-                        MenuRow(
-                            icon = if (i == state.optionIndex) Icons.Rounded.Check else Icons.Rounded.SwapHoriz,
-                            label = info,
-                            subtitle = if (i == state.optionIndex) "Sedang dipakai" else "Ketuk untuk memakai sumber ini",
-                            onClick = { onPickSource(i) }
-                        )
-                    }
-                }
+            SectionHeader("Sumber lirik")
+            MenuGroupFlat {
+                MenuRow(
+                    icon = Icons.Rounded.SwapHoriz,
+                    label = "Pilih sumber lirik",
+                    subtitle = "Sekarang: ${state.lyrics.source} · ${state.sources.count { it.index >= 0 }} dari ${state.sources.size} sumber punya lirik",
+                    onClick = { pickingSource = true }
+                )
             }
 
             // ---------------------------------------------------------- aksi
@@ -266,6 +268,17 @@ fun LyricsSettingsButton(
                     onClick = {
                         open = false
                         sharing = true
+                    }
+                )
+                MenuDivider()
+                MenuRow(
+                    icon = Icons.Rounded.ContentCopy,
+                    label = "Salin semua lirik",
+                    subtitle = "Salin seluruh teks lirik ke papan klip",
+                    onClick = {
+                        val text = state.lyrics.lines.joinToString("\n") { it.text }.trim()
+                        clipboard.setText(androidx.compose.ui.text.AnnotatedString(text))
+                        android.widget.Toast.makeText(ctx, "Lirik disalin", android.widget.Toast.LENGTH_SHORT).show()
                     }
                 )
                 MenuDivider()

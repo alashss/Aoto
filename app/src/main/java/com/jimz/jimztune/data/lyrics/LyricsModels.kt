@@ -11,6 +11,9 @@ data class Lyrics(val lines: List<LyricLine>, val synced: Boolean, val source: S
     val wordSynced: Boolean get() = lines.any { it.words.isNotEmpty() }
 }
 
+/** Satu baris di daftar sumber lirik. [index] = posisi di daftar pilihan, -1 kalau sumber ini tidak punya lirik untuk lagu ini. */
+data class SourceEntry(val name: String, val kind: String, val index: Int)
+
 sealed interface LyricsState {
     data object Idle : LyricsState
     data object Loading : LyricsState
@@ -25,7 +28,9 @@ sealed interface LyricsState {
         val optionCount: Int = 1,
         val optionIndex: Int = 0,
         /** Keterangan tiap sumber (nama + jenis sinkron), untuk daftar pilihan sumber. */
-        val optionInfos: List<String> = emptyList()
+        val optionInfos: List<String> = emptyList(),
+        /** Semua sumber (yang ada dulu, yang tidak ada di bawah) untuk pemilih sumber. */
+        val sources: List<SourceEntry> = emptyList()
     ) : LyricsState
 
     data object NotFound : LyricsState

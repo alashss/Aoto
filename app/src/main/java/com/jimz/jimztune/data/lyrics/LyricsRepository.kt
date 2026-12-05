@@ -32,6 +32,7 @@ class LyricsRepository(context: Context) {
 
     private val providers: List<LyricsProvider> = listOf(
         BetterLyricsProvider(),
+        LyricsPlusProvider(),
         LrcLibProvider(),
         KuGouProvider(),
         SimpMusicProvider(),
@@ -39,6 +40,9 @@ class LyricsRepository(context: Context) {
         YouTubeMusicLyricsProvider(),
         LyricsOvhProvider()
     )
+
+    /** Nama semua sumber (urutan tampil di daftar pilihan sumber). */
+    val sourceNames: List<String> get() = providers.map { it.name }
 
     private class Scored(val candidate: LyricsCandidate, val score: Double)
 
@@ -199,7 +203,7 @@ class LyricsRepository(context: Context) {
     private companion object {
         const val PROVIDER_TIMEOUT_MS = 4_500L
         const val HARD_LIMIT_MS = 5_500L
-        const val MAX_OPTIONS = 5
+        const val MAX_OPTIONS = 12
         const val PRIMARY = "BetterLyrics"
     }
 }

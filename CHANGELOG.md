@@ -1,3 +1,10 @@
+## 2.55.0
+
+- Lirik: tombol "Pilih sumber lirik" membuka daftar semua sumber; yang tidak punya lirik tampil pudar dan tidak bisa ditekan, plus "Otomatis".
+- Lirik: sumber baru LyricsPlus (per suku kata) dan daftar sumber hingga 12 pilihan.
+- Lirik: "Salin semua lirik" di pengaturan lirik.
+- Lirik: animasi baris aktif memakai pegas (naik sedikit lalu mendarat), gulir lebih halus.
+
 ## 2.54.0
 - Koleksi: tab baru Artis dan Album (tombol Simpan di halaman artis dan album; ikut tersinkron ke cloud).
 - Unduhan dikelompokkan per playlist / album asal: muncul sebagai kartu yang dibuka satu per satu.

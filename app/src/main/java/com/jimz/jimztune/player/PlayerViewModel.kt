@@ -300,8 +300,21 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
                 else -> "tanpa waktu"
             }
             "${it.source} · $kind"
-        }
+        },
+        sources = buildSources()
     )
+
+    private fun buildSources(): List<com.jimz.jimztune.data.lyrics.SourceEntry> {
+        fun kindOf(l: Lyrics) = when {
+            l.wordSynced -> "Sinkron per kata"
+            l.synced -> "Sinkron per baris"
+            else -> "Tanpa waktu"
+        }
+        val have = lyricsOptions.mapIndexed { i, l -> com.jimz.jimztune.data.lyrics.SourceEntry(l.source, kindOf(l), i) }
+        val missing = lyricsRepo.sourceNames.filter { n -> have.none { it.name == n } }
+            .map { com.jimz.jimztune.data.lyrics.SourceEntry(it, "Tidak ditemukan", -1) }
+        return have + missing
+    }
 
     /** Memilih sumber lirik tertentu dari daftar. */
     fun pickLyricsSource(index: Int) {
