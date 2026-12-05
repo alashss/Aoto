@@ -121,6 +121,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -323,6 +324,7 @@ private fun PlaylistTab(
     var showImport by remember { mutableStateOf(false) }
     var showAddSongs by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
+    var showPlSettings by remember { mutableStateOf(false) }
     var reordering by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     val open = library.playlist(openId)
@@ -461,6 +463,7 @@ private fun PlaylistTab(
                     ).show()
                 })
                 if (open.canEditSongs && library.playlists.size > 1) CompactIconButton(Icons.Rounded.CallMerge, "Gabungkan playlist", onClick = { showMerge = true })
+                if (open.isShared || open.canEditMeta) CompactIconButton(Icons.Rounded.Settings, "Pengaturan playlist", onClick = { showPlSettings = true })
                 if (open.canEditMeta) CompactIconButton(Icons.Rounded.Edit, "Edit playlist", onClick = { editing = true })
                 CompactIconButton(
                     Icons.Rounded.Delete,
@@ -564,6 +567,10 @@ private fun PlaylistTab(
               }
             }
         }
+    }
+
+    if (showPlSettings && open != null) {
+        com.jimz.jimztune.ui.library.PlaylistSettingsSheet(open, onDismiss = { showPlSettings = false })
     }
 
     if (showMerge && open != null) {

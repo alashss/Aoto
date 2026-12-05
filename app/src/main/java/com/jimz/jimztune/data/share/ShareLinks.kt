@@ -32,6 +32,7 @@ class SharedPlaylist(
     val ownerId: String = "",
     val isOwner: Boolean = false,
     val isCollab: Boolean = false,
+    val isPublic: Boolean = true,
     val updatedAt: String = "",
     val collaborators: List<SharedPerson> = emptyList()
 )
@@ -123,6 +124,11 @@ object ShareLinks {
 
     fun inviteLink(code: String, token: String): String = link(code) + "?k=" + token
 
+    suspend fun setPublic(code: String, public: Boolean): Boolean {
+        val token = AppGraph.auth.validToken() ?: return false
+        return CloudApi.json("POST", "/rest/v1/rpc/set_playlist_public", JSONObject().put("p_code", code).put("p_public", public).toString(), token).ok
+    }
+
     suspend fun joinCollab(code: String, inviteToken: String): Boolean {
         val token = AppGraph.auth.validToken() ?: return false
         val r = CloudApi.json("POST", "/rest/v1/rpc/join_collab", JSONObject().put("p_code", code).put("p_token", inviteToken).toString(), token)
@@ -193,10 +199,10 @@ object ShareLinks {
         }
     }
 
-    suspend fun fetch(code: String): SharedPlaylist? {
+    suspend fun fetch(code: String, inviteToken: String? = null): SharedPlaylist? {
         if (!CloudApi.configured) return null
         val token = AppGraph.auth.validToken()
-        val r = CloudApi.json("POST", "/rest/v1/rpc/get_shared_playlist", JSONObject().put("p_code", code).toString(), token)
+        val r = CloudApi.json("POST", "/rest/v1/rpc/get_shared_playlist", JSONObject().put("p_code", code).also { if (inviteToken != null) it.put("p_token", inviteToken) }.toString(), token)
         if (!r.ok || r.body.isBlank() || r.body.trim() == "null") return null
         return try {
             val o = JSONObject(r.body)
@@ -220,6 +226,7 @@ object ShareLinks {
                 ownerId = o.optString("owner_id"),
                 isOwner = o.optBoolean("is_owner"),
                 isCollab = o.optBoolean("is_collab"),
+                isPublic = o.optBoolean("is_public", true),
                 updatedAt = o.optString("updated_at"),
                 collaborators = o.optJSONArray("collaborators").let { ca ->
                     if (ca == null) emptyList() else (0 until ca.length()).mapNotNull { ca.optJSONObject(it) }.map { x ->

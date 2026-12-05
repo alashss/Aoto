@@ -1,3 +1,8 @@
+## 2.52.0
+- Pengaturan playlist (ikon gerigi): Publik/Privat, daftar kolaborator + tombol Keluarkan, Undang kolaborator, Setel ulang undangan. Untuk playlist orang lain: lihat pemilik dan kolaborator.
+- Perbaikan tautan undangan: token undangan (?k=) kini ikut lewat halaman web ke aplikasi, dan playlist privat tetap bisa dibuka oleh pembawa undangan.
+- Butuh SQL baru: tahap49_playlist_privat.sql (dan web/app.html perlu di-deploy ulang).
+
 ## 2.51.1
 - Perbaikan build (import launch di Koleksi).
 

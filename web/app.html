@@ -63,6 +63,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const safeImg = u => /^https:\/\//i.test(String(u || "")) ? String(u) : "";
 const artist = s => String(s || "").split(" • ")[0];
 
+const invK = (new URLSearchParams(location.search).get("k") || "").replace(/[^A-Za-z0-9]/g, "");
 const uname = (location.pathname.match(/\/u\/([A-Za-z0-9_.]{3,20})/) || [])[1] || "";
 
 async function loadProfile() {
@@ -117,7 +118,7 @@ async function load() {
     const r = await fetch(CLOUD_URL + "/rest/v1/rpc/get_shared_playlist", {
       method: "POST",
       headers: {apikey: CLOUD_KEY, Authorization: "Bearer " + CLOUD_KEY, "Content-Type": "application/json"},
-      body: JSON.stringify({p_code: code})
+      body: JSON.stringify(invK ? {p_code: code, p_token: invK} : {p_code: code})
     });
     const d = r.ok ? await r.json() : null;
     if (!d) return fail("Playlist tidak ditemukan atau sudah dihapus.");
@@ -136,12 +137,12 @@ function render(d) {
     '<div><h1>' + esc(d.title) + '</h1><div class="muted">' + songs.length + (songs.length === 1 ? ' lagu' : ' lagu') + '</div></div></div>' +
     '<div class="creator">' + av + '<div class="grow"><div class="muted" style="font-size:11px">Dibuat oleh</div><b>' + esc(name) + '</b>' +
     (c.username ? '<div class="muted" style="font-size:12px">@' + esc(c.username) + '</div>' : '') + '</div><div class="lvl">Lvl. ' + (c.level || 1) + '</div></div>' +
-    '<div class="btns"><a class="btn" href="aoto://p/' + code + '">Buka di Aoto</a>' +
+    '<div class="btns"><a class="btn" href="aoto://p/' + code + (invK ? "?k=" + invK : "") + '">Buka di Aoto</a>' +
     (DOWNLOAD_URL ? '<a class="btn alt" href="' + esc(DOWNLOAD_URL) + '">Unduh aplikasi</a>' : '') + '</div>' +
     '<ol>' + songs.map((s, i) => '<li><span class="n">' + (i + 1) + '</span><img src="' + esc(safeImg(s.thumbnail)) + '" alt="">' +
       '<div class="grow"><div class="t">' + esc(s.title) + '</div><div class="muted" style="font-size:12px">' + esc(artist(s.subtitle)) + '</div></div></li>').join("") + '</ol>';
   // Coba buka aplikasi otomatis di HP (diabaikan kalau tidak terpasang).
-  if (/Android/i.test(navigator.userAgent)) setTimeout(() => { location.href = "aoto://p/" + code; }, 400);
+  if (/Android/i.test(navigator.userAgent)) setTimeout(() => { location.href = "aoto://p/" + code + (invK ? "?k=" + invK : ""); }, 400);
 }
 load();
 </script>

@@ -60,7 +60,7 @@ fun SharedPlaylistHost(player: PlayerViewModel) {
     var data by remember(code) { mutableStateOf<SharedPlaylist?>(null) }
     var failed by remember(code) { mutableStateOf(false) }
     LaunchedEffect(code) {
-        val r = ShareLinks.fetch(code)
+        val r = ShareLinks.fetch(code, ShareLinks.pendingToken)
         data = r
         failed = r == null
     }
@@ -142,7 +142,7 @@ fun SharedPlaylistHost(player: PlayerViewModel) {
                                 if (!AppGraph.auth.isLoggedIn) {
                                     Toast.makeText(context, "Masuk dulu untuk bergabung", Toast.LENGTH_SHORT).show()
                                 } else if (ShareLinks.joinCollab(d.code, invite)) {
-                                    AppGraph.library.followShared(ShareLinks.fetch(d.code) ?: d, true)
+                                    AppGraph.library.followShared(ShareLinks.fetch(d.code, invite) ?: d, true)
                                     Toast.makeText(context, "Kamu sekarang kolaborator. Playlist ada di koleksimu", Toast.LENGTH_LONG).show()
                                     ShareLinks.pending = null; ShareLinks.pendingToken = null
                                 } else {
