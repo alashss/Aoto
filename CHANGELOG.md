@@ -1,3 +1,6 @@
+## 2.51.1
+- Perbaikan build (import launch di Koleksi).
+
 ## 2.51.0
 - Playlist bersama: menyimpan playlist dari tautan kini membuat salinan hanya-baca yang menampilkan pemiliknya dan ikut berubah saat pemilik mengedit.
 - Kolaborasi gaya Spotify: pemilik memakai "Undang kolaborator" (tautan undangan); kolaborator bisa tambah/hapus/urut lagu (bukan ganti nama/sampul). Foto profil dan nama kolaborator tampil di playlist.
