@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import kotlinx.coroutines.launch
 import com.jimz.jimztune.AppGraph
 import com.jimz.jimztune.data.share.ShareLinks
 import com.jimz.jimztune.data.share.SharedPlaylist
@@ -63,7 +64,8 @@ fun SharedPlaylistHost(player: PlayerViewModel) {
         data = r
         failed = r == null
     }
-    JimzBottomSheet(onDismiss = { ShareLinks.pending = null }) {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    JimzBottomSheet(onDismiss = { ShareLinks.pending = null; ShareLinks.pendingToken = null }) {
         val d = data
         when {
             failed -> {
@@ -114,21 +116,57 @@ fun SharedPlaylistHost(player: PlayerViewModel) {
                     }
                     Text("Lvl. ${d.creator.level}", fontWeight = FontWeight.Bold, color = accent)
                 }
+                if (d.collaborators.isNotEmpty()) {
+                    Row(Modifier.padding(horizontal = 24.dp).padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
+                            d.collaborators.take(5).forEach { c -> ProfileAvatar(url = c.avatarUrl, name = c.name, size = 28.dp, accent = accent) }
+                        }
+                        Text(
+                            "Kolaborator: " + d.collaborators.joinToString { it.name.substringBefore(" ") },
+                            fontSize = 12.sp, color = Color.White.copy(alpha = 0.65f), maxLines = 2,
+                            modifier = Modifier.padding(start = 12.dp)
+                        )
+                    }
+                }
                 Row(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PillTextButton("Putar", onClick = {
                         player.play(d.songs, 0)
                         ShareLinks.pending = null
                     }, modifier = Modifier.weight(1f))
-                    PillTextButton("Simpan ke koleksi", onClick = {
-                        if (d.songs.size == 1) {
-                            if (!AppGraph.library.isFavorite(d.songs.first().id)) AppGraph.library.toggleFavorite(d.songs.first())
-                            Toast.makeText(context, "Ditambahkan ke favorit", Toast.LENGTH_SHORT).show()
-                        } else {
-                            AppGraph.library.importPlaylist(d.title, d.songs)
-                            Toast.makeText(context, "Disimpan ke koleksimu", Toast.LENGTH_SHORT).show()
-                        }
-                        ShareLinks.pending = null
-                    }, modifier = Modifier.weight(1f), primary = false)
+                    val invite = ShareLinks.pendingToken
+                    if (d.isOwner) {
+                        PillTextButton("Playlist milikmu", onClick = { ShareLinks.pending = null }, modifier = Modifier.weight(1f), primary = false)
+                    } else if (invite != null && !d.isCollab) {
+                        PillTextButton("Gabung kolaborasi", onClick = {
+                            scope.launch {
+                                if (!AppGraph.auth.isLoggedIn) {
+                                    Toast.makeText(context, "Masuk dulu untuk bergabung", Toast.LENGTH_SHORT).show()
+                                } else if (ShareLinks.joinCollab(d.code, invite)) {
+                                    AppGraph.library.followShared(ShareLinks.fetch(d.code) ?: d, true)
+                                    Toast.makeText(context, "Kamu sekarang kolaborator. Playlist ada di koleksimu", Toast.LENGTH_LONG).show()
+                                    ShareLinks.pending = null; ShareLinks.pendingToken = null
+                                } else {
+                                    Toast.makeText(context, "Undangan tidak berlaku lagi", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }, modifier = Modifier.weight(1f), primary = false)
+                    } else {
+                        PillTextButton("Simpan ke koleksi", onClick = {
+                            if (d.songs.size == 1) {
+                                if (!AppGraph.library.isFavorite(d.songs.first().id)) AppGraph.library.toggleFavorite(d.songs.first())
+                                Toast.makeText(context, "Ditambahkan ke favorit", Toast.LENGTH_SHORT).show()
+                            } else {
+                                val had = AppGraph.library.playlistByCode(d.code) != null
+                                AppGraph.library.followShared(d, d.isCollab)
+                                Toast.makeText(
+                                    context,
+                                    if (had) "Sudah ada di koleksimu" else "Disimpan. Ikut berubah mengikuti ${d.creator.name} (hanya baca)",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                            ShareLinks.pending = null
+                        }, modifier = Modifier.weight(1f), primary = false)
+                    }
                 }
                 Spacer(Modifier.height(10.dp))
                 LazyColumn(Modifier.heightIn(max = 340.dp)) {

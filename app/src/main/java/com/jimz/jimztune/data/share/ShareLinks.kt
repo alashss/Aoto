@@ -21,12 +21,19 @@ import org.json.JSONObject
 
 class SharedCreator(val name: String, val username: String?, val avatarUrl: String?, val level: Int)
 
+class SharedPerson(val id: String, val name: String, val username: String?, val avatarUrl: String?)
+
 class SharedPlaylist(
     val code: String,
     val title: String,
     val songs: List<SearchItem>,
     val creator: SharedCreator,
-    val views: Int
+    val views: Int,
+    val ownerId: String = "",
+    val isOwner: Boolean = false,
+    val isCollab: Boolean = false,
+    val updatedAt: String = "",
+    val collaborators: List<SharedPerson> = emptyList()
 )
 
 /**
@@ -37,6 +44,9 @@ class SharedPlaylist(
 object ShareLinks {
     /** Kode tautan yang baru dibuka dan menunggu ditampilkan (diisi MainActivity, dibaca layar utama). */
     var pending by mutableStateOf<String?>(null)
+
+    /** Token undangan kolaborasi dari tautan (?k=...), kalau ada. */
+    var pendingToken by mutableStateOf<String?>(null)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
@@ -54,6 +64,7 @@ object ShareLinks {
                 ?: uri.pathSegments.let { seg -> if (seg.size >= 2 && seg[seg.size - 2] == "p") seg.last() else null }
             else -> null
         }
+        pendingToken = uri.getQueryParameter("k")?.takeIf { it.matches(Regex("[A-Za-z0-9]{8,32}")) }
         return code?.takeIf { it.matches(Regex("[A-Za-z0-9]{4,16}")) }
     }
 
@@ -83,7 +94,46 @@ object ShareLinks {
         if (!r.ok) return null
         val code = r.body.trim().trim('"').takeIf { it.isNotBlank() } ?: return null
         if (key != null) prefs(context).edit().putString(key, code).apply()
+        if (key != null && key.startsWith("pl:")) AppGraph.library.setSharedCode(key.removePrefix("pl:"), code)
         return code
+    }
+
+    /** Kode tautan playlist milik sendiri yang pernah dibagikan (atau null). */
+    fun codeFor(context: Context, playlistId: String): String? = prefs(context).getString("pl:$playlistId", null)
+
+    /** Memastikan playlist sudah punya tautan di server (membuatnya kalau belum). */
+    suspend fun ensureCode(context: Context, playlistId: String, name: String, songs: List<SearchItem>): String? =
+        create(context, "pl:$playlistId", name, songs)
+
+    /** Pemilik memperbarui isi tautan; kolaborator memperbarui lewat update_shared_songs. Mengembalikan true kalau berhasil. */
+    suspend fun pushSongs(context: Context, playlistId: String, code: String, title: String, songs: List<SearchItem>, owner: Boolean): Boolean {
+        if (!CloudApi.configured || !AppGraph.auth.isLoggedIn || songs.isEmpty()) return false
+        val token = AppGraph.auth.validToken() ?: return false
+        if (owner) return create(context, "pl:$playlistId", title, songs) != null
+        val r = CloudApi.json("POST", "/rest/v1/rpc/update_shared_songs", JSONObject().put("p_code", code).put("p_songs", toJson(songs)).toString(), token)
+        return r.ok
+    }
+
+    /** Pemilik: token undangan kolaborasi (dibuat kalau belum ada). */
+    suspend fun inviteToken(code: String, reset: Boolean = false): String? {
+        val token = AppGraph.auth.validToken() ?: return null
+        val r = CloudApi.json("POST", "/rest/v1/rpc/collab_invite", JSONObject().put("p_code", code).put("p_reset", reset).toString(), token)
+        return if (r.ok) r.body.trim().trim('"').takeIf { it.isNotBlank() } else null
+    }
+
+    fun inviteLink(code: String, token: String): String = link(code) + "?k=" + token
+
+    suspend fun joinCollab(code: String, inviteToken: String): Boolean {
+        val token = AppGraph.auth.validToken() ?: return false
+        val r = CloudApi.json("POST", "/rest/v1/rpc/join_collab", JSONObject().put("p_code", code).put("p_token", inviteToken).toString(), token)
+        return r.ok && r.body.trim() == "true"
+    }
+
+    suspend fun leaveCollab(code: String, userId: String? = null): Boolean {
+        val token = AppGraph.auth.validToken() ?: return false
+        val b = JSONObject().put("p_code", code)
+        if (userId != null) b.put("p_user", userId)
+        return CloudApi.json("POST", "/rest/v1/rpc/leave_collab", b.toString(), token).ok
     }
 
     private fun message(title: String, count: Int, code: String): String {
@@ -166,7 +216,16 @@ object ShareLinks {
                     name = c?.s("display_name") ?: c?.s("username") ?: "Pengguna Aoto",
                     username = c?.s("username"), avatarUrl = c?.s("avatar_url"), level = c?.optInt("level", 1) ?: 1
                 ),
-                views = o.optInt("views")
+                views = o.optInt("views"),
+                ownerId = o.optString("owner_id"),
+                isOwner = o.optBoolean("is_owner"),
+                isCollab = o.optBoolean("is_collab"),
+                updatedAt = o.optString("updated_at"),
+                collaborators = o.optJSONArray("collaborators").let { ca ->
+                    if (ca == null) emptyList() else (0 until ca.length()).mapNotNull { ca.optJSONObject(it) }.map { x ->
+                        SharedPerson(x.optString("id"), x.s("display_name") ?: x.s("username") ?: "Pengguna", x.s("username"), x.s("avatar_url"))
+                    }
+                }
             )
         } catch (_: Exception) {
             null

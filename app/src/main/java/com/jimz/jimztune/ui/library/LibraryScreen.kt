@@ -118,6 +118,8 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.rounded.AutoAwesome
@@ -312,8 +314,10 @@ private fun PlaylistTab(
     onOpen: (String?) -> Unit
 ) {
     val library = AppGraph.library
+    val inviteScope = androidx.compose.runtime.rememberCoroutineScope()
     val context = LocalContext.current
     val openDetail = LocalOpenDetail.current
+    androidx.compose.runtime.LaunchedEffect(Unit) { try { com.jimz.jimztune.data.share.PlaylistSync.syncAll() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { } }
     var showCreate by remember { mutableStateOf(false) }
     var showImport by remember { mutableStateOf(false) }
     var showAddSongs by remember { mutableStateOf(false) }
@@ -447,7 +451,7 @@ private fun PlaylistTab(
             ) {
                 CompactIconButton(Icons.Rounded.ArrowBack, "Kembali", onClick = { onOpen(null) })
                 Spacer(Modifier.weight(1f))
-                CompactIconButton(Icons.Rounded.AutoFixHigh, "Hapus lagu kembar", onClick = {
+                if (open.canEditSongs) CompactIconButton(Icons.Rounded.AutoFixHigh, "Hapus lagu kembar", onClick = {
                     val n = library.dedupePlaylist(open.id)
                     android.widget.Toast.makeText(
                         context,
@@ -455,8 +459,8 @@ private fun PlaylistTab(
                         android.widget.Toast.LENGTH_SHORT
                     ).show()
                 })
-                if (library.playlists.size > 1) CompactIconButton(Icons.Rounded.CallMerge, "Gabungkan playlist", onClick = { showMerge = true })
-                CompactIconButton(Icons.Rounded.Edit, "Edit playlist", onClick = { editing = true })
+                if (open.canEditSongs && library.playlists.size > 1) CompactIconButton(Icons.Rounded.CallMerge, "Gabungkan playlist", onClick = { showMerge = true })
+                if (open.canEditMeta) CompactIconButton(Icons.Rounded.Edit, "Edit playlist", onClick = { editing = true })
                 CompactIconButton(
                     Icons.Rounded.Delete,
                     "Hapus playlist",
@@ -486,8 +490,9 @@ private fun PlaylistTab(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 2.dp)
                     )
+                    PlaylistPeopleRow(open)
                     // Playlist kosong tidak punya baris aksi (Putar/Acak), jadi tombol tambah lagu ada di sini.
-                    if (open.songs.isEmpty()) {
+                    if (open.songs.isEmpty() && open.canEditSongs) {
                         CompactPillButton(
                             "Tambah lagu",
                             Icons.Rounded.Add,
@@ -495,6 +500,13 @@ private fun PlaylistTab(
                             Modifier.padding(top = 10.dp)
                         )
                     }
+                }
+            }
+            androidx.compose.runtime.LaunchedEffect(open.id) {
+                // Ikuti perubahan pemilik / kolaborator selama playlist ini terbuka.
+                while (true) {
+                    try { com.jimz.jimztune.data.share.PlaylistSync.pull(open.id) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { }
+                    kotlinx.coroutines.delay(15000)
                 }
             }
             Box(modifier = Modifier.weight(1f)) {
@@ -529,14 +541,24 @@ private fun PlaylistTab(
                             if (remaining == 0) android.widget.Toast.makeText(context, "Semua lagu sudah tersimpan untuk offline", android.widget.Toast.LENGTH_SHORT).show()
                             else android.widget.Toast.makeText(context, "Mengunduh ${AppGraph.downloads.downloadAll(uniq)} lagu…", android.widget.Toast.LENGTH_SHORT).show()
                         })
-                        add(com.jimz.jimztune.ui.components.BarEntry("Tambah lagu", Icons.Rounded.Add) { showAddSongs = true })
-                        if (open.songs.size > 1) add(com.jimz.jimztune.ui.components.BarEntry("Atur urutan", Icons.Rounded.SwapVert) { reordering = true })
-                        if (com.jimz.jimztune.AppConfig.SHARE_ENABLED) add(com.jimz.jimztune.ui.components.BarEntry("Bagikan playlist", Icons.Rounded.Share) {
+                        if (open.canEditSongs) add(com.jimz.jimztune.ui.components.BarEntry("Tambah lagu", Icons.Rounded.Add) { showAddSongs = true })
+                        if (open.canEditSongs && open.songs.size > 1) add(com.jimz.jimztune.ui.components.BarEntry("Atur urutan", Icons.Rounded.SwapVert) { reordering = true })
+                        if (open.role == Playlist.ROLE_OWN && com.jimz.jimztune.AppConfig.SHARE_ENABLED) add(com.jimz.jimztune.ui.components.BarEntry("Undang kolaborator", Icons.Rounded.PersonAdd) {
+                            if (open.songs.isEmpty()) android.widget.Toast.makeText(context, "Isi playlist dulu", android.widget.Toast.LENGTH_SHORT).show()
+                            else inviteScope.launch {
+                                android.widget.Toast.makeText(context, "Menyiapkan undangan…", android.widget.Toast.LENGTH_SHORT).show()
+                                val code = com.jimz.jimztune.data.share.ShareLinks.ensureCode(context, open.id, open.name, open.songs)
+                                val tk = if (code != null) com.jimz.jimztune.data.share.ShareLinks.inviteToken(code) else null
+                                if (code != null && tk != null) context.shareText(open.name, "🎵 Ayo kolaborasi di playlist \"${open.name}\" di Aoto\n\n" + com.jimz.jimztune.data.share.ShareLinks.inviteLink(code, tk))
+                                else android.widget.Toast.makeText(context, "Gagal membuat undangan. Cek koneksi dan login.", android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        })
+                        if (open.role == Playlist.ROLE_OWN && com.jimz.jimztune.AppConfig.SHARE_ENABLED) add(com.jimz.jimztune.ui.components.BarEntry("Bagikan playlist", Icons.Rounded.Share) {
                             if (open.songs.isEmpty()) android.widget.Toast.makeText(context, "Playlist masih kosong", android.widget.Toast.LENGTH_SHORT).show()
                             else com.jimz.jimztune.data.share.ShareLinks.sharePlaylist(context, open.id, open.name, open.songs, libraryPlaylistShareText(open.name, open.songs))
                         })
                     },
-                    extraMenu = { s -> listOf("Hapus dari playlist" to { library.removeFromPlaylist(open.id, s.id) }) }
+                    extraMenu = { s -> if (open.canEditSongs) listOf("Hapus dari playlist" to { library.removeFromPlaylist(open.id, s.id) }) else emptyList() }
                 )
               }
             }
@@ -628,11 +650,16 @@ private fun PlaylistTab(
         JimzDialog(
             onDismiss = { confirmDelete = false },
             icon = Icons.Rounded.Delete,
-            title = "Hapus playlist?",
-            message = "“${open.name}” akan dihapus. Lagu di dalamnya tidak ikut terhapus dari perangkat.",
+            title = if (open.role == Playlist.ROLE_OWN) "Hapus playlist?" else "Hapus dari koleksi?",
+            message = if (open.role == Playlist.ROLE_OWN) "“${open.name}” akan dihapus. Lagu di dalamnya tidak ikut terhapus dari perangkat."
+            else "“${open.name}” dihapus dari koleksimu. Playlist milik ${open.ownerName ?: "pemiliknya"} tidak terpengaruh.",
             confirmLabel = "Hapus",
             destructive = true,
             onConfirm = {
+                if (open.role == Playlist.ROLE_COLLAB && open.sharedCode != null) {
+                    val code = open.sharedCode
+                    inviteScope.launch { try { com.jimz.jimztune.data.share.ShareLinks.leaveCollab(code) } catch (_: Exception) { } }
+                }
                 library.delete(open.id)
                 confirmDelete = false
                 onOpen(null)
@@ -1058,5 +1085,44 @@ private fun ImportPlaylistButton(modifier: Modifier = Modifier, onClick: () -> U
                 color = Color.White.copy(alpha = 0.55f)
             )
         }
+    }
+}
+
+
+/** Pemilik dan kolaborator playlist: tumpukan foto profil + nama. Tidak tampil untuk playlist pribadi tanpa kolaborator. */
+@Composable
+private fun PlaylistPeopleRow(p: Playlist) {
+    if (p.role == Playlist.ROLE_OWN && p.collabs.isEmpty()) return
+    val accent = com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent
+    val people = buildList {
+        if (p.role != Playlist.ROLE_OWN) add(Triple(p.ownerName ?: "Pemilik", p.ownerAvatar, true))
+        else add(Triple("Kamu", AppGraph.profile.profile?.avatarUrl, true))
+        p.collabs.forEach { add(Triple(it.name, it.avatar, false)) }
+    }
+    Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
+            people.take(5).forEachIndexed { i, (name, avatar, _) ->
+                Box(
+                    Modifier
+                        .size(26.dp)
+                        .clip(CircleShape)
+                        .border(2.dp, MaterialTheme.colorScheme.background, CircleShape)
+                ) {
+                    com.jimz.jimztune.ui.auth.ProfileAvatar(url = avatar, name = name, size = 26.dp, accent = accent)
+                }
+            }
+        }
+        Text(
+            when {
+                p.role == Playlist.ROLE_OWN -> "Kamu + ${p.collabs.joinToString { it.name.substringBefore(" ") }}"
+                p.collabs.isEmpty() -> "Dari ${p.ownerName ?: "pemilik"}" + if (p.role == Playlist.ROLE_FOLLOW) " · hanya baca" else ""
+                else -> "Dari ${p.ownerName ?: "pemilik"} + ${p.collabs.joinToString { it.name.substringBefore(" ") }}" +
+                    if (p.role == Playlist.ROLE_FOLLOW) " · hanya baca" else ""
+            },
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = 10.dp)
+        )
     }
 }

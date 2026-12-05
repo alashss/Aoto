@@ -16,6 +16,8 @@ import java.io.File
 import java.util.UUID
 import java.util.concurrent.Executors
 
+class PlaylistPerson(val id: String, val name: String, val avatar: String?)
+
 data class Playlist(
     val id: String,
     val name: String,
@@ -25,8 +27,27 @@ data class Playlist(
     /** Lokasi gambar sampul pilihan pengguna, atau null kalau pakai kolase cover lagu. */
     val coverPath: String? = null,
     /** Alamat gambar sampul di cloud (penyimpanan cloud). Dipakai kalau file lokal hilang, mis. setelah pasang ulang. */
-    val coverUrl: String? = null
-)
+    val coverUrl: String? = null,
+    /** "own" = milikmu, "follow" = salinan hanya-baca dari orang lain, "collab" = kamu kolaborator (boleh ubah lagu). */
+    val role: String = ROLE_OWN,
+    /** Kode tautan di server (untuk follow/collab selalu ada; untuk milik sendiri ada kalau pernah dibagikan). */
+    val sharedCode: String? = null,
+    val ownerName: String? = null,
+    val ownerAvatar: String? = null,
+    val collabs: List<PlaylistPerson> = emptyList(),
+    /** Penanda versi terakhir dari server, untuk tahu kapan ada perubahan. */
+    val remoteStamp: String? = null
+) {
+    val canEditSongs: Boolean get() = role != ROLE_FOLLOW
+    val canEditMeta: Boolean get() = role == ROLE_OWN
+    val isShared: Boolean get() = role != ROLE_OWN || sharedCode != null
+
+    companion object {
+        const val ROLE_OWN = "own"
+        const val ROLE_FOLLOW = "follow"
+        const val ROLE_COLLAB = "collab"
+    }
+}
 
 /** Favorit dan playlist buatan pengguna, disimpan sebagai satu file JSON di penyimpanan aplikasi. */
 class LibraryStore(context: Context) {
@@ -102,12 +123,14 @@ class LibraryStore(context: Context) {
     }
 
     fun rename(id: String, name: String) {
+        if (playlist(id)?.canEditMeta != true) return
         val clean = name.trim().ifEmpty { return }
         playlists = playlists.map { if (it.id == id) it.copy(name = clean) else it }
         save()
     }
 
     fun update(id: String, name: String, color: Int) {
+        if (playlist(id)?.canEditMeta != true) return
         val clean = name.trim().ifEmpty { return }
         playlists = playlists.map { if (it.id == id) it.copy(name = clean, color = color) else it }
         save()
@@ -121,6 +144,7 @@ class LibraryStore(context: Context) {
 
     /** Menyimpan gambar pilihan pengguna sebagai sampul playlist. uri = null berarti hapus sampul. */
     fun setCover(id: String, uri: Uri?) {
+        if (playlist(id)?.canEditMeta != true) return
         io.execute {
             try {
                 val old = playlist(id)?.coverPath
@@ -154,32 +178,38 @@ class LibraryStore(context: Context) {
     /** Mengembalikan false kalau lagu sudah ada di playlist itu. */
     fun addToPlaylist(id: String, song: SearchItem): Boolean {
         val target = playlist(id) ?: return false
+        if (!target.canEditSongs) return false
         if (target.songs.any { it.id == song.id }) return false
         playlists = playlists.map { if (it.id == id) it.copy(songs = it.songs + song) else it }
         bump(id)
         save()
+        com.jimz.jimztune.data.share.PlaylistSync.pushSongs(id)
         return true
     }
 
     /** Menyimpan urutan baru lagu di playlist. Lagu yang tidak ada di [ordered] (mis. baru ditambah) tetap dipertahankan di akhir. */
     fun reorderPlaylist(id: String, ordered: List<SearchItem>) {
         val cur = playlist(id) ?: return
+        if (!cur.canEditSongs) return
         val ids = cur.songs.map { it.id }.toSet()
         val kept = ordered.filter { it.id in ids }.distinctBy { it.id }
         val rest = cur.songs.filter { s -> kept.none { it.id == s.id } }
         playlists = playlists.map { if (it.id == id) it.copy(songs = kept + rest) else it }
         bump(id)
         save()
+        com.jimz.jimztune.data.share.PlaylistSync.pushSongs(id)
     }
 
     /** Membuang lagu kembar (id sama) di playlist. Mengembalikan jumlah yang dibuang. */
     fun dedupePlaylist(id: String): Int {
         val p = playlist(id) ?: return 0
+        if (!p.canEditSongs) return 0
         val unique = p.songs.distinctBy { it.id }
         val removed = p.songs.size - unique.size
         if (removed > 0) {
             playlists = playlists.map { if (it.id == id) it.copy(songs = unique) else it }
             save()
+            com.jimz.jimztune.data.share.PlaylistSync.pushSongs(id)
         }
         return removed
     }
@@ -187,6 +217,7 @@ class LibraryStore(context: Context) {
     /** Menambahkan lagu dari [sourceId] yang belum ada ke [targetId]; [sourceId] tidak diubah. Mengembalikan jumlah yang ditambah. */
     fun mergeInto(targetId: String, sourceId: String): Int {
         val t = playlist(targetId) ?: return 0
+        if (!t.canEditSongs) return 0
         val s = playlist(sourceId) ?: return 0
         if (targetId == sourceId) return 0
         val have = t.songs.map { it.id }.toSet()
@@ -195,13 +226,64 @@ class LibraryStore(context: Context) {
             playlists = playlists.map { if (it.id == targetId) it.copy(songs = it.songs + add) else it }
             bump(targetId)
             save()
+            com.jimz.jimztune.data.share.PlaylistSync.pushSongs(targetId)
         }
         return add.size
     }
 
     fun removeFromPlaylist(id: String, songId: String) {
+        if (playlist(id)?.canEditSongs != true) return
         playlists = playlists.map { if (it.id == id) it.copy(songs = it.songs.filter { s -> s.id != songId }) else it }
         bump(id)
+        save()
+        com.jimz.jimztune.data.share.PlaylistSync.pushSongs(id)
+    }
+
+    // ------------------------------------------------------------------ playlist bersama
+
+    fun setSharedCode(id: String, code: String) {
+        val p = playlist(id) ?: return
+        if (p.sharedCode == code) return
+        playlists = playlists.map { if (it.id == id) it.copy(sharedCode = code) else it }
+        save()
+    }
+
+    /** Sudah punya salinan playlist bersama dengan kode ini? */
+    fun playlistByCode(code: String): Playlist? = playlists.firstOrNull { it.sharedCode == code && it.role != Playlist.ROLE_OWN }
+
+    /** Menyimpan playlist orang lain: hanya-baca (follow) atau sebagai kolaborator (collab). Mengikuti perubahan pemiliknya. */
+    fun followShared(sp: com.jimz.jimztune.data.share.SharedPlaylist, collab: Boolean): Playlist {
+        playlistByCode(sp.code)?.let { existing ->
+            if (collab && existing.role == Playlist.ROLE_FOLLOW) {
+                playlists = playlists.map { if (it.id == existing.id) it.copy(role = Playlist.ROLE_COLLAB) else it }
+                save()
+            }
+            return playlist(existing.id)!!
+        }
+        val p = Playlist(
+            id = UUID.randomUUID().toString(), name = sp.title.ifBlank { "Playlist" }, songs = sp.songs.distinctBy { it.id },
+            role = if (collab) Playlist.ROLE_COLLAB else Playlist.ROLE_FOLLOW, sharedCode = sp.code,
+            ownerName = sp.creator.name, ownerAvatar = sp.creator.avatarUrl,
+            collabs = sp.collaborators.map { PlaylistPerson(it.id, it.name, it.avatarUrl) },
+            remoteStamp = sp.updatedAt
+        )
+        playlists = listOf(p) + playlists
+        save()
+        return p
+    }
+
+    /** Menerapkan isi terbaru dari server ke salinan lokal (tidak memicu unggah balik). */
+    fun applyRemote(id: String, title: String, songs: List<SearchItem>, ownerName: String?, ownerAvatar: String?, collabs: List<PlaylistPerson>, stamp: String, role: String? = null) {
+        val cur = playlist(id) ?: return
+        val keepTitle = cur.role == Playlist.ROLE_OWN
+        playlists = playlists.map {
+            if (it.id != id) it else it.copy(
+                name = if (keepTitle) it.name else title.ifBlank { it.name },
+                songs = if (songs.isEmpty()) it.songs else songs,
+                ownerName = ownerName ?: it.ownerName, ownerAvatar = ownerAvatar ?: it.ownerAvatar,
+                collabs = collabs, remoteStamp = stamp, role = role ?: it.role
+            )
+        }
         save()
     }
 
@@ -217,6 +299,7 @@ class LibraryStore(context: Context) {
                 a.put(
                     JSONObject().put("id", p.id).put("name", p.name).put("color", p.color)
                         .put("cover_url", p.coverUrl ?: "")
+                        .putMeta(p)
                         .put("songs", JSONArray().also { s -> p.songs.forEach { s.put(it.toJson()) } })
                 )
             }
@@ -238,7 +321,7 @@ class LibraryStore(context: Context) {
                     color = it.optInt("color", 0),
                     coverPath = null,
                     coverUrl = it.optString("cover_url").ifEmpty { null }
-                )
+                ).readMeta(it)
             } catch (_: Exception) {
                 null
             }
@@ -301,11 +384,30 @@ class LibraryStore(context: Context) {
                     it.optInt("color", 0),
                     cover,
                     it.optString("coverUrl").ifEmpty { null }
-                )
+                ).readMeta(it)
             }
         } catch (_: Exception) {
             // File rusak: mulai dari kosong daripada crash.
         }
+    }
+
+    private fun JSONObject.putMeta(p: Playlist): JSONObject = put("role", p.role)
+        .put("sharedCode", p.sharedCode ?: "").put("ownerName", p.ownerName ?: "").put("ownerAvatar", p.ownerAvatar ?: "")
+        .put("remoteStamp", p.remoteStamp ?: "")
+        .put("collabs", JSONArray().also { a -> p.collabs.forEach { c -> a.put(JSONObject().put("id", c.id).put("name", c.name).put("avatar", c.avatar ?: "")) } })
+
+    private fun Playlist.readMeta(o: JSONObject): Playlist {
+        val ca = o.optJSONArray("collabs")
+        return copy(
+            role = o.optString("role").ifEmpty { Playlist.ROLE_OWN },
+            sharedCode = o.optString("sharedCode").ifEmpty { null },
+            ownerName = o.optString("ownerName").ifEmpty { null },
+            ownerAvatar = o.optString("ownerAvatar").ifEmpty { null },
+            remoteStamp = o.optString("remoteStamp").ifEmpty { null },
+            collabs = if (ca == null) emptyList() else (0 until ca.length()).mapNotNull { ca.optJSONObject(it) }.map { c ->
+                PlaylistPerson(c.optString("id"), c.optString("name"), c.optString("avatar").ifEmpty { null })
+            }
+        )
     }
 
     private fun JSONArray?.songs(): List<SearchItem> {
@@ -338,6 +440,7 @@ class LibraryStore(context: Context) {
                                 JSONObject().put("id", p.id).put("name", p.name)
                                     .put("color", p.color).put("cover", p.coverPath ?: "")
                                     .put("coverUrl", p.coverUrl ?: "")
+                                    .putMeta(p)
                                     .put("songs", JSONArray().also { s -> p.songs.forEach { s.put(it.toJson()) } })
                             )
                         }

@@ -1,3 +1,9 @@
+## 2.51.0
+- Playlist bersama: menyimpan playlist dari tautan kini membuat salinan hanya-baca yang menampilkan pemiliknya dan ikut berubah saat pemilik mengedit.
+- Kolaborasi gaya Spotify: pemilik memakai "Undang kolaborator" (tautan undangan); kolaborator bisa tambah/hapus/urut lagu (bukan ganti nama/sampul). Foto profil dan nama kolaborator tampil di playlist.
+- Sinkron otomatis (unggah tertunda 0,9 dtk, tarik tiap 15 dtk saat playlist dibuka).
+- Butuh SQL baru: tahap48_playlist_kolab.sql.
+
 ## 2.50.2
 - Setelan: animasi halaman kini hanya fade+geser masuk (tidak lagi bertumpuk dengan halaman lama).
 - Antrean: geser urutan tidak lagi bolak-balik/glitch (penukaran menunggu tata letak terbaru).

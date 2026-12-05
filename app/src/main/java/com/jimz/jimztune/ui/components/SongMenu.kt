@@ -330,7 +330,7 @@ fun AddToPlaylistDialog(song: SearchItem, onDismiss: () -> Unit) {
             onClick = { creating = true }
         )
         LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
-            items(library.playlists, key = { it.id }) { p ->
+            items(library.playlists.filter { it.canEditSongs }, key = { it.id }) { p ->
                 val already = p.songs.any { it.id == song.id }
                 Row(
                     modifier = Modifier
