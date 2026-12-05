@@ -1,3 +1,6 @@
+## 2.53.1
+- Perbaikan build (import clipPath dan detectTapGestures di layar atur foto).
+
 ## 2.53.0
 - Foto profil dan banner: setelah memilih gambar, muncul layar atur posisi (geser, cubit, slider zoom, pratinjau bingkai bulat/banner) sebelum dipasang. GIF tetap langsung dipakai.
 - Warna profil: pemilih warna lengkap (preset + slider rona/kejenuhan/kecerahan).

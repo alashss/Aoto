@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,7 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.clipPath
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -217,4 +218,4 @@ fun ImageAdjustDialog(uri: Uri, circle: Boolean, aspect: Float, title: String, o
 }
 
 private fun Modifier.clickableSimple(onClick: () -> Unit): Modifier =
-    this.then(Modifier.pointerInput(Unit) { androidx.compose.foundation.gestures.detectTapGestures { onClick() } })
+    this.then(Modifier.pointerInput(Unit) { detectTapGestures { onClick() } })
