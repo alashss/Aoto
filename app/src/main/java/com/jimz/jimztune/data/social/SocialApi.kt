@@ -123,6 +123,20 @@ object SocialApi {
 
     // ------------------------------------------------------------------ profil
 
+    /** Tema kartu (plate) profil seseorang. Gagal / belum ada SQL tahap 50: tema bawaan. */
+    suspend fun profileTheme(userId: String): com.jimz.jimztune.ui.profile.PlateTheme = try {
+        val t = rpc("profile_theme", JSONObject().put("p_user", userId))
+        val o = if (t.error == null && t.value != null && t.value.trim().startsWith("{")) JSONObject(t.value) else null
+        com.jimz.jimztune.ui.profile.PlateTheme(
+            if (o == null || o.isNull("plate")) null else o.optString("plate").takeIf { it.isNotBlank() },
+            o?.optString("plate_style")?.takeIf { it.isNotBlank() } ?: "glass"
+        )
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        com.jimz.jimztune.ui.profile.PlateTheme.NONE
+    }
+
     suspend fun profile(userId: String): Res<UserProfile> =
         rpc("get_user_profile", JSONObject().put("p_user", userId)).parse { text ->
             if (text.trim() == "null") throw IllegalStateException("kosong")

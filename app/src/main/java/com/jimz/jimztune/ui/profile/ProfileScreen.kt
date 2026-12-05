@@ -130,7 +130,10 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
     val pageTop = lerp(JimzBackground, accent, 0.22f)
 
     // Warna tombol di halaman ini mengikuti warna profil, bukan warna cover lagu.
-    CompositionLocalProvider(LocalCoverTheme provides LocalCoverTheme.current.copy(accent = accent)) {
+    CompositionLocalProvider(
+        LocalCoverTheme provides LocalCoverTheme.current.copy(accent = accent),
+        LocalPlate provides PlateTheme(p?.plateHex, p?.plateStyle ?: "glass")
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -282,7 +285,7 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
 
                 // ---- Kartu tentang ----
                 Spacer(Modifier.height(14.dp))
-                GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+                GroupCard(modifier = Modifier.padding(horizontal = 20.dp).plate(RoundedCornerShape(24.dp), LocalPlate.current)) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Label("TENTANG SAYA", accent)
                         Text(
@@ -398,6 +401,7 @@ private fun StatTile(icon: ImageVector, value: Int, label: String, accent: Color
         modifier = modifier
             .clip(shape)
             .cardSurface(shape)
+            .plate(shape, LocalPlate.current)
             .padding(vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

@@ -41,6 +41,16 @@
   .sect{font-weight:700;font-size:15px;margin:26px 0 8px}
   main{position:relative}
   .brand.over{position:absolute;top:16px;left:18px;z-index:2;margin:0;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+  .plate{background:var(--pbg,var(--card));border:1px solid var(--pbd,var(--line))}
+  .stat.plate{background:var(--pbg,linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04)))}
+  .card{border-radius:20px;padding:16px;margin-top:18px;background:var(--card);border:1px solid var(--line)}
+  .card ol li:last-child{border-bottom:0}
+  .card .sect{margin-top:0}
+  .stat,.pill,.card{transition:transform .2s ease,box-shadow .2s ease}
+  .stat:hover,.card:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .fade{animation:fi .55s ease both}
+  @keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .copy{margin-left:auto;padding:8px 14px;border-radius:50px;border:1px solid var(--line);background:var(--card);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
   .priv{margin:30px 0;padding:26px;border-radius:20px;text-align:center;background:var(--card);border:1px solid var(--line)}
 </style>
 </head>
@@ -76,7 +86,26 @@ async function loadProfile() {
     const d = r.ok ? await r.json() : null;
     if (!d) return fail("Profil ini tidak ditemukan atau tidak dibuat publik.");
     renderProfile(d);
+    applyPlate();
   } catch (e) { fail("Tidak bisa menghubungi server."); }
+}
+async function applyPlate() {
+  try {
+    const r = await fetch(CLOUD_URL + "/rest/v1/rpc/profile_theme", {
+      method: "POST",
+      headers: {apikey: CLOUD_KEY, Authorization: "Bearer " + CLOUD_KEY, "Content-Type": "application/json"},
+      body: JSON.stringify({p_username: uname})
+    });
+    const t = r.ok ? await r.json() : null;
+    if (!t || !/^#[0-9A-Fa-f]{6}$/.test(t.plate || "")) return;
+    const h = t.plate, n = parseInt(h.slice(1), 16), R = n >> 16 & 255, G = n >> 8 & 255, B = n & 255;
+    const mix = (k, base) => "rgb(" + [R, G, B].map((v, i) => Math.round(base[i] + (v - base[i]) * k)).join(",") + ")";
+    const dark = (k) => "rgb(" + [R, G, B].map(v => Math.round(v * k)).join(",") + ")";
+    const st = document.documentElement.style;
+    if (t.plate_style === "solid") { st.setProperty("--pbg", mix(.6, [14, 16, 32])); st.setProperty("--pbd", "rgba(" + R + "," + G + "," + B + ",.55)"); }
+    else if (t.plate_style === "gradient") { st.setProperty("--pbg", "linear-gradient(135deg,rgba(" + R + "," + G + "," + B + ",.7)," + dark(.35) + ")"); st.setProperty("--pbd", "rgba(255,255,255,.12)"); }
+    else { st.setProperty("--pbg", "rgba(" + R + "," + G + "," + B + ",.2)"); st.setProperty("--pbd", "rgba(" + R + "," + G + "," + B + ",.4)"); }
+  } catch (e) {}
 }
 function hours(sec) { const h = sec / 3600; return h >= 10 ? Math.round(h) + " jam" : h.toFixed(1).replace(".", ",") + " jam"; }
 function renderProfile(d) {
@@ -84,11 +113,11 @@ function renderProfile(d) {
   document.querySelector("main").style.paddingTop = "0";
   const name = d.name || d.username;
   document.title = name + " · Aoto";
-  if (/^#[0-9A-Fa-f]{6}$/.test(d.accent || "")) document.documentElement.style.setProperty("--ac", d.accent);
+  if (/^#[0-9A-Fa-f]{6}$/.test(d.accent || "")) { document.documentElement.style.setProperty("--ac", d.accent); document.body.style.background = "linear-gradient(180deg, color-mix(in srgb, " + d.accent + " 38%, #0b1030), #0b1030 62%)"; }
   const av = safeImg(d.avatar) ? '<img class="avatar" src="' + esc(safeImg(d.avatar)) + '" alt="">'
                                : '<div class="avatar">' + esc(name.slice(0,1).toUpperCase()) + '</div>';
   const bn = safeImg(d.banner);
-  const stat = (v, l) => '<div class="stat"><div class="v">' + esc(v) + '</div><div class="muted" style="font-size:11px">' + l + '</div></div>';
+  const stat = (v, l) => '<div class="stat plate fade"><div class="v">' + esc(v) + '</div><div class="muted" style="font-size:11px">' + l + '</div></div>';
   const top = d.top || [];
   const badges = (d.badges || []).slice(0, 5).map(b => '<span class="badge">' + esc(b) + '</span>').join("");
   const status = (d.status || "").trim();
@@ -97,15 +126,16 @@ function renderProfile(d) {
   app.innerHTML =
     '<div class="pbanner" id="pbn"></div>' +
     '<div class="pav">' + av + '<div style="padding-bottom:6px;min-width:0"><h1 style="margin:0">' + esc(name) + '</h1><div class="muted">@' + esc(d.username) + '</div></div></div>' +
-    (status ? '<span class="pill">' + esc(status) + '</span>' : '') +
-    (joined ? '<span class="pill">Bergabung ' + esc(joined) + '</span>' : '') +
+    (status ? '<span class="pill plate">' + esc(status) + '</span>' : '') +
+    (joined ? '<span class="pill plate">Bergabung ' + esc(joined) + '</span>' : '') +
     (badges ? '<div>' + badges + '</div>' : '') +
-    (d.bio ? '<p style="margin:16px 0 0;line-height:1.5;color:rgba(255,255,255,.88)">' + esc(d.bio) + '</p>' : '') +
+    (d.bio ? '<div class="card plate fade"><div class="muted" style="font-size:11px;letter-spacing:1px;margin-bottom:6px">TENTANG</div><div style="line-height:1.55;color:rgba(255,255,255,.9)">' + esc(d.bio) + '</div></div>' : '') +
     '<div class="stats">' + stat("Lvl. " + (d.level || 1), "Level") + stat(hours(d.seconds || 0), "Total dengar") + stat(d.days || 0, "Hari aktif") + '</div>' +
     (DOWNLOAD_URL ? '<div class="btns"><a class="btn" href="' + esc(DOWNLOAD_URL) + '">Unduh Aoto</a></div>' : '') +
-    (top.length ? '<div class="sect">Paling sering didengar <span class="muted" style="font-weight:400">· 90 hari</span></div><ol>' + top.map((s, i) =>
+    (top.length ? '<div class="card plate fade"><div class="sect">Paling sering didengar <span class="muted" style="font-weight:400">· 90 hari</span></div><ol>' + top.map((s, i) =>
       '<li><span class="n" style="color:var(--ac);font-weight:800">' + (i + 1) + '</span><img src="' + esc(safeImg(s.cover)) + '" alt="">' +
-      '<div class="grow"><div class="t">' + esc(s.title) + '</div><div class="muted" style="font-size:12px">' + esc(artist(s.artist)) + '</div></div></li>').join("") + '</ol>' : '');
+      '<div class="grow"><div class="t">' + esc(s.title) + '</div><div class="muted" style="font-size:12px">' + esc(artist(s.artist)) + '</div></div></li>').join("") + '</ol></div>' : '') +
+    '<div class="btns" style="margin-top:22px"><button class="btn alt copy" style="margin:0" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{this.textContent=\'Tautan disalin ✓\'})">Salin tautan profil</button></div>';
   setBanner();
 }
 

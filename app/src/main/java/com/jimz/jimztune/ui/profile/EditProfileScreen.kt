@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -86,6 +87,10 @@ fun EditProfileScreen(onDone: () -> Unit, onboarding: Boolean = false) {
     var statusEmoji by remember { mutableStateOf(p?.statusEmoji.orEmpty()) }
     var statusText by remember { mutableStateOf(p?.statusText.orEmpty()) }
     var accentHex by remember { mutableStateOf(p?.accentHex ?: Palette[0]) }
+    var plateHex by remember { mutableStateOf(p?.plateHex) }
+    var plateStyle by remember { mutableStateOf(p?.plateStyle ?: "glass") }
+    // Foto yang baru dipilih dan menunggu diatur posisinya: (uri, bulat?)
+    var adjusting by remember { mutableStateOf<Pair<Uri, Boolean>?>(null) }
     var avatarUri by remember { mutableStateOf<Uri?>(null) }
     var bannerUri by remember { mutableStateOf<Uri?>(null) }
     var saving by remember { mutableStateOf(false) }
@@ -93,10 +98,25 @@ fun EditProfileScreen(onDone: () -> Unit, onboarding: Boolean = false) {
 
     val accent = try { Color(android.graphics.Color.parseColor(accentHex)) } catch (_: Exception) { Color(0xFF6C93FF) }
 
-    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if (it != null) avatarUri = it }
-    val bannerPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { if (it != null) bannerUri = it }
+    fun isGif(u: Uri) = context.contentResolver.getType(u)?.contains("gif", ignoreCase = true) == true
+    // GIF langsung dipakai (tetap bergerak); gambar biasa diatur posisinya dulu.
+    val avatarPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u ->
+        if (u != null) { if (isGif(u)) avatarUri = u else adjusting = u to true }
+    }
+    val bannerPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { u ->
+        if (u != null) { if (isGif(u)) bannerUri = u else adjusting = u to false }
+    }
 
     BackHandler(enabled = !saving) { onDone() }
+
+    adjusting?.let { (uri, circle) ->
+        ImageAdjustDialog(
+            uri = uri, circle = circle, aspect = if (circle) 1f else 3f,
+            title = if (circle) "Atur foto profil" else "Atur banner",
+            onCancel = { adjusting = null },
+            onApply = { out -> if (circle) avatarUri = out else bannerUri = out; adjusting = null }
+        )
+    }
 
     fun save() {
         if (saving) return
@@ -136,6 +156,10 @@ fun EditProfileScreen(onDone: () -> Unit, onboarding: Boolean = false) {
                 .put("accent_color", accentHex)
                 .put("avatar_url", avatarUrl ?: JSONObject.NULL)
                 .put("banner_url", bannerUrl ?: JSONObject.NULL)
+            // Kolom plate baru ada setelah SQL tahap 50: hanya dikirim kalau diubah, supaya simpan profil biasa tetap aman.
+            if (plateHex != p?.plateHex || plateStyle != (p?.plateStyle ?: "glass")) {
+                changes.put("plate_color", plateHex ?: JSONObject.NULL).put("plate_style", plateStyle)
+            }
             val r = store.save(changes)
             saving = false
             if (r.ok) onDone() else error = r.message
@@ -275,24 +299,49 @@ fun EditProfileScreen(onDone: () -> Unit, onboarding: Boolean = false) {
                     color = accent,
                     modifier = Modifier.padding(top = 6.dp)
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Palette.chunked(5).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            row.forEach { hex ->
-                                val c = Color(android.graphics.Color.parseColor(hex))
-                                val selected = hex.equals(accentHex, ignoreCase = true)
-                                Box(
-                                    modifier = Modifier
-                                        .size(46.dp)
-                                        .clip(CircleShape)
-                                        .background(c)
-                                        .border(if (selected) 3.dp else 0.dp, Color.White, CircleShape)
-                                        .clickable { accentHex = hex },
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    if (selected) Icon(Icons.Rounded.Check, contentDescription = null, tint = Color(0xFF0B1030))
-                                }
-                            }
+                ColorPickerPanel(hex = accentHex, presets = Palette, onChange = { it?.let { h -> accentHex = h } })
+
+                Text(
+                    "PLATE (KARTU PROFIL)",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.2.sp,
+                    color = accent,
+                    modifier = Modifier.padding(top = 10.dp)
+                )
+                Text(
+                    "Warna kartu angka, tentang saya, dan lainnya di profil publikmu (app dan halaman web).",
+                    style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.6f)
+                )
+                ColorPickerPanel(hex = plateHex, presets = Palette, onChange = { plateHex = it }, allowNone = true, noneLabel = "Bawaan")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("glass" to "Kaca", "solid" to "Solid", "gradient" to "Gradien").forEach { (k, label) ->
+                        val on = plateStyle == k
+                        Text(
+                            label,
+                            color = if (on) Color.Black else Color.White,
+                            fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(if (on) accent else Color.White.copy(alpha = 0.1f))
+                                .clickable { plateStyle = k }
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                        )
+                    }
+                }
+                // Pratinjau langsung
+                val previewTheme = PlateTheme(plateHex, plateStyle)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    listOf("Level" to "12", "Diputar" to "340", "Teman" to "8").forEach { (l, v) ->
+                        Column(
+                            Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
+                                .background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(16.dp))
+                                .plate(RoundedCornerShape(16.dp), previewTheme)
+                                .padding(vertical = 12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(v, color = accent, fontWeight = FontWeight.Black, fontSize = 17.sp)
+                            Text(l, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
                         }
                     }
                 }

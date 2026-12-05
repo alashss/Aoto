@@ -1,3 +1,10 @@
+## 2.53.0
+- Foto profil dan banner: setelah memilih gambar, muncul layar atur posisi (geser, cubit, slider zoom, pratinjau bingkai bulat/banner) sebelum dipasang. GIF tetap langsung dipakai.
+- Warna profil: pemilih warna lengkap (preset + slider rona/kejenuhan/kecerahan).
+- Warna plate (kartu profil): pilih warna dan gaya (kaca/solid/gradien) dengan pratinjau langsung; tampil di profil dalam app dan di halaman web profil.
+- Halaman web profil dipercantik: latar mengikuti warna aksen, kartu Tentang dan Top lagu, animasi masuk, tombol salin tautan.
+- Butuh SQL baru: tahap50_warna_profil.sql (dan deploy ulang web).
+
 ## 2.52.0
 - Pengaturan playlist (ikon gerigi): Publik/Privat, daftar kolaborator + tombol Keluarkan, Undang kolaborator, Setel ulang undangan. Untuk playlist orang lain: lihat pemilik dan kolaborator.
 - Perbaikan tautan undangan: token undangan (?k=) kini ikut lewat halaman web ke aplikasi, dan playlist privat tetap bisa dibuka oleh pembawa undangan.

@@ -24,7 +24,11 @@ data class Profile(
     val statusText: String,
     /** Lencana. Hanya bisa diubah dari dashboard server (bukan oleh user). */
     val badges: List<String>,
-    val createdAt: String?
+    val createdAt: String?,
+    /** Warna "plate" (kartu-kartu di profil), #RRGGBB. null = ikut warna aksen. */
+    val plateHex: String? = null,
+    /** glass | solid | gradient */
+    val plateStyle: String = "glass"
 ) {
     val accent: Color
         get() = try {
@@ -121,7 +125,9 @@ class ProfileStore(context: Context) {
             statusEmoji = o.s("status_emoji").orEmpty(),
             statusText = o.s("status_text").orEmpty(),
             badges = badges.filter { it.isNotBlank() && !it.equals("vip", ignoreCase = true) },
-            createdAt = o.s("created_at")
+            createdAt = o.s("created_at"),
+            plateHex = o.s("plate_color"),
+            plateStyle = o.s("plate_style") ?: "glass"
         )
     }
 }

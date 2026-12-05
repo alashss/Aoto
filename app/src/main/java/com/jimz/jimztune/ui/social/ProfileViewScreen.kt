@@ -53,6 +53,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.jimz.jimztune.ui.profile.plate
 import com.jimz.jimztune.AppGraph
 import com.jimz.jimztune.data.social.SocialApi
 import com.jimz.jimztune.data.social.SocialNav
@@ -145,6 +146,15 @@ fun ProfileViewScreen(userId: String, onBack: () -> Unit) {
 
 @Composable
 private fun ProfileBody(p: UserProfile, busy: Boolean, info: String?, onInfoShown: () -> Unit, onAction: (String) -> Unit) {
+    var theme by androidx.compose.runtime.remember(p.id) { androidx.compose.runtime.mutableStateOf(com.jimz.jimztune.ui.profile.PlateTheme.NONE) }
+    androidx.compose.runtime.LaunchedEffect(p.id) { theme = com.jimz.jimztune.data.social.SocialApi.profileTheme(p.id) }
+    androidx.compose.runtime.CompositionLocalProvider(com.jimz.jimztune.ui.profile.LocalPlate provides theme) {
+        ProfileBodyInner(p, busy, info, onInfoShown, onAction)
+    }
+}
+
+@Composable
+private fun ProfileBodyInner(p: UserProfile, busy: Boolean, info: String?, onInfoShown: () -> Unit, onAction: (String) -> Unit) {
     val accent = parseHex(p.accentHex)
     androidx.compose.runtime.LaunchedEffect(p.id) { com.jimz.jimztune.data.social.CosmeticsStore.request(p.id) }
     val eq = com.jimz.jimztune.data.social.CosmeticsStore.map[p.id]
@@ -316,6 +326,7 @@ private fun NowPlayingCard(title: String, artist: String, cover: String?, accent
     Row(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
             .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.28f), Color.White.copy(alpha = 0.05f))))
+            .plate(RoundedCornerShape(16.dp), com.jimz.jimztune.ui.profile.LocalPlate.current)
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -339,7 +350,7 @@ private fun Cover(url: String?, size: androidx.compose.ui.unit.Dp) {
 @Composable
 private fun StatTile(label: String, value: String, accent: Color, modifier: Modifier) {
     Column(
-        modifier = modifier.glassLite(RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).padding(vertical = 12.dp),
+        modifier = modifier.glassLite(RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).plate(RoundedCornerShape(16.dp), com.jimz.jimztune.ui.profile.LocalPlate.current).padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(value, color = accent, fontWeight = FontWeight.Black, fontSize = 17.sp, maxLines = 1)
