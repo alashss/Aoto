@@ -69,6 +69,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.VolumeDown
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.togetherWith
 import kotlinx.coroutines.launch
@@ -124,6 +127,8 @@ fun PlayerScreen(
 ) {
     val song = state.current ?: return
     var pane by remember { mutableStateOf(PlayerPane.Cover) }
+    var videoMode by remember(song.id) { mutableStateOf(false) }
+    val videoUrl by androidx.compose.runtime.produceState<String?>(null, song.id) { value = VideoStreams.find(song.id) }
     var dragging by remember { mutableStateOf<Float?>(null) }
     // Tarik ke bawah untuk menutup: halaman ikut turun dan mengecil, lalu kembali kalau dilepas sebelum cukup jauh.
     val dragY = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -223,6 +228,29 @@ fun PlayerScreen(
                     )
             )
 
+            // Sampul penuh di atas (gaya Apple Music): memudar ke latar di bawahnya. Hanya di tab Sampul.
+            if (pane == PlayerPane.Cover && !(videoMode && videoUrl != null)) {
+                AsyncImage(
+                    model = song.thumbnailUrl?.hiRes(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    alignment = Alignment.TopCenter,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(0.8f)
+                        .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            drawContent()
+                            drawRect(
+                                Brush.verticalGradient(
+                                    0f to Color.Black, 0.5f to Color.Black, 0.82f to Color.Black.copy(alpha = 0.45f), 1f to Color.Transparent
+                                ),
+                                blendMode = androidx.compose.ui.graphics.BlendMode.DstIn
+                            )
+                        }
+                )
+            }
+
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -290,23 +318,21 @@ fun PlayerScreen(
                     label = "playerPane"
                   ) { shownPane ->
                     when (shownPane) {
-                        PlayerPane.Cover -> {
-                            val shape = RoundedCornerShape(30.dp)
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .aspectRatio(1f)
-                                    .shadow(24.dp, shape)
-                                    .clip(shape)
-                                    .border(1.2.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.7f), Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.4f))), shape)
-                                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                            ) {
-                                AsyncImage(
-                                    model = song.thumbnailUrl?.hiRes(),
-                                    contentDescription = null,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxSize()
-                                )
+                        PlayerPane.Cover -> Box(Modifier.fillMaxSize()) {
+                            val vu = videoUrl
+                            if (vu != null) {
+                                if (videoMode) {
+                                    VideoCover(
+                                        url = vu,
+                                        positionMs = state.positionMs,
+                                        playing = state.isPlaying,
+                                        modifier = Modifier
+                                            .align(Alignment.Center)
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(18.dp))
+                                    )
+                                }
+                                AudioVideoPill(videoMode, { videoMode = it }, Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp))
                             }
                         }
                         PlayerPane.Lyrics -> {
@@ -450,6 +476,8 @@ fun PlayerScreen(
                         )
                     }
                 }
+                VolumeRow()
+                Spacer(Modifier.height(10.dp))
             }
         }
     }
@@ -478,5 +506,38 @@ private fun PaneTab(label: String, selected: Boolean, onClick: () -> Unit) {
                 .clip(CircleShape)
                 .background(if (selected) Color.White else Color.Transparent)
         )
+    }
+}
+
+
+/** Penggeser volume media (ikut berubah kalau tombol volume fisik ditekan). */
+@Composable
+private fun VolumeRow() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val am = remember { context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager }
+    val max = remember { am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC).coerceAtLeast(1) }
+    var level by remember { mutableStateOf(am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC).toFloat() / max) }
+    var touching by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(touching) {
+        while (!touching) {
+            level = am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC).toFloat() / max
+            kotlinx.coroutines.delay(500)
+        }
+    }
+    Row(modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Rounded.VolumeDown, contentDescription = null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
+        Box(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+            GlassSlider(
+                value = level,
+                onValueChange = {
+                    touching = true
+                    level = it
+                    am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, (it * max).toInt().coerceIn(0, max), 0)
+                },
+                onValueChangeFinished = { touching = false },
+                tint = Color.White
+            )
+        }
+        Icon(Icons.Rounded.VolumeUp, contentDescription = null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(20.dp))
     }
 }

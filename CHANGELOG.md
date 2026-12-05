@@ -1,3 +1,9 @@
+## 2.56.0
+
+- Antrean dirombak: nomor urut, durasi, menu ⋮ per lagu (termasuk hapus), sorotan lagu yang diputar, tepi atas/bawah memudar, total durasi di judul.
+- Pemutar: sampul penuh di atas yang memudar ke latar (gaya Apple Music), plus penggeser volume.
+- Tombol Audio | Video di bawah sampul untuk lagu yang punya video klip (video tanpa suara, ikut posisi dan jeda lagu).
+
 ## 2.55.0
 
 - Lirik: tombol "Pilih sumber lirik" membuka daftar semua sumber; yang tidak punya lirik tampil pudar dan tidak bisa ditekan, plus "Otomatis".
