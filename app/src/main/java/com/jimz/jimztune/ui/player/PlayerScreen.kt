@@ -237,13 +237,15 @@ fun PlayerScreen(
                     alignment = Alignment.TopCenter,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .aspectRatio(0.8f)
+                        .statusBarsPadding()
+                        .padding(top = 56.dp)
+                        .aspectRatio(0.9f)
                         .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
                         .drawWithContent {
                             drawContent()
                             drawRect(
                                 Brush.verticalGradient(
-                                    0f to Color.Black, 0.5f to Color.Black, 0.82f to Color.Black.copy(alpha = 0.45f), 1f to Color.Transparent
+                                    0f to Color.Transparent, 0.12f to Color.Black, 0.5f to Color.Black, 0.8f to Color.Black.copy(alpha = 0.45f), 1f to Color.Transparent
                                 ),
                                 blendMode = androidx.compose.ui.graphics.BlendMode.DstIn
                             )

@@ -105,7 +105,7 @@ fun ImageAdjustDialog(uri: Uri, circle: Boolean, aspect: Float, title: String, o
     }
 
     Dialog(onDismissRequest = onCancel, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Column(Modifier.fillMaxSize().background(Color(0xFF07080F))) {
+        Column(Modifier.fillMaxSize().background(Color(0xFF07080F)).statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Batal", color = Color.White.copy(alpha = 0.8f), fontSize = 15.sp, modifier = Modifier.padding(8.dp).clickableSimple(onCancel))
                 Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -211,7 +211,7 @@ fun ImageAdjustDialog(uri: Uri, circle: Boolean, aspect: Float, title: String, o
                         }
                     }, modifier = Modifier.weight(1f), enabled = bmp != null && !busy)
                 }
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(44.dp))
             }
         }
     }

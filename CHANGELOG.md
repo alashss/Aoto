@@ -1,3 +1,10 @@
+## 2.58.1
+
+- Sampul pemutar dimulai di bawah tombol atas (tab Sampul/Lirik/Antrean) dan memudar di atas serta bawah, tidak menutupi tombol.
+- Tombol Audio | Video hanya muncul untuk klip video sungguhan; versi audio/Topic YouTube tidak dihitung.
+- Layar atur foto profil: tombol bawah naik, tidak tertutup tombol navigasi HP.
+- Profil publik: warna profil kini mewarnai latar halaman, bukan teksnya.
+
 ## 2.58.0
 
 - Sumber lirik baru: BiniLyrics (per kata/baris), lrc.red, Unison, dan YouTube Subtitle. Total 12 sumber di pemilih sumber.

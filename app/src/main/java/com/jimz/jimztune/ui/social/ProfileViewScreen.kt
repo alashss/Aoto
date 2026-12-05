@@ -158,7 +158,15 @@ private fun ProfileBodyInner(p: UserProfile, busy: Boolean, info: String?, onInf
     val accent = parseHex(p.accentHex)
     androidx.compose.runtime.LaunchedEffect(p.id) { com.jimz.jimztune.data.social.CosmeticsStore.request(p.id) }
     val eq = com.jimz.jimztune.data.social.CosmeticsStore.map[p.id]
-    Box(Modifier.fillMaxSize()) {
+    // Warna profil mewarnai latar halaman (bukan teksnya).
+    val pageBg = Brush.verticalGradient(
+        listOf(
+            androidx.compose.ui.graphics.lerp(accent, Color.Black, 0.45f),
+            androidx.compose.ui.graphics.lerp(accent, Color(0xFF0B0D17), 0.78f),
+            Color(0xFF0B0D17)
+        )
+    )
+    Box(Modifier.fillMaxSize().background(pageBg)) {
     Column(modifier = Modifier.fillMaxSize().heroWarp().verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
         // Banner + foto
         Box(modifier = Modifier.fillMaxWidth().height(190.dp)) {
@@ -223,7 +231,7 @@ private fun ProfileBodyInner(p: UserProfile, busy: Boolean, info: String?, onInf
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     p.badges.take(5).forEach { b ->
                         Text(
-                            b, fontSize = 12.sp, color = accent, fontWeight = FontWeight.SemiBold,
+                            b, fontSize = 12.sp, color = Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.clip(RoundedCornerShape(50)).border(1.dp, accent.copy(alpha = 0.5f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
@@ -235,7 +243,7 @@ private fun ProfileBodyInner(p: UserProfile, busy: Boolean, info: String?, onInf
 
             if (info != null) {
                 Spacer(Modifier.height(10.dp))
-                Text(info, color = accent, fontSize = 13.sp)
+                Text(info, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
                 LaunchedEffect(info) { kotlinx.coroutines.delay(2500); onInfoShown() }
             }
 
@@ -254,10 +262,10 @@ private fun ProfileBodyInner(p: UserProfile, busy: Boolean, info: String?, onInf
                 p.stats?.let { s ->
                     Spacer(Modifier.height(22.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        StatTile("Level", s.level.toString(), accent, Modifier.weight(1f))
-                        StatTile("Diputar", s.plays.toString(), accent, Modifier.weight(1f))
-                        StatTile("Waktu", durationText(s.seconds), accent, Modifier.weight(1f))
-                        if (p.friends != null) StatTile("Teman", p.friends.toString(), accent, Modifier.weight(1f))
+                        StatTile("Level", s.level.toString(), Color.White, Modifier.weight(1f))
+                        StatTile("Diputar", s.plays.toString(), Color.White, Modifier.weight(1f))
+                        StatTile("Waktu", durationText(s.seconds), Color.White, Modifier.weight(1f))
+                        if (p.friends != null) StatTile("Teman", p.friends.toString(), Color.White, Modifier.weight(1f))
                     }
                 }
                 val top = p.top
@@ -270,7 +278,7 @@ private fun ProfileBodyInner(p: UserProfile, busy: Boolean, info: String?, onInf
                             modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.05f)).padding(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text((i + 1).toString(), color = accent, fontWeight = FontWeight.Black, modifier = Modifier.width(26.dp))
+                            Text((i + 1).toString(), color = Color.White.copy(alpha = 0.7f), fontWeight = FontWeight.Black, modifier = Modifier.width(26.dp))
                             Cover(t.cover, 42.dp)
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
