@@ -1,3 +1,7 @@
+## 2.57.0
+
+- Logo aplikasi: 30 varian ikon layar utama (Sunset, Fajar, Samudra, Lavender, Sakura, Emas, dst.), dipilih di Setelan → Tampilan → Logo aplikasi.
+
 ## 2.56.0
 
 - Antrean dirombak: nomor urut, durasi, menu ⋮ per lagu (termasuk hapus), sorotan lagu yang diputar, tepi atas/bawah memudar, total durasi di judul.

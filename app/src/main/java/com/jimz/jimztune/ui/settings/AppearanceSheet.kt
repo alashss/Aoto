@@ -132,6 +132,10 @@ fun AppearanceSheet(onDismiss: () -> Unit) {
             ChoiceRow("Latar layar pemutar", PlayerBg.entries, AppTheme.playerBg, { it.label }, AppTheme::updatePlayerBg)
             ChoiceRow("Latar mini-player", MiniBg.entries, AppTheme.miniBg, { it.label }, AppTheme::updateMiniBg)
 
+            SectionHeader("Logo aplikasi")
+            LogoPicker()
+            Hint("Mengganti logo mengubah ikon di layar utama; sebagian launcher menutup aplikasi sebentar.")
+
             Spacer(Modifier.height(18.dp))
             PillTextButton(
                 text = "Kembalikan ke bawaan",
