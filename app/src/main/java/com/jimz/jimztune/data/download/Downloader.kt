@@ -34,7 +34,11 @@ data class ActiveDownload(val song: SearchItem, val progress: Float = -1f, val e
  * otomatis memakai file lokal itu kalau ada, sehingga lagu yang diunduh bisa diputar tanpa internet.
  * Proses unduh berjalan selama aplikasi hidup (misalnya sambil musik diputar).
  */
+/** Kumpulan unduhan yang berasal dari satu playlist / album. */
+class DownloadGroup(val id: String, val name: String, val thumb: String?, val songIds: List<String>)
+
 class Downloader(context: Context) {
+    private val groupsFile by lazy { File(dir, "groups.json") }
     private val dir = File(context.filesDir, "downloads").apply { mkdirs() }
     private val indexFile = File(dir, "index.json")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -49,6 +53,10 @@ class Downloader(context: Context) {
         private set
     val active = mutableStateMapOf<String, ActiveDownload>()
 
+    /** Unduhan yang dikelompokkan per playlist / album asalnya (dibuka satu per satu di tab Unduhan). */
+    var groups by mutableStateOf<List<DownloadGroup>>(emptyList())
+        private set
+
     init {
         dir.listFiles()?.filter { it.extension == "part" }?.forEach { it.delete() }
         try {
@@ -61,6 +69,57 @@ class Downloader(context: Context) {
             }
         } catch (_: Exception) {
         }
+        try {
+            if (groupsFile.exists()) {
+                val arr = JSONArray(groupsFile.readText())
+                groups = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.map { o ->
+                    val ids = o.optJSONArray("ids")
+                    DownloadGroup(
+                        o.optString("id"), o.optString("name"), o.optString("thumb").ifEmpty { null },
+                        if (ids == null) emptyList() else (0 until ids.length()).map { ids.optString(it) }
+                    )
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun saveGroups() {
+        try {
+            val arr = JSONArray()
+            groups.forEach { g ->
+                arr.put(
+                    org.json.JSONObject().put("id", g.id).put("name", g.name).put("thumb", g.thumb ?: "")
+                        .put("ids", JSONArray().also { a -> g.songIds.forEach { a.put(it) } })
+                )
+            }
+            groupsFile.writeText(arr.toString())
+        } catch (_: Exception) {
+        }
+    }
+
+    private suspend fun saveLyrics(song: SearchItem) {
+        try {
+            val dur = song.durationText?.split(":")?.mapNotNull { it.trim().toIntOrNull() }
+                ?.fold(0) { acc, v -> acc * 60 + v } ?: 0
+            com.jimz.jimztune.AppGraph.lyricsRepo.get(song, dur)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Mencatat bahwa [list] berasal dari grup ini (urutannya dipertahankan). */
+    fun rememberGroup(id: String, name: String, thumb: String?, list: List<SearchItem>) {
+        val ids = list.map { it.id }.distinct()
+        groups = listOf(DownloadGroup(id, name, thumb, ids)) + groups.filter { it.id != id }
+        saveGroups()
+    }
+
+    /** Lagu-lagu yang sudah terunduh dari grup ini, sesuai urutan playlist. */
+    fun songsOf(group: DownloadGroup): List<SearchItem> {
+        val byId = songs.associateBy { it.id }
+        return group.songIds.mapNotNull { byId[it] }
     }
 
     fun isDownloaded(id: String): Boolean = songs.any { it.id == id }
@@ -85,6 +144,8 @@ class Downloader(context: Context) {
                 songs = listOf(song) + songs.filter { it.id != song.id }
                 saveIndex()
                 active.remove(song.id)
+                // Lirik ikut disimpan supaya bisa dibaca offline (cache lirik ada di penyimpanan permanen).
+                saveLyrics(song)
             } catch (e: CancellationException) {
                 File(dir, safeName(song.id) + ".part").delete()
                 active.remove(song.id)
@@ -101,8 +162,12 @@ class Downloader(context: Context) {
     }
 
     /** Mengantre semua lagu yang belum terunduh (maksimal 2 berjalan bersamaan). Mengembalikan jumlah yang diantre. */
-    fun downloadAll(list: List<SearchItem>): Int {
+    fun downloadAll(list: List<SearchItem>, groupId: String? = null, groupName: String? = null, groupThumb: String? = null): Int {
+        if (groupId != null && groupName != null) rememberGroup(groupId, groupName, groupThumb, list)
         var queued = 0
+        // Lagu yang sudah terunduh sebelum fitur lirik offline: lengkapi liriknya di latar belakang.
+        val have = list.distinctBy { it.id }.filter { isDownloaded(it.id) && !com.jimz.jimztune.AppGraph.lyricsRepo.hasCache(it.id) }
+        if (have.isNotEmpty()) scope.launch { have.forEach { saveLyrics(it) } }
         list.distinctBy { it.id }.forEach {
             if (!isDownloaded(it.id) && !jobs.containsKey(it.id)) {
                 download(it)
@@ -144,6 +209,7 @@ class Downloader(context: Context) {
         jobs.keys.toList().forEach { cancel(it) }
         dir.listFiles()?.forEach { it.delete() }
         songs = emptyList()
+        groups = emptyList()
     }
 
     private suspend fun run(song: SearchItem) {

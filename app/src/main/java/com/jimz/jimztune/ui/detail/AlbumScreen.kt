@@ -203,7 +203,7 @@ private fun AlbumContent(
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        DownloadAllIconButton(page.tracks)
+                        DownloadAllIconButton(page.tracks, groupId = "yt:" + ref.id, groupName = page.title.ifBlank { ref.title }, groupThumb = page.thumbnailUrl ?: ref.thumbnailUrl)
                         if (showThumbs) {
                             val likeItem = SearchItem(
                                 id = ref.id,
@@ -245,6 +245,23 @@ private fun AlbumContent(
                                 }
                             }
                         } else {
+                            val albumSaved = AppGraph.library.isAlbumSaved(ref.id)
+                            CompactIconButton(
+                                if (albumSaved) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                                if (albumSaved) "Hapus album dari koleksi" else "Simpan album",
+                                onClick = {
+                                    AppGraph.library.toggleAlbum(
+                                        SearchItem(
+                                            id = ref.id, type = SearchType.ALBUM,
+                                            title = page.title.ifBlank { ref.title },
+                                            subtitle = page.artistName.ifBlank { ref.subtitle },
+                                            thumbnailUrl = page.thumbnailUrl ?: ref.thumbnailUrl
+                                        )
+                                    )
+                                },
+                                tint = if (albumSaved) LikeColor else Color.White,
+                                active = albumSaved
+                            )
                             if (com.jimz.jimztune.AppConfig.SHARE_ENABLED) CompactIconButton(
                                 Icons.Rounded.Share,
                                 "Bagikan",

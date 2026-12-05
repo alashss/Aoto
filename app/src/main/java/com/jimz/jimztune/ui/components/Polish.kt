@@ -146,7 +146,7 @@ fun SegmentedTabs(
                     Text(
                         label,
                         color = color,
-                        fontSize = 13.sp,
+                        fontSize = if (labels.size > 5) 11.sp else 13.sp,
                         fontWeight = if (i == selected) FontWeight.SemiBold else FontWeight.Medium,
                         maxLines = 1
                     )

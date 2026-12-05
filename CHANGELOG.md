@@ -1,3 +1,11 @@
+## 2.54.0
+- Koleksi: tab baru Artis dan Album (tombol Simpan di halaman artis dan album; ikut tersinkron ke cloud).
+- Unduhan dikelompokkan per playlist / album asal: muncul sebagai kartu yang dibuka satu per satu.
+- Saat offline, lagu yang belum diunduh tampil lebih gelap di daftar Koleksi dan playlist.
+- Unduhan kini ikut menyimpan lirik (lagu lama dilengkapi saat "Unduh semua" dijalankan lagi).
+- Logo di poster lirik memakai logo asli Aoto (huruf A).
+- Perbaikan layar atur foto: tombol bawah tidak lagi tenggelam di balik bilah navigasi.
+
 ## 2.53.1
 - Perbaikan build (import clipPath dan detectTapGestures di layar atur foto).
 

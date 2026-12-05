@@ -148,8 +148,11 @@ import com.jimz.jimztune.ui.components.JimzDialog
 import com.jimz.jimztune.ui.components.PillTextButton
 import com.jimz.jimztune.ui.components.PlaylistCover
 import com.jimz.jimztune.ui.components.PlaylistEditorSheet
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Person
+import com.jimz.jimztune.data.download.DownloadGroup
 
-private val TABS = listOf("Favorit", "Playlist", "Riwayat", "Unduhan")
+private val TABS = listOf("Favorit", "Playlist", "Artis", "Album", "Riwayat", "Unduhan")
 
 @Composable
 fun LibraryScreen(
@@ -164,11 +167,13 @@ fun LibraryScreen(
     var openPlaylistId by rememberSaveable { mutableStateOf<String?>(null) }
 
     BackHandler(enabled = tab == 1 && openPlaylistId != null) { openPlaylistId = null }
+    val online = com.jimz.jimztune.util.rememberIsOnline()
 
+    androidx.compose.runtime.CompositionLocalProvider(com.jimz.jimztune.ui.components.LocalOnline provides online) {
     Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
         ScreenHeader(
             title = "Koleksi",
-            subtitle = "${library.favorites.size} favorit  •  ${library.playlists.size} playlist  •  ${downloads.songs.size} unduhan"
+            subtitle = "${library.favorites.size} favorit  •  ${library.playlists.size} playlist  •  ${library.likedArtists.size} artis  •  ${library.likedAlbums.size} album  •  ${downloads.songs.size} unduhan"
         )
         SegmentedTabs(
             labels = TABS,
@@ -209,7 +214,17 @@ fun LibraryScreen(
                         openId = openPlaylistId,
                         onOpen = { openPlaylistId = it }
                     )
-                    2 -> SongList(
+                    2 -> RefList(
+                        refs = library.likedArtists, round = true,
+                        emptyIcon = Icons.Rounded.Person, emptyTitle = "Belum ada artis tersimpan",
+                        emptyBody = "Buka halaman artis lalu ketuk Simpan."
+                    )
+                    3 -> RefList(
+                        refs = library.likedAlbums, round = false,
+                        emptyIcon = Icons.Rounded.LibraryMusic, emptyTitle = "Belum ada album tersimpan",
+                        emptyBody = "Buka sebuah album lalu ketuk ikon hati."
+                    )
+                    4 -> SongList(
                         songs = recent,
                         currentId = currentId,
                         onPlay = onPlay,
@@ -227,6 +242,43 @@ fun LibraryScreen(
                     )
                     else -> DownloadsTab(currentId, onPlay)
                 }
+            }
+        }
+    }
+    }
+}
+
+/** Daftar artis / album yang disimpan; ketuk untuk membuka halamannya. */
+@Composable
+private fun RefList(refs: List<SearchItem>, round: Boolean, emptyIcon: ImageVector, emptyTitle: String, emptyBody: String) {
+    val openDetail = LocalOpenDetail.current
+    if (refs.isEmpty()) {
+        EmptyState(emptyIcon, emptyTitle, emptyBody)
+        return
+    }
+    LazyColumn(contentPadding = PaddingValues(top = 6.dp, bottom = LocalOverlayPadding.current)) {
+        items(refs, key = { it.type.name + it.id }) { ref ->
+            val shape = if (round) CircleShape else RoundedCornerShape(10.dp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .animateItem()
+                    .clickable { openDetail(ref) }
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AsyncImage(
+                    model = ref.thumbnailUrl, contentDescription = null, contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(56.dp).clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)
+                )
+                Column(Modifier.weight(1f).padding(start = 14.dp)) {
+                    Text(ref.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (ref.subtitle.isNotBlank()) Text(
+                        ref.subtitle.substringBefore(" • "), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Icon(Icons.Rounded.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
@@ -543,7 +595,7 @@ private fun PlaylistTab(
                             if (remaining == 0) "Semua sudah diunduh" else "Unduh semua ($remaining)", Icons.Rounded.Download
                         ) {
                             if (remaining == 0) android.widget.Toast.makeText(context, "Semua lagu sudah tersimpan untuk offline", android.widget.Toast.LENGTH_SHORT).show()
-                            else android.widget.Toast.makeText(context, "Mengunduh ${AppGraph.downloads.downloadAll(uniq)} lagu…", android.widget.Toast.LENGTH_SHORT).show()
+                            else android.widget.Toast.makeText(context, "Mengunduh ${AppGraph.downloads.downloadAll(uniq, "pl:" + open.id, open.name, open.songs.firstOrNull()?.thumbnailUrl)} lagu…", android.widget.Toast.LENGTH_SHORT).show()
                         })
                         if (open.canEditSongs) add(com.jimz.jimztune.ui.components.BarEntry("Tambah lagu", Icons.Rounded.Add) { showAddSongs = true })
                         if (open.canEditSongs && open.songs.size > 1) add(com.jimz.jimztune.ui.components.BarEntry("Atur urutan", Icons.Rounded.SwapVert) { reordering = true })
@@ -846,6 +898,72 @@ private fun DlMenu(mode: SortMode, set: (SortMode) -> Unit) {
 
 @Composable
 private fun DownloadsTab(currentId: String?, onPlay: (List<SearchItem>, Int) -> Unit) {
+    val downloads = AppGraph.downloads
+    var openGroup by rememberSaveable { mutableStateOf<String?>(null) }
+    val group = downloads.groups.firstOrNull { it.id == openGroup }
+    BackHandler(enabled = group != null) { openGroup = null }
+    if (group != null) {
+        GroupDownloadsView(group, currentId, onPlay) { openGroup = null }
+        return
+    }
+    val visible = downloads.groups.filter { downloads.songsOf(it).isNotEmpty() }
+    Column(Modifier.fillMaxSize()) {
+        if (visible.isNotEmpty()) {
+            Text(
+                "Dari playlist dan album", style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.padding(start = 20.dp, top = 6.dp, bottom = 6.dp)
+            )
+            androidx.compose.foundation.lazy.LazyRow(
+                contentPadding = PaddingValues(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                items(visible, key = { it.id }) { g ->
+                    Column(
+                        Modifier.width(112.dp).clip(RoundedCornerShape(14.dp)).clickable { openGroup = g.id }.padding(bottom = 4.dp)
+                    ) {
+                        AsyncImage(
+                            model = g.thumb, contentDescription = null, contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(112.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+                        )
+                        Text(g.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                        Text("${downloads.songsOf(g).size} lagu", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+        }
+        Box(Modifier.weight(1f)) { DownloadsAllTab(currentId, onPlay) }
+    }
+}
+
+/** Isi satu playlist / album yang sudah diunduh. */
+@Composable
+private fun GroupDownloadsView(group: DownloadGroup, currentId: String?, onPlay: (List<SearchItem>, Int) -> Unit, onBack: () -> Unit) {
+    val downloads = AppGraph.downloads
+    val list = downloads.songsOf(group)
+    val missing = group.songIds.size - list.size
+    LazyColumn(contentPadding = PaddingValues(bottom = LocalOverlayPadding.current)) {
+        item {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                CompactIconButton(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", onClick = onBack)
+                Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                    Text(group.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        "${list.size} lagu terunduh" + if (missing > 0) " · $missing belum" else "",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            PlayAllBar(onPlayAll = { onPlay(list, 0) }, onShuffle = { onPlay(list.shuffled(), 0) })
+        }
+        itemsIndexed(list, key = { _, s -> "g_" + s.id }) { index, song ->
+            SongListRow(song = song, playing = song.id == currentId, onClick = { onPlay(list, index) }, modifier = Modifier.animateItem())
+        }
+    }
+}
+
+@Composable
+private fun DownloadsAllTab(currentId: String?, onPlay: (List<SearchItem>, Int) -> Unit) {
     val downloads = AppGraph.downloads
     val active = downloads.active.values.toList()
     val songs = downloads.songs

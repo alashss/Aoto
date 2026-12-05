@@ -42,6 +42,8 @@ import com.jimz.jimztune.data.model.ArtistPage
 import com.jimz.jimztune.data.model.SearchItem
 import com.jimz.jimztune.data.model.SearchType
 import com.jimz.jimztune.ui.components.GlassIconButton
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.Favorite
 import com.jimz.jimztune.ui.components.GradientPillButton
 import com.jimz.jimztune.ui.components.LocalOverlayPadding
 import com.jimz.jimztune.ui.components.SongListRow
@@ -178,6 +180,17 @@ private fun ArtistContent(
                     GradientPillButton("Putar", Icons.Rounded.PlayArrow, { onPlay(songs, 0) })
                     Spacer(Modifier.width(10.dp))
                     TonalPillButton("Acak", Icons.Rounded.Shuffle, { onPlay(songs.shuffled(), 0) })
+                    Spacer(Modifier.width(10.dp))
+                    val saved = AppGraph.library.isArtistSaved(page.id)
+                    TonalPillButton(
+                        if (saved) "Disimpan" else "Simpan",
+                        if (saved) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                        {
+                            AppGraph.library.toggleArtist(
+                                SearchItem(id = page.id, type = com.jimz.jimztune.data.model.SearchType.ARTIST, title = page.name, subtitle = page.subscribers.orEmpty(), thumbnailUrl = page.thumbnailUrl)
+                            )
+                        }
+                    )
                 }
             }
             item { SectionTitle("Lagu teratas", Modifier.padding(top = 0.dp)) }

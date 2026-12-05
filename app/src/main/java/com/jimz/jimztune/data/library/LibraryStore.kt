@@ -63,6 +63,9 @@ class LibraryStore(context: Context) {
 
     /** Playlist YouTube Music dari hasil pencarian yang di-"like". Hanya rujukan (judul + sampul), isinya dimuat saat dibuka. */
     var likedPlaylists by mutableStateOf<List<SearchItem>>(emptyList())
+    /** Artis dan album yang disimpan (tampil di tab Artis / Album pada Koleksi). */
+    var likedArtists by mutableStateOf<List<SearchItem>>(emptyList())
+    var likedAlbums by mutableStateOf<List<SearchItem>>(emptyList())
         private set
 
     init {
@@ -90,6 +93,24 @@ class LibraryStore(context: Context) {
         }
         save()
         return !liked
+    }
+
+    fun isArtistSaved(id: String): Boolean = likedArtists.any { it.id == id }
+
+    fun toggleArtist(ref: SearchItem): Boolean {
+        val had = isArtistSaved(ref.id)
+        likedArtists = if (had) likedArtists.filter { it.id != ref.id } else listOf(ref.copy(type = SearchType.ARTIST)) + likedArtists
+        save()
+        return !had
+    }
+
+    fun isAlbumSaved(id: String): Boolean = likedAlbums.any { it.id == id }
+
+    fun toggleAlbum(ref: SearchItem): Boolean {
+        val had = isAlbumSaved(ref.id)
+        likedAlbums = if (had) likedAlbums.filter { it.id != ref.id } else listOf(ref.copy(type = SearchType.ALBUM)) + likedAlbums
+        save()
+        return !had
     }
 
     /** Playlist yang baru diubah / dipakai pindah ke urutan paling atas. */
@@ -294,6 +315,8 @@ class LibraryStore(context: Context) {
     fun exportCloud(): JSONObject = JSONObject()
         .put("favorites", JSONArray().also { a -> favorites.forEach { a.put(it.toJson()) } })
         .put("liked_playlists", JSONArray().also { a -> likedPlaylists.forEach { a.put(it.toJson()) } })
+        .put("liked_artists", JSONArray().also { a -> likedArtists.forEach { a.put(it.toJson()) } })
+        .put("liked_albums", JSONArray().also { a -> likedAlbums.forEach { a.put(it.toJson()) } })
         .put("playlists", JSONArray().also { a ->
             playlists.forEach { p ->
                 a.put(
@@ -350,6 +373,14 @@ class LibraryStore(context: Context) {
             val cloudLiked = root.optJSONArray("liked_playlists").playlistRefs()
             likedPlaylists = if (merge) (likedPlaylists + cloudLiked).distinctBy { it.id.plKey() } else cloudLiked
         }
+        if (root.has("liked_artists")) {
+            val c = root.optJSONArray("liked_artists").refs(SearchType.ARTIST)
+            likedArtists = if (merge) (likedArtists + c).distinctBy { it.id } else c
+        }
+        if (root.has("liked_albums")) {
+            val c = root.optJSONArray("liked_albums").refs(SearchType.ALBUM)
+            likedAlbums = if (merge) (likedAlbums + c).distinctBy { it.id } else c
+        }
         playlists = mergedPls
         save()
     }
@@ -365,6 +396,8 @@ class LibraryStore(context: Context) {
         favorites = emptyList()
         playlists = emptyList()
         likedPlaylists = emptyList()
+        likedArtists = emptyList()
+        likedAlbums = emptyList()
         save()
     }
 
@@ -374,6 +407,8 @@ class LibraryStore(context: Context) {
             val root = JSONObject(file.readText())
             favorites = root.optJSONArray("favorites").songs()
             likedPlaylists = root.optJSONArray("likedPlaylists").playlistRefs()
+            likedArtists = root.optJSONArray("likedArtists").refs(SearchType.ARTIST)
+            likedAlbums = root.optJSONArray("likedAlbums").refs(SearchType.ALBUM)
             val arr = root.optJSONArray("playlists") ?: JSONArray()
             playlists = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) }.map {
                 val cover = it.optString("cover").takeIf { path -> path.isNotEmpty() && File(path).exists() }
@@ -417,6 +452,13 @@ class LibraryStore(context: Context) {
         }
     }
 
+    private fun JSONArray?.refs(type: SearchType): List<SearchItem> {
+        if (this == null) return emptyList()
+        return (0 until length()).mapNotNull { optJSONObject(it) }.mapNotNull {
+            try { it.toRef(type) } catch (_: Exception) { null }
+        }
+    }
+
     private fun JSONArray?.playlistRefs(): List<SearchItem> {
         if (this == null) return emptyList()
         return (0 until length()).mapNotNull { optJSONObject(it) }.mapNotNull {
@@ -428,12 +470,16 @@ class LibraryStore(context: Context) {
         val fav = favorites
         val pls = playlists
         val liked = likedPlaylists
+        val likedAr = likedArtists
+        val likedAl = likedAlbums
         AppGraph.cloud.markDirty()
         io.execute {
             try {
                 val root = JSONObject()
                     .put("favorites", JSONArray().also { a -> fav.forEach { a.put(it.toJson()) } })
                     .put("likedPlaylists", JSONArray().also { a -> liked.forEach { a.put(it.toJson()) } })
+                    .put("likedArtists", JSONArray().also { a -> likedAr.forEach { a.put(it.toJson()) } })
+                    .put("likedAlbums", JSONArray().also { a -> likedAl.forEach { a.put(it.toJson()) } })
                     .put("playlists", JSONArray().also { a ->
                         pls.forEach { p ->
                             a.put(

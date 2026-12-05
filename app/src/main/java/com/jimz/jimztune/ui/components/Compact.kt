@@ -100,7 +100,7 @@ fun CompactIconButton(
  * (sedang berjalan, ketuk untuk membatalkan sisanya), atau centang (semua sudah offline).
  */
 @Composable
-fun DownloadAllIconButton(songs: List<SearchItem>, modifier: Modifier = Modifier) {
+fun DownloadAllIconButton(songs: List<SearchItem>, modifier: Modifier = Modifier, groupId: String? = null, groupName: String? = null, groupThumb: String? = null) {
     val downloads = AppGraph.downloads
     val context = LocalContext.current
     val accent = LocalCoverTheme.current.accent
@@ -143,7 +143,7 @@ fun DownloadAllIconButton(songs: List<SearchItem>, modifier: Modifier = Modifier
             if (done == 0) "Unduh semua ($total)" else "Unduh sisanya ($remaining)",
             modifier = modifier,
             onClick = {
-                val queued = downloads.downloadAll(unique)
+                val queued = downloads.downloadAll(unique, groupId, groupName, groupThumb)
                 Toast.makeText(context, "Mengunduh $queued lagu…", Toast.LENGTH_SHORT).show()
             }
         )

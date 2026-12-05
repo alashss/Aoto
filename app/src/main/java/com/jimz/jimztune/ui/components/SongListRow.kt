@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -28,6 +29,9 @@ import coil.compose.AsyncImage
 import com.jimz.jimztune.AppGraph
 import com.jimz.jimztune.data.model.SearchItem
 import com.jimz.jimztune.ui.theme.LocalCoverTheme
+
+/** Status internet untuk daftar lagu: kalau offline, lagu yang belum diunduh tampil lebih gelap. Diisi oleh layar Koleksi. */
+val LocalOnline = androidx.compose.runtime.compositionLocalOf { true }
 
 /** Baris lagu standar (cover, judul, artis, ikon sudah diunduh, menu ⋮). */
 @Composable
@@ -40,10 +44,13 @@ fun SongListRow(
 ) {
     val accent = LocalCoverTheme.current.accent
     val thumbShape = RoundedCornerShape(6.dp)
+    val online = LocalOnline.current
+    val unavailable = !online && !AppGraph.downloads.isDownloaded(song.id)
 
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .graphicsLayer { alpha = if (unavailable) 0.38f else 1f }
             .padding(horizontal = 8.dp, vertical = 0.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(if (playing) accent.copy(alpha = 0.10f) else Color.Transparent)

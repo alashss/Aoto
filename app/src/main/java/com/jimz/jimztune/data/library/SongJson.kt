@@ -32,3 +32,12 @@ fun JSONObject.toPlaylistRef(): SearchItem = SearchItem(
     subtitle = optString("subtitle"),
     thumbnailUrl = optString("thumb").ifEmpty { null }
 )
+
+/** Rujukan artis / album yang disimpan di koleksi. */
+fun JSONObject.toRef(type: SearchType): SearchItem = SearchItem(
+    id = getString("id"),
+    type = type,
+    title = optString("title"),
+    subtitle = optString("subtitle"),
+    thumbnailUrl = optString("thumb").ifEmpty { null }
+)
