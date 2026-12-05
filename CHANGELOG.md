@@ -1,3 +1,8 @@
+## 2.58.0
+
+- Sumber lirik baru: BiniLyrics (per kata/baris), lrc.red, Unison, dan YouTube Subtitle. Total 12 sumber di pemilih sumber.
+- Simpanan lirik dibuat ulang supaya sumber baru ikut dicari.
+
 ## 2.57.0
 
 - Logo aplikasi: 30 varian ikon layar utama (Sunset, Fajar, Samudra, Lavender, Sakura, Emas, dst.), dipilih di Setelan → Tampilan → Logo aplikasi.

@@ -22,22 +22,26 @@ import java.io.File
  * Daftar hasil (satu per sumber) disimpan di perangkat; user bisa berganti sumber kalau yang pertama kurang pas.
  */
 class LyricsRepository(context: Context) {
-    private val dir = File(context.filesDir, "lyrics_v9").apply { mkdirs() }
+    private val dir = File(context.filesDir, "lyrics_v10").apply { mkdirs() }
 
     init {
         // Cache lama tidak membedakan "Nak" dan "Nak..." (dan versi v1 tidak diperiksa sama sekali), jadi bisa
         // berisi lirik lagu yang salah: buang semuanya supaya dicari ulang dengan pemeriksaan yang baru.
-        listOf("lyrics", "lyrics_v2", "lyrics_v3", "lyrics_v4", "lyrics_v5").forEach { File(context.filesDir, it).takeIf { f -> f.exists() }?.deleteRecursively() }
+        listOf("lyrics", "lyrics_v2", "lyrics_v3", "lyrics_v4", "lyrics_v5", "lyrics_v9").forEach { File(context.filesDir, it).takeIf { f -> f.exists() }?.deleteRecursively() }
     }
 
     private val providers: List<LyricsProvider> = listOf(
         BetterLyricsProvider(),
         LyricsPlusProvider(),
+        BiniLyricsProvider(),
         LrcLibProvider(),
+        LrcRedProvider(),
         KuGouProvider(),
         SimpMusicProvider(),
+        UnisonProvider(),
         NetEaseProvider(),
         YouTubeMusicLyricsProvider(),
+        YouTubeSubtitleProvider(),
         LyricsOvhProvider()
     )
 
