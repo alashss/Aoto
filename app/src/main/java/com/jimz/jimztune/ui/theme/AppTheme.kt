@@ -82,7 +82,16 @@ enum class UiStyle(val label: String, val hint: String) {
     OUTLINE("Garis", "Transparan dengan garis aksen"),
     NEON("Neon", "Garis aksen bercahaya"),
     TINT("Warna", "Berlatar gradasi aksen"),
-    MINIMAL("Minimal", "Nyaris tanpa kartu")
+    MINIMAL("Minimal", "Nyaris tanpa kartu"),
+    MATERIAL("Material You", "Kartu tonal Material 3: warna aksen lembut, tanpa bingkai"),
+    TERMINAL("Terminal", "Latar hitam, garis hijau, dan garis pindai ala konsol"),
+    HAND("Hand-drawn", "Garis tebal ala gambar tangan dengan bayangan miring"),
+    CHROME("Y2K Chrome", "Krom mengilap bergradasi perak dengan kilau di atas"),
+    BAUHAUS("Bauhaus", "Garis tebal putih dengan bentuk dasar warna primer"),
+    PIXEL("Pixel Art", "Bingkai tebal, bayangan keras, dan pola piksel"),
+    AURORA("Aurora Gradient", "Gradasi aurora hijau-ungu-biru yang lembut"),
+    VAPOR("Vaporwave", "Gradasi pink-cyan neon dengan garis grid"),
+    MANGA("Manga", "Hitam putih, tinta tebal, dan titik-titik screentone")
 }
 
 /** Gaya yang memakai blur latar sungguhan di bar navigasi. */

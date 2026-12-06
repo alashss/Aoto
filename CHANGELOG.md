@@ -1,3 +1,8 @@
+## 2.59.0
+
+- Perbaikan build: impor `scrollBy` di antrean (geser urutan).
+- Gaya UI baru di Setelan → Tampilan → Gaya kartu: Material You, Terminal, Hand-drawn, Y2K Chrome, Bauhaus, Pixel Art, Aurora Gradient, Vaporwave, dan Manga (Liquid Glass sudah ada). Semua kartu langsung mengikuti gaya yang dipilih.
+
 ## 2.58.2
 
 - Antrean: geser urutan ditulis ulang. Baris tidak dipindah selama digeser, baris lain bergeser satu slot dengan halus, urutan baru diterapkan saat dilepas. Tidak ada lagi baris saling tumpuk atau loncat; daftar ikut menggulir otomatis di tepi atas/bawah.

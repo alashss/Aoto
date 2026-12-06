@@ -73,6 +73,16 @@ fun Modifier.cardSurface(shape: Shape, style: UiStyle = AppTheme.uiStyle): Modif
 
         UiStyle.MINIMAL -> this
             .background(Color.White.copy(alpha = 0.025f), shape)
+
+        UiStyle.MATERIAL -> this.materialYouCard(shape, accent, surface)
+        UiStyle.TERMINAL -> this.terminalCard(shape)
+        UiStyle.HAND -> this.handDrawnCard(shape, high)
+        UiStyle.CHROME -> this.chromeCard(shape)
+        UiStyle.BAUHAUS -> this.bauhausCard(shape, high)
+        UiStyle.PIXEL -> this.pixelCard(shape, accent, high)
+        UiStyle.AURORA -> this.auroraCard(shape)
+        UiStyle.VAPOR -> this.vaporCard(shape)
+        UiStyle.MANGA -> this.mangaCard(shape)
     }
 }
 
