@@ -1,3 +1,11 @@
+## 2.59.2
+
+- Antrean: geser urutan memakai salinan baris yang mengikuti jari (di atas daftar). Gulir otomatis ke atas/bawah sekarang jalan terus saat jari ditahan di tepi, dan baris tidak lagi "balik sendiri" saat tergulir keluar layar.
+
+## 2.59.1
+
+- Antrean: daftar tidak lagi loncat ke posisi lain setelah lagu dipindah (posisi gulir dicatat lalu dikembalikan), dan gulir otomatis di tepi dibuat lebih pelan.
+
 ## 2.59.0
 
 - Perbaikan build: impor `scrollBy` di antrean (geser urutan).

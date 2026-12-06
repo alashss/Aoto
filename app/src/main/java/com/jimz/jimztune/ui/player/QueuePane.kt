@@ -53,6 +53,10 @@ import com.jimz.jimztune.player.parseDurationMs
 import com.jimz.jimztune.ui.components.SongMenuButton
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.layout.height
+import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -102,31 +106,41 @@ fun QueuePane(
     val local = remember { mutableStateListOf<QueueEntry>().apply { addAll(queue.toEntries()) } }
     var draggedKey by remember { mutableStateOf<String?>(null) }
     var dragStartIndex by remember { mutableIntStateOf(-1) }
-    var dragDelta by remember { mutableFloatStateOf(0f) }
+    var fingerDelta by remember { mutableFloatStateOf(0f) }   // gerakan jari sejak mulai menahan
+    var scrolled by remember { mutableFloatStateOf(0f) }      // total gulir otomatis sejak mulai menahan
+    var pointerY by remember { mutableFloatStateOf(0f) }      // posisi jari di dalam daftar
+    var startOffset by remember { mutableFloatStateOf(0f) }   // posisi baris di layar saat mulai ditahan
+    var viewportH by remember { mutableFloatStateOf(0f) }
+    var ghostEntry by remember { mutableStateOf<QueueEntry?>(null) }
     var itemH by remember { mutableFloatStateOf(0f) }
+    // LazyColumn mengikat posisi gulir ke baris kunci pertama yang terlihat; kalau baris itu dipindah, daftar ikut loncat.
+    // Posisi gulir dicatat sebelum dipindah lalu dikembalikan.
+    var restoreScroll by remember { mutableStateOf<IntArray?>(null) }
+    LaunchedEffect(restoreScroll) {
+        restoreScroll?.let {
+            listState.scrollToItem(it[0], it[1])
+            restoreScroll = null
+        }
+    }
     // Baris tidak dipindah selama digeser: hanya baris yang dipegang mengikuti jari dan baris lain bergeser satu slot.
     // Urutan baru baru diterapkan saat dilepas, jadi tidak ada loncatan atau saling tumpuk.
     val dragTarget = if (draggedKey != null && itemH > 0f && local.isNotEmpty())
-        (dragStartIndex + Math.round(dragDelta / itemH)).coerceIn(0, local.lastIndex) else -1
+        (dragStartIndex + Math.round((fingerDelta + scrolled) / itemH)).coerceIn(0, local.lastIndex) else -1
 
+    // Gulir otomatis saat jari menahan di dekat tepi atas / bawah daftar. Seluruh status ada di sini (bukan di baris),
+    // jadi tetap jalan walau baris yang dipegang sudah tergulir keluar layar.
     LaunchedEffect(draggedKey) {
         while (draggedKey != null) {
-            val info = listState.layoutInfo
-            val me = info.visibleItemsInfo.firstOrNull { it.key == draggedKey }
-            if (me != null) {
-                val center = me.offset + me.size / 2f + dragDelta
-                val edge = me.size.toFloat()
-                val step = when {
-                    center < info.viewportStartOffset + edge -> -18f
-                    center > info.viewportEndOffset - edge -> 18f
-                    else -> 0f
-                }
-                if (step != 0f) dragDelta += listState.scrollBy(step)
+            val edge = itemH * 0.6f
+            val step = when {
+                pointerY < edge -> -10f
+                viewportH > 0f && pointerY > viewportH - edge -> 10f
+                else -> 0f
             }
+            if (step != 0f) scrolled += listState.scrollBy(step)
             androidx.compose.runtime.withFrameNanos { }
         }
     }
-
 
     LaunchedEffect(queue) {
         if (draggedKey == null) {
@@ -162,185 +176,253 @@ fun QueuePane(
                 color = white70
             )
         }
-        LazyColumn(
-            state = listState,
-            modifier = Modifier
+        Box(
+            Modifier
                 .fillMaxSize()
-                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                .drawWithContent {
-                    drawContent()
-                    drawRect(
-                        Brush.verticalGradient(
-                            0f to Color.Transparent, 0.05f to Color.Black, 0.9f to Color.Black, 1f to Color.Transparent
-                        ),
-                        blendMode = BlendMode.DstIn
+                .onSizeChanged { viewportH = it.height.toFloat() }
+                .pointerInput(Unit) {
+                    detectDragGesturesAfterLongPress(
+                        onDragStart = { offset ->
+                            // Hanya bagian kanan baris (pegangan) yang memulai geser urutan.
+                            val handleZone = size.width - 56.dp.toPx()
+                            val hit = if (offset.x >= handleZone) {
+                                listState.layoutInfo.visibleItemsInfo.firstOrNull { offset.y >= it.offset && offset.y < it.offset + it.size }
+                            } else null
+                            val k = hit?.key as? String
+                            val idx = if (k != null) local.indexOfFirst { it.key == k } else -1
+                            if (hit != null && idx >= 0) {
+                                itemH = hit.size.toFloat()
+                                startOffset = hit.offset.toFloat()
+                                dragStartIndex = idx
+                                fingerDelta = 0f
+                                scrolled = 0f
+                                pointerY = offset.y
+                                ghostEntry = local[idx]
+                                draggedKey = k
+                            }
+                        },
+                        onDrag = { change, amount ->
+                            if (draggedKey != null) {
+                                change.consume()
+                                fingerDelta += amount.y
+                                pointerY += amount.y
+                            }
+                        },
+                        onDragEnd = {
+                            val start = dragStartIndex
+                            val end = if (draggedKey != null && itemH > 0f && start >= 0) {
+                                (start + Math.round((fingerDelta + scrolled) / itemH)).coerceIn(0, local.lastIndex)
+                            } else start
+                            val wasDragging = draggedKey != null
+                            if (wasDragging && start >= 0 && end >= 0 && start != end) {
+                                restoreScroll = intArrayOf(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+                                local.add(end, local.removeAt(start))
+                                currentOnMove(start, end)
+                            }
+                            draggedKey = null
+                            ghostEntry = null
+                            fingerDelta = 0f
+                            scrolled = 0f
+                            dragStartIndex = -1
+                        },
+                        onDragCancel = {
+                            draggedKey = null
+                            ghostEntry = null
+                            fingerDelta = 0f
+                            scrolled = 0f
+                            dragStartIndex = -1
+                        }
                     )
                 }
         ) {
-            itemsIndexed(local, key = { _, e -> e.key }) { index, entry ->
-                val active = index == queueIndex
-                val dragging = entry.key == draggedKey
-                val shiftTarget = when {
-                    dragging || dragTarget < 0 -> 0f
-                    dragStartIndex < dragTarget && index in (dragStartIndex + 1)..dragTarget -> -itemH
-                    dragStartIndex > dragTarget && index in dragTarget until dragStartIndex -> itemH
-                    else -> 0f
-                }
-                val shift by androidx.compose.animation.core.animateFloatAsState(
-                    shiftTarget,
-                    if (draggedKey != null) androidx.compose.animation.core.tween(140) else androidx.compose.animation.core.snap(),
-                    label = "queueShift"
-                )
-
-                val dismissState = rememberSwipeToDismissBoxState(
-                    confirmValueChange = { value ->
-                        if (value == SwipeToDismissBoxValue.EndToStart) {
-                            val i = local.indexOfFirst { it.key == entry.key }
-                            if (i >= 0) {
-                                local.removeAt(i)
-                                currentOnRemove(i)
-                            }
-                            true
-                        } else false
-                    }
-                )
-
-                SwipeToDismissBox(
-                    state = dismissState,
-                    enableDismissFromStartToEnd = false,
-                    enableDismissFromEndToStart = draggedKey == null,
-                    modifier = Modifier
-                        .zIndex(if (dragging) 1f else 0f)
-                        .graphicsLayer { translationY = if (dragging) dragDelta else shift },
-                    backgroundContent = {
-                        if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(Color(0xFFB3261E)),
-                                contentAlignment = Alignment.CenterEnd
-                            ) {
-                                Icon(
-                                    Icons.Rounded.Delete,
-                                    contentDescription = "Hapus dari antrean",
-                                    tint = Color.White,
-                                    modifier = Modifier.padding(end = 20.dp)
-                                )
-                            }
-                        }
-                    }
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(
-                                if (dragging) Modifier.shadow(8.dp, RoundedCornerShape(12.dp))
-                                else Modifier
-                            )
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(if (dragging) Color(0xFF2A2F45) else if (active) Color.White.copy(alpha = 0.09f) else Color.Transparent)
-                            .clickable { onSkipTo(local.indexOfFirst { it.key == entry.key }.coerceAtLeast(0)) }
-                            .padding(vertical = 6.dp, horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(Modifier.width(26.dp), contentAlignment = Alignment.Center) {
-                            if (active) {
-                                Icon(Icons.Rounded.GraphicEq, contentDescription = "Sedang diputar", modifier = Modifier.size(18.dp))
-                            } else {
-                                Text(
-                                    "%02d".format(index + 1),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.5f)
-                                )
-                            }
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        AsyncImage(
-                            model = entry.item.thumbnailUrl,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(46.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            Brush.verticalGradient(
+                                0f to Color.Transparent, 0.05f to Color.Black, 0.9f to Color.Black, 1f to Color.Transparent
+                            ),
+                            blendMode = BlendMode.DstIn
                         )
-                        Spacer(Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                entry.item.title,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                entry.item.subtitle,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = white70,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        val dur = entry.item.durationText.orEmpty()
-                        if (dur.isNotBlank()) {
-                            Text(dur, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.5f))
-                        }
-                        SongMenuButton(
-                            song = entry.item,
-                            modifier = Modifier.size(36.dp),
-                            tint = white70,
-                            extraItems = listOf("Hapus dari antrean" to {
+                    }
+            ) {
+                itemsIndexed(local, key = { _, e -> e.key }) { index, entry ->
+                    val active = index == queueIndex
+                    val dragging = entry.key == draggedKey
+                    val shiftTarget = when {
+                        dragging || dragTarget < 0 -> 0f
+                        dragStartIndex < dragTarget && index in (dragStartIndex + 1)..dragTarget -> -itemH
+                        dragStartIndex > dragTarget && index in dragTarget until dragStartIndex -> itemH
+                        else -> 0f
+                    }
+                    val shift by androidx.compose.animation.core.animateFloatAsState(
+                        shiftTarget,
+                        if (draggedKey != null) androidx.compose.animation.core.tween(140) else androidx.compose.animation.core.snap(),
+                        label = "queueShift"
+                    )
+
+                    val dismissState = rememberSwipeToDismissBoxState(
+                        confirmValueChange = { value ->
+                            if (value == SwipeToDismissBoxValue.EndToStart) {
                                 val i = local.indexOfFirst { it.key == entry.key }
                                 if (i >= 0) {
                                     local.removeAt(i)
                                     currentOnRemove(i)
                                 }
-                            })
-                        )
-                        // Pegangan geser: tahan lalu seret naik / turun.
-                        Icon(
-                            Icons.Rounded.DragHandle,
-                            contentDescription = "Tahan lalu geser untuk memindah",
-                            tint = white70,
-                            modifier = Modifier
-                                .padding(horizontal = 8.dp)
-                                .size(26.dp)
-                                .pointerInput(entry.key) {
-                                    detectDragGesturesAfterLongPress(
-                                        onDragStart = {
-                                            val me = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == entry.key }
-                                            itemH = (me?.size ?: 0).toFloat()
-                                            dragStartIndex = local.indexOfFirst { it.key == entry.key }
-                                            dragDelta = 0f
-                                            draggedKey = entry.key
-                                        },
-                                        onDrag = { change, amount ->
-                                            change.consume()
-                                            dragDelta += amount.y
-                                        },
-                                        onDragEnd = {
-                                            val start = dragStartIndex
-                                            val end = if (itemH > 0f && start >= 0) {
-                                                (start + Math.round(dragDelta / itemH)).coerceIn(0, local.lastIndex)
-                                            } else start
-                                            draggedKey = null
-                                            dragDelta = 0f
-                                            dragStartIndex = -1
-                                            if (start >= 0 && end >= 0 && start != end) {
-                                                local.add(end, local.removeAt(start))
-                                                currentOnMove(start, end)
-                                            }
-                                        },
-                                        onDragCancel = {
-                                            draggedKey = null
-                                            dragDelta = 0f
-                                            dragStartIndex = -1
-                                        }
+                                true
+                            } else false
+                        }
+                    )
+
+                    SwipeToDismissBox(
+                        state = dismissState,
+                        enableDismissFromStartToEnd = false,
+                        enableDismissFromEndToStart = draggedKey == null,
+                        modifier = Modifier
+                            .zIndex(if (dragging) 1f else 0f)
+                            .graphicsLayer {
+                                alpha = if (dragging) 0f else 1f
+                                translationY = if (dragging) 0f else shift
+                            },
+                        backgroundContent = {
+                            if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color(0xFFB3261E)),
+                                    contentAlignment = Alignment.CenterEnd
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Delete,
+                                        contentDescription = "Hapus dari antrean",
+                                        tint = Color.White,
+                                        modifier = Modifier.padding(end = 20.dp)
                                     )
                                 }
+                            }
+                        }
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .then(
+                                    if (dragging) Modifier.shadow(8.dp, RoundedCornerShape(12.dp))
+                                    else Modifier
+                                )
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (dragging) Color(0xFF2A2F45) else if (active) Color.White.copy(alpha = 0.09f) else Color.Transparent)
+                                .clickable { onSkipTo(local.indexOfFirst { it.key == entry.key }.coerceAtLeast(0)) }
+                                .padding(vertical = 6.dp, horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(Modifier.width(26.dp), contentAlignment = Alignment.Center) {
+                                if (active) {
+                                    Icon(Icons.Rounded.GraphicEq, contentDescription = "Sedang diputar", modifier = Modifier.size(18.dp))
+                                } else {
+                                    Text(
+                                        "%02d".format(index + 1),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.White.copy(alpha = 0.5f)
+                                    )
+                                }
+                            }
+                            Spacer(Modifier.width(8.dp))
+                            AsyncImage(
+                                model = entry.item.thumbnailUrl,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .size(46.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    entry.item.title,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    entry.item.subtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = white70,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            val dur = entry.item.durationText.orEmpty()
+                            if (dur.isNotBlank()) {
+                                Text(dur, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.5f))
+                            }
+                            SongMenuButton(
+                                song = entry.item,
+                                modifier = Modifier.size(36.dp),
+                                tint = white70,
+                                extraItems = listOf("Hapus dari antrean" to {
+                                    val i = local.indexOfFirst { it.key == entry.key }
+                                    if (i >= 0) {
+                                        local.removeAt(i)
+                                        currentOnRemove(i)
+                                    }
+                                })
+                            )
+                            // Pegangan geser: tahan lalu seret naik / turun.
+                            Icon(
+                                Icons.Rounded.DragHandle,
+                                contentDescription = "Tahan lalu geser untuk memindah",
+                                tint = white70,
+                                modifier = Modifier
+                                    .padding(horizontal = 8.dp)
+                                    .size(26.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Salinan baris yang sedang dipegang: mengikuti jari, di atas daftar.
+            val g = ghostEntry
+            if (g != null) {
+                val maxY = (viewportH - itemH).coerceAtLeast(0f)
+                val gy = (startOffset + fingerDelta).coerceIn(0f, maxY)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .offset { androidx.compose.ui.unit.IntOffset(0, gy.roundToInt()) }
+                        .height(with(androidx.compose.ui.platform.LocalDensity.current) { itemH.toDp() })
+                        .shadow(10.dp, RoundedCornerShape(12.dp))
+                        .background(Color(0xFF2A2F45), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(Modifier.width(26.dp), contentAlignment = Alignment.Center) {
+                        Text(
+                            "%02d".format((if (dragTarget >= 0) dragTarget else 0) + 1),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.White.copy(alpha = 0.7f)
                         )
                     }
+                    Spacer(Modifier.width(8.dp))
+                    AsyncImage(
+                        model = g.item.thumbnailUrl,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.size(46.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(g.item.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(g.item.subtitle, style = MaterialTheme.typography.bodySmall, color = white70, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Icon(Icons.Rounded.DragHandle, contentDescription = null, tint = white70, modifier = Modifier.padding(horizontal = 8.dp).size(26.dp))
                 }
             }
         }
