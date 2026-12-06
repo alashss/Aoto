@@ -102,6 +102,30 @@ fun QueuePane(
     var draggedKey by remember { mutableStateOf<String?>(null) }
     var dragStartIndex by remember { mutableIntStateOf(-1) }
     var dragDelta by remember { mutableFloatStateOf(0f) }
+    var itemH by remember { mutableFloatStateOf(0f) }
+    // Baris tidak dipindah selama digeser: hanya baris yang dipegang mengikuti jari dan baris lain bergeser satu slot.
+    // Urutan baru baru diterapkan saat dilepas, jadi tidak ada loncatan atau saling tumpuk.
+    val dragTarget = if (draggedKey != null && itemH > 0f && local.isNotEmpty())
+        (dragStartIndex + Math.round(dragDelta / itemH)).coerceIn(0, local.lastIndex) else -1
+
+    LaunchedEffect(draggedKey) {
+        while (draggedKey != null) {
+            val info = listState.layoutInfo
+            val me = info.visibleItemsInfo.firstOrNull { it.key == draggedKey }
+            if (me != null) {
+                val center = me.offset + me.size / 2f + dragDelta
+                val edge = me.size.toFloat()
+                val step = when {
+                    center < info.viewportStartOffset + edge -> -18f
+                    center > info.viewportEndOffset - edge -> 18f
+                    else -> 0f
+                }
+                if (step != 0f) dragDelta += listState.scrollBy(step)
+            }
+            androidx.compose.runtime.withFrameNanos { }
+        }
+    }
+
 
     LaunchedEffect(queue) {
         if (draggedKey == null) {
@@ -155,6 +179,17 @@ fun QueuePane(
             itemsIndexed(local, key = { _, e -> e.key }) { index, entry ->
                 val active = index == queueIndex
                 val dragging = entry.key == draggedKey
+                val shiftTarget = when {
+                    dragging || dragTarget < 0 -> 0f
+                    dragStartIndex < dragTarget && index in (dragStartIndex + 1)..dragTarget -> -itemH
+                    dragStartIndex > dragTarget && index in dragTarget until dragStartIndex -> itemH
+                    else -> 0f
+                }
+                val shift by androidx.compose.animation.core.animateFloatAsState(
+                    shiftTarget,
+                    if (draggedKey != null) androidx.compose.animation.core.tween(140) else androidx.compose.animation.core.snap(),
+                    label = "queueShift"
+                )
 
                 val dismissState = rememberSwipeToDismissBoxState(
                     confirmValueChange = { value ->
@@ -174,9 +209,8 @@ fun QueuePane(
                     enableDismissFromStartToEnd = false,
                     enableDismissFromEndToStart = draggedKey == null,
                     modifier = Modifier
-                        .then(if (dragging) Modifier else Modifier.animateItem())
                         .zIndex(if (dragging) 1f else 0f)
-                        .graphicsLayer { translationY = if (dragging) dragDelta else 0f },
+                        .graphicsLayer { translationY = if (dragging) dragDelta else shift },
                     backgroundContent = {
                         if (dismissState.dismissDirection == SwipeToDismissBoxValue.EndToStart) {
                             Box(
@@ -274,51 +308,33 @@ fun QueuePane(
                                 .pointerInput(entry.key) {
                                     detectDragGesturesAfterLongPress(
                                         onDragStart = {
-                                            draggedKey = entry.key
+                                            val me = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == entry.key }
+                                            itemH = (me?.size ?: 0).toFloat()
                                             dragStartIndex = local.indexOfFirst { it.key == entry.key }
                                             dragDelta = 0f
+                                            draggedKey = entry.key
                                         },
                                         onDrag = { change, amount ->
                                             change.consume()
                                             dragDelta += amount.y
-                                            val infos = listState.layoutInfo.visibleItemsInfo
-                                            val me = infos.firstOrNull { it.key == entry.key }
-                                                ?: return@detectDragGesturesAfterLongPress
-                                            // Tata letak belum menyusul pemindahan sebelumnya: tunggu, jangan tukar lagi (penyebab bolak-balik).
-                                            val shownKeys = infos.map { it.key }
-                                            val at = local.indexOfFirst { it.key == shownKeys.firstOrNull() }
-                                            if (at < 0 || at + shownKeys.size > local.size ||
-                                                shownKeys.indices.any { local[at + it].key != shownKeys[it] }
-                                            ) return@detectDragGesturesAfterLongPress
-                                            val center = me.offset + me.size / 2f + dragDelta
-                                            val target = infos.firstOrNull {
-                                                it.key != entry.key &&
-                                                    center >= it.offset && center < it.offset + it.size
-                                            }
-                                            if (target != null) {
-                                                val from = local.indexOfFirst { it.key == entry.key }
-                                                val to = local.indexOfFirst { it.key == target.key }
-                                                if (from >= 0 && to >= 0 && from != to) {
-                                                    local.add(to, local.removeAt(from))
-                                                    // Item pindah slot: sesuaikan supaya tetap menempel di jari.
-                                                    dragDelta += (me.offset - target.offset).toFloat()
-                                                }
-                                            }
                                         },
                                         onDragEnd = {
-                                            val end = local.indexOfFirst { it.key == entry.key }
                                             val start = dragStartIndex
+                                            val end = if (itemH > 0f && start >= 0) {
+                                                (start + Math.round(dragDelta / itemH)).coerceIn(0, local.lastIndex)
+                                            } else start
                                             draggedKey = null
                                             dragDelta = 0f
                                             dragStartIndex = -1
-                                            if (start >= 0 && end >= 0 && start != end) currentOnMove(start, end)
+                                            if (start >= 0 && end >= 0 && start != end) {
+                                                local.add(end, local.removeAt(start))
+                                                currentOnMove(start, end)
+                                            }
                                         },
                                         onDragCancel = {
                                             draggedKey = null
                                             dragDelta = 0f
                                             dragStartIndex = -1
-                                            local.clear()
-                                            local.addAll(queue.toEntries())
                                         }
                                     )
                                 }

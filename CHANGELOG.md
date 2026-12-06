@@ -1,3 +1,7 @@
+## 2.58.2
+
+- Antrean: geser urutan ditulis ulang. Baris tidak dipindah selama digeser, baris lain bergeser satu slot dengan halus, urutan baru diterapkan saat dilepas. Tidak ada lagi baris saling tumpuk atau loncat; daftar ikut menggulir otomatis di tepi atas/bawah.
+
 ## 2.58.1
 
 - Sampul pemutar dimulai di bawah tombol atas (tab Sampul/Lirik/Antrean) dan memudar di atas serta bawah, tidak menutupi tombol.
