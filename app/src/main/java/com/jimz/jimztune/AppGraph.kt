@@ -30,6 +30,7 @@ object AppGraph {
         com.jimz.jimztune.ui.theme.AppTheme.init(app)
         com.jimz.jimztune.data.stats.PlayLog.init(app)
         com.jimz.jimztune.data.stats.Streak.init(app)
+        com.jimz.jimztune.data.stats.Rewind.init(app)
         com.jimz.jimztune.island.IslandPrefs.init(app)
         com.jimz.jimztune.player.SponsorPrefs.init(app)
         com.jimz.jimztune.util.ChatNotifier.startLoop()

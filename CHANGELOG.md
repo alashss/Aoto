@@ -1,3 +1,8 @@
+## 2.61.0
+
+- Baru: Aoto Rewind, rangkuman musik setahun ala cerita layar penuh (11 slide: total menit, kalender kebiasaan, bulan puncak, lagu dan artis teratas, hari favorit, kepribadian dengar, kartu akhir yang bisa dibagikan). Kartu Rewind muncul di Beranda mulai tanggal yang kamu atur (Setelan, Aoto Rewind), dan hitungan otomatis mulai dari nol tepat 1 Januari pukul 00.00 (jam diperbarui tiap tengah malam, termasuk saat app terbuka). Arsip Rewind tahun lalu tetap bisa dilihat dari Setelan.
+- Baru: Mode mobil (Setelan, Mode mobil): layar hitam, tombol raksasa, judul dan lirik besar, layar tetap menyala.
+
 ## 2.60.0
 
 - Gaya UI sekarang tema penuh, bukan cuma kartu: Pixel, Terminal, Hand-drawn, Y2K Chrome, Bauhaus, Aurora, Vaporwave, Manga, dan Material You masing-masing punya warna, font, bentuk sudut, bentuk tombol/avatar, dan pola latar sendiri (Pixel: font piksel + semua kotak siku + latar titik; Terminal: font mono hijau + garis pindai; Vaporwave: matahari + grid; Manga: font komik + screentone, dst).

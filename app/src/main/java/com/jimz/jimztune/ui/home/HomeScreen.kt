@@ -161,6 +161,7 @@ fun HomeScreen(
     ) {
         item { top() }
         if (com.jimz.jimztune.data.social.RoomSession.roomId != null) item { com.jimz.jimztune.ui.social.RoomHomeCard() }
+        item { com.jimz.jimztune.ui.stats.RewindHomeCard() }
         if (AppGraph.remote.featureOn("streak")) item { com.jimz.jimztune.ui.stats.StreakCard() }
         item { com.jimz.jimztune.ui.home.GlobalChatHomeCard() }
         if (maintenance.enabled && isOwner) {
@@ -276,6 +277,7 @@ private fun MaintenanceHome(
     ) {
         item { top() }
         if (com.jimz.jimztune.data.social.RoomSession.roomId != null) item { com.jimz.jimztune.ui.social.RoomHomeCard() }
+        item { com.jimz.jimztune.ui.stats.RewindHomeCard() }
         if (AppGraph.remote.featureOn("streak")) item { com.jimz.jimztune.ui.stats.StreakCard() }
         item { com.jimz.jimztune.ui.home.GlobalChatHomeCard() }
         item {

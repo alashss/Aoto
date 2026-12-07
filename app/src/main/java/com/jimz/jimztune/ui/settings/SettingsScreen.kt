@@ -77,6 +77,7 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Insights
+import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Link
@@ -147,6 +148,8 @@ fun SettingsScreen(
     var showGlass by remember { mutableStateOf(false) }
     var showStreak by remember { mutableStateOf(false) }
     var showRecap by remember { mutableStateOf(false) }
+    var showRewind by remember { mutableStateOf(false) }
+    var showCar by remember { mutableStateOf(false) }
     var showIsland by remember { mutableStateOf(false) }
     var showStorage by remember { mutableStateOf(false) }
     var showLyricsWidget by remember { mutableStateOf(false) }
@@ -425,6 +428,20 @@ fun SettingsScreen(
                     onClick = { showStreak = true }
                 )
             }
+            RowDivider()
+            SettingRow(
+                icon = Icons.Rounded.Insights,
+                title = "Aoto Rewind",
+                subtitle = "Rangkuman musik setahun, atur kapan muncul",
+                onClick = { showRewind = true }
+            )
+            RowDivider()
+            SettingRow(
+                icon = Icons.Rounded.DirectionsCar,
+                title = "Mode mobil",
+                subtitle = "Tombol besar untuk dipakai sambil berkendara",
+                onClick = { showCar = true }
+            )
             if (remote.featureOn("recap")) {
                 RowDivider()
                 SettingRow(
@@ -802,6 +819,8 @@ fun SettingsScreen(
         if (showGlass) GlassStyleSheet(onDismiss = { showGlass = false })
         if (showStreak) com.jimz.jimztune.ui.stats.StreakSheet(onDismiss = { showStreak = false })
         if (showRecap) com.jimz.jimztune.ui.stats.RecapSheet(onDismiss = { showRecap = false })
+        if (showRewind) com.jimz.jimztune.ui.stats.RewindSettingsSheet(onDismiss = { showRewind = false })
+        if (showCar) com.jimz.jimztune.ui.player.CarModeScreen(onClose = { showCar = false })
         if (showIsland) IslandSheet(onDismiss = { showIsland = false })
         if (showStorage) StorageSheet(onDismiss = { showStorage = false })
         if (showLyricsWidget) LyricsWidgetSheet(onDismiss = { showLyricsWidget = false })
