@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.profile
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -53,13 +56,13 @@ fun ColorPickerPanel(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             if (allowNone) {
                 Box(
-                    Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f))
-                        .border(if (hex == null) 3.dp else 1.dp, if (hex == null) Color.White else Color.White.copy(alpha = 0.3f), CircleShape)
+                    Modifier.size(38.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.1f))
+                        .border(if (hex == null) 3.dp else 1.dp, if (hex == null) Color.White else Color.White.copy(alpha = 0.3f), PackCircle)
                         .clickable { onChange(null) },
                     contentAlignment = Alignment.Center
                 ) { Text("∅", color = Color.White, fontSize = 16.sp) }
             }
-            Box(Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(12.dp)).background(
+            Box(Modifier.weight(1f).height(38.dp).clip(PackShape(12.dp)).background(
                 if (hex == null) Color.White.copy(alpha = 0.08f) else (try { Color(android.graphics.Color.parseColor(hex)) } catch (_: Exception) { Color.Gray })
             ), contentAlignment = Alignment.Center) {
                 Text(hex ?: noneLabel, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp)
@@ -72,8 +75,8 @@ fun ColorPickerPanel(
                         val c = Color(android.graphics.Color.parseColor(p))
                         val on = p.equals(hex, ignoreCase = true)
                         Box(
-                            Modifier.size(40.dp).clip(CircleShape).background(c)
-                                .border(if (on) 3.dp else 0.dp, Color.White, CircleShape)
+                            Modifier.size(40.dp).clip(PackCircle).background(c)
+                                .border(if (on) 3.dp else 0.dp, Color.White, PackCircle)
                                 .clickable { onChange(p) }
                         )
                     }

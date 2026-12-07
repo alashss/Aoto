@@ -2,6 +2,9 @@
 
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.border
 import com.jimz.jimztune.ui.components.bounceClick
 import com.jimz.jimztune.ui.theme.liquidGlass
@@ -331,7 +334,7 @@ fun PlayerScreen(
                                         modifier = Modifier
                                             .align(Alignment.Center)
                                             .fillMaxWidth()
-                                            .clip(RoundedCornerShape(18.dp))
+                                            .clip(PackShape(18.dp))
                                     )
                                 }
                                 AudioVideoPill(videoMode, { videoMode = it }, Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp))
@@ -450,8 +453,8 @@ fun PlayerScreen(
                     Box(
                         modifier = Modifier
                             .size(72.dp)
-                            .liquidGlass(CircleShape, com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent)
-                            .clip(CircleShape)
+                            .liquidGlass(PackCircle, com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent)
+                            .clip(PackCircle)
                             .background(com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent.copy(alpha = 0.28f))
                             .bounceClick(0.92f, onToggle),
                         contentAlignment = Alignment.Center
@@ -489,7 +492,7 @@ fun PlayerScreen(
 private fun PaneTab(label: String, selected: Boolean, onClick: () -> Unit) {
     Column(
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(PackShape(12.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -505,7 +508,7 @@ private fun PaneTab(label: String, selected: Boolean, onClick: () -> Unit) {
             modifier = Modifier
                 .width(16.dp)
                 .height(2.dp)
-                .clip(CircleShape)
+                .clip(PackCircle)
                 .background(if (selected) Color.White else Color.Transparent)
         )
     }

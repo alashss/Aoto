@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.stats
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.animateFloat
@@ -83,9 +86,9 @@ private fun WeekDots(info: StreakInfo, modifier: Modifier = Modifier) {
                 Box(
                     Modifier
                         .size(14.dp)
-                        .clip(CircleShape)
+                        .clip(PackCircle)
                         .background(if (on) tone else Color.White.copy(alpha = 0.12f))
-                        .then(if (d == today && !on) Modifier.border(1.5.dp, tone.copy(alpha = 0.85f), CircleShape) else Modifier)
+                        .then(if (d == today && !on) Modifier.border(1.5.dp, tone.copy(alpha = 0.85f), PackCircle) else Modifier)
                 )
                 Text(
                     d.dayOfWeek.getDisplayName(TextStyle.NARROW, ID).uppercase(),
@@ -113,7 +116,7 @@ fun StreakCard() {
         info.current > 0 -> "Dengarkan 1 menit hari ini supaya tidak putus"
         else -> "Dengarkan 1 menit hari ini untuk mulai"
     }
-    val shape = RoundedCornerShape(24.dp)
+    val shape = PackShape(24.dp)
     Row(
         modifier = Modifier
             .padding(horizontal = 20.dp, vertical = 6.dp)
@@ -154,14 +157,14 @@ fun StreakCard() {
                     Modifier
                         .fillMaxWidth()
                         .height(5.dp)
-                        .glassLite(CircleShape)
-                        .clip(CircleShape)
+                        .glassLite(PackCircle)
+                        .clip(PackCircle)
                 ) {
                     Box(
                         Modifier
                             .fillMaxWidth(info.todayProgress.coerceAtLeast(0.02f))
                             .height(5.dp)
-                            .clip(CircleShape)
+                            .clip(PackCircle)
                             .background(tone)
                     )
                 }
@@ -317,7 +320,7 @@ private fun CloudStatusCard() {
 
 @Composable
 private fun StreakHero(info: StreakInfo, tone: Color) {
-    val shape = RoundedCornerShape(28.dp)
+    val shape = PackShape(28.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -373,7 +376,7 @@ private fun StreakHero(info: StreakInfo, tone: Color) {
             fontWeight = FontWeight.Bold,
             color = Color.White,
             modifier = Modifier
-                .clip(RoundedCornerShape(50))
+                .clip(PackCircle)
                 .background(tone.copy(alpha = 0.28f))
                 .padding(horizontal = 14.dp, vertical = 5.dp)
         )
@@ -392,14 +395,14 @@ private fun StreakHero(info: StreakInfo, tone: Color) {
                 Modifier
                     .fillMaxWidth()
                     .height(8.dp)
-                    .glassLite(CircleShape)
-                    .clip(CircleShape)
+                    .glassLite(PackCircle)
+                    .clip(PackCircle)
             ) {
                 Box(
                     Modifier
                         .fillMaxWidth(frac)
                         .height(8.dp)
-                        .clip(CircleShape)
+                        .clip(PackCircle)
                         .background(Brush.horizontalGradient(listOf(tone, Color.White.copy(alpha = 0.9f))))
                 )
             }
@@ -440,10 +443,10 @@ private fun WeekStrip(info: StreakInfo, tone: Color) {
                     Box(
                         Modifier
                             .size(36.dp)
-                            .clip(CircleShape)
+                            .clip(PackCircle)
                             .background(if (on) tone.copy(alpha = 0.9f) else Color.White.copy(alpha = 0.07f))
                             .then(
-                                if (isToday && !on) Modifier.border(1.5.dp, tone.copy(alpha = 0.8f), CircleShape) else Modifier
+                                if (isToday && !on) Modifier.border(1.5.dp, tone.copy(alpha = 0.8f), PackCircle) else Modifier
                             ),
                         contentAlignment = Alignment.Center
                     ) {
@@ -518,9 +521,9 @@ private fun Heatmap(tone: Color) {
                         Modifier
                             .weight(1f)
                             .aspectRatio(1f)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(PackShape(8.dp))
                             .background(if (alpha > 0f) tone.copy(alpha = alpha) else Color.White.copy(alpha = if (future) 0.02f else 0.06f))
-                            .then(if (d == today) Modifier.border(1.5.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(8.dp)) else Modifier)
+                            .then(if (d == today) Modifier.border(1.5.dp, Color.White.copy(alpha = 0.8f), PackShape(8.dp)) else Modifier)
                     )
                 }
             }
@@ -536,7 +539,7 @@ private fun Heatmap(tone: Color) {
                     Modifier
                         .padding(start = 4.dp)
                         .size(10.dp)
-                        .clip(RoundedCornerShape(3.dp))
+                        .clip(PackShape(3.dp))
                         .background(tone.copy(alpha = a))
                 )
             }

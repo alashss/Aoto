@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.PackShape
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -50,7 +52,7 @@ fun EqualizerBars(modifier: Modifier = Modifier, barCount: Int = 7) {
                 modifier = Modifier
                     .width(6.dp)
                     .fillMaxHeight(value)
-                    .clip(RoundedCornerShape(3.dp))
+                    .clip(PackShape(3.dp))
                     .background(Brush.verticalGradient(listOf(JimzBlueSoft, JimzBlue)))
             )
         }

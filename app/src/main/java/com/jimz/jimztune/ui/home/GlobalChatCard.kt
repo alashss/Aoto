@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.home
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -67,7 +70,7 @@ fun GlobalChatHomeCard() {
     }
     val last = msgs.maxByOrNull { it.id }
     val unread = msgs.count { it.id > GlobalSeen.id && it.userId != me }
-    val shape = RoundedCornerShape(20.dp)
+    val shape = PackShape(20.dp)
     Row(
         Modifier.padding(horizontal = 16.dp, vertical = 6.dp).fillMaxWidth()
             .bounceClick { GlobalSeen.id = msgs.maxOfOrNull { it.id } ?: GlobalSeen.id; SocialNav.open(SocialPage.GlobalChat) }
@@ -79,7 +82,7 @@ fun GlobalChatHomeCard() {
     ) {
         Text(
             "Global", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.clip(RoundedCornerShape(50)).background(accent).padding(horizontal = 12.dp, vertical = 6.dp)
+            modifier = Modifier.clip(PackCircle).background(accent).padding(horizontal = 12.dp, vertical = 6.dp)
         )
         Spacer(Modifier.width(10.dp))
         if (last != null && enabled) {
@@ -93,7 +96,7 @@ fun GlobalChatHomeCard() {
             Text(if (enabled) "Ngobrol bareng semua pengguna" else "Sedang dimatikan", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, modifier = Modifier.weight(1f))
         }
         if (unread > 0) {
-            Box(Modifier.padding(start = 8.dp).clip(CircleShape).background(Color(0xFFE5484D)).padding(horizontal = 7.dp, vertical = 2.dp)) {
+            Box(Modifier.padding(start = 8.dp).clip(PackCircle).background(Color(0xFFE5484D)).padding(horizontal = 7.dp, vertical = 2.dp)) {
                 Text(if (unread > 99) "99+" else unread.toString(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
             }
         }

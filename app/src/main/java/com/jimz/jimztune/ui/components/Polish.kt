@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.liquidGlass
 import androidx.compose.ui.composed
 import androidx.compose.animation.animateColorAsState
@@ -93,8 +96,8 @@ fun SegmentedTabs(
 ) {
     val cover = LocalCoverTheme.current
     val haptic = LocalHapticFeedback.current
-    val outer = RoundedCornerShape(18.dp)
-    val inner = RoundedCornerShape(15.dp)
+    val outer = PackShape(18.dp)
+    val inner = PackShape(15.dp)
 
     BoxWithConstraints(
         modifier = modifier
@@ -179,7 +182,7 @@ fun GradientPillButton(
                 scaleY = scale
             }
             .height(46.dp)
-            .clip(CircleShape)
+            .clip(PackCircle)
             .background(Brush.horizontalGradient(listOf(cover.accent, lerp(cover.accent, Color.White, 0.38f))))
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp),
@@ -214,9 +217,9 @@ fun TonalPillButton(
                 scaleY = scale
             }
             .height(46.dp)
-            .clip(CircleShape)
-            .liquidGlass(CircleShape, LocalCoverTheme.current.accent)
-            .clip(CircleShape)
+            .clip(PackCircle)
+            .liquidGlass(PackCircle, LocalCoverTheme.current.accent)
+            .clip(PackCircle)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
             .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -252,7 +255,7 @@ fun IconBadge(
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(13.dp))
+            .clip(PackShape(13.dp))
             .background(tint.copy(alpha = 0.16f)),
         contentAlignment = Alignment.Center
     ) {
@@ -286,7 +289,7 @@ fun MiniEqualizer(modifier: Modifier = Modifier, color: Color = Color.White) {
                 modifier = Modifier
                     .width(3.5.dp)
                     .fillMaxHeight(v)
-                    .clip(RoundedCornerShape(2.dp))
+                    .clip(PackShape(2.dp))
                     .background(color)
             )
         }

@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.stats
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -277,7 +280,7 @@ private fun RecapStory(onClose: () -> Unit) {
                         Modifier
                             .weight(1f)
                             .height(3.dp)
-                            .clip(CircleShape)
+                            .clip(PackCircle)
                             .background(Color.White.copy(alpha = 0.28f))
                     ) {
                         Box(
@@ -305,7 +308,7 @@ private fun RecapStory(onClose: () -> Unit) {
                 Box(
                     Modifier
                         .size(34.dp)
-                        .clip(CircleShape)
+                        .clip(PackCircle)
                         .background(Color.Black.copy(alpha = 0.25f))
                         .clickable(onClick = onClose),
                     contentAlignment = Alignment.Center
@@ -424,9 +427,9 @@ private fun IntroSlide(data: RecapData, period: RecapPeriod, onPeriod: (RecapPer
                                     fontWeight = FontWeight.SemiBold,
                                     color = if (sel) Ink else Color.White,
                                     modifier = Modifier
-                                        .clip(CircleShape)
+                                        .clip(PackCircle)
                                         .background(if (sel) Color.White else Color.White.copy(alpha = 0.16f))
-                                        .border(1.dp, Color.White.copy(alpha = if (sel) 0f else 0.25f), CircleShape)
+                                        .border(1.dp, Color.White.copy(alpha = if (sel) 0f else 0.25f), PackCircle)
                                         .clickable { onPeriod(p) }
                                         .padding(horizontal = 18.dp, vertical = 10.dp)
                                 )
@@ -496,9 +499,9 @@ private fun TopSongSlide(data: RecapData) {
                         scaleX = scale
                         scaleY = scale
                     }
-                    .shadow(24.dp, RoundedCornerShape(28.dp))
-                    .glassLite(RoundedCornerShape(28.dp))
-                    .clip(RoundedCornerShape(28.dp))
+                    .shadow(24.dp, PackShape(28.dp))
+                    .glassLite(PackShape(28.dp))
+                    .clip(PackShape(28.dp))
             )
             Spacer(Modifier.height(26.dp))
             Reveal(1) {
@@ -524,7 +527,7 @@ private fun TopSongSlide(data: RecapData) {
                     fontWeight = FontWeight.SemiBold,
                     color = Color.White,
                     modifier = Modifier
-                        .clip(CircleShape)
+                        .clip(PackCircle)
                         .background(Color.White.copy(alpha = 0.18f))
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 )
@@ -555,8 +558,8 @@ private fun SongListSlide(data: RecapData) {
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(54.dp)
-                                .glassLite(RoundedCornerShape(12.dp))
-                                .clip(RoundedCornerShape(12.dp))
+                                .glassLite(PackShape(12.dp))
+                                .clip(PackShape(12.dp))
                         )
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
@@ -590,7 +593,7 @@ private fun ArtistAvatar(name: String, size: androidx.compose.ui.unit.Dp, modifi
     Box(
         modifier
             .size(size)
-            .clip(CircleShape)
+            .clip(PackCircle)
             .background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.10f)))),
         contentAlignment = Alignment.Center
     ) {
@@ -637,7 +640,7 @@ private fun ArtistSlide(data: RecapData) {
                 Box(
                     Modifier
                         .size(190.dp)
-                        .clip(CircleShape)
+                        .clip(PackCircle)
                         .background(Brush.sweepGradient(listOf(Color.White.copy(alpha = 0.9f), Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.9f))))
                 )
                 ArtistAvatar(top.name, 176.dp)
@@ -663,7 +666,7 @@ private fun ArtistSlide(data: RecapData) {
                     fontWeight = FontWeight.SemiBold,
                     color = Color.White,
                     modifier = Modifier
-                        .clip(CircleShape)
+                        .clip(PackCircle)
                         .background(Color.White.copy(alpha = 0.18f))
                         .padding(horizontal = 14.dp, vertical = 7.dp)
                 )
@@ -681,12 +684,12 @@ private fun ArtistSlide(data: RecapData) {
                                 Text("${a.seconds / 60} mnt", fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f))
                             }
                             Spacer(Modifier.height(5.dp))
-                            Box(Modifier.fillMaxWidth().height(5.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.16f))) {
+                            Box(Modifier.fillMaxWidth().height(5.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.16f))) {
                                 Box(
                                     Modifier
                                         .fillMaxWidth((a.seconds.toFloat() / top.seconds.toFloat().coerceAtLeast(1f)).coerceIn(0.04f, 1f))
                                         .height(5.dp)
-                                        .clip(CircleShape)
+                                        .clip(PackCircle)
                                         .background(Color.White.copy(alpha = 0.9f))
                                 )
                             }
@@ -756,7 +759,7 @@ private fun RhythmSlide(data: RecapData) {
             Reveal(4) {
                 Row(
                     Modifier
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(PackShape(20.dp))
                         .background(Color.White.copy(alpha = 0.16f))
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -785,9 +788,9 @@ private fun FinalSlide(data: RecapData, onClose: () -> Unit, onShare: () -> Unit
                 Column(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
+                        .clip(PackShape(24.dp))
                         .background(Color.White.copy(alpha = 0.14f))
-                        .border(1.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(24.dp))
+                        .border(1.dp, Color.White.copy(alpha = 0.2f), PackShape(24.dp))
                         .padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {

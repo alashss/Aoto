@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -59,9 +61,9 @@ fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifie
             modifier = Modifier
                 .graphicsLayer { translationY = offset * density }
                 .size(96.dp)
-                .clip(CircleShape)
+                .clip(PackCircle)
                 .background(Brush.radialGradient(listOf(accent.copy(alpha = 0.28f), accent.copy(alpha = 0.06f))))
-                .border(1.dp, accent.copy(alpha = 0.25f), CircleShape),
+                .border(1.dp, accent.copy(alpha = 0.25f), PackCircle),
             contentAlignment = Alignment.Center
         ) {
             Icon(

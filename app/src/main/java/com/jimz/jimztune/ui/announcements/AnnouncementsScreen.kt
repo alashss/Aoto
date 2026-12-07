@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.announcements
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -116,7 +119,7 @@ fun AnnouncementsScreen(onBack: () -> Unit) {
 private fun AnnouncementCard(a: Announcement, isNew: Boolean, index: Int) {
     val accent = LocalCoverTheme.current.accent
     val context = LocalContext.current
-    val shape = RoundedCornerShape(24.dp)
+    val shape = PackShape(24.dp)
 
     // Kartu muncul bergantian dari atas ke bawah.
     var shown by remember { mutableStateOf(false) }
@@ -158,7 +161,7 @@ private fun AnnouncementCard(a: Announcement, isNew: Boolean, index: Int) {
                 if (isNew) {
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(50))
+                            .clip(PackCircle)
                             .background(accent)
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {

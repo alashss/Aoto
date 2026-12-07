@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -87,7 +89,7 @@ fun OwnerBadge(modifier: Modifier = Modifier, height: Dp = 16.dp) {
                         drawPath(fire, Brush.verticalGradient(listOf(Color(0xFFFFE08A), Color(0xFFFF7A2E), Color(0xFFD4142B).copy(alpha = 0.6f)), startY = -ht, endY = h * 0.05f))
                     }
                 }
-                .clip(RoundedCornerShape(50))
+                .clip(PackCircle)
                 .drawBehind {
                     val w = size.width
                     val h = size.height

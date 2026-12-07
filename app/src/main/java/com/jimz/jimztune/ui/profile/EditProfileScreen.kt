@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.profile
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -219,15 +222,15 @@ fun EditProfileScreen(onDone: () -> Unit, onboarding: Boolean = false) {
                         AsyncImage(model = bannerModel, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     }
                     Box(
-                        modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).padding(10.dp)
+                        modifier = Modifier.clip(PackCircle).background(Color.Black.copy(alpha = 0.45f)).padding(10.dp)
                     ) { Icon(Icons.Rounded.CameraAlt, contentDescription = "Ganti banner", tint = Color.White) }
                 }
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .offset(x = 20.dp, y = 44.dp)
-                        .border(5.dp, JimzBackground, CircleShape)
-                        .clip(CircleShape)
+                        .border(5.dp, JimzBackground, PackCircle)
+                        .clip(PackCircle)
                         .clickable(enabled = !saving) {
                             avatarPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                         },
@@ -235,7 +238,7 @@ fun EditProfileScreen(onDone: () -> Unit, onboarding: Boolean = false) {
                 ) {
                     ProfileAvatar(url = avatarUri ?: p?.avatarUrl, name = displayName, size = 88.dp, accent = accent)
                     Box(
-                        modifier = Modifier.clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).padding(8.dp)
+                        modifier = Modifier.clip(PackCircle).background(Color.Black.copy(alpha = 0.45f)).padding(8.dp)
                     ) { Icon(Icons.Rounded.CameraAlt, contentDescription = "Ganti foto", tint = Color.White, modifier = Modifier.size(20.dp)) }
                 }
             }
@@ -322,7 +325,7 @@ fun EditProfileScreen(onDone: () -> Unit, onboarding: Boolean = false) {
                             color = if (on) Color.Black else Color.White,
                             fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(50))
+                                .clip(PackCircle)
                                 .background(if (on) accent else Color.White.copy(alpha = 0.1f))
                                 .clickable { plateStyle = k }
                                 .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -334,9 +337,9 @@ fun EditProfileScreen(onDone: () -> Unit, onboarding: Boolean = false) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     listOf("Level" to "12", "Diputar" to "340", "Teman" to "8").forEach { (l, v) ->
                         Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
-                                .background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(16.dp))
-                                .plate(RoundedCornerShape(16.dp), previewTheme)
+                            Modifier.weight(1f).clip(PackShape(16.dp))
+                                .background(Color.White.copy(alpha = 0.06f), PackShape(16.dp))
+                                .plate(PackShape(16.dp), previewTheme)
                                 .padding(vertical = 12.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {

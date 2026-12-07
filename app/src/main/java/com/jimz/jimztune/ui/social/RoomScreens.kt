@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.liquidGlass
 import com.jimz.jimztune.ui.theme.glassLite
 import com.jimz.jimztune.ui.theme.oceanBackground
@@ -115,7 +118,7 @@ fun RoomsHomeScreen(onBack: () -> Unit) {
             val active = RoomSession.roomId
             if (active != null) item {
                 Row(
-                    Modifier.fillMaxWidth().padding(16.dp).liquidGlass(RoundedCornerShape(18.dp), accent).clip(RoundedCornerShape(18.dp))
+                    Modifier.fillMaxWidth().padding(16.dp).liquidGlass(PackShape(18.dp), accent).clip(PackShape(18.dp))
                         .clickable { SocialNav.open(SocialPage.Room(active)) }.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -145,14 +148,14 @@ fun RoomsHomeScreen(onBack: () -> Unit) {
             if (inv == null) item { Box(Modifier.fillMaxWidth().padding(24.dp), Alignment.Center) { CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp), strokeWidth = 2.dp) } }
             else if (inv.isEmpty()) item { Text("Belum ada undangan.", color = Color.White.copy(alpha = 0.5f), fontSize = 14.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) }
             else items(inv, key = { it.roomId }) { i ->
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glassLite(RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glassLite(PackShape(18.dp)).clip(PackShape(18.dp)).padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     AvatarWithDot(i.ownerAvatar, i.ownerName, 46.dp, null)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(i.name, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text("${i.ownerName} · ${i.members} pendengar", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Text("Tolak", color = Color.White.copy(alpha = 0.55f), fontSize = 13.sp, modifier = Modifier.clip(CircleShape).clickable {
+                    Text("Tolak", color = Color.White.copy(alpha = 0.55f), fontSize = 13.sp, modifier = Modifier.clip(PackCircle).clickable {
                         scope.launch { RoomApi.decline(i.roomId); invites = RoomApi.invites() }
                     }.padding(horizontal = 10.dp, vertical = 8.dp))
                     ActionPill("Gabung", true) {
@@ -174,7 +177,7 @@ private fun SongRow(song: SearchItem, sub: String? = null, onClick: (() -> Unit)
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(horizontal = 16.dp, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AsyncImage(song.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.size(46.dp).glassLite(RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp)))
+        AsyncImage(song.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.size(46.dp).glassLite(PackShape(10.dp)).clip(PackShape(10.dp)))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(song.title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -212,16 +215,16 @@ private fun RoomSongPicker(title: String, hint: String, closeOnPick: Boolean, on
                     Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                     Text(hint, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
                 }
-                Text("Selesai", color = Color.Black, fontWeight = FontWeight.SemiBold, modifier = Modifier.clip(CircleShape).background(accent).clickable(onClick = onDismiss).padding(horizontal = 18.dp, vertical = 10.dp))
+                Text("Selesai", color = Color.Black, fontWeight = FontWeight.SemiBold, modifier = Modifier.clip(PackCircle).background(accent).clickable(onClick = onDismiss).padding(horizontal = 18.dp, vertical = 10.dp))
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).glassLite(RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).glassLite(PackShape(16.dp)).clip(PackShape(16.dp)).padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Search, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f)) {
                     if (query.isEmpty()) Text("Cari lagu atau artis", color = Color.White.copy(alpha = 0.4f), fontSize = 15.sp)
                     BasicTextField(value = query, onValueChange = { query = it }, singleLine = true, textStyle = TextStyle(color = Color.White, fontSize = 15.sp), cursorBrush = SolidColor(Color.White), modifier = Modifier.fillMaxWidth().focusRequester(focus))
                 }
-                if (query.isNotEmpty()) Icon(Icons.Rounded.Close, "Hapus", tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(20.dp).clip(CircleShape).clickable { query = "" })
+                if (query.isNotEmpty()) Icon(Icons.Rounded.Close, "Hapus", tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(20.dp).clip(PackCircle).clickable { query = "" })
             }
             com.jimz.jimztune.ui.components.SourceToggle(
                 selected = source, onSelect = { source = it }, accent = accent, textColor = Color.White,
@@ -236,8 +239,8 @@ private fun RoomSongPicker(title: String, hint: String, closeOnPick: Boolean, on
                     else -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                         items(r, key = { it.id }) { s ->
                             if (s.type == SearchType.ARTIST) {
-                                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).glassLite(RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    AsyncImage(s.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.size(56.dp).clip(CircleShape))
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).glassLite(PackShape(16.dp)).clip(PackShape(16.dp)).padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    AsyncImage(s.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.size(56.dp).clip(PackCircle))
                                     Spacer(Modifier.width(12.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text(s.title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -312,12 +315,12 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
                 label = "roomTab"
             ) { cur ->
             when (cur) {
-                0 -> Box(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp).glassLite(RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp))) {
+                0 -> Box(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp).glassLite(PackShape(22.dp)).clip(PackShape(22.dp))) {
                     RoomLyrics(player, owner)
                     Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(28.dp).background(Brush.verticalGradient(listOf(Color(0x66000000), Color.Transparent))))
                     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(36.dp).background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x66000000)))))
                     if (st.song != null) Box(
-                        Modifier.align(Alignment.TopStart).padding(10.dp).size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)).border(1.dp, accent.copy(alpha = 0.5f), CircleShape)
+                        Modifier.align(Alignment.TopStart).padding(10.dp).size(40.dp).clip(PackCircle).background(Color.Black.copy(alpha = 0.45f)).border(1.dp, accent.copy(alpha = 0.5f), PackCircle)
                             .clickable { com.jimz.jimztune.ui.player.LyricsMode.active = true },
                         contentAlignment = Alignment.Center
                     ) {
@@ -330,7 +333,7 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
                     items(st.queue, key = { it.id }) { q ->
                         Box(Modifier.animateItem()) { SongRow(q.song, sub = q.song.subtitle.substringBefore(" • ") + if (q.by.isNotBlank()) "  ·  oleh ${q.by}" else "",
                             onClick = if (owner) ({ RoomSession.playNow(player, q.song); scope.launch { RoomApi.queueRemove(roomId, q.id) } }) else null) {
-                            if (owner) Icon(Icons.Rounded.Close, "Hapus", tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(34.dp).clip(CircleShape).clickable { scope.launch { RoomApi.queueRemove(roomId, q.id) } }.padding(7.dp))
+                            if (owner) Icon(Icons.Rounded.Close, "Hapus", tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(34.dp).clip(PackCircle).clickable { scope.launch { RoomApi.queueRemove(roomId, q.id) } }.padding(7.dp))
                         } }
                     }
                 }
@@ -341,15 +344,15 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
                     items(st.requests, key = { it.id }) { r ->
                         Box(Modifier.animateItem()) { SongRow(r.song, sub = "diminta ${r.name}") {
                             if (owner) {
-                                Icon(Icons.Rounded.Check, "Terima", tint = Color(0xFF4CD964), modifier = Modifier.size(38.dp).clip(CircleShape).clickable { scope.launch { RoomApi.resolve(roomId, r.id, true) } }.padding(8.dp))
-                                Icon(Icons.Rounded.Close, "Tolak", tint = Color(0xFFFF6B6B), modifier = Modifier.size(38.dp).clip(CircleShape).clickable { scope.launch { RoomApi.resolve(roomId, r.id, false) } }.padding(8.dp))
+                                Icon(Icons.Rounded.Check, "Terima", tint = Color(0xFF4CD964), modifier = Modifier.size(38.dp).clip(PackCircle).clickable { scope.launch { RoomApi.resolve(roomId, r.id, true) } }.padding(8.dp))
+                                Icon(Icons.Rounded.Close, "Tolak", tint = Color(0xFFFF6B6B), modifier = Modifier.size(38.dp).clip(PackCircle).clickable { scope.launch { RoomApi.resolve(roomId, r.id, false) } }.padding(8.dp))
                             } else Text("Menunggu", color = Color.White.copy(alpha = 0.5f), fontSize = 12.sp)
                         } }
                     }
                 }
                 3 -> LazyColumn(contentPadding = PaddingValues(bottom = 24.dp)) {
                     if (owner) item {
-                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glassLite(RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).padding(14.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glassLite(PackShape(18.dp)).clip(PackShape(18.dp)).padding(14.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(if (st.muteAll) Icons.Rounded.MicOff else Icons.Rounded.Mic, null, tint = if (st.muteAll) Color(0xFFFF6B6B) else Color.White, modifier = Modifier.size(22.dp))
                                 Spacer(Modifier.width(10.dp))
@@ -370,9 +373,9 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
                             userId = m.id, onClick = { SocialNav.open(SocialPage.Profile(m.id)) }) {
                             if (owner && !isOwnerRow) {
                                 Icon(if (m.muted) Icons.Rounded.MicOff else Icons.Rounded.Mic, "Mute", tint = if (m.muted) Color(0xFFFF6B6B) else Color.White.copy(alpha = 0.7f),
-                                    modifier = Modifier.size(38.dp).clip(CircleShape).clickable { scope.launch { RoomApi.muteMember(roomId, m.id, !m.muted) } }.padding(8.dp))
+                                    modifier = Modifier.size(38.dp).clip(PackCircle).clickable { scope.launch { RoomApi.muteMember(roomId, m.id, !m.muted) } }.padding(8.dp))
                                 Icon(Icons.Rounded.Close, "Keluarkan", tint = Color.White.copy(alpha = 0.5f),
-                                    modifier = Modifier.size(38.dp).clip(CircleShape).clickable { scope.launch { RoomApi.kick(roomId, m.id) } }.padding(8.dp))
+                                    modifier = Modifier.size(38.dp).clip(PackCircle).clickable { scope.launch { RoomApi.kick(roomId, m.id) } }.padding(8.dp))
                             }
                         }
                     }
@@ -390,16 +393,16 @@ fun RoomScreen(roomId: String, onBack: () -> Unit) {
         // ---- Keluar / tutup ----
         Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), Alignment.Center) {
             Text(if (owner) "Tutup room" else "Keluar dari room", color = Color(0xFFFF6B6B), fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
-                modifier = Modifier.clip(CircleShape).clickable { confirmLeave = true }.padding(horizontal = 20.dp, vertical = 8.dp))
+                modifier = Modifier.clip(PackCircle).clickable { confirmLeave = true }.padding(horizontal = 20.dp, vertical = 8.dp))
         }
     }
 
     if (confirmLeave) Dialog(onDismissRequest = { confirmLeave = false }) {
-        Column(Modifier.liquidGlass(RoundedCornerShape(22.dp), accent).clip(RoundedCornerShape(22.dp)).background(Color(0xCC0B2A3A)).padding(20.dp)) {
+        Column(Modifier.liquidGlass(PackShape(22.dp), accent).clip(PackShape(22.dp)).background(Color(0xCC0B2A3A)).padding(20.dp)) {
             Text(if (owner) "Tutup room?" else "Keluar dari room?", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
             Text(if (owner) "Semua anggota akan terputus dan sesi berakhir." else "Kamu bisa gabung lagi kalau diundang.", color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                Text("Batal", color = Color.White.copy(alpha = 0.7f), modifier = Modifier.clip(CircleShape).clickable { confirmLeave = false }.padding(horizontal = 14.dp, vertical = 10.dp))
+                Text("Batal", color = Color.White.copy(alpha = 0.7f), modifier = Modifier.clip(PackCircle).clickable { confirmLeave = false }.padding(horizontal = 14.dp, vertical = 10.dp))
                 ActionPill(if (owner) "Tutup" else "Keluar", true) { confirmLeave = false; RoomSession.leave(); onBack() }
             }
         }
@@ -435,7 +438,7 @@ private fun RoomChat(roomId: String, owner: Boolean, muted: Boolean, msgs: List<
         }
         if (locked) Text("Chat dimatikan oleh pemilik room (mute).", color = Color(0xFFFF6B6B), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(10.dp))
         else Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f).glassLite(RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).padding(horizontal = 16.dp, vertical = 11.dp)) {
+            Box(Modifier.weight(1f).glassLite(PackShape(22.dp)).clip(PackShape(22.dp)).padding(horizontal = 16.dp, vertical = 11.dp)) {
                 if (text.isEmpty()) Text("Tulis pesan", color = Color.White.copy(alpha = 0.4f), fontSize = 15.sp)
                 BasicTextField(value = text, onValueChange = { if (it.length <= 300) text = it }, textStyle = TextStyle(color = Color.White, fontSize = 15.sp), cursorBrush = SolidColor(Color.White), maxLines = 3, modifier = Modifier.fillMaxWidth())
             }

@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.profile
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import com.jimz.jimztune.ui.theme.cardSurface
@@ -90,7 +93,7 @@ fun ListeningSection(accent: Color) {
                 Box(
                     Modifier
                         .size(56.dp)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(PackShape(18.dp))
                         .background(Brush.linearGradient(listOf(accent, accent.copy(alpha = 0.5f)))),
                     contentAlignment = Alignment.Center
                 ) {
@@ -110,14 +113,14 @@ fun ListeningSection(accent: Color) {
                 Modifier
                     .fillMaxWidth()
                     .height(8.dp)
-                    .glassLite(CircleShape)
-                    .clip(CircleShape)
+                    .glassLite(PackCircle)
+                    .clip(PackCircle)
             ) {
                 Box(
                     Modifier
                         .fillMaxHeight()
                         .fillMaxWidth(progress.coerceAtLeast(0.03f))
-                        .clip(CircleShape)
+                        .clip(PackCircle)
                         .background(Brush.horizontalGradient(listOf(accent, Color(0xFFFFC857))))
                 )
             }
@@ -178,7 +181,7 @@ fun ListeningSection(accent: Color) {
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier
                         .padding(horizontal = 10.dp, vertical = 2.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(PackShape(12.dp))
                         .clickable(enabled = !loadingMore) {
                             loadingMore = true
                             scope.launch {
@@ -204,7 +207,7 @@ private fun SectionLabel(text: String, accent: Color) {
 
 @Composable
 private fun MiniStat(label: String, value: String, modifier: Modifier) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = PackShape(14.dp)
     Column(
         modifier
             .clip(shape)
@@ -231,8 +234,8 @@ private fun HistoryRow(h: ListenApi.HistoryItem) {
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(46.dp)
-                .glassLite(RoundedCornerShape(10.dp))
-                .clip(RoundedCornerShape(10.dp))
+                .glassLite(PackShape(10.dp))
+                .clip(PackShape(10.dp))
         )
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

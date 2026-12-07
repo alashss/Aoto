@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Canvas
@@ -85,7 +88,7 @@ fun AudioFxButton() {
     val style = AudioFx.state.style
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(PackCircle)
             .background(Color.White.copy(alpha = if (style != "Normal") 0.22f else 0.10f))
             .clickable { open = true }
             .padding(horizontal = 14.dp, vertical = 7.dp),
@@ -128,8 +131,8 @@ fun AudioFxSheet(onDismiss: () -> Unit) {
             }
             Row(
                 Modifier
-                    .glassLite(RoundedCornerShape(50))
-                    .clip(RoundedCornerShape(50))
+                    .glassLite(PackCircle)
+                    .clip(PackCircle)
                     .clickable { AudioFx.resetAll() }
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -207,7 +210,7 @@ private fun StyleTab() {
 @Composable
 private fun StyleCard(st: SoundStyle, selected: Boolean, modifier: Modifier) {
     val accent = LocalCoverTheme.current.accent
-    val shape = RoundedCornerShape(20.dp)
+    val shape = PackShape(20.dp)
     Column(
         modifier = modifier
             .clip(shape)
@@ -373,8 +376,8 @@ private fun EqBand(label: String, value: Float, accent: Color, active: Boolean, 
             Modifier
                 .height(150.dp)
                 .width(40.dp)
-                .glassLite(RoundedCornerShape(20.dp))
-                .clip(RoundedCornerShape(20.dp))
+                .glassLite(PackShape(20.dp))
+                .clip(PackShape(20.dp))
                 .onSizeChanged { heightPx = it.height.toFloat() }
                 .pointerInput(Unit) {
                     detectVerticalDragGestures(

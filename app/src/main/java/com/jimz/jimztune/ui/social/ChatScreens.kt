@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -93,7 +96,7 @@ private fun Composer(
     val ready = enabled && !sending && value.isNotBlank()
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-            .glassLite(RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).padding(start = 18.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            .glassLite(PackShape(28.dp)).clip(PackShape(28.dp)).padding(start = 18.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.weight(1f).padding(vertical = 6.dp)) {
@@ -111,8 +114,8 @@ private fun Composer(
         ) { sendMode ->
             if (sendMode) Text(
                 "Kirim", color = if (ready) Color(0xFF4F8CFF) else Color.White.copy(alpha = 0.3f), fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                modifier = Modifier.clip(CircleShape).clickable(enabled = ready, onClick = onSend).padding(horizontal = 12.dp, vertical = 8.dp)
-            ) else Box(Modifier.size(40.dp).clip(CircleShape).clickable(enabled = enabled && !sending, onClick = onHeart!!), contentAlignment = Alignment.Center) {
+                modifier = Modifier.clip(PackCircle).clickable(enabled = ready, onClick = onSend).padding(horizontal = 12.dp, vertical = 8.dp)
+            ) else Box(Modifier.size(40.dp).clip(PackCircle).clickable(enabled = enabled && !sending, onClick = onHeart!!), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.FavoriteBorder, "Kirim hati", tint = Color.White, modifier = Modifier.size(26.dp))
             }
         }
@@ -195,8 +198,8 @@ fun DmScreen(userId: String, name: String, avatar: String?, onBack: () -> Unit) 
         onBack = onBack, plainBack = true,
         leading = { Box(Modifier.clickable { SocialNav.openProfile(userId) }) { AvatarWithDot(avatar, name, 38.dp, online, userId = userId) } },
         actions = {
-            Icon(Icons.Rounded.Delete, "Bersihkan chat", tint = Color.White, modifier = Modifier.size(32.dp).clip(CircleShape).clickable { confirmClear = true }.padding(5.dp))
-            Icon(Icons.Rounded.Info, "Lihat profil", tint = Color.White, modifier = Modifier.size(32.dp).clip(CircleShape).clickable { SocialNav.openProfile(userId) }.padding(4.dp)) }
+            Icon(Icons.Rounded.Delete, "Bersihkan chat", tint = Color.White, modifier = Modifier.size(32.dp).clip(PackCircle).clickable { confirmClear = true }.padding(5.dp))
+            Icon(Icons.Rounded.Info, "Lihat profil", tint = Color.White, modifier = Modifier.size(32.dp).clip(PackCircle).clickable { SocialNav.openProfile(userId) }.padding(4.dp)) }
     ) {
         val eq = CosmeticsStore.map[userId]
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -215,7 +218,7 @@ fun DmScreen(userId: String, name: String, avatar: String?, onBack: () -> Unit) 
                         CosmeticName(name, eq, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         Text(
                             "Lihat profil", color = LocalCoverTheme.current.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(top = 6.dp).glassLite(RoundedCornerShape(50)).clip(RoundedCornerShape(50)).clickable { SocialNav.openProfile(userId) }.padding(horizontal = 16.dp, vertical = 7.dp)
+                            modifier = Modifier.padding(top = 6.dp).glassLite(PackCircle).clip(PackCircle).clickable { SocialNav.openProfile(userId) }.padding(horizontal = 16.dp, vertical = 7.dp)
                         )
                     }
                 }
@@ -297,7 +300,7 @@ fun DmScreen(userId: String, name: String, avatar: String?, onBack: () -> Unit) 
         }
         val rt0 = replyTo
         if (rt0 != null) Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).glassLite(RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)).height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).glassLite(PackShape(14.dp)).clip(PackShape(14.dp)).height(androidx.compose.foundation.layout.IntrinsicSize.Min),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(Modifier.width(4.dp).fillMaxHeight().background(LocalCoverTheme.current.accent))
@@ -333,7 +336,7 @@ private fun Bubble(m: DmMessage, first: Boolean, last: Boolean, isLast: Boolean,
     ) {
         if (quote != null) {
             Row(
-                Modifier.widthIn(max = 280.dp).padding(bottom = 3.dp).glassLite(RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).height(androidx.compose.foundation.layout.IntrinsicSize.Min)
+                Modifier.widthIn(max = 280.dp).padding(bottom = 3.dp).glassLite(PackShape(16.dp)).clip(PackShape(16.dp)).height(androidx.compose.foundation.layout.IntrinsicSize.Min)
             ) {
                 Box(Modifier.width(4.dp).fillMaxHeight().background(accent))
                 Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -424,7 +427,7 @@ fun GlobalChatScreen(onBack: () -> Unit) {
         SocialScaffold(title = "Chat Global", onBack = onBack) {
             // Peringatan
             if (!imeOpen) Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF4A3A10)).padding(horizontal = 12.dp, vertical = 9.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(PackShape(12.dp)).background(Color(0xFF4A3A10)).padding(horizontal = 12.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("⚠", color = Color(0xFFFFC857), fontSize = 14.sp)
@@ -434,7 +437,7 @@ fun GlobalChatScreen(onBack: () -> Unit) {
             val s = snap
             val pin = s?.pinned
             if (pin != null) Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).clip(RoundedCornerShape(12.dp)).background(accent.copy(alpha = 0.18f)).padding(10.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).clip(PackShape(12.dp)).background(accent.copy(alpha = 0.18f)).padding(10.dp),
                 verticalAlignment = Alignment.Top
             ) {
                 Icon(Icons.Rounded.PushPin, null, tint = accent, modifier = Modifier.size(16.dp))
@@ -442,7 +445,7 @@ fun GlobalChatScreen(onBack: () -> Unit) {
                 Text("${pin.name}: ${pin.body}", color = Color.White, fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
             if (s != null && !imeOpen) Row(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(7.dp).clip(CircleShape).background(OnlineGreen))
+                Box(Modifier.size(7.dp).clip(PackCircle).background(OnlineGreen))
                 Text("  ${s.messages.map { it.userId }.distinct().size} pengirim aktif", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -466,13 +469,13 @@ fun GlobalChatScreen(onBack: () -> Unit) {
                     }
                 }
                 if (unseen > 0) Row(
-                    Modifier.align(Alignment.BottomEnd).padding(12.dp).glassLite(RoundedCornerShape(50)).clip(RoundedCornerShape(50))
+                    Modifier.align(Alignment.BottomEnd).padding(12.dp).glassLite(PackCircle).clip(PackCircle)
                         .clickable { scope.launch { listState.animateScrollToItem(0); unseen = 0 } }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text("▾ Pesan baru", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    Text(" $unseen ", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp).clip(CircleShape).background(Color(0xFFFF4D6D)).padding(horizontal = 6.dp, vertical = 1.dp))
+                    Text(" $unseen ", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 6.dp).clip(PackCircle).background(Color(0xFFFF4D6D)).padding(horizontal = 6.dp, vertical = 1.dp))
                 }
             }
             if (error != null) Text(error ?: "", color = Color(0xFFFFCC80), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 20.dp))
@@ -482,7 +485,7 @@ fun GlobalChatScreen(onBack: () -> Unit) {
             else if (info != null && info.slow > 0) Text("Mode lambat: ${info.slow} detik antar pesan", color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp, modifier = Modifier.padding(horizontal = 20.dp))
             val rt = replyTo
             if (rt != null) Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).glassLite(RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).padding(10.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).glassLite(PackShape(12.dp)).clip(PackShape(12.dp)).padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f)) {
@@ -522,7 +525,7 @@ fun GlobalChatScreen(onBack: () -> Unit) {
 @Composable
 private fun ChatComposer(value: String, onValueChange: (String) -> Unit, enabled: Boolean, maxLen: Int, sending: Boolean, onSend: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f).glassLite(RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).padding(horizontal = 16.dp, vertical = 9.dp)) {
+        Column(Modifier.weight(1f).glassLite(PackShape(22.dp)).clip(PackShape(22.dp)).padding(horizontal = 16.dp, vertical = 9.dp)) {
             Box {
                 if (value.isEmpty()) Text("Silakan masukkan pesan…", color = Color.White.copy(alpha = 0.4f), fontSize = 14.sp)
                 BasicTextField(
@@ -535,7 +538,7 @@ private fun ChatComposer(value: String, onValueChange: (String) -> Unit, enabled
         Spacer(Modifier.width(8.dp))
         val ready = enabled && !sending && value.isNotBlank()
         Box(
-            Modifier.size(46.dp).clip(CircleShape).background(if (ready) Color(0xFF2196F3) else Color(0xFF2196F3).copy(alpha = 0.35f)).clickable(enabled = ready, onClick = onSend),
+            Modifier.size(46.dp).clip(PackCircle).background(if (ready) Color(0xFF2196F3) else Color(0xFF2196F3).copy(alpha = 0.35f)).clickable(enabled = ready, onClick = onSend),
             Alignment.Center
         ) { Icon(Icons.AutoMirrored.Rounded.Send, "Kirim", tint = Color.White, modifier = Modifier.size(22.dp)) }
     }
@@ -543,7 +546,7 @@ private fun ChatComposer(value: String, onValueChange: (String) -> Unit, enabled
 
 @Composable
 private fun SheetAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tint: Color = Color.White, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clip(PackShape(14.dp)).clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = tint)
         Spacer(Modifier.width(14.dp))
         Text(label, color = tint, fontSize = 15.sp)
@@ -559,7 +562,7 @@ private fun ChatCardRow(m: ChatMessage, mine: Boolean, accent: Color, onLong: ()
     var quote: String? = null
     var body = m.body
     if (body.startsWith("↩ ") && body.contains("\n")) { quote = body.substring(2).substringBefore("\n"); body = body.substringAfter("\n") }
-    val shape = RoundedCornerShape(14.dp)
+    val shape = PackShape(14.dp)
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
         Box(Modifier.width(if (eq?.frame != null) 50.dp else 42.dp).clickable(onClick = onTap), contentAlignment = Alignment.BottomStart) {
             AvatarWithDot(m.avatar, m.name, 36.dp, null, userId = m.userId)
@@ -576,7 +579,7 @@ private fun ChatCardRow(m: ChatMessage, mine: Boolean, accent: Color, onLong: ()
                     }
                     if (quote != null) Text(
                         quote, color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(vertical = 4.dp).glassLite(RoundedCornerShape(6.dp)).clip(RoundedCornerShape(6.dp)).padding(6.dp)
+                        modifier = Modifier.padding(vertical = 4.dp).glassLite(PackShape(6.dp)).clip(PackShape(6.dp)).padding(6.dp)
                     )
                     Text(body, color = Color.White, fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 2.dp))
                     Text(hourText(m.createdAt), color = Color.White.copy(alpha = 0.4f), fontSize = 10.sp, modifier = Modifier.align(Alignment.End).padding(top = 2.dp))
@@ -594,7 +597,7 @@ private fun ChatCardRow(m: ChatMessage, mine: Boolean, accent: Color, onLong: ()
                 }
                 if (quote != null) Text(
                     quote, color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(vertical = 4.dp).glassLite(RoundedCornerShape(6.dp)).clip(RoundedCornerShape(6.dp)).padding(6.dp)
+                    modifier = Modifier.padding(vertical = 4.dp).glassLite(PackShape(6.dp)).clip(PackShape(6.dp)).padding(6.dp)
                 )
                 Text(body, color = Color.White, fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 2.dp))
                 Text(hourText(m.createdAt), color = Color.White.copy(alpha = 0.4f), fontSize = 10.sp, modifier = Modifier.align(Alignment.End).padding(top = 2.dp))
@@ -620,7 +623,7 @@ private fun dayStamp(ms: Long): String {
 private fun TypingDots() {
     val tr = androidx.compose.animation.core.rememberInfiniteTransition(label = "typing")
     Row(
-        Modifier.glassLite(RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
+        Modifier.glassLite(PackShape(22.dp)).clip(PackShape(22.dp)).padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically
     ) {
         for (i in 0 until 3) {
@@ -631,7 +634,7 @@ private fun TypingDots() {
                     androidx.compose.animation.core.RepeatMode.Restart
                 ), label = "dot$i"
             )
-            Box(Modifier.size(8.dp).graphicsLayer { translationY = -v * 6.dp.toPx() }.clip(CircleShape).background(Color.White.copy(alpha = 0.45f + 0.45f * v)))
+            Box(Modifier.size(8.dp).graphicsLayer { translationY = -v * 6.dp.toPx() }.clip(PackCircle).background(Color.White.copy(alpha = 0.45f + 0.45f * v)))
         }
     }
 }

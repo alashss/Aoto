@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.owner
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -172,10 +175,10 @@ private fun UserRow(u: AdminUser, onClick: () -> Unit) {
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .size(13.dp)
-                        .clip(CircleShape)
+                        .clip(PackCircle)
                         .background(Color(0xFF0B1030))
                         .padding(2.dp)
-                        .clip(CircleShape)
+                        .clip(PackCircle)
                         .background(OwnerOk)
                 )
             }
@@ -368,7 +371,7 @@ private fun UserDetailPage(user: AdminUser, onBack: () -> Unit, onChanged: () ->
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(44.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(PackShape(10.dp))
                                 .background(Color.White.copy(alpha = 0.08f))
                         )
                         Spacer(Modifier.width(12.dp))

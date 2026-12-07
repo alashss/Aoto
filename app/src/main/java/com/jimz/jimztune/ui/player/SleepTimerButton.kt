@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import com.jimz.jimztune.ui.theme.cardSurface
 import androidx.compose.foundation.border
@@ -73,7 +76,7 @@ fun SleepTimerButton(modifier: Modifier = Modifier, trailing: @Composable () -> 
     ) {
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(50))
+                .clip(PackCircle)
                 .background(Color.White.copy(alpha = if (active) 0.22f else 0.10f))
                 .clickable { open = true }
                 .padding(horizontal = 14.dp, vertical = 7.dp),
@@ -115,7 +118,7 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
 
             if (active) {
                 Spacer(Modifier.height(10.dp))
-                val shape = RoundedCornerShape(22.dp)
+                val shape = PackShape(22.dp)
                 Column(
                     Modifier
                         .fillMaxWidth()
@@ -155,7 +158,7 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
                     }
                 }
             }
-            val shape = RoundedCornerShape(18.dp)
+            val shape = PackShape(18.dp)
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -182,7 +185,7 @@ fun SleepTimerSheet(onDismiss: () -> Unit) {
 
 @Composable
 private fun DurationTile(big: String, unit: String, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = PackShape(18.dp)
     Column(
         modifier = modifier
             .clip(shape)

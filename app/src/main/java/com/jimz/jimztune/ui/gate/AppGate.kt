@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.gate
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import android.app.Activity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -180,7 +182,7 @@ private fun BlockedScreen(
                         contentDescription = null,
                         modifier = Modifier
                             .size(104.dp)
-                            .clip(CircleShape)
+                            .clip(PackCircle)
                     )
                 }
                 Spacer(Modifier.height(20.dp))

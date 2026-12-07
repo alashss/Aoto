@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.owner
 
+import com.jimz.jimztune.ui.theme.PackShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -92,7 +94,7 @@ internal fun LivePage(onBack: () -> Unit) {
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(44.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(PackShape(10.dp))
                                 .background(Color.White.copy(alpha = 0.08f))
                         )
                         Spacer(Modifier.width(12.dp))
@@ -138,7 +140,7 @@ internal fun LivePage(onBack: () -> Unit) {
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(44.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(PackShape(10.dp))
                                 .background(Color.White.copy(alpha = 0.08f))
                         )
                         Spacer(Modifier.width(12.dp))

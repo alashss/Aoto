@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.glassLite
 import com.jimz.jimztune.ui.components.GlassSwitch
 import androidx.compose.animation.core.Spring
@@ -107,7 +110,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
             // Kartu ringkas: begini orang lain melihatmu + jalan ke Kosmetik
             val eq = me?.let { CosmeticsStore.map[it] }
             Box(
-                Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(24.dp))
+                Modifier.fillMaxWidth().padding(top = 6.dp).clip(PackShape(24.dp))
                     .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.40f), Color(0xFF12163A))))
             ) {
                 ProfileEffect(eq?.effect, Modifier.matchParentSize())
@@ -178,15 +181,15 @@ fun PrivacyScreen(onBack: () -> Unit) {
 @Composable
 private fun Segmented(options: List<Triple<String, String, ImageVector>>, selected: String, accent: Color, onSelect: (String) -> Unit) {
     val idx = options.indexOfFirst { it.first == selected }.coerceAtLeast(0)
-    BoxWithConstraints(Modifier.fillMaxWidth().glassLite(RoundedCornerShape(50)).clip(RoundedCornerShape(50)).padding(4.dp)) {
+    BoxWithConstraints(Modifier.fillMaxWidth().glassLite(PackCircle).clip(PackCircle).padding(4.dp)) {
         val w = maxWidth / options.size
         val x by animateFloatAsState(idx * w.value, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow), label = "seg")
-        Box(Modifier.offset(x = x.dp).width(w).height(44.dp).clip(RoundedCornerShape(50)).background(accent))
+        Box(Modifier.offset(x = x.dp).width(w).height(44.dp).clip(PackCircle).background(accent))
         Row {
             options.forEach { (key, label, icon) ->
                 val on = key == selected
                 Row(
-                    Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(50)).clickable { onSelect(key) },
+                    Modifier.weight(1f).height(44.dp).clip(PackCircle).clickable { onSelect(key) },
                     horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(icon, null, tint = if (on) Color.Black else Color.White.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
@@ -205,13 +208,13 @@ private fun Label(text: String) {
 
 @Composable
 private fun Card(content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().glassLite(RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp))) { content() }
+    Column(Modifier.fillMaxWidth().glassLite(PackShape(20.dp)).clip(PackShape(20.dp))) { content() }
 }
 
 @Composable
 private fun SwitchRow(icon: ImageVector, title: String, sub: String?, checked: Boolean, accent: Color, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(36.dp).clip(CircleShape).background(accent.copy(alpha = if (checked) 0.25f else 0.1f)), Alignment.Center) {
+        Box(Modifier.size(36.dp).clip(PackCircle).background(accent.copy(alpha = if (checked) 0.25f else 0.1f)), Alignment.Center) {
             Icon(icon, null, tint = Color.White, modifier = Modifier.size(19.dp))
         }
         Spacer(Modifier.width(14.dp))

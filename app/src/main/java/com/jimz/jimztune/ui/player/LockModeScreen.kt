@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -193,13 +196,13 @@ private fun LockModeScreen(player: PlayerViewModel) {
             // Kartu pemutar
             LiquidGlass(
                 Modifier.fillMaxWidth().padding(horizontal = 14.dp).graphicsLayer { alpha = enter; translationY = (1f - enter) * 120f },
-                RoundedCornerShape(30.dp), backdrop
+                PackShape(30.dp), backdrop
             ) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     AsyncImage(
                         song.thumbnailUrl, null,
-                        Modifier.size(48.dp).graphicsLayer { scaleX = artScale; scaleY = artScale }.clip(RoundedCornerShape(10.dp)),
+                        Modifier.size(48.dp).graphicsLayer { scaleX = artScale; scaleY = artScale }.clip(PackShape(10.dp)),
                         contentScale = ContentScale.Crop
                     )
                     Column(Modifier.padding(start = 12.dp).weight(1f)) {
@@ -213,8 +216,8 @@ private fun LockModeScreen(player: PlayerViewModel) {
                     if (ui.durationMs > 0) (ui.positionMs.toFloat() / ui.durationMs).coerceIn(0f, 1f) else 0f,
                     tween(900, easing = LinearEasing), label = "frac"
                 )
-                Box(Modifier.fillMaxWidth().padding(top = 14.dp).height(5.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f))) {
-                    Box(Modifier.fillMaxWidth(frac).fillMaxSize().clip(CircleShape).background(Color.White))
+                Box(Modifier.fillMaxWidth().padding(top = 14.dp).height(5.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.25f))) {
+                    Box(Modifier.fillMaxWidth(frac).fillMaxSize().clip(PackCircle).background(Color.White))
                 }
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
                     Text(fmt(ui.positionMs), color = Color.White.copy(alpha = 0.7f), fontSize = 10.sp, modifier = Modifier.weight(1f))
@@ -237,7 +240,7 @@ private fun LockModeScreen(player: PlayerViewModel) {
             }
             Icon(Icons.Rounded.KeyboardArrowUp, null, tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.padding(top = 8.dp).size(22.dp).graphicsLayer { translationY = -6f * bob })
             Text("Geser ke atas untuk membuka", color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp)
-            Box(Modifier.padding(top = 8.dp, bottom = 10.dp).width(120.dp).height(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.8f)))
+            Box(Modifier.padding(top = 8.dp, bottom = 10.dp).width(120.dp).height(4.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.8f)))
         }
     }
 }
@@ -248,7 +251,7 @@ private fun PressBox(size: androidx.compose.ui.unit.Dp, onClick: () -> Unit, con
     val pressed by src.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed) 0.82f else 1f, spring(dampingRatio = 0.45f, stiffness = 500f), label = "press")
     Box(
-        Modifier.size(size).graphicsLayer { scaleX = sc; scaleY = sc }.clip(CircleShape)
+        Modifier.size(size).graphicsLayer { scaleX = sc; scaleY = sc }.clip(PackCircle)
             .clickable(interactionSource = src, indication = null, onClick = onClick),
         Alignment.Center
     ) { content() }

@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.data.social.SocialNav
 import com.jimz.jimztune.ui.theme.oceanBackground
 import androidx.activity.compose.BackHandler
@@ -135,9 +137,9 @@ fun AvatarWithDot(url: String?, name: String, size: Dp, online: Boolean?, ring: 
                     .align(Alignment.BottomEnd)
                     .offset(x = shift, y = shift)
                     .size(dot)
-                    .clip(CircleShape)
+                    .clip(PackCircle)
                     .background(OnlineGreen)
-                    .border(2.dp, Color(0xFF12163A), CircleShape)
+                    .border(2.dp, Color(0xFF12163A), PackCircle)
             )
         }
     }
@@ -171,7 +173,7 @@ fun BottomSheetLite(visible: Boolean, onDismiss: () -> Unit, content: @Composabl
                     .padding(horizontal = 16.dp).padding(top = 10.dp, bottom = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(Modifier.width(40.dp).height(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.3f)))
+                Box(Modifier.width(40.dp).height(4.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.3f)))
                 Spacer(Modifier.height(12.dp))
                 content()
             }

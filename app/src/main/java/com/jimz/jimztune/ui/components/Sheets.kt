@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.liquidGlass
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -75,7 +78,7 @@ fun PillTextButton(
     val bg = if (primary && enabled) {
         Modifier.background(Brush.horizontalGradient(listOf(accent, lerp(accent, Color.White, 0.38f))))
     } else {
-        Modifier.liquidGlass(CircleShape, accent)
+        Modifier.liquidGlass(PackCircle, accent)
     }
     Box(
         modifier = modifier
@@ -84,7 +87,7 @@ fun PillTextButton(
                 scaleY = scale
             }
             .height(46.dp)
-            .clip(CircleShape)
+            .clip(PackCircle)
             .then(bg)
             .clickable(
                 interactionSource = interaction,
@@ -134,8 +137,8 @@ fun GlassIconButton(
                 scaleY = scale
             }
             .size(42.dp)
-            .liquidGlass(CircleShape, accent)
-            .clip(CircleShape)
+            .liquidGlass(PackCircle, accent)
+            .clip(PackCircle)
             .background(if (pressed) accent.copy(alpha = 0.22f) else Color.Transparent)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
@@ -163,7 +166,7 @@ fun JimzDialog(
     content: (@Composable ColumnScope.() -> Unit)? = null
 ) {
     val accent = if (destructive) DangerColor else LocalCoverTheme.current.accent
-    val shape = RoundedCornerShape(28.dp)
+    val shape = PackShape(28.dp)
     Dialog(onDismissRequest = onDismiss) {
         Column(
             modifier = modifier
@@ -236,7 +239,7 @@ fun JimzBottomSheet(
                     .padding(vertical = 12.dp)
                     .width(40.dp)
                     .height(4.dp)
-                    .clip(CircleShape)
+                    .clip(PackCircle)
                     .background(Color.White.copy(alpha = 0.25f))
             )
         }

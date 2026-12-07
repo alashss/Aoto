@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -131,7 +134,7 @@ fun LyricShareSheet(lyrics: Lyrics, positionMs: Long, title: String, artist: Str
                     "Atur ulang",
                     style = MaterialTheme.typography.labelLarge,
                     color = accent,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).clickable {
+                    modifier = Modifier.clip(PackCircle).clickable {
                         bg = LyricCard.Bg.GLASS; align = LyricCard.Align.LEFT; font = LyricCard.Font.DEFAULT; bold = true
                         ink = LyricCard.Ink.AUTO; customHue = null; blur = 0.8f; dim = 0.35f; glassOpacity = 0.5f
                         corner = 56f; textScale = 1f; spacing = 1.14f; shadow = 0f; showCover = true
@@ -145,7 +148,7 @@ fun LyricShareSheet(lyrics: Lyrics, positionMs: Long, title: String, artist: Str
                     androidx.compose.foundation.Image(
                         bitmap = bmp.asImageBitmap(),
                         contentDescription = "Pratinjau poster lirik",
-                        modifier = Modifier.heightIn(max = 190.dp).clip(RoundedCornerShape(14.dp))
+                        modifier = Modifier.heightIn(max = 190.dp).clip(PackShape(14.dp))
                     )
                 } else {
                     Text("Pilih minimal satu baris", color = Color.White.copy(alpha = 0.5f), style = MaterialTheme.typography.bodySmall)
@@ -153,7 +156,7 @@ fun LyricShareSheet(lyrics: Lyrics, positionMs: Long, title: String, artist: Str
             }
             Spacer(Modifier.height(10.dp))
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).padding(3.dp)
+                Modifier.fillMaxWidth().clip(PackCircle).background(Color.White.copy(alpha = 0.08f)).padding(3.dp)
             ) {
                 Tab.entries.forEach { t ->
                     val on = t == tab
@@ -163,7 +166,7 @@ fun LyricShareSheet(lyrics: Lyrics, positionMs: Long, title: String, artist: Str
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
                         color = if (on) Color.Black else Color.White.copy(alpha = 0.8f),
-                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(50))
+                        modifier = Modifier.weight(1f).clip(PackCircle)
                             .background(if (on) accent else Color.Transparent)
                             .clickable { tab = t }.padding(vertical = 8.dp)
                     )

@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.search
 
+import com.jimz.jimztune.ui.theme.PackShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,13 +59,13 @@ private fun SongShelf(title: String, songs: List<SearchItem>, onPlay: (List<Sear
                 androidx.compose.foundation.layout.Column(
                     Modifier
                         .width(112.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(PackShape(14.dp))
                         .clickable { onPlay(songs, i) }
                 ) {
                     com.jimz.jimztune.ui.components.SongImage(
                         url = song.thumbnailUrl,
                         videoId = song.id,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = PackShape(14.dp),
                         modifier = Modifier.size(112.dp)
                     )
                     Spacer(Modifier.height(6.dp))
@@ -146,7 +148,7 @@ fun GenreGrid(
                         style = MaterialTheme.typography.labelLarge,
                         color = accent,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(PackShape(8.dp))
                             .clickable(onClick = onClearHistory)
                             .padding(horizontal = 8.dp, vertical = 6.dp)
                     )
@@ -157,7 +159,7 @@ fun GenreGrid(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(PackShape(12.dp))
                             .clickable { onPick(q) }
                             .padding(start = 4.dp, top = 2.dp, bottom = 2.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -209,7 +211,7 @@ private fun GenreCard(genre: Genre, coverUrl: String?, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(84.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(PackShape(18.dp))
             .background(Brush.linearGradient(listOf(
                 androidx.compose.ui.graphics.lerp(genre.from, com.jimz.jimztune.ui.theme.AppTheme.colors.accent, 0.30f),
                 androidx.compose.ui.graphics.lerp(genre.to, com.jimz.jimztune.ui.theme.AppTheme.colors.surface, 0.45f)
@@ -228,8 +230,8 @@ private fun GenreCard(genre: Genre, coverUrl: String?, onClick: () -> Unit) {
                     .offset(x = 14.dp, y = 12.dp)
                     .size(62.dp)
                     .rotate(18f)
-                    .shadow(6.dp, RoundedCornerShape(8.dp))
-                    .clip(RoundedCornerShape(8.dp))
+                    .shadow(6.dp, PackShape(8.dp))
+                    .clip(PackShape(8.dp))
             )
         } else {
             Icon(

@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.splash
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -157,7 +159,7 @@ fun AotoLoader(modifier: Modifier = Modifier) {
                 // Titik ke-i menyala bergantian.
                 val d = ((dots - i + 3f) % 3f)
                 val a = (1f - d).coerceIn(0.25f, 1f)
-                Box(Modifier.size(7.dp).clip(CircleShape).background(Cyan.copy(alpha = a)))
+                Box(Modifier.size(7.dp).clip(PackCircle).background(Cyan.copy(alpha = a)))
             }
         }
     }

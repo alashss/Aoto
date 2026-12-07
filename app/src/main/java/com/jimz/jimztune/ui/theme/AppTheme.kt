@@ -83,15 +83,15 @@ enum class UiStyle(val label: String, val hint: String) {
     NEON("Neon", "Garis aksen bercahaya"),
     TINT("Warna", "Berlatar gradasi aksen"),
     MINIMAL("Minimal", "Nyaris tanpa kartu"),
-    MATERIAL("Material You", "Kartu tonal Material 3: warna aksen lembut, tanpa bingkai"),
-    TERMINAL("Terminal", "Latar hitam, garis hijau, dan garis pindai ala konsol"),
-    HAND("Hand-drawn", "Garis tebal ala gambar tangan dengan bayangan miring"),
-    CHROME("Y2K Chrome", "Krom mengilap bergradasi perak dengan kilau di atas"),
-    BAUHAUS("Bauhaus", "Garis tebal putih dengan bentuk dasar warna primer"),
-    PIXEL("Pixel Art", "Bingkai tebal, bayangan keras, dan pola piksel"),
-    AURORA("Aurora Gradient", "Gradasi aurora hijau-ungu-biru yang lembut"),
-    VAPOR("Vaporwave", "Gradasi pink-cyan neon dengan garis grid"),
-    MANGA("Manga", "Hitam putih, tinta tebal, dan titik-titik screentone")
+    MATERIAL("Material You", "Tema penuh: warna tonal ungu lembut, sudut membulat, font bawaan Material 3"),
+    TERMINAL("Terminal", "Tema penuh: layar konsol hitam-hijau, font mono, sudut siku, garis pindai"),
+    HAND("Hand-drawn", "Tema penuh: kertas bergaris, font tulisan tangan, garis tebal dengan bayangan miring"),
+    CHROME("Y2K Chrome", "Tema penuh: krom perak ala Y2K, judul tebal membulat, kilau diagonal"),
+    BAUHAUS("Bauhaus", "Tema penuh: sudut siku, warna primer kuning-merah-biru, bentuk geometris, judul tebal"),
+    PIXEL("Pixel Art", "Tema penuh: font piksel, semua kotak siku-siku, latar titik-titik, warna arkade"),
+    AURORA("Aurora Gradient", "Tema penuh: cahaya aurora hijau-ungu-biru, sudut sangat bulat"),
+    VAPOR("Vaporwave", "Tema penuh: sunset ungu-pink dengan matahari dan grid, judul retro mono"),
+    MANGA("Manga", "Tema penuh: hitam putih, judul kondensed tebal ala komik, titik screentone")
 }
 
 /** Gaya yang memakai blur latar sungguhan di bar navigasi. */
@@ -213,7 +213,7 @@ object AppTheme {
     fun updateLiveBlur(v: Boolean) { liveBlur = v; prefs.edit().putBoolean("live_blur", v).apply() }
 
     /** Skala sudut untuk ukuran dasar [base]. */
-    fun round(base: Dp): Dp = base * corner.scale
+    fun round(base: Dp): Dp = base * (currentPack?.corner ?: corner.scale)
 
     fun updateMode(v: ThemeMode) { mode = v; save("mode", v.name) }
     fun updatePreset(v: ThemePreset) { preset = v; customOn = false; prefs.edit().putBoolean("custom_on", false).apply(); save("preset", v.name) }
@@ -305,6 +305,7 @@ object AppTheme {
 
     private fun compute(): ThemeColors {
         if (!::appContext.isInitialized) return fromPreset(ThemePreset.AOTO, black = false)
+        currentPack?.let { return ThemeColors(Color(it.bg), Color(it.surface), Color(it.high), Color(it.accent), Color(it.soft)) }
         if (mode == ThemeMode.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             try {
                 val s = dynamicDarkColorScheme(appContext)

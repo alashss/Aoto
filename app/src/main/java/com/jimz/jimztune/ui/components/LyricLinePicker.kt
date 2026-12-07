@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -72,7 +75,7 @@ fun LyricLinePicker(
             Modifier
                 .fillMaxWidth()
                 .padding(bottom = 8.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(PackShape(14.dp))
                 .background(Color.White.copy(alpha = 0.08f))
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -104,14 +107,14 @@ fun LyricLinePicker(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(PackShape(14.dp))
                         .background(bg)
                         .clickable { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onTap(e.index) }
                         .padding(horizontal = 12.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
-                        Modifier.size(22.dp).clip(CircleShape).background(if (on) accent else Color.White.copy(alpha = 0.12f)),
+                        Modifier.size(22.dp).clip(PackCircle).background(if (on) accent else Color.White.copy(alpha = 0.12f)),
                         Alignment.Center
                     ) {
                         if (on) Text("$order", color = Color.Black, fontSize = 11.sp, fontWeight = FontWeight.Bold)

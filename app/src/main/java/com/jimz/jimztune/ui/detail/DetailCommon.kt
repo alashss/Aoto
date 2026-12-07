@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.detail
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -108,7 +111,7 @@ fun CardRow(items: List<SearchItem>, onClick: (SearchItem, Int) -> Unit) {
             Column(
                 modifier = Modifier
                     .width(132.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(PackShape(14.dp))
                     .clickable { onClick(item, i) }
             ) {
                 AsyncImage(
@@ -117,7 +120,7 @@ fun CardRow(items: List<SearchItem>, onClick: (SearchItem, Int) -> Unit) {
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(132.dp)
-                        .clip(if (round) CircleShape else RoundedCornerShape(14.dp))
+                        .clip(if (round) PackCircle else PackShape(14.dp))
                         .background(Color.White.copy(alpha = 0.08f))
                 )
                 Spacer(Modifier.height(8.dp))

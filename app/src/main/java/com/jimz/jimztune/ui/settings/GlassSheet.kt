@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.settings
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,21 +55,21 @@ fun GlassStyleSheet(onDismiss: () -> Unit) {
             )
             // pratinjau: bola berwarna di belakang kapsul kaca
             Box(
-                Modifier.fillMaxWidth().height(130.dp).clip(RoundedCornerShape(24.dp))
+                Modifier.fillMaxWidth().height(130.dp).clip(PackShape(24.dp))
                     .background(Brush.linearGradient(listOf(Color(0xFF062E3A), Color(0xFF0A2A4A), Color(0xFF1B1146)))),
                 contentAlignment = Alignment.Center
             ) {
                 Box(
-                    Modifier.align(Alignment.CenterStart).padding(start = 40.dp).size(84.dp).clip(CircleShape)
+                    Modifier.align(Alignment.CenterStart).padding(start = 40.dp).size(84.dp).clip(PackCircle)
                         .background(Brush.radialGradient(listOf(Color(0xFF38BDF8), Color(0xFF2563EB))))
                 )
                 Box(
-                    Modifier.align(Alignment.CenterEnd).padding(end = 50.dp).size(46.dp).clip(CircleShape)
+                    Modifier.align(Alignment.CenterEnd).padding(end = 50.dp).size(46.dp).clip(PackCircle)
                         .background(Brush.radialGradient(listOf(Color(0xFFFF7AD9), Color(0xFF7C3AED))))
                 )
                 Box(
                     Modifier.width(190.dp).height(62.dp)
-                        .liquidGlass(CircleShape, Color(0xFF7FE8FF)).clip(CircleShape),
+                        .liquidGlass(PackCircle, Color(0xFF7FE8FF)).clip(PackCircle),
                     contentAlignment = Alignment.Center
                 ) { Text("Liquid Glass", color = Color.White, fontWeight = FontWeight.SemiBold) }
             }
@@ -90,7 +93,7 @@ private fun Param(label: String, value: Float, range: ClosedFloatingPointRange<F
             Text(label, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             Text("${(value * 100).roundToInt()}%", fontSize = 13.sp, color = Color.White.copy(alpha = 0.65f))
             Spacer(Modifier.width(10.dp))
-            Box(Modifier.size(30.dp).clip(CircleShape).bounceClick(0.9f, onReset), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(30.dp).clip(PackCircle).bounceClick(0.9f, onReset), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Refresh, "Reset", tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
             }
         }

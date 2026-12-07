@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -18,7 +20,7 @@ import com.jimz.jimztune.data.search.SearchSource
 /** Pemisah jenis hasil: "Lagu" (rilis biasa dari YouTube Music) dan "YouTube" (video/unggahan YouTube). */
 @Composable
 fun SourceToggle(selected: SearchSource, onSelect: (SearchSource) -> Unit, accent: Color, textColor: Color, modifier: Modifier = Modifier) {
-    Row(modifier.clip(RoundedCornerShape(50)).background(textColor.copy(alpha = 0.08f)).padding(3.dp)) {
+    Row(modifier.clip(PackCircle).background(textColor.copy(alpha = 0.08f)).padding(3.dp)) {
         listOf(SearchSource.MUSIC to "Lagu", SearchSource.YOUTUBE to "YouTube").forEach { (src, label) ->
             val on = selected == src
             Text(
@@ -26,7 +28,7 @@ fun SourceToggle(selected: SearchSource, onSelect: (SearchSource) -> Unit, accen
                 color = if (on) Color.Black else textColor.copy(alpha = 0.75f),
                 fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
                 fontSize = 13.sp,
-                modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) accent else Color.Transparent)
+                modifier = Modifier.clip(PackCircle).background(if (on) accent else Color.Transparent)
                     .clickable { onSelect(src) }.padding(horizontal = 20.dp, vertical = 7.dp)
             )
         }

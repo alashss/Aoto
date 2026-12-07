@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -209,7 +212,7 @@ fun PlaylistEditorSheet(
                     unfocusedTextColor = Color.White,
                     cursorColor = accent
                 ),
-                shape = RoundedCornerShape(16.dp),
+                shape = PackShape(16.dp),
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(Modifier.height(18.dp))
@@ -229,12 +232,12 @@ fun PlaylistEditorSheet(
                     Box(
                         modifier = Modifier
                             .size(38.dp)
-                            .clip(CircleShape)
+                            .clip(PackCircle)
                             .background(Color(c))
                             .border(
                                 width = if (selected) 2.5.dp else 0.dp,
                                 color = Color.White.copy(alpha = if (selected) 0.9f else 0f),
-                                shape = CircleShape
+                                shape = PackCircle
                             )
                             .clickable { color = c },
                         contentAlignment = Alignment.Center

@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.donate
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -62,7 +65,7 @@ fun DonateDialog(onDismiss: () -> Unit) {
                         contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                         modifier = Modifier
                             .size(220.dp)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(PackShape(16.dp))
                             .background(Color.White)
                             .padding(10.dp)
                     )
@@ -87,7 +90,7 @@ fun DonateDialog(onDismiss: () -> Unit) {
 @Composable
 fun DonateCard(onClick: () -> Unit) {
     val accent = LocalCoverTheme.current.accent
-    val shape = RoundedCornerShape(22.dp)
+    val shape = PackShape(22.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -102,7 +105,7 @@ fun DonateCard(onClick: () -> Unit) {
         Row(
             modifier = Modifier
                 .size(48.dp)
-                .clip(CircleShape)
+                .clip(PackCircle)
                 .background(Brush.linearGradient(listOf(accent, lerp(accent, Color.White, 0.4f)))),
             verticalAlignment = Alignment.CenterVertically
         ) {

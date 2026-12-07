@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.library
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import kotlinx.coroutines.launch
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.activity.compose.BackHandler
@@ -258,7 +261,7 @@ private fun RefList(refs: List<SearchItem>, round: Boolean, emptyIcon: ImageVect
     }
     LazyColumn(contentPadding = PaddingValues(top = 6.dp, bottom = LocalOverlayPadding.current)) {
         items(refs, key = { it.type.name + it.id }) { ref ->
-            val shape = if (round) CircleShape else RoundedCornerShape(10.dp)
+            val shape = if (round) PackCircle else PackShape(10.dp)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -437,7 +440,7 @@ private fun PlaylistTab(
                 item(span = { span() }) { ImportPlaylistButton(onClick = { showImport = true }) }
                 item(span = { span() }) { ListLabel("Playlist cerdas") }
                 gridItems(smartLists, key = { "smart_" + it.id }) { sm ->
-                    PlaylistTile(sm.title, "${sm.songs.size} lagu · ${sm.hint}", { sz -> Box(Modifier.size(sz).clip(RoundedCornerShape(10.dp)).cardSurface(RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.AutoAwesome, null, tint = LocalCoverTheme.current.accent, modifier = Modifier.size(42.dp)) } }) { onOpen("smart:" + sm.id) }
+                    PlaylistTile(sm.title, "${sm.songs.size} lagu · ${sm.hint}", { sz -> Box(Modifier.size(sz).clip(PackShape(10.dp)).cardSurface(PackShape(10.dp)), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.AutoAwesome, null, tint = LocalCoverTheme.current.accent, modifier = Modifier.size(42.dp)) } }) { onOpen("smart:" + sm.id) }
                 }
                 if (library.playlists.isNotEmpty()) item(span = { span() }) { ListLabel("Playlist saya") }
                 gridItems(library.playlists, key = { it.id }) { p ->
@@ -446,7 +449,7 @@ private fun PlaylistTab(
                 if (library.likedPlaylists.isNotEmpty()) item(span = { span() }) { ListLabel("Playlist disukai") }
                 gridItems(library.likedPlaylists, key = { "liked_" + it.id }) { ref ->
                     PlaylistTile(ref.title.ifBlank { "Playlist" }, ref.subtitle.substringBefore(" • "), { sz ->
-                        AsyncImage(ref.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.size(sz).clip(RoundedCornerShape(10.dp)))
+                        AsyncImage(ref.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.size(sz).clip(PackShape(10.dp)))
                     }) { openDetail(ref) }
                 }
             }
@@ -731,7 +734,7 @@ private fun PlaylistTab(
 /** Kotak playlist untuk mode grid: sampul persegi besar, nama, jumlah lagu. */
 @Composable
 private fun PlaylistTile(title: String, subtitle: String, cover: @Composable (androidx.compose.ui.unit.Dp) -> Unit, onClick: () -> Unit) {
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick)) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.clip(PackShape(10.dp)).clickable(onClick = onClick)) {
         Column {
             cover(this@BoxWithConstraints.maxWidth)
             Spacer(Modifier.height(6.dp))
@@ -744,7 +747,7 @@ private fun PlaylistTile(title: String, subtitle: String, cover: @Composable (an
 @Composable
 private fun PlaylistRow(playlist: Playlist, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val accent = LocalCoverTheme.current.accent
-    val cardShape = RoundedCornerShape(10.dp)
+    val cardShape = PackShape(10.dp)
 
     Row(
         modifier = modifier
@@ -779,7 +782,7 @@ private fun PlaylistRow(playlist: Playlist, modifier: Modifier = Modifier, onCli
 @Composable
 private fun SmartRow(smart: SmartLists.Smart, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val accent = LocalCoverTheme.current.accent
-    val cardShape = RoundedCornerShape(10.dp)
+    val cardShape = PackShape(10.dp)
     val icon = when (smart.id) {
         "month" -> Icons.Rounded.TrendingUp
         "old" -> Icons.Rounded.Replay
@@ -798,7 +801,7 @@ private fun SmartRow(smart: SmartLists.Smart, modifier: Modifier = Modifier, onC
         Box(
             modifier = Modifier
                 .size(56.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(PackShape(14.dp))
                 .background(accent.copy(alpha = 0.18f)),
             contentAlignment = Alignment.Center
         ) {
@@ -838,7 +841,7 @@ private fun LikedPlaylistRow(
     onClick: () -> Unit,
     onUnlike: () -> Unit
 ) {
-    val cardShape = RoundedCornerShape(10.dp)
+    val cardShape = PackShape(10.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -855,8 +858,8 @@ private fun LikedPlaylistRow(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(56.dp)
-                .glassLite(RoundedCornerShape(14.dp))
-                .clip(RoundedCornerShape(14.dp))
+                .glassLite(PackShape(14.dp))
+                .clip(PackShape(14.dp))
         )
         Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -919,11 +922,11 @@ private fun DownloadsTab(currentId: String?, onPlay: (List<SearchItem>, Int) -> 
             ) {
                 items(visible, key = { it.id }) { g ->
                     Column(
-                        Modifier.width(112.dp).clip(RoundedCornerShape(14.dp)).clickable { openGroup = g.id }.padding(bottom = 4.dp)
+                        Modifier.width(112.dp).clip(PackShape(14.dp)).clickable { openGroup = g.id }.padding(bottom = 4.dp)
                     ) {
                         AsyncImage(
                             model = g.thumb, contentDescription = null, contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(112.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+                            modifier = Modifier.size(112.dp).clip(PackShape(14.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
                         )
                         Text(g.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
                         Text("${downloads.songsOf(g).size} lagu", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1059,7 +1062,7 @@ private fun ActiveRow(item: ActiveDownload, modifier: Modifier = Modifier) {
             .padding(start = 20.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.size(52.dp).clip(RoundedCornerShape(10.dp))) {
+        Box(modifier = Modifier.size(52.dp).clip(PackShape(10.dp))) {
             AsyncImage(
                 model = item.song.thumbnailUrl,
                 contentDescription = null,
@@ -1085,14 +1088,14 @@ private fun ActiveRow(item: ActiveDownload, modifier: Modifier = Modifier) {
                 LinearProgressIndicator(
                     color = LocalCoverTheme.current.accent,
                     trackColor = Color.White.copy(alpha = 0.10f),
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(5.dp).clip(CircleShape)
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(5.dp).clip(PackCircle)
                 )
             } else {
                 LinearProgressIndicator(
                     progress = { item.progress },
                     color = LocalCoverTheme.current.accent,
                     trackColor = Color.White.copy(alpha = 0.10f),
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(5.dp).clip(CircleShape)
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(5.dp).clip(PackCircle)
                 )
             }
         }
@@ -1129,7 +1132,7 @@ private fun NewPlaylistButton(modifier: Modifier = Modifier, onClick: () -> Unit
         animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
         label = "newPLScale"
     )
-    val shape = RoundedCornerShape(10.dp)
+    val shape = PackShape(10.dp)
 
     Box(
         modifier = modifier
@@ -1150,9 +1153,9 @@ private fun NewPlaylistButton(modifier: Modifier = Modifier, onClick: () -> Unit
             Box(
                 modifier = Modifier
                     .size(42.dp)
-                    .clip(CircleShape)
+                    .clip(PackCircle)
                     .background(accent.copy(alpha = 0.20f))
-                    .border(1.dp, accent.copy(alpha = 0.50f), CircleShape),
+                    .border(1.dp, accent.copy(alpha = 0.50f), PackCircle),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -1190,7 +1193,7 @@ private fun NewPlaylistButton(modifier: Modifier = Modifier, onClick: () -> Unit
 /** Tombol "Impor playlist": lebih kalem dari tombol Buat Playlist Baru, berbingkai tipis. */
 @Composable
 private fun ImportPlaylistButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = PackShape(10.dp)
     val accent = LocalCoverTheme.current.accent
     Row(
         modifier = modifier
@@ -1231,8 +1234,8 @@ private fun PlaylistPeopleRow(p: Playlist) {
                 Box(
                     Modifier
                         .size(26.dp)
-                        .clip(CircleShape)
-                        .border(2.dp, MaterialTheme.colorScheme.background, CircleShape)
+                        .clip(PackCircle)
+                        .border(2.dp, MaterialTheme.colorScheme.background, PackCircle)
                 ) {
                     com.jimz.jimztune.ui.auth.ProfileAvatar(url = avatar, name = name, size = 26.dp, accent = accent)
                 }

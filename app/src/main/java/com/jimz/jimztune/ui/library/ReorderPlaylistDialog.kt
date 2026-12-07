@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.library
 
+import com.jimz.jimztune.ui.theme.PackShape
+
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -101,7 +103,7 @@ fun ReorderPlaylistDialog(playlistId: String, onDismiss: () -> Unit) {
                                 base
                                     .zIndex(1f)
                                     .graphicsLayer { translationY = offset; shadowElevation = 16f }
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(PackShape(12.dp))
                                     .background(MaterialTheme.colorScheme.surfaceVariant)
                             } else base.animateItem()
                         ) {
@@ -111,8 +113,8 @@ fun ReorderPlaylistDialog(playlistId: String, onDismiss: () -> Unit) {
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(44.dp)
-                                    .glassLite(RoundedCornerShape(8.dp))
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .glassLite(PackShape(8.dp))
+                                    .clip(PackShape(8.dp))
                             )
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {

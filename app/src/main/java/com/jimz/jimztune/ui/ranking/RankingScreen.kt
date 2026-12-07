@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.ranking
 
+import com.jimz.jimztune.ui.theme.PackShape
+
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.background
@@ -154,7 +156,7 @@ fun RankingScreen(initialKind: RankKind, initialPeriod: RankPeriod, onBack: () -
 
 @Composable
 private fun KindChip(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = PackShape(16.dp)
     Row(
         modifier = modifier
             .height(46.dp)
@@ -176,7 +178,7 @@ private fun KindChip(label: String, icon: androidx.compose.ui.graphics.vector.Im
 
 @Composable
 private fun PeriodSwitch(selected: RankPeriod, accent: Color, modifier: Modifier, onSelect: (RankPeriod) -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = PackShape(14.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -191,7 +193,7 @@ private fun PeriodSwitch(selected: RankPeriod, accent: Color, modifier: Modifier
                 modifier = Modifier
                     .weight(1f)
                     .height(38.dp)
-                    .clip(RoundedCornerShape(11.dp))
+                    .clip(PackShape(11.dp))
                     .background(if (on) accent.copy(alpha = 0.9f) else Color.Transparent)
                     .clickable { onSelect(p) },
                 contentAlignment = Alignment.Center
@@ -241,7 +243,7 @@ private fun BoardList(kind: RankKind, period: RankPeriod, board: RankBoard, myId
 /** "The Big 3": tiga teratas berdiri di podium, juara 1 di tengah dan paling tinggi. */
 @Composable
 private fun Podium(kind: RankKind, period: RankPeriod, rows: List<RankRow>) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = PackShape(24.dp)
     Column(
         modifier = Modifier
             .padding(horizontal = 16.dp)
@@ -277,7 +279,7 @@ private fun PodiumSlot(row: RankRow?, place: Int, kind: RankKind, modifier: Modi
     val medal = RankColors.medal(place)
     val avatar = if (place == 1) 74.dp else 56.dp
     val block = when (place) { 1 -> 78.dp; 2 -> 54.dp; else -> 42.dp }
-    val tap = if (row?.userId != null) Modifier.clip(RoundedCornerShape(14.dp)).clickable { com.jimz.jimztune.data.social.SocialNav.openProfile(row.userId) } else Modifier
+    val tap = if (row?.userId != null) Modifier.clip(PackShape(14.dp)).clickable { com.jimz.jimztune.data.social.SocialNav.openProfile(row.userId) } else Modifier
     Column(modifier = modifier.then(tap).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (place == 1) Text("👑", fontSize = 22.sp)
         if (row != null) {
@@ -334,7 +336,7 @@ private fun PodiumSlot(row: RankRow?, place: Int, kind: RankKind, modifier: Modi
 @Composable
 private fun RankListRow(row: RankRow, kind: RankKind, mine: Boolean) {
     val accent = LocalCoverTheme.current.accent
-    val shape = RoundedCornerShape(16.dp)
+    val shape = PackShape(16.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -381,7 +383,7 @@ private fun RankListRow(row: RankRow, kind: RankKind, mine: Boolean) {
 @Composable
 private fun MyRankBar(kind: RankKind, board: RankBoard?, modifier: Modifier) {
     val accent = LocalCoverTheme.current.accent
-    val shape = RoundedCornerShape(20.dp)
+    val shape = PackShape(20.dp)
     val rank = board?.meRank
     val value = board?.meValue
     Row(
@@ -482,7 +484,7 @@ internal fun RankFx(kind: RankKind, accent: Color, modifier: Modifier = Modifier
 /** Kotak peringkat: animasi hanya hidup DI DALAM kotak ini (tidak keluar ke layar). */
 @Composable
 internal fun RankBanner(kind: RankKind, accent: Color, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = PackShape(24.dp)
     Box(
         modifier = modifier.fillMaxWidth().height(96.dp).clip(shape)
             .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.30f), Color(0xFF12163A))))

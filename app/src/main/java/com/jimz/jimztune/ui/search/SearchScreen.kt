@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.search
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -141,7 +144,7 @@ fun SearchScreen(
                 }
             },
             singleLine = true,
-            shape = RoundedCornerShape(28.dp),
+            shape = PackShape(28.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = JimzBlueSoft,
                 unfocusedBorderColor = Color.White.copy(alpha = 0.30f),
@@ -281,7 +284,7 @@ private fun SuggestionList(
                         style = MaterialTheme.typography.labelLarge,
                         color = accent,
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(PackShape(8.dp))
                             .clickable(onClick = onClearAll)
                             .padding(horizontal = 8.dp, vertical = 6.dp)
                     )
@@ -391,7 +394,7 @@ private fun ResultTab(label: String, selected: Boolean, onClick: () -> Unit) {
         fontWeight = FontWeight.SemiBold,
         color = if (selected) Color.Black else MaterialTheme.colorScheme.onSurface,
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(PackCircle)
             .background(if (selected) JimzBlueSoft else Color.White.copy(alpha = 0.10f))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp)
@@ -400,7 +403,7 @@ private fun ResultTab(label: String, selected: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun ResultRow(item: SearchItem, playing: Boolean, onClick: () -> Unit) {
-    val shape = if (item.type == SearchType.ARTIST) CircleShape else RoundedCornerShape(10.dp)
+    val shape = if (item.type == SearchType.ARTIST) PackCircle else PackShape(10.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()

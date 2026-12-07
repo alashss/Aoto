@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.PackShape
+
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -486,7 +488,7 @@ private fun DrawScope.drawSpecFrame(spec: FrameSpec, t: Float, c: Offset, ar: Fl
 
 /** Latar plat nama (seperti banner di daftar anggota). Kalau [plate] null, hanya isi biasa. */
 @Composable
-fun PlateBox(plate: String?, modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(16.dp), content: @Composable BoxScope.() -> Unit) {
+fun PlateBox(plate: String?, modifier: Modifier = Modifier, shape: Shape = PackShape(16.dp), content: @Composable BoxScope.() -> Unit) {
     if (plate == null) {
         Box(modifier, content = content)
         return

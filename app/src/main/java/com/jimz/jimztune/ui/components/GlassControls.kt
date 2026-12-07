@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -65,9 +67,9 @@ fun GlassSwitch(
         modifier
             .alpha(if (enabled) 1f else 0.45f)
             .size(trackW, 32.dp)
-            .clip(CircleShape)
+            .clip(PackCircle)
             .background(track)
-            .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.08f))), CircleShape)
+            .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.08f))), PackCircle)
             .toggleable(
                 value = checked, enabled = enabled && onCheckedChange != null, role = Role.Switch,
                 interactionSource = interaction, indication = null,
@@ -78,8 +80,8 @@ fun GlassSwitch(
             Modifier
                 .offset(x = x, y = 3.dp)
                 .size(thumbW, 26.dp)
-                .shadow(4.dp, CircleShape, clip = false, ambientColor = Color.Black, spotColor = Color.Black)
-                .clip(CircleShape)
+                .shadow(4.dp, PackCircle, clip = false, ambientColor = Color.Black, spotColor = Color.Black)
+                .clip(PackCircle)
                 .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFE3EEF5))))
         )
     }
@@ -125,18 +127,18 @@ fun GlassSlider(
         val thumbW = 34.dp
         val span = maxWidth - thumbW
         Box(
-            Modifier.align(Alignment.CenterStart).fillMaxWidth().height(14.dp).clip(CircleShape)
+            Modifier.align(Alignment.CenterStart).fillMaxWidth().height(14.dp).clip(PackCircle)
                 .background(Color.White.copy(alpha = 0.14f))
-                .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.40f), Color.White.copy(alpha = 0.05f))), CircleShape)
+                .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.40f), Color.White.copy(alpha = 0.05f))), PackCircle)
         )
         Box(
-            Modifier.align(Alignment.CenterStart).width(thumbW / 2 + span * frac).height(14.dp).clip(CircleShape)
+            Modifier.align(Alignment.CenterStart).width(thumbW / 2 + span * frac).height(14.dp).clip(PackCircle)
                 .background(Brush.horizontalGradient(listOf(tint.copy(alpha = 0.55f), tint.copy(alpha = 0.95f))))
         )
         Box(
             Modifier.align(Alignment.CenterStart).offset(x = span * frac).size(thumbW, 24.dp)
-                .shadow(5.dp, CircleShape, clip = false, ambientColor = Color.Black, spotColor = Color.Black)
-                .clip(CircleShape)
+                .shadow(5.dp, PackCircle, clip = false, ambientColor = Color.Black, spotColor = Color.Black)
+                .clip(PackCircle)
                 .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFDCE8F0))))
         )
     }

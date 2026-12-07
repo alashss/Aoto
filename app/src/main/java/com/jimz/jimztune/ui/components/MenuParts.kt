@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.PackShape
+
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -58,8 +60,8 @@ fun SheetHero(
             contentScale = ContentScale.Crop,
             modifier = Modifier
                 .size(68.dp)
-                .glassLite(RoundedCornerShape(16.dp))
-                .clip(RoundedCornerShape(16.dp))
+                .glassLite(PackShape(16.dp))
+                .clip(PackShape(16.dp))
         )
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
@@ -135,7 +137,7 @@ fun QuickTile(
     active: Boolean = false
 ) {
     val accent = LocalCoverTheme.current.accent
-    val shape = RoundedCornerShape(18.dp)
+    val shape = PackShape(18.dp)
     Column(
         modifier = modifier
             .clip(shape)

@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.library
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -137,7 +140,7 @@ fun AddSongsDialog(playlistId: String, onDismiss: () -> Unit) {
                 }
                 Box(
                     modifier = Modifier
-                        .clip(CircleShape)
+                        .clip(PackCircle)
                         .background(accent)
                         .clickable(onClick = onDismiss)
                         .padding(horizontal = 18.dp, vertical = 10.dp)
@@ -157,13 +160,13 @@ fun AddSongsDialog(playlistId: String, onDismiss: () -> Unit) {
                         Icon(
                             Icons.Rounded.Close,
                             contentDescription = "Hapus",
-                            modifier = Modifier.clip(CircleShape).clickable { query = "" }.padding(4.dp)
+                            modifier = Modifier.clip(PackCircle).clickable { query = "" }.padding(4.dp)
                         )
                     }
                 },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { retry++ }),
-                shape = RoundedCornerShape(16.dp),
+                shape = PackShape(16.dp),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.White.copy(alpha = 0.09f),
                     unfocusedContainerColor = Color.White.copy(alpha = 0.09f),
@@ -224,13 +227,13 @@ private fun AddSongRow(song: SearchItem, added: Boolean, accent: Color, onClick:
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 2.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(PackShape(16.dp))
             .background(if (added) accent.copy(alpha = 0.10f) else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(modifier = Modifier.size(52.dp).clip(RoundedCornerShape(12.dp))) {
+        Box(modifier = Modifier.size(52.dp).clip(PackShape(12.dp))) {
             AsyncImage(
                 model = song.thumbnailUrl,
                 contentDescription = null,
@@ -245,7 +248,7 @@ private fun AddSongRow(song: SearchItem, added: Boolean, accent: Color, onClick:
                     contentAlignment = Alignment.Center
                 ) {
                     Box(
-                        modifier = Modifier.size(28.dp).clip(CircleShape).background(accent),
+                        modifier = Modifier.size(28.dp).clip(PackCircle).background(accent),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(Icons.Rounded.Check, contentDescription = "Sudah ditambahkan", tint = Color.Black, modifier = Modifier.size(18.dp))

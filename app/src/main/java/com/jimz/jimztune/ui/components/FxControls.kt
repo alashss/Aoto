@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -71,7 +74,7 @@ fun SoftCard(
 
 @Composable
 fun OptionChip(text: String, selected: Boolean, onClick: () -> Unit, accent: Color = LocalCoverTheme.current.accent) {
-    val shape = RoundedCornerShape(50)
+    val shape = PackCircle
     Box(
         modifier = Modifier
             .defaultMinSize(minHeight = 36.dp)
@@ -121,7 +124,7 @@ fun SwitchRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(PackShape(14.dp))
             .clickable(role = Role.Switch) { onChange(!checked) }
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -173,7 +176,7 @@ fun LabeledSlider(
                 fontWeight = FontWeight.SemiBold,
                 color = Color.White.copy(alpha = if (enabled) 0.95f else 0.4f),
                 modifier = Modifier
-                    .clip(RoundedCornerShape(50))
+                    .clip(PackCircle)
                     .background(accent.copy(alpha = if (enabled) 0.2f else 0.08f))
                     .padding(horizontal = 10.dp, vertical = 3.dp)
             )

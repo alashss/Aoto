@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -90,8 +92,8 @@ fun LyricsSettingsButton(
         modifier = modifier
             .padding(top = 4.dp)
             .size(40.dp)
-            .glassLite(CircleShape)
-            .clip(CircleShape)
+            .glassLite(PackCircle)
+            .clip(PackCircle)
     ) {
         Icon(Icons.Rounded.Tune, contentDescription = "Pengaturan lirik", tint = Color.White, modifier = Modifier.size(22.dp))
     }

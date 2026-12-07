@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.home
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.glassLite
 import com.jimz.jimztune.ui.components.bounceClick
 import androidx.compose.foundation.Image
@@ -231,9 +234,9 @@ private fun OwnerMaintenanceNotice() {
     Row(
         modifier = Modifier
             .padding(horizontal = 20.dp, vertical = 6.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(PackCircle)
             .background(Color(0xFFFACC15).copy(alpha = 0.16f))
-            .border(1.dp, Color(0xFFFACC15).copy(alpha = 0.4f), RoundedCornerShape(50))
+            .border(1.dp, Color(0xFFFACC15).copy(alpha = 0.4f), PackCircle)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -276,7 +279,7 @@ private fun MaintenanceHome(
         if (AppGraph.remote.featureOn("streak")) item { com.jimz.jimztune.ui.stats.StreakCard() }
         item { com.jimz.jimztune.ui.home.GlobalChatHomeCard() }
         item {
-            val shape = RoundedCornerShape(22.dp)
+            val shape = PackShape(22.dp)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -315,7 +318,7 @@ private fun MaintenanceHome(
                         Column(
                             modifier = Modifier
                                 .width(148.dp)
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(PackShape(16.dp))
                                 .clickable(enabled = p.songs.isNotEmpty()) { onPlay(p.songs, 0) }
                         ) {
                             PlaylistCover(p, size = 148.dp, radius = 16.dp)
@@ -403,9 +406,9 @@ private fun OfflineHome(currentId: String?, onPlay: (List<SearchItem>, Int) -> U
             Row(
                 modifier = Modifier
                     .padding(horizontal = 20.dp, vertical = 6.dp)
-                    .glassLite(RoundedCornerShape(50))
-                    .clip(RoundedCornerShape(50))
-                    .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(50))
+                    .glassLite(PackCircle)
+                    .clip(PackCircle)
+                    .border(1.dp, Color.White.copy(alpha = 0.14f), PackCircle)
                     .padding(horizontal = 14.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -460,9 +463,9 @@ internal fun Header(onOpenSearch: (() -> Unit)?) {
             contentDescription = null,
             modifier = Modifier
                 .size(46.dp)
-                .border(1.5.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+                .border(1.5.dp, Color.White.copy(alpha = 0.18f), PackCircle)
                 .padding(2.dp)
-                .clip(CircleShape)
+                .clip(PackCircle)
         )
         Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -483,9 +486,9 @@ internal fun Header(onOpenSearch: (() -> Unit)?) {
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .glassLite(CircleShape)
-                    .clip(CircleShape)
-                    .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
+                    .glassLite(PackCircle)
+                    .clip(PackCircle)
+                    .border(1.dp, Color.White.copy(alpha = 0.12f), PackCircle)
                     .clickable(onClick = onOpenSearch),
                 contentAlignment = Alignment.Center
             ) {
@@ -522,8 +525,8 @@ private fun MoodChips(busy: String?, onPick: (label: String, query: String) -> U
                 fontWeight = FontWeight.Medium,
                 color = if (loading) JimzBlueSoft else MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier
-                    .glassLite(RoundedCornerShape(50))
-                    .clip(RoundedCornerShape(50))
+                    .glassLite(PackCircle)
+                    .clip(PackCircle)
                     .clickable(enabled = busy == null) { onPick(label, query) }
                     .padding(horizontal = 16.dp, vertical = 9.dp)
             )
@@ -547,7 +550,7 @@ private fun SpeedDial(songs: List<SearchItem>, currentId: String?, onPlay: (List
                         modifier = Modifier
                             .weight(1f)
                             .aspectRatio(1f)
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(PackShape(16.dp))
                             .background(MaterialTheme.colorScheme.surfaceVariant)
                             .clickable { onPlay(songs, index) }
                     ) {
@@ -611,7 +614,7 @@ private fun QuickPickRow(song: SearchItem, playing: Boolean, onClick: () -> Unit
         modifier = Modifier
             .width(264.dp)
             .height(56.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(PackShape(8.dp))
             .background(if (playing) JimzBlueSoft.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.07f))
             .bounceClick(0.97f, onClick),
         verticalAlignment = Alignment.CenterVertically
@@ -659,7 +662,7 @@ private fun SongRow(songs: List<SearchItem>, currentId: String?, onPlay: (List<S
 
 @Composable
 private fun SongCard(song: SearchItem, playing: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(10.dp)
+    val shape = PackShape(10.dp)
     Column(
         modifier = Modifier
             .width(132.dp)
@@ -680,7 +683,7 @@ private fun SongCard(song: SearchItem, playing: Boolean, onClick: () -> Unit) {
             )
             if (playing) Box(
                 Modifier.align(Alignment.BottomStart).padding(6.dp).size(22.dp)
-                    .clip(CircleShape).background(Color.White.copy(alpha = 0.95f)),
+                    .clip(PackCircle).background(Color.White.copy(alpha = 0.95f)),
                 contentAlignment = Alignment.Center
             ) { com.jimz.jimztune.ui.components.MiniEqualizer(color = Color.Black) }
         }
@@ -722,7 +725,7 @@ private fun CompactTwoRows(songs: List<SearchItem>, currentId: String?, onPlay: 
             Row(
                 modifier = Modifier
                     .width(252.dp).height(56.dp)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(PackShape(8.dp))
                     .background(if (playing) JimzBlueSoft.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.07f))
                     .bounceClick(0.97f) { onPlay(songs, index) },
                 verticalAlignment = Alignment.CenterVertically
@@ -768,7 +771,7 @@ private fun PlaceholderCards() {
             Spacer(
                 Modifier
                     .size(132.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(PackShape(10.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
             )
         }
@@ -786,7 +789,7 @@ private fun PlaceholderRows() {
                 Modifier
                     .width(300.dp)
                     .height(52.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(PackShape(12.dp))
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
             )
         }

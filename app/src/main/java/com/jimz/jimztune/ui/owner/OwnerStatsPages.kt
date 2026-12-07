@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.owner
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -85,8 +87,8 @@ internal fun StatsPage(onBack: () -> Unit) {
                                     Text("$plays×", color = Color.White.copy(alpha = 0.7f))
                                 }
                                 Spacer(Modifier.height(6.dp))
-                                Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.1f))) {
-                                    Box(Modifier.fillMaxWidth(plays.toFloat() / max).fillMaxHeight().clip(RoundedCornerShape(50)).background(accent))
+                                Box(Modifier.fillMaxWidth().height(5.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.1f))) {
+                                    Box(Modifier.fillMaxWidth(plays.toFloat() / max).fillMaxHeight().clip(PackCircle).background(accent))
                                 }
                             }
                         }

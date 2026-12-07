@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.owner
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -123,8 +125,8 @@ private fun VersionBar(v: VersionCount, total: Int, isLatest: Boolean, selected:
             Text("${v.users} (${(frac * 100).toInt()}%)", color = Color.White, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(8.dp))
-        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.1f))) {
-            Box(Modifier.fillMaxWidth(frac.coerceIn(0.02f, 1f)).height(6.dp).clip(RoundedCornerShape(50)).background(col))
+        Box(Modifier.fillMaxWidth().height(6.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.1f))) {
+            Box(Modifier.fillMaxWidth(frac.coerceIn(0.02f, 1f)).height(6.dp).clip(PackCircle).background(col))
         }
     }
 }
@@ -132,7 +134,7 @@ private fun VersionBar(v: VersionCount, total: Int, isLatest: Boolean, selected:
 @Composable
 private fun VersionUserRow(u: VersionUser, latest: String) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.1f)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(38.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.1f)), contentAlignment = Alignment.Center) {
             if (u.avatarUrl != null) AsyncImage(u.avatarUrl, null, Modifier.size(38.dp), contentScale = ContentScale.Crop)
             else Text(u.name.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
         }

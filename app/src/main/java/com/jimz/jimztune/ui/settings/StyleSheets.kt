@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.settings
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -74,7 +77,7 @@ private fun ThemeSwatch(
     modifier: Modifier = Modifier
 ) {
     val accent = LocalCoverTheme.current.accent
-    val shape = RoundedCornerShape(16.dp)
+    val shape = PackShape(16.dp)
     val fg = if (light) Color(0xFF14172B) else Color.White
     Column(modifier.clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
@@ -88,9 +91,9 @@ private fun ThemeSwatch(
             contentAlignment = Alignment.CenterStart
         ) {
             Column(Modifier.padding(start = 10.dp)) {
-                Box(Modifier.width(26.dp).height(4.dp).clip(CircleShape).background(fg))
+                Box(Modifier.width(26.dp).height(4.dp).clip(PackCircle).background(fg))
                 Spacer(Modifier.height(4.dp))
-                Box(Modifier.width(16.dp).height(3.dp).clip(CircleShape).background(fg.copy(alpha = 0.55f)))
+                Box(Modifier.width(16.dp).height(3.dp).clip(PackCircle).background(fg.copy(alpha = 0.55f)))
             }
             if (selected) {
                 Box(
@@ -98,7 +101,7 @@ private fun ThemeSwatch(
                         .align(Alignment.TopEnd)
                         .padding(6.dp)
                         .size(8.dp)
-                        .clip(CircleShape)
+                        .clip(PackCircle)
                         .background(accent)
                 )
             }
@@ -132,7 +135,7 @@ private fun PillPreview(theme: IslandTheme, width: Dp, height: Dp, paused: Boole
     val cols = theme.colors ?: SAMPLE_COVER
     val fg = if (theme.light) Color(0xFF14172B) else Color.White
     val accent = if (theme.accent != 0) Color(theme.accent) else Color(0xFFFF7AD9)
-    val shape = CircleShape
+    val shape = PackCircle
     Box(
         Modifier
             .width(width)
@@ -147,7 +150,7 @@ private fun PillPreview(theme: IslandTheme, width: Dp, height: Dp, paused: Boole
                 .padding(start = 5.dp)
                 .size(height - 10.dp)
                 .align(Alignment.CenterStart)
-                .clip(CircleShape)
+                .clip(PackCircle)
                 .background(Brush.linearGradient(listOf(Color(0xFFFF8A5B), Color(0xFFB5179E))))
                 .alpha(if (paused) 0.7f else 1f)
         )
@@ -172,7 +175,7 @@ private fun PillPreview(theme: IslandTheme, width: Dp, height: Dp, paused: Boole
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 listOf(0.5f, 1f, 0.7f, 0.9f).forEach { h ->
-                    Box(Modifier.width(2.5.dp).height(12.dp * h).clip(CircleShape).background(accent))
+                    Box(Modifier.width(2.5.dp).height(12.dp * h).clip(PackCircle).background(accent))
                 }
             }
         }
@@ -185,7 +188,7 @@ private fun IslandPreview(style: Int, lyricOn: Boolean) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(PackShape(22.dp))
             .background(Brush.verticalGradient(listOf(Color(0xFF232A5C), Color(0xFF0A0E24))))
             .padding(vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -292,7 +295,7 @@ private fun WidgetPreview(
     Box(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(PackShape(22.dp))
             .background(Brush.linearGradient(listOf(Color(0xFF3B4A7A), Color(0xFF151B3A), Color(0xFF2A1E4A))))
             .padding(16.dp)
     ) {
@@ -316,7 +319,7 @@ private fun WidgetPreview(
                         Box(
                             Modifier
                                 .size(34.dp)
-                                .clip(RoundedCornerShape(7.dp))
+                                .clip(PackShape(7.dp))
                                 .background(Brush.linearGradient(listOf(Color(0xFFFF8A5B), Color(0xFFB5179E))))
                         )
                         Spacer(Modifier.width(10.dp))
@@ -341,10 +344,10 @@ private fun WidgetPreview(
                                 .weight(1f)
                                 .padding(horizontal = 6.dp)
                                 .height(4.dp)
-                                .clip(CircleShape)
+                                .clip(PackCircle)
                                 .background(Color(theme.track))
                         ) {
-                            Box(Modifier.fillMaxWidth(0.4f).height(4.dp).clip(CircleShape).background(fg))
+                            Box(Modifier.fillMaxWidth(0.4f).height(4.dp).clip(PackCircle).background(fg))
                         }
                         Text("3:05", color = soft, fontSize = 10.sp)
                     }

@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.auth
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -40,7 +42,7 @@ fun ProfileAvatar(url: Any?, name: String, size: Dp, accent: Color, modifier: Mo
     Box(
         modifier = modifier
             .size(size)
-            .clip(CircleShape)
+            .clip(PackCircle)
             .background(accent.copy(alpha = 0.35f)),
         contentAlignment = Alignment.Center
     ) {

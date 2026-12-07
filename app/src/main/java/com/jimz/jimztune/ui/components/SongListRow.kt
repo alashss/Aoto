@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.PackShape
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -43,7 +45,7 @@ fun SongListRow(
     extraMenu: List<Pair<String, () -> Unit>> = emptyList()
 ) {
     val accent = LocalCoverTheme.current.accent
-    val thumbShape = RoundedCornerShape(6.dp)
+    val thumbShape = PackShape(6.dp)
     val online = LocalOnline.current
     val unavailable = !online && !AppGraph.downloads.isDownloaded(song.id)
 
@@ -52,7 +54,7 @@ fun SongListRow(
             .fillMaxWidth()
             .graphicsLayer { alpha = if (unavailable) 0.38f else 1f }
             .padding(horizontal = 8.dp, vertical = 0.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(PackShape(8.dp))
             .background(if (playing) accent.copy(alpha = 0.10f) else Color.Transparent)
             .bounceClick(0.98f, onClick)
             .padding(start = 8.dp, end = 0.dp, top = 5.dp, bottom = 5.dp),

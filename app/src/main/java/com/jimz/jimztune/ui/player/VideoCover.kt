@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import android.view.TextureView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -129,7 +131,7 @@ fun VideoCover(url: String, positionMs: Long, playing: Boolean, modifier: Modifi
 fun AudioVideoPill(video: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
-            .clip(CircleShape)
+            .clip(PackCircle)
             .background(Color.White.copy(alpha = 0.14f))
             .padding(3.dp)
     ) {
@@ -142,7 +144,7 @@ fun AudioVideoPill(video: Boolean, onChange: (Boolean) -> Unit, modifier: Modifi
 private fun PillSegment(label: String, selected: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .clip(CircleShape)
+            .clip(PackCircle)
             .background(if (selected) Color.White.copy(alpha = 0.3f) else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 6.dp),

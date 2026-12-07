@@ -249,6 +249,7 @@ fun Modifier.liquidGlass(shape: Shape, accent: Color): Modifier {
 @Composable
 fun Modifier.appBackground(cover: CoverTheme): Modifier {
     val c = AppTheme.colors
+    currentPack?.let { return this.packBackground(AppTheme.uiStyle) }
     return when (AppTheme.bgFx) {
         BgFx.COVER -> this.background(
             Brush.verticalGradient(

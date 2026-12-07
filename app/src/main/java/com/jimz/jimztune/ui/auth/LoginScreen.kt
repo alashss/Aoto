@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.auth
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -166,7 +168,7 @@ fun LoginScreen() {
                 contentDescription = null,
                 modifier = Modifier
                     .size(84.dp)
-                    .clip(CircleShape)
+                    .clip(PackCircle)
             )
             Spacer(Modifier.height(14.dp))
             Text("Aoto", style = NeonTitleStyle)
@@ -375,9 +377,9 @@ private fun GoogleButton(enabled: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .height(50.dp)
-            .clip(CircleShape)
+            .clip(PackCircle)
             .background(Color.White.copy(alpha = if (enabled) 1f else 0.55f))
-            .border(1.dp, Color(0xFF747775), CircleShape)
+            .border(1.dp, Color(0xFF747775), PackCircle)
             .clickable(enabled = enabled, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center

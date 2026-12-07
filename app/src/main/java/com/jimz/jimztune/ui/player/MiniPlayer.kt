@@ -2,6 +2,9 @@
 
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.liquidGlass
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -57,7 +60,7 @@ fun MiniPlayer(
 ) {
     val song = state.current ?: return
     val progress = if (state.durationMs > 0) (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f
-    val shape = RoundedCornerShape(22.dp)
+    val shape = PackShape(22.dp)
     val loading = state.isBuffering && !state.isPlaying
     val cover = LocalCoverTheme.current
     val inRoom = com.jimz.jimztune.data.social.RoomSession.roomId != null
@@ -92,7 +95,7 @@ fun MiniPlayer(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(44.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(PackShape(12.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                 )
                 Spacer(Modifier.width(12.dp))
@@ -156,14 +159,14 @@ fun MiniPlayer(
                     .padding(start = 14.dp, end = 14.dp, bottom = 9.dp)
                     .fillMaxWidth()
                     .height(3.dp)
-                    .clip(CircleShape)
+                    .clip(PackCircle)
                     .background(Color.White.copy(alpha = 0.14f))
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(shown)
                         .fillMaxHeight()
-                        .clip(CircleShape)
+                        .clip(PackCircle)
                         .background(cover.accent)
                 )
             }

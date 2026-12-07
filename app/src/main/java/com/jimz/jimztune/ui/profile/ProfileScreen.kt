@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.profile
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import com.jimz.jimztune.ui.theme.cardSurface
@@ -99,14 +102,14 @@ fun ProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
         // Dua tampilan: "Saya" (pribadi, dengan statistik dan pengaturan) dan "Publik" (persis seperti yang dilihat orang lain).
         Row(
             Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 10.dp)
-                .clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.55f)).padding(3.dp)
+                .clip(PackCircle).background(Color.Black.copy(alpha = 0.55f)).padding(3.dp)
         ) {
             listOf(false to "Saya", true to "Publik").forEach { (v, label) ->
                 val sel = publicView == v
                 val bg by androidx.compose.animation.animateColorAsState(if (sel) Color.White else Color.Transparent, label = "modeBg")
                 Text(
                     label, color = if (sel) Color.Black else Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clip(RoundedCornerShape(50)).background(bg).clickable { publicView = v }.padding(horizontal = 18.dp, vertical = 7.dp)
+                    modifier = Modifier.clip(PackCircle).background(bg).clickable { publicView = v }.padding(horizontal = 18.dp, vertical = 7.dp)
                 )
             }
         }
@@ -187,11 +190,11 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
                             .align(Alignment.BottomStart)
                             .offset(x = 20.dp, y = 52.dp)
                             .size(112.dp)
-                            .background(JimzBackground, CircleShape)
+                            .background(JimzBackground, PackCircle)
                             .border(
                                 3.dp,
                                 Brush.sweepGradient(listOf(accent, lerp(accent, Color.White, 0.65f), accent)),
-                                CircleShape
+                                PackCircle
                             )
                             .padding(6.dp)
                     ) {
@@ -230,7 +233,7 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(PackShape(10.dp))
                                     .background(accent.copy(alpha = 0.22f))
                                     .padding(horizontal = 10.dp, vertical = 4.dp)
                             )
@@ -247,8 +250,8 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
                         Spacer(Modifier.height(12.dp))
                         Row(
                             modifier = Modifier
-                                .glassLite(RoundedCornerShape(16.dp))
-                                .clip(RoundedCornerShape(16.dp))
+                                .glassLite(PackShape(16.dp))
+                                .clip(PackShape(16.dp))
                                 .padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -285,7 +288,7 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
 
                 // ---- Kartu tentang ----
                 Spacer(Modifier.height(14.dp))
-                GroupCard(modifier = Modifier.padding(horizontal = 20.dp).plate(RoundedCornerShape(24.dp), LocalPlate.current)) {
+                GroupCard(modifier = Modifier.padding(horizontal = 20.dp).plate(PackShape(24.dp), LocalPlate.current)) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Label("TENTANG SAYA", accent)
                         Text(
@@ -328,7 +331,7 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
                         Box(
                             modifier = Modifier
                                 .size(10.dp)
-                                .clip(CircleShape)
+                                .clip(PackCircle)
                                 .background(syncColor(cloud.status))
                         )
                         Spacer(Modifier.size(12.dp))
@@ -354,8 +357,8 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(18.dp))
-                        .border(1.dp, Color(0xFFFF6B6B).copy(alpha = 0.45f), RoundedCornerShape(18.dp))
+                        .clip(PackShape(18.dp))
+                        .border(1.dp, Color(0xFFFF6B6B).copy(alpha = 0.45f), PackShape(18.dp))
                         .clickable { confirmLogout = true }
                         .padding(vertical = 14.dp),
                     horizontalArrangement = Arrangement.Center,
@@ -396,7 +399,7 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
 /** Kartu angka kecil: ikon, jumlah, nama koleksi. */
 @Composable
 private fun StatTile(icon: ImageVector, value: Int, label: String, accent: Color, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = PackShape(20.dp)
     Column(
         modifier = modifier
             .clip(shape)
@@ -430,9 +433,9 @@ private fun SyncIconButton(syncing: Boolean, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(46.dp)
-            .glassLite(CircleShape)
-            .clip(CircleShape)
-            .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
+            .glassLite(PackCircle)
+            .clip(PackCircle)
+            .border(1.dp, Color.White.copy(alpha = 0.12f), PackCircle)
             .clickable(enabled = !syncing, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -471,9 +474,9 @@ private fun Badge(text: String, accent: Color) {
         fontSize = 12.sp,
         fontWeight = FontWeight.SemiBold,
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(PackShape(8.dp))
             .background(accent.copy(alpha = 0.28f))
-            .border(1.dp, accent.copy(alpha = 0.5f), RoundedCornerShape(8.dp))
+            .border(1.dp, accent.copy(alpha = 0.5f), PackShape(8.dp))
             .padding(horizontal = 8.dp, vertical = 3.dp)
     )
 }

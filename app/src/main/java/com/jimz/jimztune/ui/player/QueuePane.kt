@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.ui.theme.PackShape
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -293,7 +295,7 @@ fun QueuePane(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .clip(RoundedCornerShape(12.dp))
+                                        .clip(PackShape(12.dp))
                                         .background(Color(0xFFB3261E)),
                                     contentAlignment = Alignment.CenterEnd
                                 ) {
@@ -311,10 +313,10 @@ fun QueuePane(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .then(
-                                    if (dragging) Modifier.shadow(8.dp, RoundedCornerShape(12.dp))
+                                    if (dragging) Modifier.shadow(8.dp, PackShape(12.dp))
                                     else Modifier
                                 )
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(PackShape(12.dp))
                                 .background(if (dragging) Color(0xFF2A2F45) else if (active) Color.White.copy(alpha = 0.09f) else Color.Transparent)
                                 .clickable { onSkipTo(local.indexOfFirst { it.key == entry.key }.coerceAtLeast(0)) }
                                 .padding(vertical = 6.dp, horizontal = 4.dp),
@@ -338,7 +340,7 @@ fun QueuePane(
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(46.dp)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(PackShape(8.dp))
                                     .background(MaterialTheme.colorScheme.surfaceVariant)
                             )
                             Spacer(Modifier.width(12.dp))
@@ -398,8 +400,8 @@ fun QueuePane(
                         .fillMaxWidth()
                         .offset { androidx.compose.ui.unit.IntOffset(0, gy.roundToInt()) }
                         .height(with(androidx.compose.ui.platform.LocalDensity.current) { itemH.toDp() })
-                        .shadow(10.dp, RoundedCornerShape(12.dp))
-                        .background(Color(0xFF2A2F45), RoundedCornerShape(12.dp))
+                        .shadow(10.dp, PackShape(12.dp))
+                        .background(Color(0xFF2A2F45), PackShape(12.dp))
                         .padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -415,7 +417,7 @@ fun QueuePane(
                         model = g.item.thumbnailUrl,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(46.dp).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+                        modifier = Modifier.size(46.dp).clip(PackShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
                     )
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {

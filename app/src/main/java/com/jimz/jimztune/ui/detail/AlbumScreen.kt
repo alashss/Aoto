@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.detail
 
+import com.jimz.jimztune.ui.theme.PackShape
+
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.rounded.MoreVert
@@ -151,8 +153,8 @@ private fun AlbumContent(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(224.dp)
-                        .glassLite(RoundedCornerShape(18.dp))
-                        .clip(RoundedCornerShape(18.dp))
+                        .glassLite(PackShape(18.dp))
+                        .clip(PackShape(18.dp))
                 )
                 Spacer(Modifier.height(18.dp))
                 Text(
@@ -299,7 +301,7 @@ private fun TrackRow(number: Int, song: SearchItem, playing: Boolean, accent: Co
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 1.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(PackShape(14.dp))
             .background(if (playing) accent.copy(alpha = 0.10f) else Color.Transparent)
             .clickable(onClick = onClick)
             .padding(start = 8.dp, top = 6.dp, bottom = 6.dp),
@@ -307,11 +309,11 @@ private fun TrackRow(number: Int, song: SearchItem, playing: Boolean, accent: Co
     ) {
         if (showThumb) {
             // Playlist: tiap lagu punya gambar sendiri (album: semua lagu satu sampul, jadi cukup nomor).
-            Box(Modifier.size(52.dp).clip(RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(52.dp).clip(PackShape(10.dp)), contentAlignment = Alignment.Center) {
                 com.jimz.jimztune.ui.components.SongImage(
                     url = song.thumbnailUrl,
                     videoId = song.id,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = PackShape(10.dp),
                     modifier = Modifier.fillMaxSize()
                 )
                 if (playing) {

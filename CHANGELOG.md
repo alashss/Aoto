@@ -1,3 +1,9 @@
+## 2.60.0
+
+- Gaya UI sekarang tema penuh, bukan cuma kartu: Pixel, Terminal, Hand-drawn, Y2K Chrome, Bauhaus, Aurora, Vaporwave, Manga, dan Material You masing-masing punya warna, font, bentuk sudut, bentuk tombol/avatar, dan pola latar sendiri (Pixel: font piksel + semua kotak siku + latar titik; Terminal: font mono hijau + garis pindai; Vaporwave: matahari + grid; Manga: font komik + screentone, dst).
+- Logo aplikasi dirombak: 29 pilihan warna solid yang rapi (tanpa gradasi berlebihan), tiap logo punya warna ikon dan aksen yang serasi.
+- Font yang dibundel (lisensi OFL): Anonymous Pro, Comic Relief, Archivo Black, Anton, dan font piksel buatan sendiri.
+
 ## 2.59.2
 
 - Antrean: geser urutan memakai salinan baris yang mengikuti jari (di atas daftar). Gulir otomatis ke atas/bawah sekarang jalan terus saat jari ditahan di tepi, dan baris tidak lagi "balik sendiri" saat tergulir keluar layar.

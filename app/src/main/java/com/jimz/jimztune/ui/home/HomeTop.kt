@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.home
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import com.jimz.jimztune.ui.theme.cardSurface
@@ -109,7 +112,7 @@ private fun ProfileCard(onOpenProfile: () -> Unit, onOpenAnnouncements: () -> Un
 
     LaunchedEffect(Unit) { AppGraph.listen.refresh() }
 
-    val shape = RoundedCornerShape(24.dp)
+    val shape = PackShape(24.dp)
     Column(
         modifier = Modifier
             .padding(start = 16.dp, end = 16.dp, top = 14.dp)
@@ -120,7 +123,7 @@ private fun ProfileCard(onOpenProfile: () -> Unit, onOpenAnnouncements: () -> Un
             .padding(start = 14.dp, end = 12.dp, top = 12.dp, bottom = 14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.clip(CircleShape).clickable(onClick = onOpenProfile)) {
+            Box(modifier = Modifier.clip(PackCircle).clickable(onClick = onOpenProfile)) {
                 RankAvatar(profile?.avatarUrl, name, 52.dp, ring = accent)
             }
             Spacer(Modifier.width(12.dp))
@@ -155,8 +158,8 @@ private fun ProfileCard(onOpenProfile: () -> Unit, onOpenAnnouncements: () -> Un
                 Box(
                     modifier = Modifier
                         .size(44.dp)
-                        .glassLite(CircleShape)
-                        .clip(CircleShape)
+                        .glassLite(PackCircle)
+                        .clip(PackCircle)
                         .clickable { com.jimz.jimztune.data.social.SocialNav.open(com.jimz.jimztune.data.social.SocialPage.Friends) },
                     contentAlignment = Alignment.Center
                 ) {
@@ -164,7 +167,7 @@ private fun ProfileCard(onOpenProfile: () -> Unit, onOpenAnnouncements: () -> Un
                     val req = com.jimz.jimztune.data.social.SocialNav.badges.requests
                     if (req > 0) {
                         Box(
-                            modifier = Modifier.align(Alignment.TopEnd).padding(top = 2.dp).clip(CircleShape)
+                            modifier = Modifier.align(Alignment.TopEnd).padding(top = 2.dp).clip(PackCircle)
                                 .background(Color(0xFFE5484D)).padding(horizontal = 5.dp, vertical = 1.dp)
                         ) {
                             Text(if (req > 99) "99+" else req.toString(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White)
@@ -176,8 +179,8 @@ private fun ProfileCard(onOpenProfile: () -> Unit, onOpenAnnouncements: () -> Un
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .glassLite(CircleShape)
-                    .clip(CircleShape)
+                    .glassLite(PackCircle)
+                    .clip(PackCircle)
                     .clickable(onClick = onOpenAnnouncements),
                 contentAlignment = Alignment.Center
             ) {
@@ -187,7 +190,7 @@ private fun ProfileCard(onOpenProfile: () -> Unit, onOpenAnnouncements: () -> Un
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(top = 2.dp, end = 0.dp)
-                            .clip(CircleShape)
+                            .clip(PackCircle)
                             .background(Color(0xFFE5484D))
                             .padding(horizontal = 5.dp, vertical = 1.dp)
                     ) {
@@ -214,14 +217,14 @@ private fun ProfileCard(onOpenProfile: () -> Unit, onOpenAnnouncements: () -> Un
             modifier = Modifier
                 .fillMaxWidth()
                 .height(8.dp)
-                .glassLite(CircleShape)
-                .clip(CircleShape)
+                .glassLite(PackCircle)
+                .clip(PackCircle)
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxHeight()
                     .fillMaxWidth(progress.coerceAtLeast(0.03f))
-                    .clip(CircleShape)
+                    .clip(PackCircle)
                     .background(Brush.horizontalGradient(listOf(accent, Color(0xFFFFC857))))
             )
         }
@@ -242,9 +245,9 @@ private fun Pill(text: String, color: Color) {
         fontWeight = FontWeight.Bold,
         color = Color.White,
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(PackShape(8.dp))
             .background(color.copy(alpha = 0.35f))
-            .border(1.dp, color.copy(alpha = 0.7f), RoundedCornerShape(8.dp))
+            .border(1.dp, color.copy(alpha = 0.7f), PackShape(8.dp))
             .padding(horizontal = 8.dp, vertical = 2.dp)
     )
 }
@@ -258,7 +261,7 @@ private fun SearchRow(onOpenSearch: () -> Unit, onOpenRanking: () -> Unit, showR
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val shape = RoundedCornerShape(16.dp)
+        val shape = PackShape(16.dp)
         Row(
             modifier = Modifier
                 .weight(1f)
@@ -334,7 +337,7 @@ private fun RankingCard(kind: RankKind, onOpen: (RankPeriod) -> Unit) {
                     color = if (on) Color.White else Color.White.copy(alpha = 0.55f),
                     modifier = Modifier
                         .padding(start = 4.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(PackShape(8.dp))
                         .background(if (on) Color.White.copy(alpha = 0.20f) else Color.Transparent)
                         .clickable { period = p }
                         .padding(horizontal = 7.dp, vertical = 3.dp)
@@ -379,7 +382,7 @@ private fun RankingCard(kind: RankKind, onOpen: (RankPeriod) -> Unit) {
 
 @Composable
 private fun TopOneTile(row: RankRow?, kind: RankKind, modifier: Modifier) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = PackShape(14.dp)
     Column(
         modifier = modifier
             .clip(shape)
@@ -406,7 +409,7 @@ private fun TopOneTile(row: RankRow?, kind: RankKind, modifier: Modifier) {
 
 @Composable
 private fun MiniTile(row: RankRow?, place: Int, kind: RankKind, modifier: Modifier) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = PackShape(12.dp)
     Row(
         modifier = modifier
             .clip(shape)

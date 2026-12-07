@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.settings
 
+import com.jimz.jimztune.ui.theme.PackShape
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -52,10 +54,10 @@ fun LogoPicker() {
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .aspectRatio(1f)
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(PackShape(16.dp))
                                 .background(Brush.linearGradient(listOf(c1, c2)))
                                 .then(
-                                    if (selected) Modifier.border(BorderStroke(2.5.dp, Color.White), RoundedCornerShape(16.dp))
+                                    if (selected) Modifier.border(BorderStroke(2.5.dp, Color.White), PackShape(16.dp))
                                     else Modifier
                                 )
                                 .clickable {
@@ -70,7 +72,7 @@ fun LogoPicker() {
                                 "A",
                                 fontWeight = FontWeight.Black,
                                 style = MaterialTheme.typography.titleLarge,
-                                color = if (light) Color(0xFF12203F) else Color.White
+                                color = Color(o.ink.toInt())
                             )
                         }
                         Text(

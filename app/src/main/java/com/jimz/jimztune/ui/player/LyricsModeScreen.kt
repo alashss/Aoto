@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import androidx.activity.compose.BackHandler
@@ -114,7 +117,7 @@ private fun LyricsModeScreen(player: PlayerViewModel) {
         } else {
             Row(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp)) {
                 Column(Modifier.width(250.dp).fillMaxHeight(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                    AsyncImage(song.thumbnailUrl, null, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)), contentScale = ContentScale.Crop)
+                    AsyncImage(song.thumbnailUrl, null, Modifier.fillMaxWidth().aspectRatio(1f).clip(PackShape(20.dp)), contentScale = ContentScale.Crop)
                     Text(song.title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 14.dp))
                     Text(song.subtitle, color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Controls(player, Modifier.fillMaxWidth().padding(top = 10.dp))
@@ -131,7 +134,7 @@ private fun LyricsModeScreen(player: PlayerViewModel) {
 
 @Composable
 private fun TopButtons() {
-    Box(Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).clickable { LyricsMode.landscape = !LyricsMode.landscape }, Alignment.Center) {
+    Box(Modifier.size(40.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.12f)).clickable { LyricsMode.landscape = !LyricsMode.landscape }, Alignment.Center) {
         Text(if (LyricsMode.landscape) "⤢" else "⟳", color = Color.White, fontSize = 20.sp)
     }
     Spacer(Modifier.width(8.dp))
@@ -151,7 +154,7 @@ private fun TopRow(title: String, artist: String, modifier: Modifier) {
 
 @Composable
 private fun RoundIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String, onClick: () -> Unit) {
-    Box(Modifier.size(40.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.12f)).clickable(onClick = onClick), Alignment.Center) {
+    Box(Modifier.size(40.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.12f)).clickable(onClick = onClick), Alignment.Center) {
         Icon(icon, desc, tint = Color.White, modifier = Modifier.size(22.dp))
     }
 }
@@ -165,10 +168,10 @@ private fun Controls(player: PlayerViewModel, modifier: Modifier) {
         return
     }
     Row(modifier, horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Rounded.SkipPrevious, "Sebelumnya", tint = Color.White, modifier = Modifier.size(38.dp).clip(CircleShape).clickable { if (inRoom) com.jimz.jimztune.data.social.RoomSession.previous(player) else player.previous() })
-        Box(Modifier.size(58.dp).clip(CircleShape).background(Color.White).clickable { player.togglePlay() }, Alignment.Center) {
+        Icon(Icons.Rounded.SkipPrevious, "Sebelumnya", tint = Color.White, modifier = Modifier.size(38.dp).clip(PackCircle).clickable { if (inRoom) com.jimz.jimztune.data.social.RoomSession.previous(player) else player.previous() })
+        Box(Modifier.size(58.dp).clip(PackCircle).background(Color.White).clickable { player.togglePlay() }, Alignment.Center) {
             Icon(if (ui.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Putar/jeda", tint = Color.Black, modifier = Modifier.size(34.dp))
         }
-        Icon(Icons.Rounded.SkipNext, "Berikutnya", tint = Color.White, modifier = Modifier.size(38.dp).clip(CircleShape).clickable { if (inRoom) com.jimz.jimztune.data.social.RoomSession.skip(player) else player.next() })
+        Icon(Icons.Rounded.SkipNext, "Berikutnya", tint = Color.White, modifier = Modifier.size(38.dp).clip(PackCircle).clickable { if (inRoom) com.jimz.jimztune.data.social.RoomSession.skip(player) else player.next() })
     }
 }

@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -211,7 +214,7 @@ private fun ProfileBodyInner(p: UserProfile, busy: Boolean, info: String?, onInf
             if (p.statusText.isNotBlank() || p.statusEmoji.isNotBlank()) {
                 Spacer(Modifier.height(10.dp))
                 Row(
-                    modifier = Modifier.glassLite(RoundedCornerShape(50)).clip(RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.glassLite(PackCircle).clip(PackCircle).padding(horizontal = 12.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (p.statusEmoji.isNotBlank()) { Text(p.statusEmoji, fontSize = 16.sp); Spacer(Modifier.width(6.dp)) }
@@ -232,7 +235,7 @@ private fun ProfileBodyInner(p: UserProfile, busy: Boolean, info: String?, onInf
                     p.badges.take(5).forEach { b ->
                         Text(
                             b, fontSize = 12.sp, color = Color.White.copy(alpha = 0.92f), fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.clip(RoundedCornerShape(50)).border(1.dp, accent.copy(alpha = 0.5f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 4.dp)
+                            modifier = Modifier.clip(PackCircle).border(1.dp, accent.copy(alpha = 0.5f), PackCircle).padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
                 }
@@ -250,7 +253,7 @@ private fun ProfileBodyInner(p: UserProfile, busy: Boolean, info: String?, onInf
             if (p.restricted) {
                 Spacer(Modifier.height(28.dp))
                 Column(
-                    modifier = Modifier.fillMaxWidth().glassLite(RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).padding(24.dp),
+                    modifier = Modifier.fillMaxWidth().glassLite(PackShape(20.dp)).clip(PackShape(20.dp)).padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(Icons.Rounded.Lock, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(30.dp))
@@ -275,7 +278,7 @@ private fun ProfileBodyInner(p: UserProfile, busy: Boolean, info: String?, onInf
                     Spacer(Modifier.height(8.dp))
                     top.take(5).forEachIndexed { i, t ->
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.05f)).padding(10.dp),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(PackShape(14.dp)).background(Color.White.copy(alpha = 0.05f)).padding(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text((i + 1).toString(), color = Color.White.copy(alpha = 0.7f), fontWeight = FontWeight.Black, modifier = Modifier.width(26.dp))
@@ -320,10 +323,10 @@ private fun ActionRow(p: UserProfile, busy: Boolean, onAction: (String) -> Unit)
 @Composable
 private fun StatusPill(text: String, color: Color) {
     Row(
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.14f)).padding(horizontal = 12.dp, vertical = 6.dp),
+        modifier = Modifier.clip(PackCircle).background(color.copy(alpha = 0.14f)).padding(horizontal = 12.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(color))
+        Box(Modifier.size(8.dp).clip(PackCircle).background(color))
         Spacer(Modifier.width(8.dp))
         Text(text, color = color, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
@@ -332,9 +335,9 @@ private fun StatusPill(text: String, color: Color) {
 @Composable
 private fun NowPlayingCard(title: String, artist: String, cover: String?, accent: Color) {
     Row(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+        modifier = Modifier.fillMaxWidth().clip(PackShape(16.dp))
             .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.28f), Color.White.copy(alpha = 0.05f))))
-            .plate(RoundedCornerShape(16.dp), com.jimz.jimztune.ui.profile.LocalPlate.current)
+            .plate(PackShape(16.dp), com.jimz.jimztune.ui.profile.LocalPlate.current)
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -350,7 +353,7 @@ private fun NowPlayingCard(title: String, artist: String, cover: String?, accent
 
 @Composable
 private fun Cover(url: String?, size: androidx.compose.ui.unit.Dp) {
-    Box(modifier = Modifier.size(size).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.1f))) {
+    Box(modifier = Modifier.size(size).clip(PackShape(10.dp)).background(Color.White.copy(alpha = 0.1f))) {
         if (com.jimz.jimztune.util.SafeUrl.image(url) != null) AsyncImage(model = com.jimz.jimztune.util.SafeUrl.image(url), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
     }
 }
@@ -358,7 +361,7 @@ private fun Cover(url: String?, size: androidx.compose.ui.unit.Dp) {
 @Composable
 private fun StatTile(label: String, value: String, accent: Color, modifier: Modifier) {
     Column(
-        modifier = modifier.glassLite(RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)).plate(RoundedCornerShape(16.dp), com.jimz.jimztune.ui.profile.LocalPlate.current).padding(vertical = 12.dp),
+        modifier = modifier.glassLite(PackShape(16.dp)).clip(PackShape(16.dp)).plate(PackShape(16.dp), com.jimz.jimztune.ui.profile.LocalPlate.current).padding(vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(value, color = accent, fontWeight = FontWeight.Black, fontSize = 17.sp, maxLines = 1)

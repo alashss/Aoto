@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -87,8 +90,8 @@ private fun EmptyHint(emoji: String, text: String) {
 @Composable
 private fun SearchPill(value: String, onChange: (String) -> Unit, hint: String, modifier: Modifier = Modifier) {
     Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glassLite(RoundedCornerShape(50))
-            .clip(RoundedCornerShape(50)).padding(horizontal = 16.dp, vertical = 12.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).glassLite(PackCircle)
+            .clip(PackCircle).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Rounded.Search, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
@@ -117,7 +120,7 @@ private fun SlideTabs(labels: List<String>, selected: Int, accent: Color, onSele
                 }
             }
         }
-        Box(Modifier.align(Alignment.BottomStart).offset(x = x.dp).width(w).padding(horizontal = 18.dp).height(3.dp).clip(RoundedCornerShape(50)).background(accent))
+        Box(Modifier.align(Alignment.BottomStart).offset(x = x.dp).width(w).padding(horizontal = 18.dp).height(3.dp).clip(PackCircle).background(accent))
     }
 }
 
@@ -240,7 +243,7 @@ internal fun ActionPill(label: String, primary: Boolean, onClick: () -> Unit) {
     Text(
         label, fontSize = 13.sp, fontWeight = FontWeight.Bold,
         color = if (primary) Color.Black else Color.White,
-        modifier = Modifier.clip(RoundedCornerShape(50))
+        modifier = Modifier.clip(PackCircle)
             .background(if (primary) accent else Color.White.copy(alpha = 0.12f))
             .clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp)
     )
@@ -315,14 +318,14 @@ fun InboxScreen(onBack: () -> Unit) {
             actions = {
                 Box {
                     GlassIconButton(Icons.Rounded.Headphones, "Dengar Bareng", onClick = { SocialNav.open(SocialPage.Rooms) })
-                    if (com.jimz.jimztune.data.social.RoomSession.roomId != null) Box(Modifier.align(Alignment.TopEnd).size(10.dp).clip(CircleShape).background(Color(0xFF4CD964)))
+                    if (com.jimz.jimztune.data.social.RoomSession.roomId != null) Box(Modifier.align(Alignment.TopEnd).size(10.dp).clip(PackCircle).background(Color(0xFF4CD964)))
                 }
                 Spacer(Modifier.width(8.dp))
                 GlassIconButton(Icons.Rounded.Groups, "Chat global", onClick = { SocialNav.open(SocialPage.GlobalChat) })
                 Spacer(Modifier.width(8.dp))
                 Box {
                     GlassIconButton(Icons.Rounded.PersonAdd, "Teman", onClick = { SocialNav.open(SocialPage.Friends) })
-                    if (SocialNav.badges.requests > 0) Box(Modifier.align(Alignment.TopEnd).size(10.dp).clip(CircleShape).background(Color(0xFFFF4D6D)))
+                    if (SocialNav.badges.requests > 0) Box(Modifier.align(Alignment.TopEnd).size(10.dp).clip(PackCircle).background(Color(0xFFFF4D6D)))
                 }
             }
         ) {
@@ -382,7 +385,7 @@ fun InboxScreen(onBack: () -> Unit) {
                                         fontWeight = if (f.unread > 0) FontWeight.SemiBold else FontWeight.Normal
                                     )
                                 }
-                                if (f.unread > 0) Box(Modifier.padding(start = 8.dp).size(11.dp).clip(CircleShape).background(accent))
+                                if (f.unread > 0) Box(Modifier.padding(start = 8.dp).size(11.dp).clip(PackCircle).background(accent))
                             }
                         }
                     }
@@ -451,7 +454,7 @@ private fun NoteItem(name: String, avatar: String?, userId: String?, note: Strin
     Column(modifier = Modifier.width(88.dp).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.height(62.dp).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
             Column(
-                Modifier.clip(RoundedCornerShape(18.dp)).background(bg ?: Color.White.copy(alpha = if (empty) 0.08f else 0.16f)).padding(horizontal = 9.dp, vertical = 6.dp),
+                Modifier.clip(PackShape(18.dp)).background(bg ?: Color.White.copy(alpha = if (empty) 0.08f else 0.16f)).padding(horizontal = 9.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (hasSong) {
@@ -463,7 +466,7 @@ private fun NoteItem(name: String, avatar: String?, userId: String?, note: Strin
             }
         }
         Row(Modifier.fillMaxWidth().padding(start = 12.dp).height(8.dp)) {
-            Box(Modifier.offset(y = (-3).dp).size(8.dp).clip(CircleShape).background(bg ?: Color.White.copy(alpha = 0.16f)))
+            Box(Modifier.offset(y = (-3).dp).size(8.dp).clip(PackCircle).background(bg ?: Color.White.copy(alpha = 0.16f)))
         }
         AvatarWithDot(avatar, name, 66.dp, online, ring = null, userId = userId)
         Spacer(Modifier.height(2.dp))
@@ -491,7 +494,7 @@ private fun NoteReplySheet(f: FriendRow, accent: Color, player: com.jimz.jimztun
     Row(verticalAlignment = Alignment.CenterVertically) {
         AvatarWithDot(f.avatar, f.name, 64.dp, f.online, userId = f.userId)
         Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f, fill = false).clip(RoundedCornerShape(24.dp)).background(bg).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Column(Modifier.weight(1f, fill = false).clip(PackShape(24.dp)).background(bg).padding(horizontal = 16.dp, vertical = 12.dp)) {
             if (!f.noteSong.isNullOrBlank()) NoteSongPill(f.noteSong ?: "", Modifier, 13.sp)
             if (!f.note.isNullOrBlank()) Text(f.note ?: "", color = Color.White, fontSize = 15.sp)
         }
@@ -499,7 +502,7 @@ private fun NoteReplySheet(f: FriendRow, accent: Color, player: com.jimz.jimztun
     if (clip.isNotEmpty()) ClipView(clip, clock, 19.sp, Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(top = 18.dp, start = 12.dp, end = 12.dp))
     Spacer(Modifier.height(16.dp))
     Row(
-        Modifier.fillMaxWidth().glassLite(RoundedCornerShape(50)).clip(RoundedCornerShape(50)).padding(horizontal = 16.dp, vertical = 6.dp),
+        Modifier.fillMaxWidth().glassLite(PackCircle).clip(PackCircle).padding(horizontal = 16.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.weight(1f)) {
@@ -522,17 +525,17 @@ private fun MyNoteSheet(
     val clip = remember(lyric) { NoteClip.decode(lyric) }
     val clock = rememberNoteClipClock(item, clip, player)
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (item != null) com.jimz.jimztune.ui.components.SongImage(item.thumbnailUrl, item.id, Modifier.size(84.dp), CircleShape)
+        if (item != null) com.jimz.jimztune.ui.components.SongImage(item.thumbnailUrl, item.id, Modifier.size(84.dp), PackCircle)
         if (!song.isNullOrBlank()) NoteSongPill(song, Modifier.padding(top = 10.dp), 14.sp)
         if (note.isNotBlank()) Text(
             note, color = Color.White, fontSize = 15.sp, textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 10.dp).clip(RoundedCornerShape(20.dp)).background(noteColor(color) ?: Color(0xFF2B3050)).padding(horizontal = 16.dp, vertical = 8.dp)
+            modifier = Modifier.padding(top = 10.dp).clip(PackShape(20.dp)).background(noteColor(color) ?: Color(0xFF2B3050)).padding(horizontal = 16.dp, vertical = 8.dp)
         )
         if (clip.isNotEmpty()) ClipView(clip, clock, 19.sp, Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(top = 16.dp, start = 12.dp, end = 12.dp))
         Text("Dibagikan kepada teman · Sekarang", color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp, modifier = Modifier.padding(top = 14.dp))
         Text(
             "Tinggalkan catatan baru", color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF4F5BFF)).clickable(onClick = onNew).padding(vertical = 14.dp)
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp).clip(PackShape(12.dp)).background(Color(0xFF4F5BFF)).clickable(onClick = onNew).padding(vertical = 14.dp)
         )
         Text("Hapus catatan", color = Color(0xFF8FA0FF), fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(onClick = onDelete).padding(vertical = 16.dp))
     }

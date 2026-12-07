@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.home
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import com.jimz.jimztune.ui.theme.cardSurface
 import androidx.compose.foundation.background
@@ -52,7 +55,7 @@ fun BannerCarousel(
     if (pageCount == 0) return
     val context = LocalContext.current
     val pagerState = rememberPagerState(pageCount = { pageCount })
-    val shape = RoundedCornerShape(22.dp)
+    val shape = PackShape(22.dp)
 
     // Geser otomatis tiap 5 detik. Efek dimulai ulang hanya saat halaman SUDAH BERHENTI (settledPage), bukan saat
     // currentPage berganti di tengah animasi; kalau tidak, animasinya ikut terbatalkan dan carousel macet di antara dua kartu.
@@ -126,7 +129,7 @@ fun BannerCarousel(
                     Box(
                         modifier = Modifier
                             .size(if (active) 7.dp else 5.dp)
-                            .clip(CircleShape)
+                            .clip(PackCircle)
                             .background(Color.White.copy(alpha = if (active) 0.95f else 0.45f))
                     )
                 }

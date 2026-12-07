@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.owner
 
+import com.jimz.jimztune.ui.theme.PackShape
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -228,7 +230,7 @@ internal fun BannersPage(onBack: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(8f / 3f)
-                    .clip(RoundedCornerShape(18.dp))
+                    .clip(PackShape(18.dp))
                     .background(Color.White.copy(alpha = 0.05f))
             )
         }

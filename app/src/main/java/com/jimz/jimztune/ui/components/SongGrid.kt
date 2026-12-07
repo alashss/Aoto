@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -70,12 +73,12 @@ fun ViewModeButton() {
 @Composable
 fun SongGridTile(song: SearchItem, playing: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val accent = LocalCoverTheme.current.accent
-    val shape = RoundedCornerShape(8.dp)
+    val shape = PackShape(8.dp)
     Column(modifier.clip(shape).bounceClick(0.97f, onClick)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)) {
             AsyncImage(song.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             if (playing) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f)), contentAlignment = Alignment.Center) { MiniEqualizer(color = accent) }
-            Box(Modifier.align(Alignment.TopEnd).padding(2.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.35f))) {
+            Box(Modifier.align(Alignment.TopEnd).padding(2.dp).clip(PackCircle).background(Color.Black.copy(alpha = 0.35f))) {
                 SongMenuButton(song)
             }
         }

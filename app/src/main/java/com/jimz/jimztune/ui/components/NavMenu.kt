@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -128,7 +131,7 @@ private fun Modifier.navGlass(shape: Shape): Modifier {
 private fun CountBadge(n: Int, modifier: Modifier = Modifier) {
     if (n <= 0) return
     Box(
-        modifier = modifier.clip(CircleShape).background(Color(0xFFFF4D6D)).widthIn(min = 16.dp).padding(horizontal = 4.dp, vertical = 1.dp),
+        modifier = modifier.clip(PackCircle).background(Color(0xFFFF4D6D)).widthIn(min = 16.dp).padding(horizontal = 4.dp, vertical = 1.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(if (n > 9) "9+" else n.toString(), color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Black)
@@ -143,8 +146,8 @@ fun NavMenuButton(open: Boolean, badge: Int, onToggle: () -> Unit, modifier: Mod
     Box(
         modifier = modifier
             .size(NavButtonSize)
-            .navGlass(CircleShape)
-            .border(0.5.dp, accent.copy(alpha = 0.35f), CircleShape)
+            .navGlass(PackCircle)
+            .border(0.5.dp, accent.copy(alpha = 0.35f), PackCircle)
             .clickable {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onToggle()
@@ -186,7 +189,7 @@ fun NavMenuUp(visible: Boolean, entries: List<NavEntry>, onClose: () -> Unit, mo
             modifier = Modifier
                 .padding(bottom = 10.dp)
                 .width(248.dp)
-                .navGlass(RoundedCornerShape(26.dp))
+                .navGlass(PackShape(26.dp))
                 .animateContentSize(tween(220))
                 .padding(8.dp)
         ) {
@@ -266,9 +269,9 @@ private fun SlideList(entries: List<NavEntry>, arrowFor: (NavEntry) -> Boolean, 
                 .fillMaxWidth()
                 .height(RowH)
                 .graphicsLayer { scaleX = pillScale; scaleY = pillScale }
-                .clip(RoundedCornerShape(18.dp))
+                .clip(PackShape(18.dp))
                 .background(Brush.verticalGradient(listOf(accent.copy(alpha = if (hover >= 0) 0.40f else 0.28f), accent.copy(alpha = if (hover >= 0) 0.24f else 0.14f))))
-                .border(0.5.dp, accent.copy(alpha = 0.3f), RoundedCornerShape(18.dp))
+                .border(0.5.dp, accent.copy(alpha = 0.3f), PackShape(18.dp))
         )
         Column {
             entries.forEachIndexed { i, e ->
@@ -314,7 +317,7 @@ fun NavMenuSide(visible: Boolean, entries: List<NavEntry>, onClose: () -> Unit, 
         val s = sub
         val shown = if (s == null) entries else listOf(NavEntry(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", onClick = {})) + s.children
         LazyRow(
-            modifier = Modifier.height(NavButtonSize).navGlass(RoundedCornerShape(50)),
+            modifier = Modifier.height(NavButtonSize).navGlass(PackCircle),
             contentPadding = PaddingValues(horizontal = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -339,7 +342,7 @@ private fun SideItem(e: NavEntry, onClick: () -> Unit) {
         modifier = Modifier
             .width(68.dp)
             .height(48.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(PackShape(24.dp))
             .background(if (e.selected) accent.copy(alpha = 0.25f) else Color.Transparent)
             .clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,

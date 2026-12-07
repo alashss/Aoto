@@ -2,6 +2,9 @@
 
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.oceanBackground
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.animation.AnimatedContent
@@ -165,7 +168,7 @@ fun NoteComposer(
 private fun NoteBubble(text: String, color: String?, song: SearchItem?, lyric: String?, big: Boolean = true) {
     val bg = color?.let { parseHex(it, NoteDefault) } ?: NoteDefault
     Column(
-        Modifier.clip(RoundedCornerShape(26.dp)).background(bg).padding(horizontal = 22.dp, vertical = 14.dp),
+        Modifier.clip(PackShape(26.dp)).background(bg).padding(horizontal = 22.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (song != null) Row(verticalAlignment = Alignment.CenterVertically) {
@@ -191,7 +194,7 @@ private fun EditStage(
             Spacer(Modifier.weight(0.6f))
             // gelembung yang bisa diketik langsung
             Column(
-                Modifier.widthIn(min = 120.dp, max = 230.dp).clip(RoundedCornerShape(24.dp)).background(bg).padding(horizontal = 18.dp, vertical = 12.dp),
+                Modifier.widthIn(min = 120.dp, max = 230.dp).clip(PackShape(24.dp)).background(bg).padding(horizontal = 18.dp, vertical = 12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (song != null) {
@@ -210,12 +213,12 @@ private fun EditStage(
                     ClipView(cl, rememberLoopClock(cl), 13.sp, Modifier.padding(top = 4.dp))
                 }
             }
-            Box(Modifier.padding(top = 4.dp).size(10.dp).clip(CircleShape).background(bg))
+            Box(Modifier.padding(top = 4.dp).size(10.dp).clip(PackCircle).background(bg))
             Box {
-                if (song != null) SongImage(song.thumbnailUrl, song.id, Modifier.size(110.dp), CircleShape)
+                if (song != null) SongImage(song.thumbnailUrl, song.id, Modifier.size(110.dp), PackCircle)
                 else AvatarWithDot(avatar, name, 110.dp, null, userId = userId)
                 Box(
-                    Modifier.align(Alignment.BottomEnd).size(34.dp).glassLite(CircleShape).clip(CircleShape).border(2.dp, NoteBg, CircleShape).clickable(onClick = onPalette),
+                    Modifier.align(Alignment.BottomEnd).size(34.dp).glassLite(PackCircle).clip(PackCircle).border(2.dp, NoteBg, PackCircle).clickable(onClick = onPalette),
                     Alignment.Center
                 ) { Icon(Icons.Rounded.Palette, "Warna gelembung", tint = Color(0xFFFF4D8D), modifier = Modifier.size(18.dp)) }
             }
@@ -230,7 +233,7 @@ private fun EditStage(
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.glassLite(RoundedCornerShape(50)).clip(RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 9.dp),
+                Modifier.glassLite(PackCircle).clip(PackCircle).padding(horizontal = 12.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("Bagikan kepada teman", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -240,7 +243,7 @@ private fun EditStage(
             val ok = text.isNotBlank() || song != null
             Text(
                 "Bagikan", color = if (ok) Color.White else Color.White.copy(alpha = 0.4f), fontWeight = FontWeight.Bold, fontSize = 14.sp,
-                modifier = Modifier.clip(RoundedCornerShape(50)).background(if (ok) blue else Color.White.copy(alpha = 0.1f))
+                modifier = Modifier.clip(PackCircle).background(if (ok) blue else Color.White.copy(alpha = 0.1f))
                     .clickable(enabled = ok, onClick = onShare).padding(horizontal = 24.dp, vertical = 11.dp)
             )
         }
@@ -249,7 +252,7 @@ private fun EditStage(
 
 @Composable
 private fun RoundTool(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, onClick: () -> Unit) {
-    Box(Modifier.size(44.dp).glassLite(CircleShape).clip(CircleShape).clickable(onClick = onClick), Alignment.Center) {
+    Box(Modifier.size(44.dp).glassLite(PackCircle).clip(PackCircle).clickable(onClick = onClick), Alignment.Center) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
     }
 }
@@ -257,7 +260,7 @@ private fun RoundTool(icon: androidx.compose.ui.graphics.vector.ImageVector, tin
 @Composable
 private fun ToolChip(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, tint: Color, onClick: () -> Unit) {
     Row(
-        Modifier.glassLite(RoundedCornerShape(50)).clip(RoundedCornerShape(50)).border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
+        Modifier.glassLite(PackCircle).clip(PackCircle).border(1.dp, Color.White.copy(alpha = 0.12f), PackCircle)
             .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -286,20 +289,20 @@ private fun ColorStage(text: String, current: String?, onBack: () -> Unit, onApp
                 NoteColorPages[page].forEach { c ->
                     val on = c.equals(temp, true)
                     Box(
-                        Modifier.size(52.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.1f))
-                            .border(if (on) 2.dp else 0.dp, Color.White, RoundedCornerShape(16.dp)).clickable { temp = c }.padding(6.dp)
-                    ) { Box(Modifier.fillMaxSize().clip(RoundedCornerShape(11.dp)).background(parseHex(c))) }
+                        Modifier.size(52.dp).clip(PackShape(16.dp)).background(Color.White.copy(alpha = 0.1f))
+                            .border(if (on) 2.dp else 0.dp, Color.White, PackShape(16.dp)).clickable { temp = c }.padding(6.dp)
+                    ) { Box(Modifier.fillMaxSize().clip(PackShape(11.dp)).background(parseHex(c))) }
                 }
             }
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center) {
             repeat(NoteColorPages.size) { i ->
-                Box(Modifier.padding(horizontal = 4.dp).size(8.dp).clip(CircleShape).background(if (pager.currentPage == i) Color.White else Color.White.copy(alpha = 0.3f)))
+                Box(Modifier.padding(horizontal = 4.dp).size(8.dp).clip(PackCircle).background(if (pager.currentPage == i) Color.White else Color.White.copy(alpha = 0.3f)))
             }
         }
         Text(
             "Terapkan", color = Color.Black, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(50)).background(accent).clickable { onApply(temp) }.padding(vertical = 15.dp)
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).clip(PackCircle).background(accent).clickable { onApply(temp) }.padding(vertical = 15.dp)
         )
         Text("Hapus", color = accent, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().clickable(onClick = onClear).padding(vertical = 18.dp))
     }
@@ -329,11 +332,11 @@ private fun SongStage(player: com.jimz.jimztune.player.PlayerViewModel, sess: No
         items?.take(3)?.forEach { player.prefetchLyrics(it) }
     }
     Column(Modifier.fillMaxSize().statusBarsPadding().imePadding().navigationBarsPadding()) {
-        Box(Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp).width(40.dp).height(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.35f)))
+        Box(Modifier.align(Alignment.CenterHorizontally).padding(top = 8.dp).width(40.dp).height(4.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.35f)))
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", tint = Color.White, modifier = Modifier.padding(4.dp).size(26.dp).clickable(onClick = onBack))
             Row(
-                Modifier.padding(start = 8.dp).weight(1f).glassLite(RoundedCornerShape(12.dp)).clip(RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+                Modifier.padding(start = 8.dp).weight(1f).glassLite(PackShape(12.dp)).clip(PackShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(Icons.Rounded.Search, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(20.dp))
@@ -348,7 +351,7 @@ private fun SongStage(player: com.jimz.jimztune.player.PlayerViewModel, sess: No
             listOf("Untuk Anda", "Sedang tren", "Tersimpan").forEachIndexed { i, l ->
                 Text(
                     l, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = if (chip == i) Color.Black else Color.White,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (chip == i) Color.White else Color.White.copy(alpha = 0.1f)).clickable { chip = i }.padding(horizontal = 14.dp, vertical = 8.dp)
+                    modifier = Modifier.clip(PackShape(10.dp)).background(if (chip == i) Color.White else Color.White.copy(alpha = 0.1f)).clickable { chip = i }.padding(horizontal = 14.dp, vertical = 8.dp)
                 )
             }
         }
@@ -379,18 +382,18 @@ private fun SongStage(player: com.jimz.jimztune.player.PlayerViewModel, sess: No
         val chosen = sel
         androidx.compose.animation.AnimatedVisibility(visible = chosen != null, enter = androidx.compose.animation.slideInVertically { it } + fadeIn(), exit = androidx.compose.animation.slideOutVertically { it } + fadeOut()) {
             if (chosen != null) Row(
-                Modifier.fillMaxWidth().padding(10.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFF7A1620)).padding(horizontal = 12.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().padding(10.dp).clip(PackShape(14.dp)).background(Color(0xFF7A1620)).padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val playingNow = player.ui.isPlaying
-                Box(Modifier.size(38.dp).clip(CircleShape).background(Color(0xFFE53935)).clickable { player.togglePlay() }, Alignment.Center) {
+                Box(Modifier.size(38.dp).clip(PackCircle).background(Color(0xFFE53935)).clickable { player.togglePlay() }, Alignment.Center) {
                     Icon(if (playingNow) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Putar/jeda", tint = Color.White, modifier = Modifier.size(24.dp))
                 }
                 Column(Modifier.padding(horizontal = 12.dp).weight(1f)) {
                     Text(chosen.title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(chosen.subtitle.substringBefore(" • "), color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Box(Modifier.size(38.dp).clip(CircleShape).clickable { onPick(chosen) }, Alignment.Center) {
+                Box(Modifier.size(38.dp).clip(PackCircle).clickable { onPick(chosen) }, Alignment.Center) {
                     Icon(Icons.Rounded.Check, "Pakai lagu ini", tint = Color.White, modifier = Modifier.size(26.dp))
                 }
             }
@@ -404,7 +407,7 @@ private fun SongRow(s: SearchItem, selected: Boolean, onPick: (SearchItem) -> Un
         Modifier.fillMaxWidth().background(if (selected) Color.White.copy(alpha = 0.07f) else Color.Transparent).clickable { onPick(s) }.padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        SongImage(s.thumbnailUrl, s.id, Modifier.size(50.dp), RoundedCornerShape(6.dp))
+        SongImage(s.thumbnailUrl, s.id, Modifier.size(50.dp), PackShape(6.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(s.title, color = if (selected) Color(0xFF8FA0FF) else Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -457,7 +460,7 @@ private fun LyricStage(song: SearchItem?, player: com.jimz.jimztune.player.Playe
         androidx.compose.animation.AnimatedVisibility(visible = sel.isNotEmpty()) {
             Text(
                 "Gunakan ${sel.size} baris", color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(16.dp).clip(RoundedCornerShape(50)).background(Color(0xFF4F5BFF))
+                modifier = Modifier.fillMaxWidth().padding(16.dp).clip(PackCircle).background(Color(0xFF4F5BFF))
                     .clickable { onPick(NoteClip.encode(sel)) }.padding(vertical = 14.dp)
             )
         }

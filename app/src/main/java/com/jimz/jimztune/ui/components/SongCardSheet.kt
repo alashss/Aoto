@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.PackShape
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -99,7 +101,7 @@ fun SongCardSheet(song: SearchItem, onDismiss: () -> Unit) {
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .heightIn(max = 300.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(PackShape(16.dp))
                 )
                 Spacer(Modifier.height(12.dp))
             }

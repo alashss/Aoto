@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.ranking
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -60,12 +62,12 @@ fun RankAvatar(
     ring: Color? = null
 ) {
     val (a, b) = AvatarPalette[Math.floorMod(name.hashCode(), AvatarPalette.size)]
-    val ringMod = if (ring != null) Modifier.border(2.dp, ring, CircleShape).padding(2.5.dp) else Modifier
+    val ringMod = if (ring != null) Modifier.border(2.dp, ring, PackCircle).padding(2.5.dp) else Modifier
     Box(
         modifier = modifier
             .size(size)
             .then(ringMod)
-            .clip(CircleShape)
+            .clip(PackCircle)
             .background(Brush.linearGradient(listOf(a, b))),
         contentAlignment = Alignment.Center
     ) {

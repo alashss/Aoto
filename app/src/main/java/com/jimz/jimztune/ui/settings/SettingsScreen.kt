@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.settings
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.material.icons.rounded.BlurOn
 import com.jimz.jimztune.ui.components.GlassSwitch
 import androidx.activity.compose.BackHandler
@@ -757,7 +759,7 @@ fun SettingsScreen(
                     if (unread > 0) {
                         Box(
                             modifier = Modifier
-                                .clip(CircleShape)
+                                .clip(PackCircle)
                                 .background(accent)
                                 .padding(horizontal = 9.dp, vertical = 3.dp)
                         ) {
@@ -815,7 +817,7 @@ fun SettingsScreen(
                 contentDescription = null,
                 modifier = Modifier
                     .size(44.dp)
-                    .clip(CircleShape)
+                    .clip(PackCircle)
             )
             Spacer(Modifier.height(8.dp))
             Text(

@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.library
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -143,7 +146,7 @@ fun PlaylistSuggestions(
         HorizontalDivider(Modifier.padding(horizontal = 20.dp), thickness = 1.dp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f))
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp)
-                .clip(RoundedCornerShape(22.dp))
+                .clip(PackShape(22.dp))
                 .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
                 .padding(vertical = 10.dp)
         ) {
@@ -160,7 +163,7 @@ fun PlaylistSuggestions(
                     )
                 }
                 if (loading) CircularProgressIndicator(Modifier.padding(end = 8.dp).size(20.dp), strokeWidth = 2.dp)
-                else Box(Modifier.size(40.dp).clip(CircleShape).clickable { page++ }, contentAlignment = Alignment.Center) {
+                else Box(Modifier.size(40.dp).clip(PackCircle).clickable { page++ }, contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.Refresh, "Saran lain", modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -172,7 +175,7 @@ fun PlaylistSuggestions(
                 ) {
                     AsyncImage(
                         s.thumbnailUrl, null, contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(46.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+                        modifier = Modifier.size(46.dp).clip(PackShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
                     )
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
@@ -181,8 +184,8 @@ fun PlaylistSuggestions(
                     }
                     Spacer(Modifier.width(8.dp))
                     Box(
-                        Modifier.size(36.dp).clip(CircleShape)
-                            .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f), CircleShape)
+                        Modifier.size(36.dp).clip(PackCircle)
+                            .border(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.7f), PackCircle)
                             .clickable { if (AppGraph.library.addToPlaylist(playlistId, s)) added = added + s.id },
                         contentAlignment = Alignment.Center
                     ) { Icon(Icons.Rounded.Add, "Tambah ke playlist", modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary) }

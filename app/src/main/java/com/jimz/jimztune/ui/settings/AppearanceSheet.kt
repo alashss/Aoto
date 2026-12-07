@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.settings
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -104,7 +106,7 @@ fun AppearanceSheet(onDismiss: () -> Unit) {
                         .fillMaxWidth()
                         .padding(top = 6.dp, bottom = 2.dp)
                         .height(10.dp)
-                        .clip(CircleShape)
+                        .clip(PackCircle)
                         .background(Brush.horizontalGradient((0..6).map { Color.hsv(it * 60f, 0.75f, 1f) }))
                 )
                 LabeledSlider(
@@ -188,7 +190,7 @@ private fun ThemePreview() {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Aoto", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
                 Spacer(Modifier.weight(1f))
-                Box(Modifier.size(22.dp).clip(CircleShape).background(Brush.linearGradient(listOf(c.accent, c.accentSoft))))
+                Box(Modifier.size(22.dp).clip(PackCircle).background(Brush.linearGradient(listOf(c.accent, c.accentSoft))))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 repeat(2) { n ->
@@ -201,30 +203,30 @@ private fun ThemePreview() {
                             .padding(10.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Box(Modifier.width(if (n == 0) 56.dp else 40.dp).height(6.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.85f)))
-                        Box(Modifier.width(if (n == 0) 34.dp else 52.dp).height(5.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.4f)))
-                        Box(Modifier.width(22.dp).height(5.dp).clip(CircleShape).background(c.accent))
+                        Box(Modifier.width(if (n == 0) 56.dp else 40.dp).height(6.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.85f)))
+                        Box(Modifier.width(if (n == 0) 34.dp else 52.dp).height(5.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.4f)))
+                        Box(Modifier.width(22.dp).height(5.dp).clip(PackCircle).background(c.accent))
                     }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier
-                        .clip(CircleShape)
+                        .clip(PackCircle)
                         .background(Brush.horizontalGradient(listOf(c.accent, c.accentSoft)))
                         .padding(horizontal = 18.dp, vertical = 8.dp)
                 ) { Text("Putar", color = c.background, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
                 Box(
                     Modifier
-                        .clip(CircleShape)
+                        .clip(PackCircle)
                         .background(c.accent.copy(alpha = 0.28f))
-                        .border(1.dp, c.accent.copy(alpha = 0.75f), CircleShape)
+                        .border(1.dp, c.accent.copy(alpha = 0.75f), PackCircle)
                         .padding(horizontal = 14.dp, vertical = 7.dp)
                 ) { Text("Favorit", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                 Box(
                     Modifier
-                        .glassLite(CircleShape)
-                        .clip(CircleShape)
+                        .glassLite(PackCircle)
+                        .clip(PackCircle)
                         .padding(horizontal = 14.dp, vertical = 7.dp)
                 ) { Text("Playlist", color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp) }
             }
@@ -247,16 +249,16 @@ private fun PresetSwatch(preset: ThemePreset, selected: Boolean, onClick: () -> 
                 .border(if (selected) 2.dp else 1.dp, if (selected) preset.accent else Color.White.copy(alpha = 0.12f), shape)
         ) {
             Column(Modifier.padding(start = 10.dp, top = 11.dp)) {
-                Box(Modifier.width(28.dp).height(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.85f)))
+                Box(Modifier.width(28.dp).height(4.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.85f)))
                 Spacer(Modifier.height(4.dp))
-                Box(Modifier.width(18.dp).height(3.dp).clip(CircleShape).background(preset.soft.copy(alpha = 0.7f)))
+                Box(Modifier.width(18.dp).height(3.dp).clip(PackCircle).background(preset.soft.copy(alpha = 0.7f)))
             }
             Box(
                 Modifier
                     .align(Alignment.BottomEnd)
                     .padding(8.dp)
                     .size(22.dp)
-                    .clip(CircleShape)
+                    .clip(PackCircle)
                     .background(Brush.linearGradient(listOf(preset.accent, preset.soft))),
                 contentAlignment = Alignment.Center
             ) {
@@ -272,7 +274,7 @@ private fun PresetSwatch(preset: ThemePreset, selected: Boolean, onClick: () -> 
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 5.dp)
         )
-        if (selected) Box(Modifier.padding(top = 3.dp).size(5.dp).clip(CircleShape).background(accent))
+        if (selected) Box(Modifier.padding(top = 3.dp).size(5.dp).clip(PackCircle).background(accent))
     }
 }
 
@@ -301,9 +303,9 @@ private fun StyleTile(style: UiStyle, selected: Boolean, onClick: () -> Unit, mo
                     .padding(horizontal = 10.dp, vertical = 9.dp),
                 verticalArrangement = Arrangement.spacedBy(5.dp)
             ) {
-                Box(Modifier.width(46.dp).height(5.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.85f)))
-                Box(Modifier.width(30.dp).height(4.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.4f)))
-                Box(Modifier.width(18.dp).height(4.dp).clip(CircleShape).background(c.accent))
+                Box(Modifier.width(46.dp).height(5.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.85f)))
+                Box(Modifier.width(30.dp).height(4.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.4f)))
+                Box(Modifier.width(18.dp).height(4.dp).clip(PackCircle).background(c.accent))
             }
         }
         Text(

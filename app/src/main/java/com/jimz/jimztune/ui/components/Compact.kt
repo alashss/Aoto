@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.components
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.glassLite
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -54,13 +56,13 @@ fun CompactPillButton(
     } else {
         Modifier
             .background(Color.White.copy(alpha = 0.09f))
-            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape)
+            .border(1.dp, Color.White.copy(alpha = 0.14f), PackCircle)
     }
     val fg = if (primary) CompactInk else Color.White
     Row(
         modifier = modifier
             .height(38.dp)
-            .clip(CircleShape)
+            .clip(PackCircle)
             .then(bg)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp),
@@ -85,9 +87,9 @@ fun CompactIconButton(
     Box(
         modifier = modifier
             .size(38.dp)
-            .clip(CircleShape)
+            .clip(PackCircle)
             .background(if (active) tint.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.09f))
-            .border(1.dp, if (active) tint.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.12f), CircleShape)
+            .border(1.dp, if (active) tint.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.12f), PackCircle)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -120,9 +122,9 @@ fun DownloadAllIconButton(songs: List<SearchItem>, modifier: Modifier = Modifier
         running > 0 -> Box(
             modifier = modifier
                 .size(38.dp)
-                .glassLite(CircleShape)
-                .clip(CircleShape)
-                .border(1.dp, accent.copy(alpha = 0.45f), CircleShape)
+                .glassLite(PackCircle)
+                .clip(PackCircle)
+                .border(1.dp, accent.copy(alpha = 0.45f), PackCircle)
                 .clickable(role = Role.Button) {
                     downloads.cancelAll(unique)
                     Toast.makeText(context, "Unduhan dibatalkan", Toast.LENGTH_SHORT).show()

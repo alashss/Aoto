@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.owner
 
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.components.GlassSwitch
 import android.content.Context
 import android.widget.Toast
@@ -221,7 +223,7 @@ internal fun ChipRow(options: List<String>, selected: Int, onSelect: (Int) -> Un
     ) {
         options.forEachIndexed { i, label ->
             val on = i == selected
-            val shape = RoundedCornerShape(50)
+            val shape = PackCircle
             Box(
                 modifier = Modifier
                     .clip(shape)
@@ -250,7 +252,7 @@ internal fun DayChips(selected: Set<Int>, onChange: (Set<Int>) -> Unit) {
         names.forEachIndexed { i, label ->
             val day = i + 1
             val on = day in selected
-            val shape = RoundedCornerShape(50)
+            val shape = PackCircle
             Box(
                 modifier = Modifier
                     .clip(shape)
@@ -270,7 +272,7 @@ internal fun DayChips(selected: Set<Int>, onChange: (Set<Int>) -> Unit) {
 internal fun StatusPill(text: String, color: Color) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(50))
+            .clip(PackCircle)
             .background(color.copy(alpha = 0.18f))
             .padding(horizontal = 9.dp, vertical = 3.dp)
     ) {

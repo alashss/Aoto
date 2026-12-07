@@ -1,5 +1,8 @@
 package com.jimz.jimztune.ui.social
 
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
+
 import com.jimz.jimztune.ui.theme.liquidGlass
 import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.animation.AnimatedContent
@@ -88,7 +91,7 @@ internal fun RoomEqualizer(playing: Boolean, color: Color, modifier: Modifier = 
         repeat(bars) { i ->
             val h by tr.animateFloat(0.25f, 1f, infiniteRepeatable(tween(420 + i * 140, easing = LinearEasing), RepeatMode.Reverse), label = "bar$i")
             val shown by animateFloatAsState(if (playing) h else 0.22f, tween(250), label = "barShown$i")
-            Box(Modifier.width(3.dp).fillMaxHeight(shown).clip(CircleShape).background(color))
+            Box(Modifier.width(3.dp).fillMaxHeight(shown).clip(PackCircle).background(color))
         }
     }
 }
@@ -103,7 +106,7 @@ fun RoomHomeCard(modifier: Modifier = Modifier) {
     val pulse by tr.animateFloat(0.25f, 0.85f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "pulse")
     val enter = remember { MutableTransitionState(false).apply { targetState = true } }
     AnimatedVisibility(enter, modifier, enter = fadeIn(tween(400)) + expandVertically(tween(450)), exit = fadeOut() ) {
-        val shape = RoundedCornerShape(22.dp)
+        val shape = PackShape(22.dp)
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clip(shape)
                 .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.40f), Color(0xFF1B2050), Color(0xFF14172F))))
@@ -111,7 +114,7 @@ fun RoomHomeCard(modifier: Modifier = Modifier) {
                 .clickable { SocialNav.open(SocialPage.Room(id)) }.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(Modifier.size(58.dp).glassLite(RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)), Alignment.Center) {
+            Box(Modifier.size(58.dp).glassLite(PackShape(14.dp)).clip(PackShape(14.dp)), Alignment.Center) {
                 val thumb = st?.song?.thumbnailUrl
                 if (thumb != null) AsyncImage(thumb, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 else Icon(Icons.Rounded.Headphones, null, tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(28.dp))
@@ -119,7 +122,7 @@ fun RoomHomeCard(modifier: Modifier = Modifier) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFF4CD964).copy(alpha = 0.4f + pulse * 0.6f)))
+                    Box(Modifier.size(7.dp).clip(PackCircle).background(Color(0xFF4CD964).copy(alpha = 0.4f + pulse * 0.6f)))
                     Spacer(Modifier.width(6.dp))
                     Text("DENGAR BARENG", color = accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     Spacer(Modifier.width(8.dp))
@@ -170,7 +173,7 @@ internal fun RoomNowPlaying(
     val beat by tr.animateFloat(1f, 1.035f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "beat")
     val glow by tr.animateFloat(0.25f, 0.6f, infiniteRepeatable(tween(1600), RepeatMode.Reverse), label = "glow")
     val scale by animateFloatAsState(if (st.playing) beat else 1f, tween(300), label = "coverScale")
-    val shape = RoundedCornerShape(24.dp)
+    val shape = PackShape(24.dp)
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).clip(shape).background(Color.White.copy(alpha = 0.07f))) {
         AnimatedContent(song?.thumbnailUrl, transitionSpec = { fadeIn(tween(600)) togetherWith fadeOut(tween(600)) }, label = "npBg", modifier = Modifier.matchParentSize()) { url ->
             Box(Modifier.fillMaxSize()) {
@@ -181,7 +184,7 @@ internal fun RoomNowPlaying(
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(74.dp).graphicsLayer { scaleX = scale; scaleY = scale }
-                    .border(2.dp, accent.copy(alpha = if (st.playing) glow + 0.3f else 0.2f), RoundedCornerShape(16.dp)).padding(2.dp).glassLite(RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp))) {
+                    .border(2.dp, accent.copy(alpha = if (st.playing) glow + 0.3f else 0.2f), PackShape(16.dp)).padding(2.dp).glassLite(PackShape(14.dp)).clip(PackShape(14.dp))) {
                     AsyncImage(song?.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }
                 Spacer(Modifier.width(14.dp))
@@ -205,14 +208,14 @@ internal fun RoomNowPlaying(
             }
             val target = if (ui.durationMs > 0 && ui.current?.id == song?.id) (ui.positionMs.toFloat() / ui.durationMs).coerceIn(0f, 1f) else 0f
             val progress by animateFloatAsState(target, tween(700, easing = LinearEasing), label = "npProg")
-            Box(Modifier.fillMaxWidth().padding(top = 12.dp).height(5.dp).glassLite(CircleShape).clip(CircleShape)) {
-                Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(CircleShape).background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.6f), accent))))
+            Box(Modifier.fillMaxWidth().padding(top = 12.dp).height(5.dp).glassLite(PackCircle).clip(PackCircle)) {
+                Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(PackCircle).background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.6f), accent))))
             }
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (owner) {
                     RoundIcon(if (repeatMode == 2) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat, 38.dp, if (repeatMode == 0) Color.White.copy(alpha = 0.55f) else Color.Black, if (repeatMode == 0) Color.White.copy(alpha = 0.08f) else accent, onRepeat)
                     RoundIcon(Icons.Rounded.SkipPrevious, 42.dp, Color.White, Color.White.copy(alpha = 0.1f), onPrev)
-                    Box(Modifier.size(52.dp).clip(CircleShape).background(accent).clickable { onToggle() }, Alignment.Center) {
+                    Box(Modifier.size(52.dp).clip(PackCircle).background(accent).clickable { onToggle() }, Alignment.Center) {
                         Icon(if (ui.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, tint = Color.Black, modifier = Modifier.size(30.dp))
                     }
                     RoundIcon(Icons.Rounded.SkipNext, 42.dp, Color.White, Color.White.copy(alpha = 0.1f), onSkip)
@@ -237,7 +240,7 @@ internal fun RoomTabs(labels: List<String>, selected: Int, accent: Color, onSele
             val a by animateFloatAsState(if (on) 1f else 0.5f, tween(250), label = "tabA$i")
             Column(Modifier.weight(1f).clickable { onSelect(i) }.padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(l, color = Color.White.copy(alpha = a), fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, fontSize = 12.sp, maxLines = 1)
-                Box(Modifier.padding(top = 6.dp).height(3.dp).width(w).clip(CircleShape).background(if (on) accent else Color.White.copy(alpha = 0.15f)))
+                Box(Modifier.padding(top = 6.dp).height(3.dp).width(w).clip(PackCircle).background(if (on) accent else Color.White.copy(alpha = 0.15f)))
             }
         }
     }
@@ -286,7 +289,7 @@ internal fun PopIn(enabled: Boolean, content: @Composable () -> Unit) {
 
 @Composable
 internal fun RoundIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, size: androidx.compose.ui.unit.Dp, tint: Color, bg: Color, onClick: () -> Unit) {
-    Box(Modifier.size(size).clip(CircleShape).background(bg).clickable { onClick() }, Alignment.Center) {
+    Box(Modifier.size(size).clip(PackCircle).background(bg).clickable { onClick() }, Alignment.Center) {
         Icon(icon, null, tint = tint, modifier = Modifier.size(size * 0.58f))
     }
 }
@@ -297,7 +300,7 @@ fun RoomMiniCard(player: PlayerViewModel, modifier: Modifier = Modifier) {
     val id = RoomSession.roomId ?: return
     val st = RoomSession.state
     val accent = LocalCoverTheme.current.accent
-    val shape = RoundedCornerShape(22.dp)
+    val shape = PackShape(22.dp)
     val owner = RoomSession.isOwner
     val ui = player.ui
     val song = st?.song ?: ui.current
@@ -313,7 +316,7 @@ fun RoomMiniCard(player: PlayerViewModel, modifier: Modifier = Modifier) {
     ) {
         Column {
             Row(Modifier.padding(start = 10.dp, top = 8.dp, end = 4.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.1f)), Alignment.Center) {
+                Box(Modifier.size(44.dp).clip(PackShape(12.dp)).background(Color.White.copy(alpha = 0.1f)), Alignment.Center) {
                     if (song?.thumbnailUrl != null) AsyncImage(song.thumbnailUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     else Icon(Icons.Rounded.Headphones, null, tint = Color.White.copy(alpha = 0.8f))
                 }
@@ -341,8 +344,8 @@ fun RoomMiniCard(player: PlayerViewModel, modifier: Modifier = Modifier) {
                     Icon(Icons.Rounded.ChevronRight, null, tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(end = 10.dp))
                 }
             }
-            Box(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 9.dp).fillMaxWidth().height(3.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f))) {
-                Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(CircleShape).background(accent))
+            Box(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 9.dp).fillMaxWidth().height(3.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.14f))) {
+                Box(Modifier.fillMaxWidth(progress).fillMaxHeight().clip(PackCircle).background(accent))
             }
         }
     }
@@ -378,7 +381,7 @@ internal fun RoomLyricMode(player: PlayerViewModel, owner: Boolean, accent: Colo
                 if (owner) Row(Modifier.fillMaxWidth().padding(bottom = 24.dp, top = 8.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     RoundIcon(Icons.Rounded.SkipPrevious, 46.dp, Color.White, Color.White.copy(alpha = 0.12f)) { RoomSession.previous(player) }
                     Spacer(Modifier.width(16.dp))
-                    Box(Modifier.size(60.dp).clip(CircleShape).background(accent).clickable { player.togglePlay() }, Alignment.Center) {
+                    Box(Modifier.size(60.dp).clip(PackCircle).background(accent).clickable { player.togglePlay() }, Alignment.Center) {
                         Icon(if (ui.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, null, tint = Color.Black, modifier = Modifier.size(34.dp))
                     }
                     Spacer(Modifier.width(16.dp))
@@ -397,14 +400,14 @@ internal fun RoomCreateCard(name: String, onName: (String) -> Unit, busy: Boolea
     val tr = rememberInfiniteTransition(label = "create")
     val spin by tr.animateFloat(0f, 360f, infiniteRepeatable(tween(14000, easing = LinearEasing)), label = "spin")
     val bob by tr.animateFloat(0.94f, 1.06f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "bob")
-    val shape = RoundedCornerShape(26.dp)
+    val shape = PackShape(26.dp)
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).liquidGlass(shape, accent).clip(shape).padding(18.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(62.dp), Alignment.Center) {
-                Box(Modifier.size(62.dp).graphicsLayer { rotationZ = spin }.border(2.dp, Brush.sweepGradient(listOf(accent, Color.Transparent, accent)), CircleShape))
-                Box(Modifier.size(44.dp).graphicsLayer { scaleX = bob; scaleY = bob }.clip(CircleShape).background(accent), Alignment.Center) {
+                Box(Modifier.size(62.dp).graphicsLayer { rotationZ = spin }.border(2.dp, Brush.sweepGradient(listOf(accent, Color.Transparent, accent)), PackCircle))
+                Box(Modifier.size(44.dp).graphicsLayer { scaleX = bob; scaleY = bob }.clip(PackCircle).background(accent), Alignment.Center) {
                     Icon(Icons.Rounded.Headphones, null, tint = Color.Black, modifier = Modifier.size(26.dp))
                 }
             }
@@ -415,7 +418,7 @@ internal fun RoomCreateCard(name: String, onName: (String) -> Unit, busy: Boolea
             }
         }
         Spacer(Modifier.height(14.dp))
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.28f)).border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(16.dp)).padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Box(Modifier.fillMaxWidth().clip(PackShape(16.dp)).background(Color.Black.copy(alpha = 0.28f)).border(1.dp, Color.White.copy(alpha = 0.1f), PackShape(16.dp)).padding(horizontal = 16.dp, vertical = 14.dp)) {
             if (name.isEmpty()) Text("Nama room", color = Color.White.copy(alpha = 0.4f), fontSize = 15.sp)
             androidx.compose.foundation.text.BasicTextField(
                 value = name, onValueChange = { if (it.length <= 40) onName(it) }, singleLine = true,
@@ -425,20 +428,20 @@ internal fun RoomCreateCard(name: String, onName: (String) -> Unit, busy: Boolea
         }
         Row(Modifier.padding(top = 10.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("Malam Santai", "Nostalgia", "Galau Bareng", "Semangat Pagi", "Karaoke").forEach { n ->
-                Text(n, color = Color.White, fontSize = 12.sp, modifier = Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.1f)).clickable { onName(n) }.padding(horizontal = 12.dp, vertical = 7.dp))
+                Text(n, color = Color.White, fontSize = 12.sp, modifier = Modifier.clip(PackCircle).background(Color.White.copy(alpha = 0.1f)).clickable { onName(n) }.padding(horizontal = 12.dp, vertical = 7.dp))
             }
         }
         Spacer(Modifier.height(14.dp))
         listOf("Kamu memutar lagu & mengatur antrean", "Teman request lagu, kamu yang setujui", "Lirik tersinkron + chat room real-time", "Ulangi, sebelumnya, berikutnya, auto-lanjut").forEach {
             Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(6.dp).clip(CircleShape).background(accent))
+                Box(Modifier.size(6.dp).clip(PackCircle).background(accent))
                 Spacer(Modifier.width(10.dp))
                 Text(it, color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp)
             }
         }
         Spacer(Modifier.height(16.dp))
         Box(
-            Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(25.dp)).background(Brush.horizontalGradient(listOf(accent, accent.copy(alpha = 0.7f)))).clickable(enabled = !busy) { onCreate() },
+            Modifier.fillMaxWidth().height(50.dp).clip(PackShape(25.dp)).background(Brush.horizontalGradient(listOf(accent, accent.copy(alpha = 0.7f)))).clickable(enabled = !busy) { onCreate() },
             Alignment.Center
         ) {
             if (busy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(22.dp), color = Color.Black, strokeWidth = 2.dp)
