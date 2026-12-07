@@ -60,13 +60,15 @@ object Rewind {
         startMonth = p.getInt("m", 12).coerceIn(1, 12)
         startDay = p.getInt("d", 1).coerceIn(1, 31)
         today = LocalDate.now()
+        scheduleNotification()
     }
 
-    fun setEnabled(v: Boolean) { enabled = v; save() }
+    fun updateEnabled(v: Boolean) { enabled = v; save(); scheduleNotification() }
     fun setDate(month: Int, day: Int) {
         startMonth = month.coerceIn(1, 12)
         startDay = day.coerceIn(1, maxDay(startMonth))
         save()
+        scheduleNotification()
     }
 
     private fun save() {
@@ -76,6 +78,39 @@ object Rewind {
     }
 
     fun maxDay(month: Int): Int = java.time.YearMonth.of(2027, month).lengthOfMonth() // tahun bukan kabisat: aman tiap tahun
+
+
+    // ------------------------------------------------------------ popup dan notifikasi
+
+    /** Diset true oleh notifikasi yang diketuk, atau tombol uji owner: layar utama langsung menampilkan popup. */
+    var arrivalRequest by mutableStateOf(false)
+
+    private fun prefs() = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** Popup "Rewind telah tiba" belum ditampilkan untuk tahun ini. */
+    fun popupDue(): Boolean = unlocked && prefs().getInt("popup_year", 0) != year
+    fun markPopupShown() { if (::appContext.isInitialized) prefs().edit().putInt("popup_year", year).apply() }
+
+    fun notifyDue(): Boolean = unlocked && prefs().getInt("notif_year", 0) != year
+    fun markNotified() { if (::appContext.isInitialized) prefs().edit().putInt("notif_year", year).apply() }
+
+    /** Jadwalkan notifikasi pada pukul 09.00 di tanggal muncul (WorkManager, tetap jalan walau app ditutup atau HP restart). */
+    fun scheduleNotification() {
+        if (!::appContext.isInitialized) return
+        try {
+            val wm = androidx.work.WorkManager.getInstance(appContext)
+            if (!enabled) { wm.cancelUniqueWork("rewind_notify"); return }
+            val now = LocalDateTime.now()
+            var target = LocalDate.of(now.year, startMonth, startDay.coerceAtMost(maxDay(startMonth))).atTime(9, 0)
+            if (!now.isBefore(target)) target = LocalDate.of(now.year + 1, startMonth, startDay.coerceAtMost(maxDay(startMonth))).atTime(9, 0)
+            val delayMs = ChronoUnit.MILLIS.between(now, target).coerceAtLeast(1_000L)
+            val req = androidx.work.OneTimeWorkRequestBuilder<com.jimz.jimztune.util.RewindWorker>()
+                .setInitialDelay(delayMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+                .build()
+            wm.enqueueUniqueWork("rewind_notify", androidx.work.ExistingWorkPolicy.REPLACE, req)
+        } catch (_: Exception) {
+        }
+    }
 
     val year: Int get() = today.year
 

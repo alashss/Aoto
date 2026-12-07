@@ -56,7 +56,8 @@ private val IDN = Locale("id", "ID")
 /** Kartu Rewind di Beranda: hanya tampil sejak tanggal yang diatur sampai pergantian tahun (lalu hilang dan hitungan mulai dari nol). */
 @Composable
 fun RewindHomeCard() {
-    if (!Rewind.unlocked) return
+    val owner = com.jimz.jimztune.AppGraph.account.isOwner
+    if (!Rewind.unlocked && !owner) return
     var open by remember { mutableStateOf(false) }
     val t = rememberInfiniteTransition(label = "rwCard")
     val ph by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart), label = "bars")
@@ -72,7 +73,7 @@ fun RewindHomeCard() {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("AOTO REWIND", fontSize = 11.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.8f))
+                Text(if (Rewind.unlocked) "AOTO REWIND" else "AOTO REWIND · PRATINJAU OWNER", fontSize = 11.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.8f))
                 Text("${Rewind.year}", fontSize = 40.sp, lineHeight = 42.sp, fontWeight = FontWeight.Black, color = Color.White)
                 Text("Tahun musikmu sudah siap. Ketuk untuk melihatnya.", fontSize = 13.sp, color = Color.White.copy(alpha = 0.9f))
             }
@@ -108,7 +109,7 @@ fun RewindSettingsSheet(onDismiss: () -> Unit) {
                     Text("Tampilkan di Beranda", fontWeight = FontWeight.SemiBold)
                     Text("Kartu Rewind muncul mulai tanggal di bawah", fontSize = 12.sp, color = Color.White.copy(alpha = 0.65f))
                 }
-                GlassSwitch(checked = Rewind.enabled, onCheckedChange = { Rewind.setEnabled(it) })
+                GlassSwitch(checked = Rewind.enabled, onCheckedChange = { Rewind.updateEnabled(it) })
             }
             Spacer(Modifier.height(16.dp))
             Text("Muncul mulai tanggal", fontWeight = FontWeight.SemiBold)
@@ -138,7 +139,17 @@ fun RewindSettingsSheet(onDismiss: () -> Unit) {
                 fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f)
             )
             Spacer(Modifier.height(18.dp))
-            PillTextButton("Lihat Rewind ${Rewind.year} sekarang", { story = Rewind.year }, Modifier.fillMaxWidth())
+            val owner = com.jimz.jimztune.AppGraph.account.isOwner
+            if (owner) {
+                PillTextButton("Lihat Rewind ${Rewind.year} sekarang (owner)", { story = Rewind.year }, Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                PillTextButton("Uji popup dan notifikasi", {
+                    com.jimz.jimztune.util.RewindNotifier.post(ctx)
+                    Rewind.arrivalRequest = true
+                    onDismiss()
+                }, Modifier.fillMaxWidth(), primary = false)
+            }
             if (!past.isEmpty) {
                 Spacer(Modifier.height(8.dp))
                 PillTextButton("Arsip Rewind ${Rewind.year - 1}", { story = Rewind.year - 1 }, Modifier.fillMaxWidth(), primary = false)

@@ -118,6 +118,7 @@ fun JimzTuneApp() {
     val player: PlayerViewModel = viewModel()
     // Jam Rewind: berganti tepat lewat tengah malam, termasuk malam tahun baru (hitungan mulai dari nol).
     androidx.compose.runtime.LaunchedEffect(Unit) { com.jimz.jimztune.data.stats.Rewind.clockLoop() }
+    com.jimz.jimztune.ui.stats.RewindArrivalHost()
     var expanded by rememberSaveable { mutableStateOf(false) }
     var showDonate by rememberSaveable { mutableStateOf(false) }
     var showAnnouncements by rememberSaveable { mutableStateOf(false) }

@@ -94,6 +94,7 @@ class MainActivity : ComponentActivity() {
         }
 
         handleLockIntent(intent)
+        handleRewindIntent(intent)
         handleChatIntent(intent)
         scheduleChatCheck()
         // Aplikasi dibuka dari tautan jimztune://auth (login Google / konfirmasi email) saat belum berjalan.
@@ -142,6 +143,14 @@ class MainActivity : ComponentActivity() {
         handleLockIntent(intent)
         handleChatIntent(intent)
         handleAuthIntent(intent)
+        handleRewindIntent(intent)
+    }
+
+    /** Notifikasi Rewind diketuk: tampilkan popup Rewind. */
+    private fun handleRewindIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(com.jimz.jimztune.util.RewindNotifier.EXTRA_OPEN, false) != true) return
+        intent.removeExtra(com.jimz.jimztune.util.RewindNotifier.EXTRA_OPEN)
+        com.jimz.jimztune.data.stats.Rewind.arrivalRequest = true
     }
 
     /** Notifikasi pesan teman diketuk: buka chat-nya langsung. */

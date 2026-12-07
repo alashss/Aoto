@@ -1,3 +1,10 @@
+## 2.61.1
+
+- Perbaikan build: bentrok nama setEnabled di Rewind.
+- Rewind: popup "Rewind telah tiba" sekali per tahun saat tanggalnya tiba (juga saat app terbuka melewati tengah malam), plus notifikasi pukul 09.00 yang membuka popup saat diketuk.
+- Owner selalu melihat kartu Rewind di Beranda (pratinjau), bisa membuka ceritanya kapan saja dan menguji popup + notifikasi dari Setelan, Aoto Rewind. Pengguna biasa baru bisa melihat setelah tanggal muncul.
+- Cerita Rewind lebih hidup: pita teks raksasa bergulir di latar, huruf judul memantul satu per satu, sinar berputar, cincin gelombang di lagu/artis teratas, dan konfeti di total menit, kepribadian, dan kartu akhir.
+
 ## 2.61.0
 
 - Baru: Aoto Rewind, rangkuman musik setahun ala cerita layar penuh (11 slide: total menit, kalender kebiasaan, bulan puncak, lagu dan artis teratas, hari favorit, kepribadian dengar, kartu akhir yang bisa dibagikan). Kartu Rewind muncul di Beranda mulai tanggal yang kamu atur (Setelan, Aoto Rewind), dan hitungan otomatis mulai dari nol tepat 1 Januari pukul 00.00 (jam diperbarui tiap tengah malam, termasuk saat app terbuka). Arsip Rewind tahun lalu tetap bisa dilihat dari Setelan.

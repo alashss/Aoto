@@ -9,6 +9,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -58,6 +59,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -79,6 +83,7 @@ import com.jimz.jimztune.ui.theme.PackCircle
 import com.jimz.jimztune.ui.theme.PackShape
 import com.jimz.jimztune.util.ShareImage
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.NumberFormat
@@ -88,6 +93,9 @@ import java.time.Month
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.ceil
 import kotlin.math.sqrt
 
@@ -236,9 +244,19 @@ private fun RwFrame(index: Int, content: @Composable BoxScope.() -> Unit) {
     val t = rememberInfiniteTransition(label = "rwBg")
     val drift by t.animateFloat(0f, 1f, infiniteRepeatable(tween(9000, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "drift")
     val spin by t.animateFloat(0f, 1f, infiniteRepeatable(tween(40000, easing = LinearEasing)), label = "spin")
+    val mq by t.animateFloat(0f, 1f, infiniteRepeatable(tween(24000, easing = LinearEasing)), label = "marquee")
+    val tm = rememberTextMeasurer()
+    val unit = "REWIND ${Rewind.year}  •  AOTO  •  "
+    val mqStyle = androidx.compose.ui.text.TextStyle(fontSize = 96.sp, fontWeight = FontWeight.Black, color = Color.White.copy(alpha = 0.07f))
+    val unitW = remember(unit) { tm.measure(unit, mqStyle).size.width.toFloat().coerceAtLeast(100f) }
     Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(c0, lerp(c0, c1, 0.55f), c1)))) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width; val h = size.height
+            // Pita teks raksasa yang bergulir pelan di belakang isi slide: ke kiri di atas, ke kanan di bawah.
+            var mx = -mq * unitW
+            while (mx < w) { drawText(tm, unit, Offset(mx, h * 0.10f), mqStyle, softWrap = false, maxLines = 1); mx += unitW }
+            mx = -unitW + mq * unitW
+            while (mx < w) { drawText(tm, unit, Offset(mx, h * 0.80f), mqStyle, softWrap = false, maxLines = 1); mx += unitW }
             drawCircle(
                 Brush.radialGradient(listOf(Color.White.copy(alpha = 0.20f), Color.Transparent), center = Offset(w * (0.95f - 0.12f * drift), h * (0.06f + 0.05f * drift)), radius = w * 0.8f),
                 radius = w * 0.8f, center = Offset(w * (0.95f - 0.12f * drift), h * (0.06f + 0.05f * drift))
@@ -308,6 +326,65 @@ private fun Cover(art: String?, size: Dp, radius: Dp = 18.dp) {
     }
 }
 
+/** Huruf muncul satu per satu dengan pantulan (kinetic type). */
+@Composable
+private fun Kinetic(text: String, size: Int, color: Color = Color.White, startMs: Long = 0L) {
+    Row {
+        text.forEachIndexed { i, ch ->
+            var go by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) { delay(startMs + i * 70L); go = true }
+            val sc by animateFloatAsState(if (go) 1f else 0f, spring(dampingRatio = 0.42f, stiffness = 260f), label = "kin")
+            Text(
+                ch.toString(), fontSize = size.sp, lineHeight = (size * 1.04f).sp, fontWeight = FontWeight.Black, color = color,
+                modifier = Modifier.graphicsLayer { scaleX = sc; scaleY = sc; translationY = (1f - sc) * 70f; alpha = sc.coerceIn(0f, 1f) }
+            )
+        }
+    }
+}
+
+/** Cincin yang memancar keluar seperti gelombang suara. */
+@Composable
+private fun PulseRings(size: Dp, color: Color = Color.White) {
+    val t = rememberInfiniteTransition(label = "rings")
+    val p by t.animateFloat(0f, 1f, infiniteRepeatable(tween(3200, easing = LinearEasing)), label = "ringP")
+    Canvas(Modifier.size(size)) {
+        val r = this.size.minDimension / 2
+        for (k in 0 until 3) {
+            val q = (p + k / 3f) % 1f
+            drawCircle(color.copy(alpha = (1f - q) * 0.38f), r * (0.55f + 0.45f * q), center, style = androidx.compose.ui.graphics.drawscope.Stroke(3f))
+        }
+    }
+}
+
+private val confettiColors = listOf(Color(0xFFFFD84A), Color(0xFFFF5FA8), Color(0xFF6FE7FF), Color(0xFFA3E635), Color.White, Color(0xFFFF8A4C))
+
+/** Letusan konfeti dari tengah layar. */
+@Composable
+private fun Confetti(startMs: Long = 0L) {
+    var t by remember { mutableFloatStateOf(-1f) }
+    LaunchedEffect(Unit) {
+        delay(startMs)
+        animate(0f, 1f, animationSpec = tween(3400, easing = LinearEasing)) { v, _ -> t = v }
+    }
+    if (t < 0f) return
+    Canvas(Modifier.fillMaxSize()) {
+        val w = size.width; val h = size.height
+        for (i in 0 until 80) {
+            val s1 = ((i * 7919) % 1000) / 1000f
+            val s2 = ((i * 104729) % 997) / 997f
+            val ang = (-PI / 2 + (s1 - 0.5f) * PI * 1.25).toFloat()
+            val speed = w * (0.55f + s2 * 1.05f)
+            val x = w / 2 + cos(ang) * speed * t
+            val y = h * 0.42f + sin(ang) * speed * t + 0.5f * h * 1.7f * t * t
+            val a = (1f - t).coerceIn(0f, 1f)
+            val sz = 9f + (i % 4) * 4f
+            rotate(degrees = i * 37f + t * 540f * (if (i % 2 == 0) 1 else -1), pivot = Offset(x, y)) {
+                drawRect(confettiColors[i % confettiColors.size].copy(alpha = a), Offset(x - sz / 2, y - sz / 3), Size(sz, sz * 0.6f))
+            }
+        }
+    }
+}
+
 // ---------------------------------------------------------------- slide
 
 @Composable
@@ -325,11 +402,19 @@ private fun EmptySlide(d: RewindData) = RwFrame(0) {
 private fun IntroSlide(d: RewindData) = RwFrame(0) {
     val t = rememberInfiniteTransition(label = "vinyl")
     val rot by t.animateFloat(0f, 360f, infiniteRepeatable(tween(7000, easing = LinearEasing)), label = "rot")
+    // Sinar yang berputar pelan dari bawah piringan.
+    Canvas(Modifier.fillMaxSize()) {
+        val c = Offset(size.width * 0.5f, size.height * 0.72f)
+        for (k in 0 until 18) {
+            val a = (rot / 360f * 2 * PI + k * 2 * PI / 18).toFloat()
+            drawLine(Color.White.copy(alpha = 0.06f), c, Offset(c.x + cos(a) * size.height, c.y + sin(a) * size.height), size.width * 0.07f)
+        }
+    }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
         Reveal(0) { Kicker("Aoto") }
         Spacer(Modifier.height(8.dp))
-        Reveal(1) { Huge("Rewind", 76) }
-        Reveal(2) { Text("${d.year}", fontSize = 110.sp, lineHeight = 104.sp, fontWeight = FontWeight.Black, color = Color(0xFF6FE7FF)) }
+        Kinetic("Rewind", 76, startMs = 250)
+        Kinetic("${d.year}", 112, Color(0xFF6FE7FF), startMs = 800)
         Spacer(Modifier.height(14.dp))
         Reveal(3) { Body("Tahun musikmu, dalam satu cerita. Ketuk untuk lanjut.") }
         Spacer(Modifier.height(36.dp))
@@ -353,6 +438,7 @@ private fun TotalSlide(d: RewindData) = RwFrame(1) {
     val shown by animateIntAsState(if (go) d.minutes else 0, tween(2000, delayMillis = 300, easing = FastOutSlowInEasing), label = "count")
     val films = d.minutes / 120
     val days = d.minutes / 1440f
+    Confetti(startMs = 2300)
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
         Reveal(0) { Kicker("Tahun ini kamu mendengarkan") }
         Spacer(Modifier.height(6.dp))
@@ -455,6 +541,7 @@ private fun TopSongSlide(d: RewindData) = RwFrame(4) {
         Reveal(0) { Kicker("Lagu nomor satumu") }
         Spacer(Modifier.height(22.dp))
         Box(Modifier.graphicsLayer { scaleX = 0.7f + 0.3f * pop; scaleY = 0.7f + 0.3f * pop }, contentAlignment = Alignment.Center) {
+            PulseRings(380.dp)
             Box(
                 Modifier.size(272.dp).graphicsLayer { rotationZ = rot }.clip(PackCircle)
                     .background(Brush.sweepGradient(listOf(Color.White, Color.White.copy(alpha = 0.1f), Color.White)))
@@ -501,6 +588,7 @@ private fun TopArtistSlide(d: RewindData) = RwFrame(6) {
         Reveal(0) { Kicker("Artis yang paling menemanimu") }
         Spacer(Modifier.height(22.dp))
         Box(Modifier.graphicsLayer { scaleX = 0.6f + 0.4f * pop; scaleY = 0.6f + 0.4f * pop }, contentAlignment = Alignment.Center) {
+            PulseRings(340.dp)
             Box(Modifier.size(236.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.25f)))
             RwAvatar(a.name, 214.dp)
         }
@@ -579,6 +667,7 @@ private fun PersonaSlide(d: RewindData) = RwFrame(9) {
     val t = rememberInfiniteTransition(label = "badge")
     val rot by t.animateFloat(0f, 360f, infiniteRepeatable(tween(12000, easing = LinearEasing)), label = "badgeRot")
     val pop = rememberProgress(900, 300)
+    Confetti(startMs = 700)
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Reveal(0) { Kicker("Kepribadian dengarmu") }
         Spacer(Modifier.height(24.dp))
@@ -608,6 +697,7 @@ private fun PersonaSlide(d: RewindData) = RwFrame(9) {
 
 @Composable
 private fun FinalSlide(d: RewindData, onClose: () -> Unit, onShare: () -> Unit) = RwFrame(10) {
+    Confetti(startMs = 300)
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
         Reveal(0) { Kicker("Rewind ${d.year}") }
         Spacer(Modifier.height(8.dp))
