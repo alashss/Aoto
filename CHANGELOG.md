@@ -1,3 +1,9 @@
+## 2.62.0
+
+- Rewind didesain ulang total, nuansa sinematik: logo AOTO tergambar sendiri di antara medan bintang, spektrum melingkar yang menari untuk total menit, kalender kebiasaan dengan gelombang cahaya, grafik bulan berupa kurva yang menggambar dirinya, piringan hitam berputar dengan jarum untuk lagu #1 (latar sampul diburamkan), kartu lagu yang meluncur bergantian, sorot panggung dan bingkai berputar untuk artis #1 dengan ukuran persen yang terisi, gelembung foto artis yang melayang, grafik radial hari dalam seminggu, dan kipas lima sampul di kartu akhir.
+- Kepribadian dengar kini punya ilustrasi animasi sendiri (Penjelajah: gunung, kompas dan bendera; Setia: hati berdenyut di atas piringan; Maraton: headphone dan equalizer; Konsisten: kalender dan api; Repeat: panah berputar; Santai: senja di laut) dengan foto artis teratas yang mengorbit.
+- Pita teks kerangka raksasa bergulir di latar tiap slide, letusan konfeti, huruf judul yang memantul.
+
 ## 2.61.1
 
 - Perbaikan build: bentrok nama setEnabled di Rewind.
