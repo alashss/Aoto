@@ -82,6 +82,7 @@ fun SongMenuButton(
     var fxSheet by remember { mutableStateOf(false) }
     var sleepSheet by remember { mutableStateOf(false) }
     var cardSheet by remember { mutableStateOf(false) }
+    var moodSheet by remember { mutableStateOf(false) }
     val library = AppGraph.library
     val downloads = AppGraph.downloads
     val context = LocalContext.current
@@ -94,6 +95,7 @@ fun SongMenuButton(
     }
 
     if (cardSheet) SongCardSheet(song, onDismiss = { cardSheet = false })
+    if (moodSheet) com.jimz.jimztune.ui.tools.MoodTagSheet(song, onDismiss = { moodSheet = false })
 
     if (open) {
         val artistName = song.subtitle.substringBefore(" • ").trim()
@@ -191,6 +193,16 @@ fun SongMenuButton(
                             open = false
                             queueActions.playNext(song)
                             Toast.makeText(context, "Diputar setelah lagu ini", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                    MenuDivider()
+                    MenuRow(
+                        icon = Icons.Rounded.Favorite,
+                        label = "Tandai mood",
+                        subtitle = "Galau, semangat, fokus… lalu putar per suasana",
+                        onClick = {
+                            open = false
+                            moodSheet = true
                         }
                     )
                     MenuDivider()

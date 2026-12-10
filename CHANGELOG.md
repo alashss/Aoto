@@ -1,3 +1,15 @@
+## 2.64.0
+
+- Tebak Lirik: satu baris lirik, empat pilihan judul dari lagu di favorit, riwayat, unduhan, dan playlist-mu. 10 ronde, skor, streak, dan rekor.
+- Pembuat nada dering: pilih lagu yang sudah diunduh, geser potongan (maks 40 detik), dengar dulu, lalu simpan atau langsung pasang sebagai dering, notifikasi, atau alarm. Izin baru: WRITE_SETTINGS (diminta saat memasang).
+- Tag mood: menu titik tiga lagu, Tandai mood (Galau, Semangat, Fokus, Santai, Pesta, Romantis, Nostalgia). Setelan, Putar per mood memutar acak semua lagu bertanda itu.
+
+## 2.63.0
+
+- Mode karaoke (menu lirik, Lainnya): lirik raksasa terisi per kata, baris sebelumnya/berikutnya, titik hitung mundur saat jeda instrumen, tombol ulang baris. Mikrofon opsional memberi skor seberapa sering kamu bersuara saat ada lirik (bukan ketepatan nada; pakai headset). Vokal asli lagu tidak bisa dihilangkan.
+- Poster lirik: 7 tema siap pakai (Aurora, Poster, Kaca, Minimal, Kertas, Neon, Puisi) satu ketuk di tab Gaya.
+- Izin baru: RECORD_AUDIO (hanya diminta saat mikrofon karaoke dinyalakan).
+
 ## 2.62.0
 
 - Rewind didesain ulang total, nuansa sinematik: logo AOTO tergambar sendiri di antara medan bintang, spektrum melingkar yang menari untuk total menit, kalender kebiasaan dengan gelombang cahaya, grafik bulan berupa kurva yang menggambar dirinya, piringan hitam berputar dengan jarum untuk lagu #1 (latar sampul diburamkan), kartu lagu yang meluncur bergantian, sorot panggung dan bingkai berputar untuk artis #1 dengan ukuran persen yang terisi, gelembung foto artis yang melayang, grafik radial hari dalam seminggu, dan kipas lima sampul di kartu akhir.

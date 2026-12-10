@@ -84,6 +84,7 @@ object AppGraph {
     val library: LibraryStore by lazy { LibraryStore(app) }
     val downloads: Downloader by lazy { Downloader(app) }
     val remote: RemoteConfigRepository by lazy { RemoteConfigRepository(app) }
+    val mood: com.jimz.jimztune.data.library.MoodStore by lazy { com.jimz.jimztune.data.library.MoodStore(app) }
     val history: HistoryStore by lazy { HistoryStore(app) }
     val homeCache: com.jimz.jimztune.data.home.HomeCache by lazy { com.jimz.jimztune.data.home.HomeCache(app) }
     val lyricsPrefs: LyricsPrefs by lazy { LyricsPrefs(app) }

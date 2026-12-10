@@ -78,6 +78,9 @@ import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Mood
+import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.RingVolume
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Link
@@ -150,6 +153,9 @@ fun SettingsScreen(
     var showRecap by remember { mutableStateOf(false) }
     var showRewind by remember { mutableStateOf(false) }
     var showCar by remember { mutableStateOf(false) }
+    var showQuiz by remember { mutableStateOf(false) }
+    var showRing by remember { mutableStateOf(false) }
+    var showMood by remember { mutableStateOf(false) }
     var showIsland by remember { mutableStateOf(false) }
     var showStorage by remember { mutableStateOf(false) }
     var showLyricsWidget by remember { mutableStateOf(false) }
@@ -441,6 +447,27 @@ fun SettingsScreen(
                 title = "Mode mobil",
                 subtitle = "Tombol besar untuk dipakai sambil berkendara",
                 onClick = { showCar = true }
+            )
+            RowDivider()
+            SettingRow(
+                icon = Icons.Rounded.Quiz,
+                title = "Tebak lirik",
+                subtitle = "Tebak lagu dari satu baris lirik, 10 ronde",
+                onClick = { showQuiz = true }
+            )
+            RowDivider()
+            SettingRow(
+                icon = Icons.Rounded.Mood,
+                title = "Putar per mood",
+                subtitle = "Lagu yang kamu tandai galau, semangat, fokus, dll",
+                onClick = { showMood = true }
+            )
+            RowDivider()
+            SettingRow(
+                icon = Icons.Rounded.RingVolume,
+                title = "Pembuat nada dering",
+                subtitle = "Potong lagu unduhan jadi dering, notifikasi, atau alarm",
+                onClick = { showRing = true }
             )
             if (remote.featureOn("recap")) {
                 RowDivider()
@@ -821,6 +848,9 @@ fun SettingsScreen(
         if (showRecap) com.jimz.jimztune.ui.stats.RecapSheet(onDismiss = { showRecap = false })
         if (showRewind) com.jimz.jimztune.ui.stats.RewindSettingsSheet(onDismiss = { showRewind = false })
         if (showCar) com.jimz.jimztune.ui.player.CarModeScreen(onClose = { showCar = false })
+        if (showQuiz) com.jimz.jimztune.ui.tools.LyricQuizScreen(onClose = { showQuiz = false })
+        if (showMood) com.jimz.jimztune.ui.tools.MoodHubSheet(onDismiss = { showMood = false })
+        if (showRing) com.jimz.jimztune.ui.tools.RingtoneMakerSheet(onDismiss = { showRing = false })
         if (showIsland) IslandSheet(onDismiss = { showIsland = false })
         if (showStorage) StorageSheet(onDismiss = { showStorage = false })
         if (showLyricsWidget) LyricsWidgetSheet(onDismiss = { showLyricsWidget = false })
