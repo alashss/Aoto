@@ -151,6 +151,7 @@ private fun RewindStory(year: Int, onClose: () -> Unit) {
     var paused by remember { mutableStateOf(false) }
     var progress by remember { mutableFloatStateOf(0f) }
     val page = pager.currentPage
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val player: com.jimz.jimztune.player.PlayerViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     androidx.compose.runtime.DisposableEffect(Unit) {
         val was = player.ui.isPlaying
@@ -218,19 +219,11 @@ private fun RewindStory(year: Int, onClose: () -> Unit) {
                     8 -> WeekSlide(data)
                     9 -> PersonaSlide(data)
                     else -> FinalSlide(data, onClose) {
-                        val bmp = ShareImage.render(
-                            story = true,
-                            accent = rwPalettes[1].second.toArgb(),
-                            heading = "Aoto Rewind ${data.year}",
-                            big = num(data.minutes),
-                            bigCaption = "menit mendengarkan · ${data.persona.name}",
-                            sections = listOf(
-                                ShareImage.Section("Lagu teratas", data.songs.map { it.title }),
-                                ShareImage.Section("Artis teratas", data.artists.map { it.name })
-                            )
-                        )
-                        ShareImage.share(context, bmp, "rewind")
-                    }
+                        scope.launch {
+                            val bmp = com.jimz.jimztune.util.RewindPoster.render(context, data, num(data.minutes))
+                            ShareImage.share(context, bmp, "rewind")
+                        }
+                }
                 }
             }
         }

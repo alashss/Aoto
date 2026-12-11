@@ -44,12 +44,29 @@ class SoundFxProcessor : BaseAudioProcessor() {
         }
     }
 
-    // Jalur tengah (M) dan samping (S): bass, rentang vokal/melodi (250 Hz - 4 kHz), dan treble.
-    private val bassM = Biquad(false, 180f); private val bassS = Biquad(false, 180f)
-    private val loHpM = Biquad(true, 250f); private val loHpS = Biquad(true, 250f)
-    private val loLpM = Biquad(false, 4000f); private val loLpS = Biquad(false, 4000f)
-    private val hiM = Biquad(true, 5000f); private val hiS = Biquad(true, 5000f)
-    private val stemFilters = listOf(bassM, bassS, loHpM, loHpS, loLpM, loLpS, hiM, hiS)
+    /** Filter Linkwitz-Riley 4 kutub (dua Butterworth berurutan): lereng curam, jumlah pita tetap rata. */
+    private class Lr4(hp: Boolean, hz: Float) {
+        private val a = Biquad(hp, hz)
+        private val b = Biquad(hp, hz)
+        fun setup(rate: Int) { a.setup(rate); b.setup(rate) }
+        fun process(x: Float): Float = b.process(a.process(x))
+    }
+
+    /** Tiga pita (bass | tengah | treble) untuk jalur tengah (M, tempat vokal) dan samping (S, tempat gitar dan melebar). */
+    private class Bands {
+        val lo = Lr4(false, 180f); val rest = Lr4(true, 180f)
+        val mid = Lr4(false, 6500f); val hi = Lr4(true, 6500f)
+        var low = 0f; var middle = 0f; var high = 0f
+        fun setup(rate: Int) { lo.setup(rate); rest.setup(rate); mid.setup(rate); hi.setup(rate) }
+        fun split(x: Float) {
+            low = lo.process(x)
+            val r = rest.process(x)
+            middle = mid.process(r)
+            high = hi.process(r)
+        }
+    }
+    private val bandsM = Bands()
+    private val bandsS = Bands()
 
     private class Comb(size: Int) {
         private val buf = FloatArray(size)
@@ -112,7 +129,7 @@ class SoundFxProcessor : BaseAudioProcessor() {
         // Satu putaran 8D tiap 8 detik.
         phaseStep = 2.0 * Math.PI / (rate * 8.0)
         frameCounter = 0
-        stemFilters.forEach { it.setup(inputAudioFormat.sampleRate.coerceAtLeast(8000)) }
+        bandsM.setup(inputAudioFormat.sampleRate.coerceAtLeast(8000)); bandsS.setup(inputAudioFormat.sampleRate.coerceAtLeast(8000))
     }
 
     override fun onReset() {
@@ -148,11 +165,9 @@ class SoundFxProcessor : BaseAudioProcessor() {
             if (doStem) {
                 val m = (l + r) * 0.5f
                 val sd = (l - r) * 0.5f
-                val bm = bassM.process(m); val bs = bassS.process(sd)
-                val vm = loLpM.process(loHpM.process(m)); val vs = loLpS.process(loHpS.process(sd))
-                val hm = hiM.process(m); val hs = hiS.process(sd)
-                val m2 = m + (gB - 1f) * bm + (gV - 1f) * vm + (gH - 1f) * hm
-                val s2 = sd + (gB - 1f) * bs + (gG - 1f) * vs + (gH - 1f) * hs
+                bandsM.split(m); bandsS.split(sd)
+                val m2 = gB * bandsM.low + gV * bandsM.middle + gH * bandsM.high
+                val s2 = gB * bandsS.low + gG * bandsS.middle + gH * bandsS.high
                 l = m2 + s2
                 r = m2 - s2
             }

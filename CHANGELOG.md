@@ -1,3 +1,11 @@
+## 2.67.0
+
+- Lab Suara diperkuat: pemisah tiga pita Linkwitz-Riley (bass | tengah | treble) untuk jalur tengah (vokal) dan samping (gitar). 0% pada Vokal kini menghapus seluruh isi tengah-mix pita tengah, 0% pada Bass memotong tajam di bawah 180 Hz, bukan sekadar mengecil.
+- Karaoke didesain ulang: latar sampul buram dengan cahaya bergerak, lirik bercahaya dan bergeser halus, titik hitung mundur memantul, tombol putar berdenyut, dan slider "Vokal asli" 0-100% (0% = hilang).
+- Mode mobil didesain ulang: latar sampul buram, sampul dengan cahaya berdenyut, bilah progres bergradasi dengan pegangan, tombol kaca yang memantul.
+- Rewind: kanal YouTube tidak lagi muncul sebagai artis. "X - Topic" dirapikan jadi "X" dan digabung, kanal seperti Lyrics, Records, Entertainment, Music, TV dibuang.
+- Poster Rewind dibuat ulang: nama akun dan foto profil, kartu kepribadian dengan lambang dan ciri, tiga angka utama, lagu #1 di atas piringan hitam, lima artis teratas berfoto, latar bintang dan garis kecepatan dengan warna sesuai kepribadian.
+
 ## 2.66.1
 
 - Perbaikan build: tipe file di RewindSound.

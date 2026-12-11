@@ -56,6 +56,10 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.media3.common.Player
 import coil.compose.AsyncImage
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloat
+import com.jimz.jimztune.ui.components.bounceClick
 import com.jimz.jimztune.AppGraph
 import com.jimz.jimztune.data.lyrics.LyricsState
 import com.jimz.jimztune.player.PlayerViewModel
@@ -100,13 +104,24 @@ fun CarModeScreen(onClose: () -> Unit) {
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(Color.Black).statusBarsPadding().navigationBarsPadding()) {
+        val orb = androidx.compose.animation.core.rememberInfiniteTransition(label = "carorb")
+        val drift by orb.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(10000, easing = androidx.compose.animation.core.LinearEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "drift")
+        Box(Modifier.fillMaxSize().background(Color(0xFF040408))) {
+            if (song?.thumbnailUrl != null) {
+                AsyncImage(model = song.thumbnailUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().blur(56.dp).graphicsLayer { alpha = 0.5f })
+            }
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.5f), Color.Black.copy(alpha = 0.88f))))
+                val c1 = androidx.compose.ui.geometry.Offset(size.width * (0.1f + 0.7f * drift), size.height * 0.2f)
+                drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(accent.copy(alpha = 0.38f), Color.Transparent), c1, size.width * 0.75f), size.width * 0.75f, c1)
+            }
+        BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             val wide = maxWidth > maxHeight
             Box(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp)) {
                 // Bar atas: jam besar dan tombol tutup.
                 Row(Modifier.fillMaxWidth().align(Alignment.TopCenter), verticalAlignment = Alignment.CenterVertically) {
                     Text(clock, fontSize = 34.sp, fontWeight = FontWeight.Black, color = Color.White, modifier = Modifier.weight(1f))
-                    BigButton(Icons.Rounded.Close, 60.dp, Color(0xFF1C1C1E), Color.White, "Tutup", onClose)
+                    BigButton(Icons.Rounded.Close, 60.dp, Color.White.copy(alpha = 0.13f), Color.White, "Tutup", onClose)
                 }
                 if (song == null) {
                     Text("Belum ada lagu yang diputar.\nPilih lagu dulu, lalu buka mode mobil.", fontSize = 22.sp, color = Color.White.copy(alpha = 0.8f), textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.Center))
@@ -134,13 +149,20 @@ fun CarModeScreen(onClose: () -> Unit) {
                 }
             }
         }
+        }
     }
 }
 
 @Composable
 private fun Cover(url: String?, modifier: Modifier) {
-    Box(modifier.clip(PackShape(28.dp)).background(Color(0xFF1C1C1E))) {
-        if (url != null) AsyncImage(model = url.hiRes(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+    val accent = AppTheme.colors.accent
+    val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "cg")
+    val g by t.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1600, easing = androidx.compose.animation.core.FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "g")
+    Box(modifier) {
+        Box(Modifier.fillMaxSize().graphicsLayer { scaleX = 1.04f + 0.06f * g; scaleY = 1.04f + 0.06f * g; alpha = 0.30f + 0.25f * g }.blur(26.dp).clip(PackShape(32.dp)).background(accent))
+        Box(Modifier.fillMaxSize().clip(PackShape(28.dp)).background(Color.White.copy(alpha = 0.13f))) {
+            if (url != null) AsyncImage(model = url.hiRes(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        }
     }
 }
 
@@ -159,15 +181,18 @@ private fun Info(title: String, artist: String, lyric: String?, align: TextAlign
 
 @Composable
 private fun Progress(pos: Long, dur: Long, accent: Color) {
-    val f = if (dur > 0) (pos.toFloat() / dur).coerceIn(0f, 1f) else 0f
+    val target = if (dur > 0) (pos.toFloat() / dur).coerceIn(0f, 1f) else 0f
+    val f by androidx.compose.animation.core.animateFloatAsState(target, androidx.compose.animation.core.tween(500, easing = androidx.compose.animation.core.LinearEasing), label = "cpf")
     Column {
-        Box(Modifier.fillMaxWidth().height(12.dp).clip(PackCircle).background(Color(0xFF2C2C2E))) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth(f).background(accent))
+        BoxWithConstraints(Modifier.fillMaxWidth().height(22.dp), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.fillMaxWidth().height(12.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.14f)))
+            Box(Modifier.fillMaxWidth(f).height(12.dp).clip(PackCircle).background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(accent.copy(alpha = 0.6f), accent))))
+            Box(Modifier.padding(start = (maxWidth - 22.dp) * f).size(22.dp).clip(PackCircle).background(Color.White))
         }
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth()) {
-            Text(formatMs(pos), fontSize = 16.sp, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.weight(1f))
-            Text(formatMs(dur), fontSize = 16.sp, color = Color.White.copy(alpha = 0.7f))
+            Text(formatMs(pos), fontSize = 16.sp, color = Color.White.copy(alpha = 0.75f), modifier = Modifier.weight(1f))
+            Text(formatMs(dur), fontSize = 16.sp, color = Color.White.copy(alpha = 0.75f))
         }
     }
 }
@@ -176,17 +201,17 @@ private fun Progress(pos: Long, dur: Long, accent: Color) {
 private fun Controls(player: PlayerViewModel, playing: Boolean, shuffle: Boolean, repeat: Int, fav: Boolean, accent: Color, onFav: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            BigButton(Icons.Rounded.SkipPrevious, 92.dp, Color(0xFF1C1C1E), Color.White, "Sebelumnya") { player.previous() }
+            BigButton(Icons.Rounded.SkipPrevious, 92.dp, Color.White.copy(alpha = 0.13f), Color.White, "Sebelumnya") { player.previous() }
             BigButton(if (playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, 128.dp, accent, Color.Black, if (playing) "Jeda" else "Putar") { player.togglePlay() }
-            BigButton(Icons.Rounded.SkipNext, 92.dp, Color(0xFF1C1C1E), Color.White, "Berikutnya") { player.next() }
+            BigButton(Icons.Rounded.SkipNext, 92.dp, Color.White.copy(alpha = 0.13f), Color.White, "Berikutnya") { player.next() }
         }
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-            BigButton(Icons.Rounded.Shuffle, 64.dp, if (shuffle) accent.copy(alpha = 0.35f) else Color(0xFF1C1C1E), if (shuffle) accent else Color.White, "Acak") { player.toggleShuffle() }
-            BigButton(if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, 64.dp, Color(0xFF1C1C1E), if (fav) Color(0xFFFF4D6D) else Color.White, "Suka", onFav)
+            BigButton(Icons.Rounded.Shuffle, 64.dp, if (shuffle) accent.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.13f), if (shuffle) accent else Color.White, "Acak") { player.toggleShuffle() }
+            BigButton(if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, 64.dp, Color.White.copy(alpha = 0.13f), if (fav) Color(0xFFFF4D6D) else Color.White, "Suka", onFav)
             BigButton(
                 if (repeat == Player.REPEAT_MODE_ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat, 64.dp,
-                if (repeat != Player.REPEAT_MODE_OFF) accent.copy(alpha = 0.35f) else Color(0xFF1C1C1E),
+                if (repeat != Player.REPEAT_MODE_OFF) accent.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.13f),
                 if (repeat != Player.REPEAT_MODE_OFF) accent else Color.White, "Ulang"
             ) { player.toggleRepeat() }
         }
@@ -196,7 +221,7 @@ private fun Controls(player: PlayerViewModel, playing: Boolean, shuffle: Boolean
 @Composable
 private fun BigButton(icon: ImageVector, size: Dp, bg: Color, tint: Color, desc: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(size).clip(PackCircle).background(bg).clickable(onClick = onClick),
+        Modifier.size(size).bounceClick(0.9f, onClick).clip(PackCircle).background(bg),
         contentAlignment = Alignment.Center
     ) { Icon(icon, contentDescription = desc, tint = tint, modifier = Modifier.size(size * 0.5f)) }
 }

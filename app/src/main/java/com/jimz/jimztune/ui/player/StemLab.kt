@@ -68,7 +68,7 @@ fun StemLabTab() {
     Spacer(Modifier.height(10.dp))
     Stagger(2) {
         Text(
-            "Ini perkiraan lewat filter frekuensi dan posisi stereo, bukan pemisah instrumen asli. Vokal yang berada di tengah paling bisa dikecilkan, tapi sedikit suaranya masih mungkin tersisa. Hasil paling bagus di lagu stereo.",
+            "Pemisahan lewat filter tiga pita (bass di bawah 180 Hz, tengah, treble di atas 6,5 kHz) dan posisi stereo. Vokal: menghapus semua yang ada di tengah mix pada pita tengah, jadi 0% benar-benar menghilangkan suara penyanyi yang di-mix di tengah. Gitar: konten samping pada pita tengah. Sisa gema atau vokal latar yang diletakkan ke samping bisa masih terdengar, dan instrumen lain yang juga di tengah (misalnya snare) ikut mengecil. Hasil paling bersih di lagu stereo.",
             style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.55f), modifier = Modifier.padding(horizontal = 4.dp)
         )
     }

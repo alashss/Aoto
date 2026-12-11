@@ -8,6 +8,10 @@ import android.media.MediaRecorder
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -69,6 +74,7 @@ import com.jimz.jimztune.data.lyrics.Lyrics
 import com.jimz.jimztune.player.PlayerViewModel
 import com.jimz.jimztune.ui.theme.AppTheme
 import com.jimz.jimztune.ui.theme.PackCircle
+import com.jimz.jimztune.ui.theme.PackShape
 import kotlinx.coroutines.isActive
 import kotlin.math.max
 import kotlin.math.sqrt
@@ -214,86 +220,106 @@ fun KaraokeScreen(lyrics: Lyrics, songId: String, title: String, artist: String,
     }
     val score = if (total > 20) (hit * 100 / total).coerceIn(0, 100) else null
 
+    val fx = com.jimz.jimztune.player.fx.AudioFx.state
+    val cover = st.current?.thumbnailUrl
+    val orb = androidx.compose.animation.core.rememberInfiniteTransition(label = "orb")
+    val o1 by orb.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(9000, easing = androidx.compose.animation.core.LinearEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "o1")
+    val beat by orb.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "bt")
+
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(
-            Modifier.fillMaxSize()
-                .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.35f).compositeOver(Color(0xFF07070B)), Color(0xFF07070B), Color.Black)))
-                .statusBarsPadding().navigationBarsPadding()
-        ) {
-            Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 10.dp)) {
+        Box(Modifier.fillMaxSize().background(Color(0xFF05050A))) {
+            if (cover != null) {
+                coil.compose.AsyncImage(
+                    model = cover, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize().androidx_blur(48).graphicsLayerAlpha(0.55f)
+                )
+            }
+            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                drawRect(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.55f), Color.Black.copy(alpha = 0.78f), Color.Black.copy(alpha = 0.95f))))
+                drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.40f), Color.Transparent), Offset(size.width * (0.15f + 0.6f * o1), size.height * 0.18f), size.width * 0.8f), size.width * 0.8f, Offset(size.width * (0.15f + 0.6f * o1), size.height * 0.18f))
+                drawCircle(Brush.radialGradient(listOf(Color(0xFF7C4DFF).copy(alpha = 0.28f), Color.Transparent), Offset(size.width * (0.9f - 0.6f * o1), size.height * 0.82f), size.width * 0.8f), size.width * 0.8f, Offset(size.width * (0.9f - 0.6f * o1), size.height * 0.82f))
+            }
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp)) {
+                // Kepala: sampul kecil, judul, skor mikrofon, tombol.
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (cover != null) coil.compose.AsyncImage(model = cover, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.size(46.dp).clip(PackShape(12.dp)))
+                    Spacer(Modifier.size(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1)
-                        Text(artist, color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp, maxLines = 1)
+                        Text(title, color = Color.White, fontWeight = FontWeight.Black, fontSize = 16.sp, maxLines = 1)
+                        Text(artist, color = Color.White.copy(alpha = 0.65f), fontSize = 13.sp, maxLines = 1)
                     }
                     if (micOn) {
-                        Text(
-                            if (score != null) "$score%" else "…",
-                            color = accent, fontWeight = FontWeight.Black, fontSize = 22.sp,
-                            modifier = Modifier.padding(end = 12.dp)
-                        )
+                        Text(if (score != null) "$score%" else "…", color = accent, fontWeight = FontWeight.Black, fontSize = 24.sp, modifier = Modifier.padding(end = 12.dp))
                     }
-                    KBtn(if (micOn) Icons.Rounded.Mic else Icons.Rounded.MicOff, 44, if (micOn) accent else Color(0xFF1C1C1E), if (micOn) Color.Black else Color.White) { toggleMic() }
+                    KBtn(if (micOn) Icons.Rounded.Mic else Icons.Rounded.MicOff, 44, if (micOn) accent else Color.White.copy(alpha = 0.14f), if (micOn) Color.Black else Color.White) { toggleMic() }
                     Spacer(Modifier.size(8.dp))
-                    KBtn(Icons.Rounded.Close, 44, Color(0xFF1C1C1E), Color.White, onClose)
+                    KBtn(Icons.Rounded.Close, 44, Color.White.copy(alpha = 0.14f), Color.White, onClose)
                 }
                 if (micOn) {
                     Spacer(Modifier.height(8.dp))
-                    Box(Modifier.fillMaxWidth().height(4.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.1f))) {
-                        Box(Modifier.fillMaxWidth(level.coerceAtLeast(0.02f)).height(4.dp).background(if (voiced) accent else Color.White.copy(alpha = 0.4f)))
+                    Box(Modifier.fillMaxWidth().height(5.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.1f))) {
+                        Box(Modifier.fillMaxWidth(level.coerceAtLeast(0.02f)).height(5.dp).background(if (voiced) accent else Color.White.copy(alpha = 0.4f)))
                     }
-                    Text(
-                        "Skor = seberapa sering kamu bersuara saat ada lirik, bukan ketepatan nada. Pakai headset supaya suara speaker tidak terhitung.",
-                        color = Color.White.copy(alpha = 0.45f), fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp)
-                    )
+                    Text("Skor = seberapa sering kamu bersuara saat ada lirik, bukan ketepatan nada. Pakai headset supaya suara speaker tidak terhitung.", color = Color.White.copy(alpha = 0.45f), fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
                 }
 
-                val fx = com.jimz.jimztune.player.fx.AudioFx.state
-                val vocalOff = fx.stemVocal <= 0.2f
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.Center) {
-                    Text(
-                        if (vocalOff) "🎤 Vokal asli dikecilkan" else "🎤 Kecilkan vokal asli",
-                        color = if (vocalOff) Color.Black else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clip(PackCircle).background(if (vocalOff) accent else Color.White.copy(alpha = 0.12f))
-                            .clickable { com.jimz.jimztune.player.fx.AudioFx.update { copy(stemVocal = if (vocalOff) 1f else 0f) } }
-                            .padding(horizontal = 14.dp, vertical = 8.dp)
-                    )
-                }
+                // Lirik.
                 Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                     if (!lyrics.synced) {
                         Text("Lagu ini belum punya lirik bersinkron. Ganti sumber lirik agar karaoke bisa berjalan.", color = Color.White.copy(alpha = 0.7f), textAlign = TextAlign.Center, fontSize = 16.sp)
                     } else {
                         val prev = ks.getOrNull(active - 1)?.line?.text?.takeIf { active > 0 }
-                        Text(prev.orEmpty(), color = Color.White.copy(alpha = 0.28f), fontSize = 18.sp, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.height(54.dp))
+                        Text(prev.orEmpty(), color = Color.White.copy(alpha = 0.26f), fontSize = 18.sp, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.height(54.dp))
                         Spacer(Modifier.height(14.dp))
                         if (countdown) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.height(120.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.height(120.dp), verticalAlignment = Alignment.CenterVertically) {
                                 repeat(3) { d ->
                                     val lit = untilNext < (3 - d) * 1300L
-                                    Box(Modifier.size(if (lit) 26.dp else 18.dp).clip(PackCircle).background(if (lit) accent else Color.White.copy(alpha = 0.2f)))
+                                    val sz by androidx.compose.animation.core.animateFloatAsState(if (lit) 30f else 18f, androidx.compose.animation.core.spring(0.4f, 500f), label = "dot")
+                                    Box(Modifier.size(sz.dp).clip(PackCircle).background(if (lit) accent else Color.White.copy(alpha = 0.2f)))
                                 }
                             }
                         } else if (cur != null) {
-                            androidx.compose.animation.AnimatedContent(targetState = active, transitionSpec = { (androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(320)) { it / 3 } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(320))) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)) }, label = "kline") { _ ->
-                            Text(karaokeText(cur, p, accent), fontSize = 34.sp, lineHeight = 42.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+                            androidx.compose.animation.AnimatedContent(
+                                targetState = active,
+                                transitionSpec = { (androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(340)) { it / 2 } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(340))) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)) },
+                                label = "kline"
+                            ) { _ ->
+                                Text(karaokeText(cur, p, accent), fontSize = 36.sp, lineHeight = 44.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center,
+                                    style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(accent.copy(alpha = 0.6f), Offset.Zero, 24f)))
                             }
                         } else {
-                            Text("♪", color = Color.White.copy(alpha = 0.4f), fontSize = 40.sp)
+                            Text("♪", color = Color.White.copy(alpha = 0.4f), fontSize = 44.sp)
                         }
                         Spacer(Modifier.height(14.dp))
-                        val shown = if (countdown) ks.getOrNull(nextIdx) else ks.getOrNull(nextIdx)
-                        Text(shown?.line?.text.orEmpty(), color = Color.White.copy(alpha = 0.5f), fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.height(60.dp))
+                        Text(ks.getOrNull(nextIdx)?.line?.text.orEmpty(), color = Color.White.copy(alpha = 0.5f), fontSize = 20.sp, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.height(60.dp))
                     }
                 }
 
-                Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                    KBtn(Icons.Rounded.SkipPrevious, 52, Color(0xFF1C1C1E), Color.White) { player.previous() }
-                    KBtn(Icons.Rounded.Replay, 52, Color(0xFF1C1C1E), Color.White) {
+                // Pengatur vokal asli: 0% = suara penyanyi asli dihapus sepenuhnya dari pita tengah.
+                Column(Modifier.fillMaxWidth().clip(PackShape(20.dp)).background(Color.White.copy(alpha = 0.09f)).padding(horizontal = 16.dp, vertical = 10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("🎤 Vokal asli", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        Text(if (fx.stemVocal <= 0.01f) "HILANG" else "${(fx.stemVocal * 100).toInt()}%", color = if (fx.stemVocal <= 0.01f) accent else Color.White, fontWeight = FontWeight.Black, fontSize = 14.sp)
+                    }
+                    androidx.compose.material3.Slider(
+                        value = fx.stemVocal.coerceAtMost(1f), onValueChange = { v -> com.jimz.jimztune.player.fx.AudioFx.update { copy(stemVocal = (v * 20).toInt() / 20f) } }, valueRange = 0f..1f,
+                        colors = androidx.compose.material3.SliderDefaults.colors(thumbColor = accent, activeTrackColor = accent, inactiveTrackColor = Color.White.copy(alpha = 0.18f))
+                    )
+                    Text("Geser ke 0% untuk menghilangkan suara penyanyi yang ada di tengah mix. Paling bersih di lagu stereo.", color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp)
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                    KBtn(Icons.Rounded.SkipPrevious, 52, Color.White.copy(alpha = 0.14f), Color.White) { player.previous() }
+                    KBtn(Icons.Rounded.Replay, 52, Color.White.copy(alpha = 0.14f), Color.White) {
                         val t = cur?.line?.timeMs ?: 0L
                         player.seekTo((t - offset - 300).coerceAtLeast(0L))
                     }
-                    KBtn(if (st.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, 68, accent, Color.Black) { player.togglePlay() }
-                    KBtn(Icons.Rounded.SkipNext, 52, Color(0xFF1C1C1E), Color.White) { player.next() }
+                    Box(contentAlignment = Alignment.Center) {
+                        if (st.isPlaying) Box(Modifier.size((70 + 16 * beat).dp).graphicsLayer { alpha = 0.35f * (1f - beat) }.clip(PackCircle).background(accent))
+                        KBtn(if (st.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, 68, accent, Color.Black) { player.togglePlay() }
+                    }
+                    KBtn(Icons.Rounded.SkipNext, 52, Color.White.copy(alpha = 0.14f), Color.White) { player.next() }
                 }
             }
         }
@@ -327,3 +353,6 @@ private fun KBtn(icon: ImageVector, size: Int, bg: Color, tint: Color, onClick: 
         contentAlignment = Alignment.Center
     ) { Icon(icon, null, tint = tint, modifier = Modifier.size((size * 0.5f).dp)) }
 }
+
+private fun Modifier.androidx_blur(r: Int): Modifier = this.then(Modifier.blur(r.dp))
+private fun Modifier.graphicsLayerAlpha(a: Float): Modifier = this.graphicsLayer { alpha = a }

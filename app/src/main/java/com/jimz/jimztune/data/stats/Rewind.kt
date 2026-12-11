@@ -135,8 +135,13 @@ object Rewind {
         val now = LocalDate.now()
         val from = LocalDate.of(year, 1, 1)
         val to = if (year >= now.year) now else LocalDate.of(year, 12, 31)
-        val songsAll = PlayLog.topSongs(from, to, 100000)
+        val songsAll = PlayLog.topSongs(from, to, 100000).map { it.copy(artist = RealArtist.clean(it.artist).orEmpty()) }
+        // Gabungkan "X - Topic" dengan "X", dan buang kanal yang bukan artis.
         val artistsAll = PlayLog.topArtists(from, to, 100000)
+            .mapNotNull { a -> RealArtist.clean(a.name)?.let { n -> Triple(n, a.seconds, a.plays) } }
+            .groupBy { it.first.lowercase() }
+            .map { (_, v) -> ArtistStat(v.first().first, v.sumOf { it.second }, v.sumOf { it.third }) }
+            .sortedByDescending { it.seconds }
         val byDay = PlayLog.secondsByDay(from, to)
         val total = PlayLog.totalSeconds(from, to)
         val active = PlayLog.activeDays(from, to)
