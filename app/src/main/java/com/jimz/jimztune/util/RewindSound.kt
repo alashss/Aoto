@@ -88,7 +88,7 @@ object RewindSound {
         if (snipFor == songId || muted) return
         stopSnippet()
         snipFor = songId
-        val file: File? = withContext(Dispatchers.IO) {
+        val file: File = withContext(Dispatchers.IO) {
             try {
                 AppGraph.downloads.localFile(songId) ?: run {
                     val url = StreamResolver.resolve(songId)

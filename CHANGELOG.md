@@ -1,3 +1,7 @@
+## 2.66.1
+
+- Perbaikan build: tipe file di RewindSound.
+
 ## 2.66.0
 
 - Tema Pixel Art dibuat ulang setelah mempelajari ciri 8/16-bit: palet 16 warna terindeks (Sweetie-16) tanpa gradasi, sudut bertangga dua anak tangga, bayangan keras tanpa blur, bevel terang-gelap dan dither di kartu, langit berpita dengan bintang dan siluet kota berjendela di latar.
