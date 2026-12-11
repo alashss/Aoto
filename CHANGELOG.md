@@ -1,3 +1,7 @@
+## 2.67.1
+
+- Perbaikan build: deklarasi scope ganda di RewindStory.
+
 ## 2.67.0
 
 - Lab Suara diperkuat: pemisah tiga pita Linkwitz-Riley (bass | tengah | treble) untuk jalur tengah (vokal) dan samping (gitar). 0% pada Vokal kini menghapus seluruh isi tengah-mix pita tengah, 0% pada Bass memotong tajam di bawah 180 Hz, bukan sekadar mengecil.

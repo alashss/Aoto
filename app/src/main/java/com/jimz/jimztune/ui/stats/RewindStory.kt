@@ -151,7 +151,6 @@ private fun RewindStory(year: Int, onClose: () -> Unit) {
     var paused by remember { mutableStateOf(false) }
     var progress by remember { mutableFloatStateOf(0f) }
     val page = pager.currentPage
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val player: com.jimz.jimztune.player.PlayerViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
     androidx.compose.runtime.DisposableEffect(Unit) {
         val was = player.ui.isPlaying
