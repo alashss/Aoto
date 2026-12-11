@@ -151,6 +151,19 @@ private fun RewindStory(year: Int, onClose: () -> Unit) {
     var paused by remember { mutableStateOf(false) }
     var progress by remember { mutableFloatStateOf(0f) }
     val page = pager.currentPage
+    val player: com.jimz.jimztune.player.PlayerViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val was = player.ui.isPlaying
+        if (was) player.togglePlay()
+        com.jimz.jimztune.util.RewindSound.start(context)
+        onDispose {
+            com.jimz.jimztune.util.RewindSound.release()
+            if (was && !player.ui.isPlaying) player.togglePlay()
+        }
+    }
+    LaunchedEffect(page) {
+        if (!data.isEmpty) com.jimz.jimztune.util.RewindSound.onPage(context, page, data.songs.firstOrNull()?.id)
+    }
 
     LaunchedEffect(page) { progress = 0f }
     LaunchedEffect(page, paused, pageCount) {
@@ -237,6 +250,11 @@ private fun RewindStory(year: Int, onClose: () -> Unit) {
             }
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Aoto Rewind ${data.year}", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Color.White.copy(alpha = 0.85f), modifier = Modifier.weight(1f))
+                Box(
+                    Modifier.size(34.dp).clip(PackCircle).background(Color.Black.copy(alpha = 0.25f)).clickable { com.jimz.jimztune.util.RewindSound.toggleMute() },
+                    contentAlignment = Alignment.Center
+                ) { Text(if (com.jimz.jimztune.util.RewindSound.muted) "🔇" else "🔊", fontSize = 15.sp) }
+                Spacer(Modifier.width(8.dp))
                 Box(
                     Modifier.size(34.dp).clip(PackCircle).background(Color.Black.copy(alpha = 0.25f)).clickable(onClick = onClose),
                     contentAlignment = Alignment.Center

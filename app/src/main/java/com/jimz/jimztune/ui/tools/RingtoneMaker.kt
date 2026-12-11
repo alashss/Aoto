@@ -24,7 +24,22 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ContentCut
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.RingVolume
+import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material3.Icon
+import androidx.compose.foundation.layout.width
+import com.jimz.jimztune.ui.theme.PackShape
+import com.jimz.jimztune.ui.theme.PackCircle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Text
@@ -197,24 +212,58 @@ fun RingtoneMakerSheet(onDismiss: () -> Unit) {
         }
     }
 
+    val playhead by androidx.compose.runtime.produceState(-1f, player, range) {
+        while (true) {
+            val mp = player
+            value = if (mp != null) try { mp.currentPosition / 1000f } catch (_: Exception) { -1f } else -1f
+            kotlinx.coroutines.delay(40)
+        }
+    }
     JimzBottomSheet(onDismiss = onDismiss) {
-        Column(Modifier.padding(horizontal = 24.dp)) {
-            Text("Pembuat nada dering", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text("Hanya untuk lagu yang sudah diunduh. Potongan maksimal 40 detik.", color = Color.White.copy(alpha = 0.55f), style = MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.height(12.dp))
+        Column(Modifier.padding(horizontal = 22.dp)) {
+            ToolHeader(Icons.Rounded.RingVolume, "Pembuat nada dering", "Potong bagian favorit lagu unduhanmu, maksimal 40 detik")
+            Spacer(Modifier.height(14.dp))
             if (song == null) {
-                if (songs.isEmpty()) Text("Belum ada lagu yang diunduh.", color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(vertical = 24.dp))
-                LazyColumn(Modifier.heightIn(max = 420.dp)) {
-                    items(songs, key = { it.id }) { s ->
-                        Column(Modifier.fillMaxWidth().clickable { choose(s) }.padding(vertical = 10.dp)) {
-                            Text(s.title, maxLines = 1, fontWeight = FontWeight.SemiBold)
-                            Text(s.subtitle.substringBefore(" • "), maxLines = 1, color = Color.White.copy(alpha = 0.55f), style = MaterialTheme.typography.bodySmall)
+                if (songs.isEmpty()) Text("Belum ada lagu yang diunduh. Unduh lagu dulu lewat menu titik tiga.", color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(vertical = 24.dp))
+                LazyColumn(Modifier.heightIn(max = 440.dp)) {
+                    itemsIndexed(songs, key = { _, it -> it.id }) { i, s ->
+                        Stagger(minOf(i, 8)) {
+                            Row(
+                                Modifier.fillMaxWidth().padding(vertical = 5.dp).clip(PackShape(16.dp)).background(Color.White.copy(alpha = 0.06f))
+                                    .pressable { choose(s) }.padding(10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                AsyncImage(model = s.thumbnailUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(46.dp).clip(PackShape(12.dp)))
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(s.title, maxLines = 1, fontWeight = FontWeight.SemiBold)
+                                    Text(s.subtitle.substringBefore(" • "), maxLines = 1, color = Color.White.copy(alpha = 0.55f), style = MaterialTheme.typography.bodySmall)
+                                }
+                                Icon(Icons.Rounded.ContentCut, null, tint = accent)
+                            }
                         }
                     }
                 }
             } else {
-                Text(song!!.title, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text(song!!.title, fontWeight = FontWeight.Black, fontSize = 18.sp, maxLines = 1)
                 Spacer(Modifier.height(12.dp))
+                // Gelombang hiasan: bagian terpilih menyala, garis putih mengikuti pemutaran.
+                val seed = remember(song) { song!!.id.hashCode() }
+                androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(84.dp).clip(PackShape(14.dp)).background(Color.White.copy(alpha = 0.05f))) {
+                    val n = 64
+                    val rnd = java.util.Random(seed.toLong())
+                    val bw = size.width / n
+                    for (i in 0 until n) {
+                        val sec = durSec * (i + 0.5f) / n
+                        val hh = size.height * (0.18f + 0.72f * rnd.nextFloat() * (0.55f + 0.45f * kotlin.math.abs(kotlin.math.sin(i * 0.27f))))
+                        val on = sec >= range.start && sec <= range.endInclusive
+                        drawRoundRect(if (on) accent else Color.White.copy(alpha = 0.22f), androidx.compose.ui.geometry.Offset(i * bw + bw * 0.18f, (size.height - hh) / 2), androidx.compose.ui.geometry.Size(bw * 0.64f, hh), androidx.compose.ui.geometry.CornerRadius(4f))
+                    }
+                    if (playhead >= 0f) {
+                        val x = size.width * (playhead / durSec)
+                        drawLine(Color.White, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Offset(x, size.height), 4f)
+                    }
+                }
                 RangeSlider(
                     value = range,
                     onValueChange = { v ->
@@ -224,21 +273,34 @@ fun RingtoneMakerSheet(onDismiss: () -> Unit) {
                     },
                     valueRange = 0f..durSec
                 )
-                Text("${fmt(range.start)} – ${fmt(range.endInclusive)}  (${(range.endInclusive - range.start).toInt()} dtk)", color = accent, style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.height(10.dp))
+                Text("${fmt(range.start)} – ${fmt(range.endInclusive)}  ·  ${(range.endInclusive - range.start).toInt()} detik", color = accent, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Kind.entries.forEach { k -> OptionChip(k.label, k == kind, { kind = k }) }
                 }
-                Spacer(Modifier.height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    androidx.compose.material3.OutlinedButton(onClick = { preview() }, modifier = Modifier.weight(1f)) { Text("Dengar") }
-                    androidx.compose.material3.OutlinedButton(onClick = { make(false) }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Simpan") }
-                    androidx.compose.material3.Button(onClick = { make(true) }, enabled = !busy, modifier = Modifier.weight(1f)) { Text(if (busy) "…" else "Pasang") }
+                Spacer(Modifier.height(16.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    ActionPill("Dengar", Icons.Rounded.PlayArrow, false, Modifier.weight(1f)) { preview() }
+                    ActionPill("Simpan", Icons.Rounded.Save, false, Modifier.weight(1f)) { make(false) }
+                    ActionPill(if (busy) "…" else "Pasang", Icons.Rounded.RingVolume, true, Modifier.weight(1f)) { make(true) }
                 }
-                Text("Ganti lagu", color = accent, modifier = Modifier.padding(top = 12.dp).clickable { stop(); song = null; file = null })
+                Text("Ganti lagu", color = accent, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp).pressable { stop(); song = null; file = null })
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+@Composable
+private fun ActionPill(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, primary: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val accent = AppTheme.colors.accent
+    Row(
+        modifier.clip(PackCircle).background(if (primary) accent else Color.White.copy(alpha = 0.1f)).pressable(onClick = onClick).padding(vertical = 13.dp),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, null, tint = if (primary) Color.Black else Color.White, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(label, fontWeight = FontWeight.Bold, color = if (primary) Color.Black else Color.White)
     }
 }
 

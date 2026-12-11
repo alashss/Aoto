@@ -83,6 +83,10 @@ class AudioFxController(
         processor.reverb = s.reverb
         processor.pan8d = s.pan8d
         processor.warm = s.warm
+        processor.stemBass = s.stemBass
+        processor.stemVocal = s.stemVocal
+        processor.stemGuitar = s.stemGuitar
+        processor.stemHigh = s.stemHigh
         applyEq(s)
         try {
             bassBoost?.let {

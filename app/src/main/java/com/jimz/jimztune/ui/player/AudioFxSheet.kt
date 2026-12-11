@@ -105,9 +105,9 @@ fun AudioFxButton() {
     if (open) AudioFxSheet(onDismiss = { open = false })
 }
 
-private val TABS = listOf("Gaya", "Tempo", "EQ", "Ruang", "Dasar")
+private val TABS = listOf("Gaya", "Lab", "Tempo", "EQ", "Ruang", "Dasar")
 
-/** Kontrol audio dalam lima tab: gaya, tempo & nada, equalizer, efek ruang, dan pengaturan dasar. */
+/** Kontrol audio dalam enam tab: gaya, tempo & nada, equalizer, efek ruang, dan pengaturan dasar. */
 @Composable
 fun AudioFxSheet(onDismiss: () -> Unit) {
     val s = AudioFx.state
@@ -158,9 +158,10 @@ fun AudioFxSheet(onDismiss: () -> Unit) {
                 Column {
                     when (t) {
                         0 -> StyleTab()
-                        1 -> TempoTab()
-                        2 -> EqTab()
-                        3 -> SpaceTab()
+                        1 -> StemLabTab()
+                        2 -> TempoTab()
+                        3 -> EqTab()
+                        4 -> SpaceTab()
                         else -> BasicTab()
                     }
                 }

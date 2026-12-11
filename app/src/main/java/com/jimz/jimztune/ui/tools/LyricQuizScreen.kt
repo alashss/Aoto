@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -110,19 +112,45 @@ fun LyricQuizScreen(onClose: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Tebak Lirik", color = Color.White, fontWeight = FontWeight.Black, fontSize = 22.sp)
-                        Text("Skor $score · Streak $streak · Rekor $best", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Skor ", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                            CountUp(score, fontSize = 13, color = accent)
+                            Text("  ·  Streak ", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                            CountUp(streak, fontSize = 13, color = if (streak >= 3) Color(0xFFFFB020) else Color.White)
+                            Text(if (streak >= 3) " 🔥" else "", fontSize = 12.sp)
+                            Text("  ·  Rekor $best", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                        }
                     }
                     Box(Modifier.size(42.dp).clip(PackCircle).background(Color(0xFF1C1C1E)).clickable(onClick = onClose), contentAlignment = Alignment.Center) {
                         Icon(Icons.Rounded.Close, null, tint = Color.White)
                     }
+                }
+                Spacer(Modifier.height(12.dp))
+                val prog by androidx.compose.animation.core.animateFloatAsState(round / ROUNDS.toFloat(), androidx.compose.animation.core.tween(500), label = "qp")
+                Box(Modifier.fillMaxWidth().height(5.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.1f))) {
+                    Box(Modifier.fillMaxWidth(prog.coerceAtLeast(0.01f)).height(5.dp).background(Brush.horizontalGradient(listOf(accent, accent.copy(alpha = 0.5f)))))
                 }
                 Spacer(Modifier.height(18.dp))
                 when {
                     all.size < 4 -> Msg("Butuh minimal 4 lagu di favorit, riwayat, unduhan, atau playlist.")
                     failed && q == null -> Msg("Belum ada lagu dengan lirik yang bisa dipakai. Putar beberapa lagu dulu supaya liriknya tersimpan, lalu coba lagi.")
                     done -> Column(Modifier.fillMaxWidth().weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
-                        Text("$score / $ROUNDS", color = accent, fontSize = 56.sp, fontWeight = FontWeight.Black)
-                        Text(if (score >= best && score > 0) "Rekor baru!" else "Selesai", color = Color.White, fontSize = 18.sp)
+                        val ring by androidx.compose.animation.core.animateFloatAsState(score / ROUNDS.toFloat(), androidx.compose.animation.core.tween(1400, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "qr")
+                        Box(Modifier.size(200.dp), contentAlignment = Alignment.Center) {
+                            androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                                drawArc(Color.White.copy(alpha = 0.1f), -90f, 360f, false, style = androidx.compose.ui.graphics.drawscope.Stroke(18f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                                drawArc(accent, -90f, 360f * ring, false, style = androidx.compose.ui.graphics.drawscope.Stroke(18f, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                            }
+                            Row(verticalAlignment = Alignment.Bottom) {
+                                CountUp(score, fontSize = 56, color = accent)
+                                Text(" / $ROUNDS", color = Color.White.copy(alpha = 0.6f), fontSize = 20.sp, modifier = Modifier.padding(bottom = 8.dp))
+                            }
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        Text(
+                            when { score >= best && score > 0 -> "Rekor baru! 🏆"; score >= 8 -> "Hafal banget 🔥"; score >= 5 -> "Lumayan, telingamu tajam"; else -> "Ayo dengar lebih banyak lagi" },
+                            color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold
+                        )
                         Spacer(Modifier.height(24.dp))
                         Btn("Main lagi", accent, Color.Black) {
                             used.clear(); round = 0; score = 0; streak = 0; failed = false; q = null; tick++
@@ -137,23 +165,18 @@ fun LyricQuizScreen(onClose: () -> Unit) {
                         Spacer(Modifier.height(10.dp))
                         Text("“${cur.line}”", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black, lineHeight = 34.sp)
                         Spacer(Modifier.height(24.dp))
-                        cur.options.forEach { o ->
-                            val state = when {
-                                picked == null -> 0
-                                o.id == cur.answer.id -> 1
-                                o.id == picked -> 2
-                                else -> 3
-                            }
-                            Column(
-                                Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(PackShape(16.dp))
-                                    .background(when (state) { 1 -> Color(0xFF1F8F4E); 2 -> Color(0xFFB3261E); else -> Color(0xFF1C1C1E) })
-                                    .clickable(enabled = picked == null) {
-                                        picked = o.id
-                                        if (o.id == cur.answer.id) { score++; streak++ } else streak = 0
-                                    }.padding(16.dp)
-                            ) {
-                                Text(o.title, color = Color.White.copy(alpha = if (state == 3) 0.4f else 1f), fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                Text(o.subtitle.substringBefore(" • "), color = Color.White.copy(alpha = if (state == 3) 0.25f else 0.6f), fontSize = 12.sp, maxLines = 1)
+                        androidx.compose.runtime.key(round) {
+                            cur.options.forEachIndexed { oi, o ->
+                                val state = when {
+                                    picked == null -> 0
+                                    o.id == cur.answer.id -> 1
+                                    o.id == picked -> 2
+                                    else -> 3
+                                }
+                                Stagger(oi) { QuizOption(o, state, accent) {
+                                    picked = o.id
+                                    if (o.id == cur.answer.id) { score++; streak++ } else streak = 0
+                                } }
                             }
                         }
                         Spacer(Modifier.weight(1f))
@@ -162,6 +185,33 @@ fun LyricQuizScreen(onClose: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun QuizOption(o: SearchItem, state: Int, accent: Color, onClick: () -> Unit) {
+    val bg by androidx.compose.animation.animateColorAsState(
+        when (state) { 1 -> Color(0xFF1F8F4E); 2 -> Color(0xFFB3261E); else -> Color(0xFF1C1C1E) }, androidx.compose.animation.core.tween(280), label = "qb"
+    )
+    val shake = remember { androidx.compose.animation.core.Animatable(0f) }
+    val pop by androidx.compose.animation.core.animateFloatAsState(if (state == 1) 1.04f else 1f, androidx.compose.animation.core.spring(0.35f, 500f), label = "qs")
+    LaunchedEffect(state) {
+        if (state == 2) {
+            for (x in listOf(-16f, 14f, -10f, 8f, -4f, 0f)) shake.animateTo(x, androidx.compose.animation.core.tween(55))
+        }
+    }
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 10.dp)
+            .graphicsLayer { translationX = shake.value * density; scaleX = pop; scaleY = pop }
+            .clip(PackShape(16.dp)).background(bg).pressable(enabled = state == 0, onClick = onClick).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(o.title, color = Color.White.copy(alpha = if (state == 3) 0.4f else 1f), fontWeight = FontWeight.SemiBold, maxLines = 1)
+            Text(o.subtitle.substringBefore(" • "), color = Color.White.copy(alpha = if (state == 3) 0.25f else 0.6f), fontSize = 12.sp, maxLines = 1)
+        }
+        if (state == 1) Text("✓", color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
+        if (state == 2) Text("✗", color = Color.White, fontWeight = FontWeight.Black, fontSize = 20.sp)
     }
 }
 

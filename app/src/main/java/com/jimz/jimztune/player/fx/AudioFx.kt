@@ -33,7 +33,12 @@ data class FxState(
     val warm: Boolean = false,
     /** 0 = mati (gapless). */
     val crossfadeSec: Int = 0,
-    val style: String = "Normal"
+    val style: String = "Normal",
+    /** 0..1.5, 1 = asli. Pengatur komponen suara (Lab Suara). */
+    val stemBass: Float = 1f,
+    val stemVocal: Float = 1f,
+    val stemGuitar: Float = 1f,
+    val stemHigh: Float = 1f
 ) {
     val effectivePitch: Float get() = if (varispeed) speed else pitch
 }
@@ -110,6 +115,7 @@ object AudioFx {
             .putBoolean("warm", s.warm)
             .putInt("xfade", s.crossfadeSec)
             .putString("style", s.style)
+            .putFloat("st_bass", s.stemBass).putFloat("st_vocal", s.stemVocal).putFloat("st_gtr", s.stemGuitar).putFloat("st_high", s.stemHigh)
             .apply()
     }
 
@@ -131,7 +137,11 @@ object AudioFx {
             pan8d = prefs.getBoolean("pan8d", false),
             warm = prefs.getBoolean("warm", false),
             crossfadeSec = prefs.getInt("xfade", 0).coerceIn(0, 12),
-            style = prefs.getString("style", "Normal") ?: "Normal"
+            style = prefs.getString("style", "Normal") ?: "Normal",
+            stemBass = prefs.getFloat("st_bass", 1f).coerceIn(0f, 1.5f),
+            stemVocal = prefs.getFloat("st_vocal", 1f).coerceIn(0f, 1.5f),
+            stemGuitar = prefs.getFloat("st_gtr", 1f).coerceIn(0f, 1.5f),
+            stemHigh = prefs.getFloat("st_high", 1f).coerceIn(0f, 1.5f)
         )
     }
 }

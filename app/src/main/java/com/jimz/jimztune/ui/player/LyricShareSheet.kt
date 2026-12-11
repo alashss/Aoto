@@ -4,6 +4,8 @@ import com.jimz.jimztune.ui.theme.PackShape
 import com.jimz.jimztune.ui.theme.PackCircle
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,9 +48,23 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.graphics.asImageBitmap
 
 import com.jimz.jimztune.ui.components.LabeledSlider
+import com.jimz.jimztune.ui.tools.pressable
 import com.jimz.jimztune.ui.components.LyricLinePicker
 private const val MAX_LINES = 8
-private enum class Tab(val label: String) { LYRICS("Lirik"), STYLE("Gaya"), TEXT("Teks") }
+private enum class CardThemes(
+    val label: String, val bg: LyricCard.Bg, val font: LyricCard.Font, val align: LyricCard.Align, val bold: Boolean,
+    val ink: LyricCard.Ink, val blur: Float, val dim: Float, val glass: Float, val corner: Float, val shadow: Float,
+    val scale: Float, val spacing: Float, val cover: Boolean
+) {
+    AURORA("Aurora", LyricCard.Bg.GRADIENT, LyricCard.Font.ROUNDED, LyricCard.Align.LEFT, true, LyricCard.Ink.WHITE, 0.8f, 0.3f, 0.5f, 56f, 0.3f, 1f, 1.14f, true),
+    POSTER("Poster", LyricCard.Bg.BLUR, LyricCard.Font.CONDENSED, LyricCard.Align.CENTER, true, LyricCard.Ink.WHITE, 1f, 0.55f, 0.5f, 56f, 0.6f, 1.2f, 1.05f, false),
+    KACA("Kaca", LyricCard.Bg.GLASS, LyricCard.Font.DEFAULT, LyricCard.Align.LEFT, true, LyricCard.Ink.AUTO, 0.8f, 0.35f, 0.5f, 56f, 0f, 1f, 1.14f, true),
+    MINIMAL("Minimal", LyricCard.Bg.SOLID, LyricCard.Font.DEFAULT, LyricCard.Align.LEFT, false, LyricCard.Ink.WHITE, 0.8f, 0.35f, 0.5f, 56f, 0f, 0.9f, 1.3f, false),
+    KERTAS("Kertas", LyricCard.Bg.SOLID, LyricCard.Font.SERIF, LyricCard.Align.CENTER, false, LyricCard.Ink.BLACK, 0.8f, 0.35f, 0.5f, 56f, 0f, 1f, 1.25f, true),
+    NEON("Neon", LyricCard.Bg.BLUR, LyricCard.Font.MONO, LyricCard.Align.CENTER, true, LyricCard.Ink.MINT, 1f, 0.7f, 0.5f, 56f, 1f, 1f, 1.2f, false),
+    PUISI("Puisi", LyricCard.Bg.GRADIENT, LyricCard.Font.CURSIVE, LyricCard.Align.CENTER, false, LyricCard.Ink.CREAM, 0.8f, 0.35f, 0.5f, 56f, 0.2f, 1.15f, 1.2f, true)
+}
+private enum class Tab(val label: String) { THEME("Tema"), LYRICS("Lirik"), STYLE("Gaya"), TEXT("Teks") }
 
 /**
  * Poster lirik: pratinjau tetap di atas, tiga tab (Lirik, Gaya, Teks) dengan slider berpersen.
@@ -67,7 +83,9 @@ fun LyricShareSheet(lyrics: Lyrics, positionMs: Long, title: String, artist: Str
     val selected = remember(lyrics) {
         (startPos until minOf(startPos + 3, lines.size)).toList().toMutableStateList()
     }
-    var tab by remember { mutableStateOf(Tab.LYRICS) }
+    var tab by remember { mutableStateOf(Tab.THEME) }
+    var theme by remember { mutableStateOf<CardThemes?>(CardThemes.KACA) }
+    val thumbs = remember { androidx.compose.runtime.mutableStateMapOf<CardThemes, android.graphics.Bitmap>() }
     var story by remember { mutableStateOf(false) }
     var bg by remember { mutableStateOf(LyricCard.Bg.GLASS) }
     var align by remember { mutableStateOf(LyricCard.Align.LEFT) }
@@ -109,6 +127,26 @@ fun LyricShareSheet(lyrics: Lyrics, positionMs: Long, title: String, artist: Str
         kotlinx.coroutines.delay(100)
         preview = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             LyricCard.render(options, accent.toArgb(), title, artist, picked, cover, scale = 0.4f)
+        }
+    }
+    fun applyTheme(t: CardThemes) {
+        theme = t
+        bg = t.bg; font = t.font; align = t.align; bold = t.bold; ink = t.ink; customHue = null
+        blur = t.blur; dim = t.dim; glassOpacity = t.glass; corner = t.corner; shadow = t.shadow
+        textScale = t.scale; spacing = t.spacing; showCover = t.cover
+    }
+    androidx.compose.runtime.LaunchedEffect(selected.toList(), cover, story) {
+        val picked = selected.sorted().mapNotNull { lines.getOrNull(it)?.value }.ifEmpty { texts.take(2) }
+        kotlinx.coroutines.delay(120)
+        CardThemes.entries.forEach { t ->
+            val bmp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                LyricCard.render(
+                    LyricCard.Options(story = story, bg = t.bg, align = t.align, font = t.font, bold = t.bold, ink = t.ink, showCover = t.cover,
+                        blur = t.blur, dim = t.dim, textScale = t.scale, lineSpacing = t.spacing, glassOpacity = t.glass, corner = t.corner, shadow = t.shadow),
+                    accent.toArgb(), title, artist, picked.take(3), cover, scale = 0.18f
+                )
+            }
+            thumbs[t] = bmp
         }
     }
     fun export(action: (android.graphics.Bitmap) -> Unit) {
@@ -180,6 +218,29 @@ fun LyricShareSheet(lyrics: Lyrics, positionMs: Long, title: String, artist: Str
                 label = "lyricTab"
             ) { t ->
                 when (t) {
+                    Tab.THEME -> Column {
+                        Text("Pilih gaya, hasilnya langsung terlihat di pratinjau. Bisa diutak-atik lagi di tab Gaya dan Teks.", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.55f), modifier = Modifier.padding(bottom = 10.dp))
+                        Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            CardThemes.entries.forEachIndexed { i, t ->
+                                com.jimz.jimztune.ui.tools.Stagger(i) {
+                                    val on = theme == t
+                                    val border by androidx.compose.animation.animateColorAsState(if (on) accent else Color.White.copy(alpha = 0.12f), label = "tb")
+                                    Column(
+                                        Modifier.width(112.dp).clip(PackShape(16.dp)).background(Color.White.copy(alpha = 0.06f))
+                                            .androidx_border(border, on)
+                                            .pressable { applyTheme(t) }.padding(8.dp),
+                                        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+                                    ) {
+                                        val tb = thumbs[t]
+                                        Box(Modifier.height(112.dp).fillMaxWidth().clip(PackShape(10.dp)), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                            if (tb != null) androidx.compose.foundation.Image(bitmap = tb.asImageBitmap(), contentDescription = t.label, modifier = Modifier.fillMaxWidth())
+                                        }
+                                        Text(t.label, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge, color = if (on) accent else Color.White, modifier = Modifier.padding(top = 6.dp))
+                                    }
+                                }
+                            }
+                        }
+                    }
                     Tab.LYRICS -> Column {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) {
                             OptionChip("Baris sekarang", false, { selected.clear(); selected.addAll(startPos until minOf(startPos + 3, lines.size)) })
@@ -262,3 +323,6 @@ private fun <T> ChipRow(label: String, items: List<T>, selected: T?, name: (T) -
         }
     }
 }
+
+private fun Modifier.androidx_border(color: Color, thick: Boolean): Modifier =
+    this.then(Modifier.border(if (thick) 2.dp else 1.dp, color, PackShape(16.dp)))

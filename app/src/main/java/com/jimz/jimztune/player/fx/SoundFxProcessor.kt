@@ -18,6 +18,38 @@ class SoundFxProcessor : BaseAudioProcessor() {
     @Volatile var reverb: Float = 0f
     @Volatile var pan8d: Boolean = false
     @Volatile var warm: Boolean = false
+    /** Pengatur komponen suara (1 = asli, 0 = dihilangkan). Perkiraan lewat filter frekuensi dan posisi stereo, bukan pemisah asli. */
+    @Volatile var stemBass: Float = 1f
+    @Volatile var stemVocal: Float = 1f
+    @Volatile var stemGuitar: Float = 1f
+    @Volatile var stemHigh: Float = 1f
+
+    private class Biquad(private val hp: Boolean, private val hz: Float) {
+        private var b0 = 0f; private var b1 = 0f; private var b2 = 0f; private var a1 = 0f; private var a2 = 0f
+        private var z1 = 0f; private var z2 = 0f
+        fun setup(rate: Int) {
+            val w = 2.0 * Math.PI * hz / rate
+            val c = Math.cos(w); val al = Math.sin(w) / (2.0 * 0.7071)
+            val a0 = 1.0 + al
+            if (hp) { b0 = ((1 + c) / 2 / a0).toFloat(); b1 = (-(1 + c) / a0).toFloat(); b2 = b0 }
+            else { b0 = ((1 - c) / 2 / a0).toFloat(); b1 = ((1 - c) / a0).toFloat(); b2 = b0 }
+            a1 = (-2 * c / a0).toFloat(); a2 = ((1 - al) / a0).toFloat()
+            z1 = 0f; z2 = 0f
+        }
+        fun process(x: Float): Float {
+            val y = b0 * x + z1
+            z1 = b1 * x - a1 * y + z2
+            z2 = b2 * x - a2 * y
+            return y
+        }
+    }
+
+    // Jalur tengah (M) dan samping (S): bass, rentang vokal/melodi (250 Hz - 4 kHz), dan treble.
+    private val bassM = Biquad(false, 180f); private val bassS = Biquad(false, 180f)
+    private val loHpM = Biquad(true, 250f); private val loHpS = Biquad(true, 250f)
+    private val loLpM = Biquad(false, 4000f); private val loLpS = Biquad(false, 4000f)
+    private val hiM = Biquad(true, 5000f); private val hiS = Biquad(true, 5000f)
+    private val stemFilters = listOf(bassM, bassS, loHpM, loHpS, loLpM, loLpS, hiM, hiS)
 
     private class Comb(size: Int) {
         private val buf = FloatArray(size)
@@ -80,6 +112,7 @@ class SoundFxProcessor : BaseAudioProcessor() {
         // Satu putaran 8D tiap 8 detik.
         phaseStep = 2.0 * Math.PI / (rate * 8.0)
         frameCounter = 0
+        stemFilters.forEach { it.setup(inputAudioFormat.sampleRate.coerceAtLeast(8000)) }
     }
 
     override fun onReset() {
@@ -96,8 +129,10 @@ class SoundFxProcessor : BaseAudioProcessor() {
         val mix = reverb
         val do8d = pan8d
         val doWarm = warm
+        val gB = stemBass; val gV = stemVocal; val gG = stemGuitar; val gH = stemHigh
+        val doStem = gB != 1f || gV != 1f || gG != 1f || gH != 1f
         val doReverb = mix > 0.001f && combsL.isNotEmpty()
-        if (!doReverb && !do8d && !doWarm) {
+        if (!doReverb && !do8d && !doWarm && !doStem) {
             out.put(inputBuffer)
             out.flip()
             return
@@ -110,6 +145,17 @@ class SoundFxProcessor : BaseAudioProcessor() {
             var l = inputBuffer.getShort() / 32768f
             var r = inputBuffer.getShort() / 32768f
 
+            if (doStem) {
+                val m = (l + r) * 0.5f
+                val sd = (l - r) * 0.5f
+                val bm = bassM.process(m); val bs = bassS.process(sd)
+                val vm = loLpM.process(loHpM.process(m)); val vs = loLpS.process(loHpS.process(sd))
+                val hm = hiM.process(m); val hs = hiS.process(sd)
+                val m2 = m + (gB - 1f) * bm + (gV - 1f) * vm + (gH - 1f) * hm
+                val s2 = sd + (gB - 1f) * bs + (gG - 1f) * vs + (gH - 1f) * hs
+                l = m2 + s2
+                r = m2 - s2
+            }
             if (doWarm) {
                 lpL += lpAlpha * (l - lpL)
                 lpR += lpAlpha * (r - lpR)

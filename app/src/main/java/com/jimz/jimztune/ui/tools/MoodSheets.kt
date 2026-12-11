@@ -1,49 +1,88 @@
 package com.jimz.jimztune.ui.tools
 
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Mood
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.jimz.jimztune.AppGraph
 import com.jimz.jimztune.data.library.MoodStore
 import com.jimz.jimztune.data.model.SearchItem
 import com.jimz.jimztune.player.PlayerViewModel
 import com.jimz.jimztune.ui.components.JimzBottomSheet
-import com.jimz.jimztune.ui.components.OptionChip
+import com.jimz.jimztune.ui.theme.PackShape
+
+private val MOOD_STYLE = mapOf(
+    "Galau" to Pair("😢", Color(0xFF5B7DB1)), "Semangat" to Pair("🔥", Color(0xFFFF7A59)),
+    "Fokus" to Pair("🎯", Color(0xFF2EC4B6)), "Santai" to Pair("🌿", Color(0xFF6FCF97)),
+    "Pesta" to Pair("🎉", Color(0xFFFF5CA8)), "Romantis" to Pair("💕", Color(0xFFFF6B8B)),
+    "Nostalgia" to Pair("📼", Color(0xFFC49A6C))
+)
+
+@Composable
+private fun MoodCard(mood: String, selected: Boolean, count: Int?, modifier: Modifier, onClick: () -> Unit) {
+    val (emoji, color) = MOOD_STYLE[mood] ?: Pair("🎵", Color.Gray)
+    val bg by animateColorAsState(if (selected) color else color.copy(alpha = 0.16f), label = "mb")
+    val pop by animateFloatAsState(if (selected) 1.04f else 1f, spring(0.4f, 500f), label = "mp")
+    val dim = count == 0
+    Column(
+        modifier.graphicsLayer { scaleX = pop; scaleY = pop; alpha = if (dim) 0.45f else 1f }
+            .clip(PackShape(20.dp))
+            .background(Brush.linearGradient(listOf(bg, bg.copy(alpha = if (selected) 0.7f else 0.08f))))
+            .border(1.dp, color.copy(alpha = if (selected) 0f else 0.5f), PackShape(20.dp))
+            .pressable(onClick = onClick)
+            .padding(14.dp)
+    ) {
+        Text(emoji, fontSize = 30.sp)
+        Spacer(Modifier.height(8.dp))
+        Text(mood, fontWeight = FontWeight.Black, fontSize = 16.sp, color = if (selected) Color.Black else Color.White)
+        if (count != null) Text(if (count > 0) "$count lagu" else "kosong", fontSize = 12.sp, color = if (selected) Color.Black.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.6f))
+    }
+}
 
 /** Pilih mood untuk satu lagu. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MoodTagSheet(song: SearchItem, onDismiss: () -> Unit) {
     val store = AppGraph.mood
     val tags = store.tagsOf(song.id)
     JimzBottomSheet(onDismiss = onDismiss) {
-        Column(Modifier.padding(horizontal = 24.dp).verticalScroll(rememberScrollState())) {
-            Text("Mood lagu", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(song.title, color = Color.White.copy(alpha = 0.6f), maxLines = 1, style = MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.height(14.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MoodStore.MOODS.forEach { m -> OptionChip(m, m in tags, { store.toggle(song, m) }) }
+        Column(Modifier.padding(horizontal = 22.dp).verticalScroll(rememberScrollState())) {
+            ToolHeader(Icons.Rounded.Mood, "Mood lagu", song.title)
+            Spacer(Modifier.height(16.dp))
+            MoodStore.MOODS.chunked(2).forEachIndexed { r, row ->
+                Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEachIndexed { c, m ->
+                        Stagger(r * 2 + c, Modifier.weight(1f)) { MoodCard(m, m in tags, null, Modifier.fillMaxWidth()) { store.toggle(song, m) } }
+                    }
+                    if (row.size == 1) Box(Modifier.weight(1f))
+                }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(20.dp))
         }
     }
 }
@@ -53,26 +92,24 @@ fun MoodTagSheet(song: SearchItem, onDismiss: () -> Unit) {
 fun MoodHubSheet(onDismiss: () -> Unit) {
     val store = AppGraph.mood
     val player: PlayerViewModel = viewModel()
-    val ctx = LocalContext.current
     JimzBottomSheet(onDismiss = onDismiss) {
-        Column(Modifier.padding(horizontal = 24.dp).verticalScroll(rememberScrollState())) {
-            Text("Putar per mood", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text("Tandai lagu lewat menu titik tiga, Tandai mood.", color = Color.White.copy(alpha = 0.55f), style = MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.height(10.dp))
-            MoodStore.MOODS.forEach { m ->
-                val n = store.count(m)
-                Row(
-                    Modifier.fillMaxWidth().clickable(enabled = n > 0) {
-                        player.play(store.songsFor(m).shuffled(), 0)
-                        onDismiss()
-                    }.padding(vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(m, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), color = if (n > 0) Color.White else Color.White.copy(alpha = 0.35f))
-                    Text(if (n > 0) "$n lagu · putar acak" else "kosong", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.55f))
+        Column(Modifier.padding(horizontal = 22.dp).verticalScroll(rememberScrollState())) {
+            ToolHeader(Icons.Rounded.Mood, "Putar per mood", "Tandai lagu lewat menu titik tiga, lalu putar sesuai suasana")
+            Spacer(Modifier.height(16.dp))
+            MoodStore.MOODS.chunked(2).forEachIndexed { r, row ->
+                Row(Modifier.padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    row.forEachIndexed { c, m ->
+                        val n = store.count(m)
+                        Stagger(r * 2 + c, Modifier.weight(1f)) {
+                            MoodCard(m, false, n, Modifier.fillMaxWidth()) {
+                                if (n > 0) { player.play(store.songsFor(m).shuffled(), 0); onDismiss() }
+                            }
+                        }
+                    }
+                    if (row.size == 1) Box(Modifier.weight(1f))
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(20.dp))
         }
     }
 }

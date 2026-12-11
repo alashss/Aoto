@@ -6,6 +6,9 @@ import com.jimz.jimztune.ui.theme.glassLite
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.rounded.Palette
+import com.jimz.jimztune.ui.tools.pressable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,6 +21,7 @@ import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.TouchApp
@@ -83,21 +87,20 @@ fun LyricsSettingsButton(
 ) {
     var open by remember { mutableStateOf(false) }
     var sharing by remember { mutableStateOf(false) }
+    var karaoke by remember { mutableStateOf(false) }
     var pickingSource by remember { mutableStateOf(false) }
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     val ctx = androidx.compose.ui.platform.LocalContext.current
 
-    IconButton(
-        onClick = { open = true },
-        modifier = modifier
-            .padding(top = 4.dp)
-            .size(40.dp)
-            .glassLite(PackCircle)
-            .clip(PackCircle)
-    ) {
-        Icon(Icons.Rounded.Tune, contentDescription = "Pengaturan lirik", tint = Color.White, modifier = Modifier.size(22.dp))
+    Row(modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TopPill(Icons.Rounded.Mic, "Mode karaoke", enabled = state.lyrics.synced) { karaoke = true }
+        TopPill(Icons.Rounded.Palette, "Poster lirik") { sharing = true }
+        TopPill(Icons.Rounded.Tune, "Pengaturan lirik") { open = true }
     }
 
+    if (karaoke) {
+        KaraokeScreen(state.lyrics, state.songId, songTitle, songArtist, onClose = { karaoke = false })
+    }
     if (sharing) {
         LyricShareSheet(state.lyrics, positionMs, songTitle, songArtist, songCover, onDismiss = { sharing = false })
     }
@@ -264,6 +267,16 @@ fun LyricsSettingsButton(
             SectionHeader("Lainnya")
             MenuGroupFlat {
                 MenuRow(
+                    icon = Icons.Rounded.Mic,
+                    label = "Mode karaoke",
+                    subtitle = "Lirik raksasa per kata, hitung mundur, skor suara lewat mikrofon",
+                    onClick = {
+                        open = false
+                        karaoke = true
+                    }
+                )
+                MenuDivider()
+                MenuRow(
                     icon = Icons.Rounded.Share,
                     label = "Bagikan lirik sebagai gambar",
                     subtitle = "Pilih baris, lalu kirim sebagai kotak atau story",
@@ -303,4 +316,16 @@ fun LyricsSettingsButton(
 @Composable
 private fun MenuGroupFlat(content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     com.jimz.jimztune.ui.components.GroupCard(content = content)
+}
+
+
+@Composable
+private fun TopPill(icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String, enabled: Boolean = true, onClick: () -> Unit) {
+    Box(
+        Modifier.size(40.dp).glassLite(PackCircle).clip(PackCircle)
+            .pressable(enabled, onClick),
+        contentAlignment = androidx.compose.ui.Alignment.Center
+    ) {
+        Icon(icon, contentDescription = desc, tint = Color.White.copy(alpha = if (enabled) 1f else 0.35f), modifier = Modifier.size(22.dp))
+    }
 }
