@@ -1,3 +1,19 @@
+## 2.66.0
+
+- Tema Pixel Art dibuat ulang setelah mempelajari ciri 8/16-bit: palet 16 warna terindeks (Sweetie-16) tanpa gradasi, sudut bertangga dua anak tangga, bayangan keras tanpa blur, bevel terang-gelap dan dither di kartu, langit berpita dengan bintang dan siluet kota berjendela di latar.
+- Tema Manga dibuat ulang: panel komik berbingkai putih tebal dengan bayangan blok, sudut miring (kiri atas dan kanan bawah), screentone, garis fokus kecil di pojok kartu, garis kecepatan memancar di latar, dan satu aksen merah. Font isi memakai sans bersih supaya terbaca.
+- Bentuk Pixel dan Manga kini ikut ke tombol, chip, sheet, dan dialog (bukan hanya kartu).
+- Semua menu (Setelan, menu lagu, menu lirik, chip, ubin) kini memantul saat ditekan.
+
+## 2.65.0
+
+- Lab Suara (tab baru di Kontrol suara, juga lewat Studio Aoto): empat fader animasi untuk mengecilkan atau menghilangkan Bass, Vokal, Gitar/melodi, dan Treble, plus preset Karaoke, Tanpa bass, Tanpa gitar, Fokus vokal, Akustik. Ini perkiraan lewat filter frekuensi dan posisi stereo, bukan pemisah instrumen asli.
+- Studio Aoto: satu lembar berisi kartu beranimasi untuk semua alat (Setelan, Studio Aoto).
+- Tombol Mode karaoke (mikrofon), Poster lirik (palet), dan Pengaturan kini terlihat langsung di pojok kanan atas tab lirik. Karaoke punya tombol "Kecilkan vokal asli" dan baris yang bergeser halus.
+- Poster lirik: tab Tema baru berisi galeri 7 gaya dengan pratinjau langsung dari lirik pilihanmu.
+- Desain ulang Tebak Lirik (progres, angka berlari, getar saat salah, cincin skor), Putar per mood (kartu warna), dan Pembuat nada dering (gelombang, daftar bersampul). Semua tombol memantul saat ditekan.
+- Suara Rewind: musik latar lembut, efek tiap slide (whoosh, tik hitung total, dentuman artis dan kepribadian, kilau, lonceng), dan potongan lagu nomor satu saat slide piringan hitam. Tombol bisukan di pojok atas. Musik di pemutar dijeda selama Rewind dan dilanjutkan setelahnya.
+
 ## 2.64.0
 
 - Tebak Lirik: satu baris lirik, empat pilihan judul dari lagu di favorit, riwayat, unduhan, dan playlist-mu. 10 ronde, skor, streak, dan rekor.

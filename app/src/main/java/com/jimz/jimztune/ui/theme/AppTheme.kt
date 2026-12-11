@@ -88,10 +88,10 @@ enum class UiStyle(val label: String, val hint: String) {
     HAND("Hand-drawn", "Tema penuh: kertas bergaris, font tulisan tangan, garis tebal dengan bayangan miring"),
     CHROME("Y2K Chrome", "Tema penuh: krom perak ala Y2K, judul tebal membulat, kilau diagonal"),
     BAUHAUS("Bauhaus", "Tema penuh: sudut siku, warna primer kuning-merah-biru, bentuk geometris, judul tebal"),
-    PIXEL("Pixel Art", "Tema penuh: font piksel, semua kotak siku-siku, latar titik-titik, warna arkade"),
+    PIXEL("Pixel Art", "Tema penuh ala game 16-bit: palet 16 warna, sudut bertangga, bayangan keras, langit berbintang dan siluet kota"),
     AURORA("Aurora Gradient", "Tema penuh: cahaya aurora hijau-ungu-biru, sudut sangat bulat"),
     VAPOR("Vaporwave", "Tema penuh: sunset ungu-pink dengan matahari dan grid, judul retro mono"),
-    MANGA("Manga", "Tema penuh: hitam putih, judul kondensed tebal ala komik, titik screentone")
+    MANGA("Manga", "Tema penuh: panel komik berbingkai tebal, garis kecepatan, screentone, sudut miring, satu aksen merah")
 }
 
 /** Gaya yang memakai blur latar sungguhan di bar navigasi. */

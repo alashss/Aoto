@@ -61,7 +61,7 @@ fun SoftCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(com.jimz.jimztune.ui.theme.AppTheme.round(20.dp))
+    val shape = com.jimz.jimztune.ui.theme.ThemeShape(20.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -77,6 +77,7 @@ fun OptionChip(text: String, selected: Boolean, onClick: () -> Unit, accent: Col
     val shape = PackCircle
     Box(
         modifier = Modifier
+            .bounceClick(0.93f, onClick)
             .defaultMinSize(minHeight = 36.dp)
             .clip(shape)
             .background(if (selected) accent.copy(alpha = 0.30f) else Color.White.copy(alpha = 0.07f))
@@ -85,7 +86,6 @@ fun OptionChip(text: String, selected: Boolean, onClick: () -> Unit, accent: Col
                 if (selected) accent.copy(alpha = 0.75f) else Color.White.copy(alpha = 0.10f),
                 shape
             )
-            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center
     ) {

@@ -65,20 +65,26 @@ object Packs {
     private val HAND get() = StylePack(0xFF1D1914, 0xFF2A241C, 0xFF3A3228, 0xFFFF8A5C, 0xFFF2D6A2, 0xFFF5E9D0, 0xFFB5A58A, 1.0f, false, Comic, Comic)
     private val CHROME get() = StylePack(0xFF0A0D14, 0xFF171B26, 0xFF262C3A, 0xFFC9D3E6, 0xFF8EA0BD, 0xFFF1F5FF, 0xFF9AA6BD, 1.6f, false, Archivo, Def)
     private val BAUHAUS get() = StylePack(0xFF111111, 0xFF1C1C1C, 0xFF2B2B2B, 0xFFF5C518, 0xFFE63B2E, 0xFFF7F1E1, 0xFFB0AA9A, 0f, false, Archivo, Def)
-    private val PIXEL get() = StylePack(0xFF14102B, 0xFF1F1A3D, 0xFF2E2760, 0xFFFFD84A, 0xFF7CFFB2, 0xFFFFF6D5, 0xFFA9A0D8, 0f, true, Pixel, Pixel, 0.3f)
+    // Palet Sweetie-16 (16 warna terindeks, tanpa gradasi): navy gelap, biru-abu, kuning madu, sian, hijau daun.
+    private val PIXEL get() = StylePack(0xFF1A1C2C, 0xFF262B44, 0xFF333C57, 0xFFFFCD75, 0xFF73EFF7, 0xFFF4F4F4, 0xFF94B0C2, 0f, true, Pixel, Pixel, 0.3f)
     private val AURORA = StylePack(0xFF06111A, 0xFF0E202C, 0xFF16384A, 0xFF34E8B0, 0xFFA78BFA, 0xFFEAFBF5, 0xFF8FB8AB, 1.4f, false, Def, Def)
     private val VAPOR get() = StylePack(0xFF12062B, 0xFF230B4A, 0xFF3A1170, 0xFFFF5FD2, 0xFF4FE3FF, 0xFFFFE6FA, 0xFFC79BE8, 0.5f, false, Anon, Def)
-    private val MANGA get() = StylePack(0xFF0A0A0A, 0xFF151515, 0xFF242424, 0xFFFFFFFF, 0xFFBBBBBB, 0xFFFFFFFF, 0xFFA8A8A8, 0f, true, Anton, Comic)
+    // Hitam-putih tinta dengan satu warna aksen merah, ala halaman manga yang dinegatifkan.
+    private val MANGA get() = StylePack(0xFF0A0A0A, 0xFF141414, 0xFF1F1F1F, 0xFFFF3B3B, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFB5B5B5, 0f, true, Anton, Def, 0.4f)
 }
 
 val currentPack: StylePack? get() = Packs.of(AppTheme.uiStyle)
 
 /** Pengganti RoundedCornerShape(n.dp): ikut skala sudut gaya aktif. */
-fun PackShape(r: Dp): RoundedCornerShape = RoundedCornerShape(currentPack?.let { r * it.corner } ?: r)
+fun PackShape(r: Dp): androidx.compose.ui.graphics.Shape = packShapeFor(AppTheme.uiStyle, r) ?: RoundedCornerShape(currentPack?.let { r * it.corner } ?: r)
 
 /** Pengganti CircleShape: tetap bulat, atau jadi kotak di gaya bersudut (Pixel, Terminal, Manga). */
-val PackCircle: RoundedCornerShape
-    get() = currentPack?.takeIf { it.squareCircles }?.let { RoundedCornerShape((it.corner * 20f).dp) } ?: CircleShape
+val PackCircle: androidx.compose.ui.graphics.Shape
+    get() = when (AppTheme.uiStyle) {
+        UiStyle.PIXEL -> PixelShape(3.dp)
+        UiStyle.MANGA -> packShapeFor(UiStyle.MANGA, 20.dp)!!
+        else -> currentPack?.takeIf { it.squareCircles }?.let { RoundedCornerShape((it.corner * 20f).dp) } ?: CircleShape
+    }
 
 fun packTypography(p: StylePack): Typography = JimzTypography.run {
     val ls = p.tracking.sp
@@ -124,14 +130,37 @@ fun Modifier.packBackground(style: UiStyle): Modifier {
             drawPath(tri, Color(0xFF1E46AA).copy(alpha = 0.28f))
         }
         UiStyle.PIXEL -> base.drawBehind {
-            val cell = 24.dp.toPx(); val d = 4.dp.toPx()
-            var y = 0f
-            while (y < size.height) {
-                var x = 0f
-                while (x < size.width) { drawRect(Color.White.copy(alpha = 0.06f), Offset(x, y), Size(d, d)); x += cell }
-                y += cell
+            val w = size.width; val h = size.height
+            val px = 4.dp.toPx()
+            // Langit bertingkat (pita solid, tanpa gradasi halus) dengan baris dither di tiap batas.
+            val sky = listOf(0xFF29366F, 0xFF222A58, 0xFF1D2342)
+            sky.forEachIndexed { i, c ->
+                val y0 = i * 46.dp.toPx(); val hh = 46.dp.toPx()
+                drawRect(Color(c).copy(alpha = 0.55f), Offset(0f, y0), Size(w, hh))
+                var x = 0f; var k = 0
+                while (x < w) { drawRect(Color(c).copy(alpha = 0.55f), Offset(x, y0 + hh), Size(px, px)); if (k % 2 == 0) drawRect(Color(c).copy(alpha = 0.55f), Offset(x + px, y0 + hh + px), Size(px, px)); x += px * 2; k++ }
             }
-            drawRect(Brush.verticalGradient(listOf(ac.copy(alpha = 0.10f), Color.Transparent), endY = size.height * 0.3f))
+            // Bintang: titik tunggal dan bentuk plus, posisi tetap.
+            var seed = 11L
+            fun rnd(): Float { seed = (seed * 1103515245L + 12345L) and 0x7fffffffL; return (seed % 10000L) / 10000f }
+            repeat(34) { i ->
+                val x = (rnd() * (w / px)).toInt() * px; val y = (rnd() * (h * 0.75f / px)).toInt() * px
+                val a = 0.25f + 0.45f * rnd()
+                drawRect(Color.White.copy(alpha = a), Offset(x, y), Size(px, px))
+                if (i % 4 == 0) {
+                    drawRect(Color.White.copy(alpha = a * 0.7f), Offset(x - px, y), Size(px, px)); drawRect(Color.White.copy(alpha = a * 0.7f), Offset(x + px, y), Size(px, px))
+                    drawRect(Color.White.copy(alpha = a * 0.7f), Offset(x, y - px), Size(px, px)); drawRect(Color.White.copy(alpha = a * 0.7f), Offset(x, y + px), Size(px, px))
+                }
+            }
+            // Siluet kota di dasar layar.
+            var x = 0f
+            while (x < w) {
+                val bw = (3 + (rnd() * 4).toInt()) * px; val bh = (3 + (rnd() * 9).toInt()) * px
+                drawRect(Color(0xFF333C57).copy(alpha = 0.30f), Offset(x, h - bh), Size(bw, bh))
+                var wy = h - bh + px * 2
+                while (wy < h - px * 2) { if (rnd() > 0.55f) drawRect(ac.copy(alpha = 0.28f), Offset(x + px, wy), Size(px, px)); wy += px * 3 }
+                x += bw + px
+            }
         }
         UiStyle.AURORA -> base.drawBehind {
             val w = size.width; val h = size.height
@@ -151,17 +180,33 @@ fun Modifier.packBackground(style: UiStyle): Modifier {
         }
         UiStyle.MANGA -> base.drawBehind {
             val w = size.width; val h = size.height
-            val cell = 11.dp.toPx(); val reach = w * 0.75f
-            var y = 0f
-            while (y < h * 0.45f) {
-                var x = w
-                while (x > w - reach) {
-                    val d = hypot(w - x, y) / reach
-                    val r = (1f - d) * cell * 0.42f
-                    if (r > 0.6f) drawCircle(Color.White.copy(alpha = 0.10f), r, Offset(x, y))
-                    x -= cell
+            // Garis kecepatan memancar dari pojok kanan atas ke seluruh halaman.
+            val fx = Offset(w * 0.96f, h * 0.04f)
+            var seed = 7L
+            fun rnd(): Float { seed = (seed * 1103515245L + 12345L) and 0x7fffffffL; return (seed % 10000L) / 10000f }
+            repeat(86) {
+                val ang = Math.toRadians(88.0 + rnd() * 120.0)
+                val r0 = w * (0.20f + rnd() * 0.25f)
+                val r1 = r0 + w * (0.35f + rnd() * 1.2f)
+                drawLine(
+                    Color.White.copy(alpha = 0.035f + 0.08f * rnd()),
+                    Offset(fx.x + (Math.cos(ang) * r0).toFloat(), fx.y + (Math.sin(ang) * r0).toFloat()),
+                    Offset(fx.x + (Math.cos(ang) * r1).toFloat(), fx.y + (Math.sin(ang) * r1).toFloat()),
+                    (0.6f + rnd() * 1.8f).dp.toPx()
+                )
+            }
+            // Screentone besar di kiri bawah, makin kecil ke tengah.
+            val cell = 12.dp.toPx(); val reach = w * 0.8f
+            var y = h
+            while (y > h * 0.55f) {
+                var x = 0f
+                while (x < reach) {
+                    val d = hypot(x, h - y) / reach
+                    val r = (1f - d) * cell * 0.40f
+                    if (r > 0.6f) drawCircle(Color.White.copy(alpha = 0.09f), r, Offset(x, y))
+                    x += cell
                 }
-                y += cell
+                y -= cell
             }
         }
         else -> base

@@ -11,11 +11,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 private fun jimzShapes(): Shapes = Shapes(
-    extraSmall = RoundedCornerShape(AppTheme.round(8.dp)),
-    small = RoundedCornerShape(AppTheme.round(12.dp)),
-    medium = RoundedCornerShape(AppTheme.round(16.dp)),
-    large = RoundedCornerShape(AppTheme.round(24.dp)),
-    extraLarge = RoundedCornerShape(AppTheme.round(28.dp))
+    extraSmall = materialShapeFor(AppTheme.uiStyle, 8.dp) ?: RoundedCornerShape(AppTheme.round(8.dp)),
+    small = materialShapeFor(AppTheme.uiStyle, 12.dp) ?: RoundedCornerShape(AppTheme.round(12.dp)),
+    medium = materialShapeFor(AppTheme.uiStyle, 16.dp) ?: RoundedCornerShape(AppTheme.round(16.dp)),
+    large = materialShapeFor(AppTheme.uiStyle, 24.dp) ?: RoundedCornerShape(AppTheme.round(24.dp)),
+    extraLarge = materialShapeFor(AppTheme.uiStyle, 28.dp) ?: RoundedCornerShape(AppTheme.round(28.dp))
 )
 
 @Composable

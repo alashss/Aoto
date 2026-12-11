@@ -106,28 +106,41 @@ internal fun Modifier.bauhausCard(shape: Shape, high: Color): Modifier = this
         drawPath(tri, Color(0xFF1D4ED8))
     }
 
-internal fun Modifier.pixelCard(shape: Shape, accent: Color, high: Color): Modifier = this
-    .drawBehind {
-        translate(4.dp.toPx(), 4.dp.toPx()) { drawPath(pathOf(shape), lerp(accent, Color.Black, 0.65f)) }
-    }
-    .background(high, shape)
-    .border(3.dp, accent, shape)
-    .drawBehind {
-        clipPath(pathOf(shape)) {
-            val cell = 4.dp.toPx()
-            var y = 0f
-            var row = 0
-            while (y < size.height) {
-                var x = if (row % 2 == 0) 0f else cell
-                while (x < size.width) {
-                    drawRect(Color.White.copy(alpha = 0.045f), Offset(x, y), Size(cell, cell))
+internal fun Modifier.pixelCard(shape: Shape, accent: Color, high: Color): Modifier {
+    val edge = Color(0xFF566C86)
+    val shade = Color(0xFF0F0F1B)
+    val light = Color(0xFF94B0C2)
+    return this
+        .drawBehind {
+            // Bayangan keras tanpa blur, bergeser satu "piksel" besar.
+            translate(4.dp.toPx(), 4.dp.toPx()) { drawPath(pathOf(shape), shade) }
+        }
+        .background(high, shape)
+        .drawBehind {
+            clipPath(pathOf(shape)) {
+                val b = 3.dp.toPx()
+                val i = 2.dp.toPx()
+                val w = size.width
+                val h = size.height
+                // Bevel: tepi atas-kiri terang, bawah-kanan gelap.
+                drawRect(light.copy(alpha = 0.30f), Offset(b, b), Size(w - 2 * b, i))
+                drawRect(light.copy(alpha = 0.16f), Offset(b, b), Size(i, h - 2 * b))
+                drawRect(shade.copy(alpha = 0.55f), Offset(b, h - b - i), Size(w - 2 * b, i))
+                drawRect(shade.copy(alpha = 0.40f), Offset(w - b - i, b), Size(i, h - 2 * b))
+                // Dither dua baris di dasar kartu (pola catur), ciri khas pixel art.
+                val cell = 3.dp.toPx()
+                var x = b
+                var k = 0
+                while (x < w - b) {
+                    drawRect(shade.copy(alpha = 0.28f), Offset(x, h - b - i - cell * (1 + k % 2)), Size(cell, cell))
+                    drawRect(shade.copy(alpha = 0.16f), Offset(x + cell, h - b - i - cell * (2 - k % 2)), Size(cell, cell))
                     x += cell * 2
+                    k++
                 }
-                y += cell
-                row++
             }
         }
-    }
+        .border(3.dp, edge, shape)
+}
 
 internal fun Modifier.auroraCard(shape: Shape): Modifier = this
     .background(
@@ -170,24 +183,42 @@ internal fun Modifier.vaporCard(shape: Shape): Modifier {
 
 internal fun Modifier.mangaCard(shape: Shape): Modifier = this
     .drawBehind {
-        translate(3.dp.toPx(), 3.dp.toPx()) { drawPath(pathOf(shape), Color.White.copy(alpha = 0.9f)) }
+        // Bayangan panel: blok putih penuh yang bergeser, seperti bingkai panel komik yang ditumpuk.
+        translate(5.dp.toPx(), 5.dp.toPx()) { drawPath(pathOf(shape), Color.White) }
     }
-    .background(Color(0xFF0B0B0B), shape)
-    .border(2.5.dp, Color.White, shape)
+    .background(Color(0xFF0A0A0A), shape)
     .drawBehind {
-        // screentone: titik-titik yang membesar ke pojok kanan atas
         clipPath(pathOf(shape)) {
+            val w = size.width
+            val h = size.height
+            // Screentone: titik membesar menuju pojok kanan atas.
             val step = 6.dp.toPx()
             var y = step / 2f
-            while (y < size.height) {
+            while (y < h) {
                 var x = step / 2f
-                while (x < size.width) {
-                    val t = ((x / size.width) + (1f - y / size.height)) / 2f
-                    val r = (t - 0.35f).coerceAtLeast(0f) * 4.5.dp.toPx()
-                    if (r > 0.3f) drawCircle(Color.White.copy(alpha = 0.22f), r, Offset(x, y))
+                while (x < w) {
+                    val t = ((x / w) + (1f - y / h)) / 2f
+                    val r = (t - 0.42f).coerceAtLeast(0f) * 4.2.dp.toPx()
+                    if (r > 0.3f) drawCircle(Color.White.copy(alpha = 0.20f), r, Offset(x, y))
                     x += step
                 }
                 y += step
             }
+            // Garis fokus kecil memancar dari pojok kanan atas.
+            val fx = Offset(w, 0f)
+            for (i in 0 until 9) {
+                val a = Math.toRadians(95.0 + i * 9.5)
+                val r0 = 14.dp.toPx() + (i % 3) * 5.dp.toPx()
+                val r1 = r0 + 22.dp.toPx() + (i % 4) * 9.dp.toPx()
+                drawLine(Color.White.copy(alpha = 0.32f), Offset(fx.x + (Math.cos(a) * r0).toFloat(), fx.y + (Math.sin(a) * r0).toFloat()),
+                    Offset(fx.x + (Math.cos(a) * r1).toFloat(), fx.y + (Math.sin(a) * r1).toFloat()), 1.4.dp.toPx())
+            }
+            // Coretan merah di kiri bawah: satu-satunya warna di halaman.
+            val sl = Path().apply {
+                moveTo(10.dp.toPx(), h - 4.dp.toPx()); lineTo(40.dp.toPx(), h - 4.dp.toPx())
+                lineTo(36.dp.toPx(), h - 9.dp.toPx()); lineTo(6.dp.toPx(), h - 9.dp.toPx()); close()
+            }
+            drawPath(sl, Color(0xFFFF3B3B))
         }
     }
+    .border(3.dp, Color.White, shape)

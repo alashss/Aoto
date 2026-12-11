@@ -79,10 +79,10 @@ fun Modifier.cardSurface(shape: Shape, style: UiStyle = AppTheme.uiStyle): Modif
         UiStyle.HAND -> this.handDrawnCard(shape, high)
         UiStyle.CHROME -> this.chromeCard(shape)
         UiStyle.BAUHAUS -> this.bauhausCard(shape, high)
-        UiStyle.PIXEL -> this.pixelCard(shape, accent, high)
+        UiStyle.PIXEL -> this.pixelCard(packShapeFor(UiStyle.PIXEL, 16.dp) ?: shape, accent, high)
         UiStyle.AURORA -> this.auroraCard(shape)
         UiStyle.VAPOR -> this.vaporCard(shape)
-        UiStyle.MANGA -> this.mangaCard(shape)
+        UiStyle.MANGA -> this.mangaCard(packShapeFor(UiStyle.MANGA, 20.dp) ?: shape)
     }
 }
 
