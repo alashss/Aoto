@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.animation.togetherWith
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -93,17 +94,16 @@ fun CarModeScreen(onClose: () -> Unit) {
             kotlinx.coroutines.delay(15_000)
         }
     }
-    val lyricLine: String? = remember(player.lyrics, st.positionMs / 400) {
-        val ready = player.lyrics as? LyricsState.Ready ?: return@remember null
-        if (!ready.lyrics.synced) return@remember null
-        ready.lyrics.lines.lastOrNull { it.timeMs <= st.positionMs }?.text?.takeIf { it.isNotBlank() }
+    val ready = player.lyrics as? LyricsState.Ready
+    val lyricIdx: Int = remember(ready, st.positionMs / 300) {
+        if (ready == null || !ready.lyrics.synced) -1
+        else ready.lyrics.lines.indexOfLast { it.timeMs <= st.positionMs && it.text.isNotBlank() }
     }
+    val lyricLine: String? = if (ready == null) null else if (ready.lyrics.synced) ready.lyrics.lines.getOrNull(lyricIdx)?.text else "♪  Lirik belum bersinkron"
+    val nextLine: String? = if (ready != null && ready.lyrics.synced) ready.lyrics.lines.drop(lyricIdx + 1).firstOrNull { it.text.isNotBlank() }?.text else null
     val fav = song != null && AppGraph.library.isFavorite(song.id)
 
-    Dialog(
-        onDismissRequest = onClose,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
-    ) {
+    com.jimz.jimztune.ui.components.FullDialog(onClose = onClose) { insets ->
         val orb = androidx.compose.animation.core.rememberInfiniteTransition(label = "carorb")
         val drift by orb.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(10000, easing = androidx.compose.animation.core.LinearEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "drift")
         Box(Modifier.fillMaxSize().background(Color(0xFF040408))) {
@@ -115,7 +115,7 @@ fun CarModeScreen(onClose: () -> Unit) {
                 val c1 = androidx.compose.ui.geometry.Offset(size.width * (0.1f + 0.7f * drift), size.height * 0.2f)
                 drawCircle(androidx.compose.ui.graphics.Brush.radialGradient(listOf(accent.copy(alpha = 0.38f), Color.Transparent), c1, size.width * 0.75f), size.width * 0.75f, c1)
             }
-        BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(insets)) {
             val wide = maxWidth > maxHeight
             Box(Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 12.dp)) {
                 // Bar atas: jam besar dan tombol tutup.
@@ -129,7 +129,7 @@ fun CarModeScreen(onClose: () -> Unit) {
                     Row(Modifier.fillMaxSize().padding(top = 70.dp), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
                         Cover(song.thumbnailUrl, Modifier.fillMaxHeight(0.92f).aspectRatio(1f))
                         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
-                            Info(song.title, song.subtitle.substringBefore(" • "), lyricLine, TextAlign.Start)
+                            Info(song.title, song.subtitle.substringBefore(" • "), lyricLine, nextLine, lyricIdx, TextAlign.Start)
                             Spacer(Modifier.height(14.dp))
                             Progress(st.positionMs, st.durationMs, accent)
                             Spacer(Modifier.height(18.dp))
@@ -139,7 +139,7 @@ fun CarModeScreen(onClose: () -> Unit) {
                 } else {
                     Column(Modifier.fillMaxSize().padding(top = 70.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly) {
                         Cover(song.thumbnailUrl, Modifier.fillMaxWidth(0.72f).aspectRatio(1f))
-                        Info(song.title, song.subtitle.substringBefore(" • "), lyricLine, TextAlign.Center)
+                        Info(song.title, song.subtitle.substringBefore(" • "), lyricLine, nextLine, lyricIdx, TextAlign.Center)
                         Column {
                             Progress(st.positionMs, st.durationMs, accent)
                             Spacer(Modifier.height(18.dp))
@@ -167,14 +167,29 @@ private fun Cover(url: String?, modifier: Modifier) {
 }
 
 @Composable
-private fun Info(title: String, artist: String, lyric: String?, align: TextAlign) {
+private fun Info(title: String, artist: String, lyric: String?, next: String?, idx: Int, align: TextAlign) {
+    val accent = AppTheme.colors.accent
     Column(Modifier.fillMaxWidth(), horizontalAlignment = if (align == TextAlign.Center) Alignment.CenterHorizontally else Alignment.Start) {
-        Text(title, fontSize = 30.sp, lineHeight = 34.sp, fontWeight = FontWeight.Black, color = Color.White, textAlign = align, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(4.dp))
-        Text(artist, fontSize = 20.sp, color = Color.White.copy(alpha = 0.7f), textAlign = align, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (lyric != null) {
-            Spacer(Modifier.height(12.dp))
-            Text(lyric, fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF6FE7FF), textAlign = align, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(title, fontSize = 28.sp, lineHeight = 32.sp, fontWeight = FontWeight.Black, color = Color.White, textAlign = align, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(2.dp))
+        Text(artist, fontSize = 18.sp, color = Color.White.copy(alpha = 0.7f), textAlign = align, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(14.dp))
+        // Kotak lirik tinggi tetap supaya tata letak tidak melompat; baris berganti dengan geser + pudar halus.
+        Box(Modifier.fillMaxWidth().height(118.dp).clip(PackShape(20.dp)).background(Color.White.copy(alpha = 0.07f)).padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = if (align == TextAlign.Center) Alignment.Center else Alignment.CenterStart) {
+            androidx.compose.animation.AnimatedContent(
+                targetState = idx to (lyric ?: ""),
+                transitionSpec = { (androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(380, easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it / 3 } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(380))) togetherWith (androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(260)) { -it / 4 } + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200))) },
+                label = "carlyric"
+            ) { (_, line) ->
+                Column(horizontalAlignment = if (align == TextAlign.Center) Alignment.CenterHorizontally else Alignment.Start, verticalArrangement = Arrangement.Center) {
+                    Text(line.ifBlank { "♪" }, fontSize = 23.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = align, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(accent.copy(alpha = 0.55f), androidx.compose.ui.geometry.Offset.Zero, 22f)))
+                    if (!next.isNullOrBlank()) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(next, fontSize = 15.sp, color = Color.White.copy(alpha = 0.45f), textAlign = align, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
         }
     }
 }

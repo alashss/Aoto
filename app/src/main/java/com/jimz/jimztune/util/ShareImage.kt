@@ -105,7 +105,10 @@ object ShareImage {
         fp.color = Color.WHITE
         fp.alpha = 170
         fp.typeface = Typeface.DEFAULT_BOLD
-        c.drawText(footer, pad, h - 90f, fp)
+        // Lambang A besar samar sebagai hiasan, dan lambang kecil di samping teks kaki.
+        AotoMark.draw(c, w - 230f, h - 300f, 420f, Color.WHITE, Color.WHITE, 22)
+        AotoMark.draw(c, pad + 34f, h - 100f, 64f, Color.WHITE, AotoMark.ORANGE)
+        c.drawText(footer, pad + 90f, h - 90f, fp)
         return bmp
     }
 

@@ -106,8 +106,8 @@ fun LyricQuizScreen(onClose: () -> Unit) {
         if (done && score > best) { best = score; sp.edit().putInt("best", score).apply() }
     }
 
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(Modifier.fillMaxSize().background(Color(0xFF08080C)).statusBarsPadding().navigationBarsPadding()) {
+    com.jimz.jimztune.ui.components.FullDialog(onClose = onClose) { insets ->
+        Box(Modifier.fillMaxSize().background(Color(0xFF08080C)).padding(insets)) {
             Column(Modifier.fillMaxSize().padding(22.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {

@@ -278,10 +278,8 @@ object RewindPoster {
 
     private fun drawLogo(c: Canvas, cx: Float, cy: Float, r: Float, th: Theme) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        p.shader = LinearGradient(cx - r, cy - r, cx + r, cy + r, th.a, th.b, Shader.TileMode.CLAMP)
-        c.drawCircle(cx, cy, r, p); p.shader = null
-        p.color = 0xFF0B0720.toInt()
-        val hs = floatArrayOf(0.35f, 0.7f, 1f, 0.6f, 0.3f)
-        hs.forEachIndexed { i, h -> val x = cx - r * 0.56f + i * r * 0.28f; c.drawRoundRect(RectF(x - 3f, cy - r * 0.5f * h, x + 3f, cy + r * 0.5f * h), 3f, 3f, p) }
+        p.color = Color.argb(70, 255, 255, 255); c.drawCircle(cx, cy, r * 1.25f, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = 2.5f; p.color = Color.argb(120, 255, 255, 255); c.drawCircle(cx, cy, r * 1.25f, p)
+        AotoMark.draw(c, cx, cy, r * 1.5f, Color.WHITE, th.b)
     }
 }

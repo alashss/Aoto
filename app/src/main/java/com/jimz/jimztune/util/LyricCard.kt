@@ -107,17 +107,7 @@ object LyricCard {
         c.drawRoundRect(r, hgt / 2, hgt / 2, p)
         p.style = Paint.Style.FILL
         val cx = x + hgt / 2; val cy = top + hgt / 2
-        val logo = try { androidx.core.content.ContextCompat.getDrawable(com.jimz.jimztune.AppGraph.appContext, com.jimz.jimztune.R.drawable.aoto_logo) } catch (_: Throwable) { null }
-        if (logo != null) {
-            // Logo asli Aoto (huruf A), bukan gambar pengganti.
-            val half = (hgt * 0.74f / 2f).toInt()
-            logo.setBounds((cx - half).toInt(), (cy - half).toInt(), (cx + half).toInt(), (cy + half).toInt())
-            logo.draw(c)
-        } else {
-            val rad = hgt * 0.32f
-            p.color = Color.WHITE
-            c.drawCircle(cx, cy, rad, p)
-        }
+        AotoMark.draw(c, cx, cy + 1f * size, hgt * 0.52f, Color.WHITE, accent)
         val fm = tp.fontMetrics
         c.drawText("AOTO", x + hgt - 4f * size, cy - (fm.ascent + fm.descent) / 2f, tp)
     }

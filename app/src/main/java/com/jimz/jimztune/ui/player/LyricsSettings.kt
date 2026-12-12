@@ -93,7 +93,7 @@ fun LyricsSettingsButton(
     val ctx = androidx.compose.ui.platform.LocalContext.current
 
     Row(modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TopPill(Icons.Rounded.Mic, "Mode karaoke", enabled = state.lyrics.synced) { karaoke = true }
+        TopPill(Icons.Rounded.Mic, "Mode karaoke", enabled = state.lyrics.lines.isNotEmpty()) { karaoke = true }
         TopPill(Icons.Rounded.Palette, "Poster lirik") { sharing = true }
         TopPill(Icons.Rounded.Tune, "Pengaturan lirik") { open = true }
     }

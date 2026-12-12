@@ -74,7 +74,17 @@ fun JimzBottomBar(
 ) {
     val haptic = LocalHapticFeedback.current
     val selected = selectedIndex.coerceAtLeast(0)
-    val shape = RoundedCornerShape(com.jimz.jimztune.ui.theme.AppTheme.round(32.dp))
+    val uiStyle = com.jimz.jimztune.ui.theme.AppTheme.uiStyle
+    val isPixel = uiStyle == com.jimz.jimztune.ui.theme.UiStyle.PIXEL
+    val isManga = uiStyle == com.jimz.jimztune.ui.theme.UiStyle.MANGA
+    val blocky = isPixel || isManga
+    val shape: androidx.compose.ui.graphics.Shape =
+        if (blocky) com.jimz.jimztune.ui.theme.PackShape(if (isPixel) 14.dp else 10.dp) else RoundedCornerShape(com.jimz.jimztune.ui.theme.AppTheme.round(32.dp))
+    val pillShape: androidx.compose.ui.graphics.Shape =
+        if (blocky) com.jimz.jimztune.ui.theme.PackShape(if (isPixel) 10.dp else 6.dp) else RoundedCornerShape(com.jimz.jimztune.ui.theme.AppTheme.round(24.dp))
+    val packAccent = Color(com.jimz.jimztune.ui.theme.currentPack?.accent ?: 0xFFFFFFFF)
+    val packDim = Color(com.jimz.jimztune.ui.theme.currentPack?.inkDim ?: 0xFFB5B5B5)
+    val onAccent = if (isPixel) Color(0xFF1A1C2C) else Color.White
     val themeColors = com.jimz.jimztune.ui.theme.AppTheme.colors
     val cover = LocalCoverTheme.current
     val accent = cover.accent
@@ -115,14 +125,16 @@ fun JimzBottomBar(
             .height(BarHeight)
             // Mode Kaca: blur dari konten di belakang bar. Gaya lain: alas solid supaya isi layar tidak tembus.
             .then(if (glassy) Modifier.glassBackdrop(shape, com.jimz.jimztune.ui.theme.GlassStyle.blurDp) else Modifier)
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        if (glassy) barTopColor.copy(alpha = 0.30f) else barTopColor,
-                        if (glassy) barBottomColor.copy(alpha = 0.40f) else barBottomColor
-                    )
-                ),
-                shape
+            .then(
+                if (blocky) Modifier else Modifier.background(
+                    Brush.verticalGradient(
+                        listOf(
+                            if (glassy) barTopColor.copy(alpha = 0.30f) else barTopColor,
+                            if (glassy) barBottomColor.copy(alpha = 0.40f) else barBottomColor
+                        )
+                    ),
+                    shape
+                )
             )
             .cardSurface(shape)
             .clip(shape)
@@ -185,7 +197,7 @@ fun JimzBottomBar(
         )
         val topPx = with(density) { 8.dp.toPx() }
 
-        // Pill indikator utama
+        // Pill indikator utama: kaca cair untuk gaya kaca; blok solid bertepi tebal untuk Pixel dan Manga.
         Box(
             modifier = Modifier
                 .offset { IntOffset(pillX.roundToInt(), topPx.roundToInt()) }
@@ -194,15 +206,21 @@ fun JimzBottomBar(
                     scaleX = pillScale
                     scaleY = pillScale
                 }
-                .liquidGlass(RoundedCornerShape(com.jimz.jimztune.ui.theme.AppTheme.round(24.dp)), accent)
-                .clip(RoundedCornerShape(com.jimz.jimztune.ui.theme.AppTheme.round(24.dp)))
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            accent.copy(alpha = if (pressing) 0.30f else 0.18f),
-                            accent.copy(alpha = if (pressing) 0.16f else 0.08f)
+                .then(
+                    if (blocky) Modifier
+                        .background(packAccent, pillShape)
+                        .border(if (isPixel) 3.dp else 2.dp, if (isPixel) Color(0xFF0F0F1B) else Color.White, pillShape)
+                    else Modifier
+                        .liquidGlass(pillShape, accent)
+                        .clip(pillShape)
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    accent.copy(alpha = if (pressing) 0.30f else 0.18f),
+                                    accent.copy(alpha = if (pressing) 0.16f else 0.08f)
+                                )
+                            )
                         )
-                    )
                 )
         )
 
@@ -213,6 +231,9 @@ fun JimzBottomBar(
                     selected = index == selected,
                     pressed = pressing && !dragging && downIndex == index,
                     accent = accent,
+                    blocky = blocky,
+                    selTint = if (blocky) onAccent else Color.White,
+                    offTint = if (blocky) packDim else Color.White.copy(alpha = 0.52f),
                     onClick = { if (index != selected) onSelect(index) }
                 )
             }
@@ -226,6 +247,9 @@ private fun RowScope.BarItem(
     selected: Boolean,
     pressed: Boolean,
     accent: Color,
+    blocky: Boolean,
+    selTint: Color,
+    offTint: Color,
     onClick: () -> Unit
 ) {
     val tap = onClick
@@ -236,7 +260,7 @@ private fun RowScope.BarItem(
     )
     // Warna teks/ikon tab aktif mengikuti warna aksen cover
     val tint by animateColorAsState(
-        targetValue = if (selected) Color.White else Color.White.copy(alpha = 0.52f),
+        targetValue = if (selected) selTint else offTint,
         animationSpec = tween(280),
         label = "tint"
     )
@@ -273,11 +297,12 @@ private fun RowScope.BarItem(
                 }
         )
         Text(
-            text = dest.label,
+            text = if (blocky) dest.label.uppercase() else dest.label,
             color = tint,
-            fontSize = 11.sp,
+            fontSize = if (blocky) 10.sp else 11.sp,
+            letterSpacing = if (blocky) 0.8.sp else androidx.compose.ui.unit.TextUnit.Unspecified,
             lineHeight = 14.sp,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+            fontWeight = if (blocky) FontWeight.Black else if (selected) FontWeight.SemiBold else FontWeight.Normal
         )
     }
 }

@@ -135,10 +135,7 @@ private fun dur(min: Int) = if (min >= 60) "${min / 60} jam ${min % 60} menit" e
 
 @Composable
 fun RewindSheet(year: Int = Rewind.year, onDismiss: () -> Unit) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
-    ) { RewindStory(year, onDismiss) }
+    com.jimz.jimztune.ui.components.FullDialog(onClose = onDismiss, extraBottom = 0.dp) { RewindStory(year, onDismiss) }
 }
 
 @Composable
@@ -294,7 +291,7 @@ private fun RwFrame(index: Int, back: @Composable () -> Unit = {}, content: @Com
             while (x < w) { drawText(tm, unit, Offset(x, h * 0.84f), style, softWrap = false, maxLines = 1); x += unitW }
         }
         Box(
-            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(start = 26.dp, end = 26.dp, top = 74.dp, bottom = 26.dp),
+            Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(start = 26.dp, end = 26.dp, top = 74.dp, bottom = 40.dp),
             content = content
         )
     }

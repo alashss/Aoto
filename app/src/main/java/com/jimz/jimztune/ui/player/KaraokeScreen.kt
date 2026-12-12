@@ -226,7 +226,7 @@ fun KaraokeScreen(lyrics: Lyrics, songId: String, title: String, artist: String,
     val o1 by orb.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(9000, easing = androidx.compose.animation.core.LinearEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "o1")
     val beat by orb.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "bt")
 
-    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    com.jimz.jimztune.ui.components.FullDialog(onClose = onClose) { insets ->
         Box(Modifier.fillMaxSize().background(Color(0xFF05050A))) {
             if (cover != null) {
                 coil.compose.AsyncImage(
@@ -239,7 +239,7 @@ fun KaraokeScreen(lyrics: Lyrics, songId: String, title: String, artist: String,
                 drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.40f), Color.Transparent), Offset(size.width * (0.15f + 0.6f * o1), size.height * 0.18f), size.width * 0.8f), size.width * 0.8f, Offset(size.width * (0.15f + 0.6f * o1), size.height * 0.18f))
                 drawCircle(Brush.radialGradient(listOf(Color(0xFF7C4DFF).copy(alpha = 0.28f), Color.Transparent), Offset(size.width * (0.9f - 0.6f * o1), size.height * 0.82f), size.width * 0.8f), size.width * 0.8f, Offset(size.width * (0.9f - 0.6f * o1), size.height * 0.82f))
             }
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp)) {
+            Column(Modifier.fillMaxSize().padding(insets).padding(horizontal = 20.dp, vertical = 10.dp)) {
                 // Kepala: sampul kecil, judul, skor mikrofon, tombol.
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (cover != null) coil.compose.AsyncImage(model = cover, contentDescription = null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.size(46.dp).clip(PackShape(12.dp)))
@@ -266,7 +266,11 @@ fun KaraokeScreen(lyrics: Lyrics, songId: String, title: String, artist: String,
                 // Lirik.
                 Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                     if (!lyrics.synced) {
-                        Text("Lagu ini belum punya lirik bersinkron. Ganti sumber lirik agar karaoke bisa berjalan.", color = Color.White.copy(alpha = 0.7f), textAlign = TextAlign.Center, fontSize = 16.sp)
+                        val plain = remember(lyrics) { lyrics.lines.map { it.text }.filter { it.isNotBlank() } }
+                        Text("Lirik belum bersinkron, jadi tidak bisa mengikuti nyanyian. Kamu tetap bisa membacanya:", color = Color.White.copy(alpha = 0.6f), textAlign = TextAlign.Center, fontSize = 13.sp, modifier = Modifier.padding(bottom = 10.dp))
+                        androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f, fill = false).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            items(plain.size) { i -> Text(plain[i], color = Color.White.copy(alpha = 0.92f), textAlign = TextAlign.Center, fontSize = 21.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold) }
+                        }
                     } else {
                         val prev = ks.getOrNull(active - 1)?.line?.text?.takeIf { active > 0 }
                         Text(prev.orEmpty(), color = Color.White.copy(alpha = 0.26f), fontSize = 18.sp, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.height(54.dp))
@@ -309,7 +313,7 @@ fun KaraokeScreen(lyrics: Lyrics, songId: String, title: String, artist: String,
                     Text("Geser ke 0% untuk menghilangkan suara penyanyi yang ada di tengah mix. Paling bersih di lagu stereo.", color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp)
                 }
                 Spacer(Modifier.height(12.dp))
-                Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                     KBtn(Icons.Rounded.SkipPrevious, 52, Color.White.copy(alpha = 0.14f), Color.White) { player.previous() }
                     KBtn(Icons.Rounded.Replay, 52, Color.White.copy(alpha = 0.14f), Color.White) {
                         val t = cur?.line?.timeMs ?: 0L
