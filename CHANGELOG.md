@@ -1,3 +1,7 @@
+## 2.69.1
+
+- Perbaikan build: impor matchParentSize di kartu pengumuman.
+
 ## 2.69.0
 
 - Rewind: banner besar di Beranda diganti tombol kecil berlogo A dengan cincin di header (titik oranye berdenyut selama Rewind terbuka). Saat popup "Rewind telah tiba" ditutup dengan "Nanti", layar menyorot tombolnya dengan cincin berdenyut dan jari yang menunjuk.
