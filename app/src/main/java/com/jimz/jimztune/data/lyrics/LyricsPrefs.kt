@@ -40,6 +40,26 @@ class LyricsPrefs(context: Context) {
     var highlight by mutableIntStateOf(prefs.getInt("hl", 0))
         private set
 
+    /** Warna isian bebas (ARGB). 0 = pakai pilihan preset di [highlight]. */
+    var customColor by mutableIntStateOf(prefs.getInt("hl_custom", 0))
+        private set
+
+    /** Indeks jenis huruf lirik (lihat LyricFonts). 0 = bawaan aplikasi. */
+    var fontId by mutableIntStateOf(prefs.getInt("font", 0))
+        private set
+
+    fun updateCustomColor(argb: Int) {
+        customColor = argb
+        prefs.edit().putInt("hl_custom", argb).apply()
+    }
+
+    fun updateFont(id: Int) {
+        fontId = id.coerceIn(0, 20)
+        prefs.edit().putInt("font", fontId).apply()
+    }
+
+    fun setSizeLevel(level: Int) = setSize(level)
+
     /** Baris yang bukan sedang dinyanyikan diburamkan. */
     var blurOthers by mutableStateOf(prefs.getBoolean("blur", true))
         private set

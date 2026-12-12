@@ -2,6 +2,8 @@
 
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.util.softBlur
+
 import com.jimz.jimztune.ui.theme.PackShape
 import com.jimz.jimztune.ui.theme.PackCircle
 
@@ -10,6 +12,7 @@ import com.jimz.jimztune.ui.components.bounceClick
 import com.jimz.jimztune.ui.theme.liquidGlass
 import com.jimz.jimztune.ui.components.GlassSlider
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -201,7 +204,7 @@ fun PlayerScreen(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxSize()
-                        .blur(64.dp, BlurredEdgeTreatment.Unbounded)
+                        .softBlur(64.dp, BlurredEdgeTreatment.Unbounded)
                 )
             }
             val a1: Float
@@ -256,11 +259,14 @@ fun PlayerScreen(
                 )
             }
 
+            // Lanskap: tinggi layar sempit, jadi seluruh halaman bisa digulir dan area sampul diberi tinggi tetap.
+            val land = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
                     .navigationBarsPadding()
+                    .then(if (land) Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()) else Modifier)
                     .padding(horizontal = 24.dp)
             ) {
                 Row(
@@ -287,7 +293,7 @@ fun PlayerScreen(
 
                 Box(
                     modifier = Modifier
-                        .weight(1f)
+                        .then(if (land) Modifier.height(240.dp) else Modifier.weight(1f))
                         .fillMaxWidth()
                         .padding(vertical = 8.dp)
                         // Geser kiri: Sampul -> Lirik (berhenti di sini, supaya mudah kembali). Geser kanan: mundur satu halaman.

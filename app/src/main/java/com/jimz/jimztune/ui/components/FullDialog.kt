@@ -17,7 +17,7 @@ import androidx.compose.ui.window.DialogProperties
  * paling bawah tidak pernah menempel/tertutup navbar HP.
  */
 @Composable
-fun FullDialog(onClose: () -> Unit, extraBottom: Dp = 18.dp, content: @Composable (PaddingValues) -> Unit) {
+fun FullDialog(onClose: () -> Unit, extraBottom: Dp = 30.dp, content: @Composable (PaddingValues) -> Unit) {
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val bottom = (if (nav < 24.dp) 24.dp else nav) + extraBottom
@@ -25,6 +25,7 @@ fun FullDialog(onClose: () -> Unit, extraBottom: Dp = 18.dp, content: @Composabl
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnClickOutside = false)
     ) {
+        ImmersiveEffect()
         content(PaddingValues(top = top, bottom = bottom))
     }
 }

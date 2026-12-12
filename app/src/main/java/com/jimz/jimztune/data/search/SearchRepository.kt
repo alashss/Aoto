@@ -159,6 +159,7 @@ class SearchRepository(
     private fun merge(query: String, type: SearchType, results: List<Outcome>): List<SearchItem> {
         val tokens = tokenize(query)
         val wantsLong = queryWantsLongVersion(query)
+        val queryVariants = variantsOf(query)
         class Ranked(val item: SearchItem, val score: Int, val order: Int)
 
         val seenIds = HashSet<String>()
@@ -200,7 +201,9 @@ class SearchRepository(
                 }
                 // kanal lirik / cover / karaoke / nightcore tidak menang atas rilis aslinya kecuali memang dicari
                 val spammy = !wantsLong && !tokens.any { it in spamWords } && spamRegex.containsMatchIn(item.title + " " + item.subtitle)
-                ranked += Ranked(item, score * 2 + officialBonus - (if (spammy) 2 else 0), order)
+                // Versi lain (remix, slowed, live, ...) yang TIDAK diminta di ketikan turun jauh di bawah rilis aslinya.
+                val variantHit = if (type == SearchType.SONG) (variantsOf(item.title) - queryVariants).size else 0
+                ranked += Ranked(item, score * 2 + officialBonus - (if (spammy) 2 else 0) - (if (variantHit > 0) 12 else 0), order)
             }
         }
         if (type == SearchType.SONG) {
@@ -260,9 +263,15 @@ class SearchRepository(
         }
     }
 
-    private companion object {
+    companion object {
         val channelWords = listOf("musica", "music", "official", "channel", "tv", "lirik", "lyrics", "lyric", "cover", "fanpage", "records", "production", "productions", "archive", "mania", "entertainment", "studio", "media", "story", "unofficial", "fans", "fan")
         val spamWords = setOf("lyric", "lyrics", "lirik", "cover", "karaoke", "nightcore", "slowed", "sped", "reverb", "8d")
+        private val variantRegex = Regex("(?i)\\b(remix|mashup|speed(?:ed)? up|sped up|slowed|nightcore|8d|bass boost(?:ed)?|reverb|cover|karaoke|instrumental|acoustic|live|lo-?fi|tiktok|dj|remake|reprise)\\b")
+
+        /** Jenis versi yang disebut di sebuah teks (remix, slowed, live, ...). Dipakai agar versi lain tidak menggantikan lagu asli. */
+        fun variantsOf(text: String): Set<String> =
+            variantRegex.findAll(text).map { m -> m.value.lowercase().replace(Regex("\\s+"), " ").let { v -> if (v.startsWith("speed")) "sped up" else if (v == "lofi") "lo-fi" else v } }.toSet()
+
         val spamRegex = Regex("(?i)(lyrics?|lirik|\\bcover\\b|karaoke|nightcore|slowed|sped up|reverb|8d audio)")
         val QUICK_SOURCES = setOf("YouTube Music", "YouTube")
         const val FASTEST_SOURCE = "YouTube Music"

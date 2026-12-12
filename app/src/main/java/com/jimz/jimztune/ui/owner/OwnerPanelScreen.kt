@@ -96,8 +96,7 @@ private val FeatureGroups: List<Pair<String, List<Triple<String, String, String>
         Triple("chat", "Chat global", "Ruang obrolan semua pengguna")
     ),
     "Statistik pribadi" to listOf(
-        Triple("streak", "Streak", "Kartu streak di Beranda dan menu Streak di Setelan"),
-        Triple("recap", "Rekap dengar", "Menu Rekap dengar di Setelan")
+        Triple("streak", "Streak", "Kartu streak di Beranda dan menu Streak di Setelan")
     ),
     "Donasi" to listOf(
         Triple("donate", "Menu & popup donasi", "Tombol Traktir kopi dan popup donasi. Mati = semua tentang donasi hilang")

@@ -277,9 +277,7 @@ object RewindPoster {
     }
 
     private fun drawLogo(c: Canvas, cx: Float, cy: Float, r: Float, th: Theme) {
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        p.color = Color.argb(70, 255, 255, 255); c.drawCircle(cx, cy, r * 1.25f, p)
-        p.style = Paint.Style.STROKE; p.strokeWidth = 2.5f; p.color = Color.argb(120, 255, 255, 255); c.drawCircle(cx, cy, r * 1.25f, p)
-        AotoMark.draw(c, cx, cy, r * 1.5f, Color.WHITE, th.b)
+        // Hanya huruf A + cincin, tanpa lingkaran latar.
+        AotoMark.draw(c, cx, cy, r * 2.5f, Color.WHITE, th.b)
     }
 }

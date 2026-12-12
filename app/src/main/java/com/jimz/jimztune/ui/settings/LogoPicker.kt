@@ -6,6 +6,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +45,34 @@ fun LogoPicker() {
     val ctx = LocalContext.current
     var current by remember { mutableStateOf(AppIcons.current(ctx)) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Pratinjau layar utama: begini ikon akan terlihat di antara aplikasi lain.
+        val cur = AppIcons.options.firstOrNull { it.id == current } ?: AppIcons.options[0]
+        Row(
+            Modifier.fillMaxWidth().clip(PackShape(22.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF1E293B), Color(0xFF0F172A), Color(0xFF312E81))))
+                .padding(vertical = 18.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically
+        ) {
+            listOf("Kamera", "Pesan").forEach { n ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(58.dp).clip(PackShape(16.dp)).background(Color.White.copy(alpha = 0.16f)))
+                    Text(n, fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(top = 4.dp))
+                }
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(
+                    Modifier.size(66.dp).clip(PackShape(18.dp)).background(Brush.linearGradient(listOf(Color(cur.start.toInt()), Color(cur.end.toInt())))),
+                    contentAlignment = Alignment.Center
+                ) { LogoGlyph(cur) }
+                Text("Aoto", fontSize = 11.sp, color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+            }
+            listOf("Peta", "Foto").forEach { n ->
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(58.dp).clip(PackShape(16.dp)).background(Color.White.copy(alpha = 0.16f)))
+                    Text(n, fontSize = 11.sp, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(top = 4.dp))
+                }
+            }
+        }
         AppIcons.options.chunked(5).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 row.forEach { o ->
@@ -68,12 +99,7 @@ fun LogoPicker() {
                                 },
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                "A",
-                                fontWeight = FontWeight.Black,
-                                style = MaterialTheme.typography.titleLarge,
-                                color = Color(o.ink.toInt())
-                            )
+                            LogoGlyph(o)
                         }
                         Text(
                             o.label,
@@ -91,4 +117,15 @@ fun LogoPicker() {
         }
         Spacer(Modifier.height(2.dp))
     }
+}
+
+/** Lambang asli ikon aplikasi (huruf A + cincin + gelombang), diberi warna sesuai varian. */
+@Composable
+private fun LogoGlyph(o: AppIcons.Option) {
+    val bg = Color(o.start.toInt())
+    val orangey = bg.red > 0.8f && bg.green in 0.25f..0.6f && bg.blue < 0.3f
+    com.jimz.jimztune.ui.stats.AotoGlyph(
+        Modifier.fillMaxSize(0.64f), ring = true, ink = Color(o.ink.toInt()),
+        wave = if (orangey) Color.White else Color(0xFFF97316)
+    )
 }

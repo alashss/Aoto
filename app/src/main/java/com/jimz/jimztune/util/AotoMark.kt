@@ -17,12 +17,23 @@ object AotoMark {
     }
 
     /** Menggambar tanda dengan titik tengahnya di ([cx], [cy]). [ink] = warna huruf, [wave] = warna garis gelombang. */
-    fun draw(c: Canvas, cx: Float, cy: Float, height: Float, ink: Int = 0xFFFFFFFF.toInt(), wave: Int = ORANGE, alpha: Int = 255) {
-        val k = height / 230f
+    fun draw(c: Canvas, cx: Float, cy: Float, height: Float, ink: Int = 0xFFFFFFFF.toInt(), wave: Int = ORANGE, alpha: Int = 255, ring: Boolean = true) {
+        // Tinggi total lambang (termasuk cincin) = height. Tanpa latar: hanya huruf A, gelombang, dan cincin.
+        val k = height / (if (ring) 360f else 230f)
         c.save()
-        c.translate(cx - 256f * k, cy - 250f * k)
+        c.translate(cx - 256f * k, cy - (if (ring) 256f else 250f) * k)
         c.scale(k, k)
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+        if (ring) {
+            p.color = ink; p.alpha = alpha; p.strokeWidth = 22f
+            c.drawArc(86f, 86f, 426f, 426f, 0f, 270f, false, p)
+            p.alpha = (alpha * 0.35f).toInt(); p.strokeWidth = 4f
+            c.drawArc(120f, 120f, 392f, 392f, 0f, 270f, false, p)
+            p.color = wave; p.alpha = (alpha * 0.9f).toInt(); p.strokeWidth = 10f
+            c.drawPath(Path().apply { moveTo(430f, 214f); quadTo(448f, 256f, 430f, 298f) }, p)
+            p.alpha = (alpha * 0.5f).toInt()
+            c.drawPath(Path().apply { moveTo(456f, 192f); quadTo(488f, 256f, 456f, 320f) }, p)
+        }
         p.color = ink; p.alpha = alpha; p.strokeWidth = 26f
         c.drawPath(aPath, p)
         p.color = wave; p.alpha = alpha; p.strokeWidth = 14f

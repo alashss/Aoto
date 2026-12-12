@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.util.softBlur
+
 import android.Manifest
 import android.content.pm.PackageManager
 import android.media.AudioFormat
@@ -133,7 +135,8 @@ private fun sungChars(k: KLine, p: Long): Int {
 fun KaraokeScreen(lyrics: Lyrics, songId: String, title: String, artist: String, onClose: () -> Unit) {
     val player: PlayerViewModel = viewModel()
     val st = player.ui
-    val accent = AppTheme.colors.accent
+    val accent = LyricFonts.vivid(com.jimz.jimztune.AppGraph.lyricsPrefs, AppTheme.colors.accent)
+    val lyricFont = LyricFonts.family(com.jimz.jimztune.AppGraph.lyricsPrefs.fontId)
     val ctx = LocalContext.current
     val view = LocalView.current
     DisposableEffect(Unit) {
@@ -269,7 +272,7 @@ fun KaraokeScreen(lyrics: Lyrics, songId: String, title: String, artist: String,
                         val plain = remember(lyrics) { lyrics.lines.map { it.text }.filter { it.isNotBlank() } }
                         Text("Lirik belum bersinkron, jadi tidak bisa mengikuti nyanyian. Kamu tetap bisa membacanya:", color = Color.White.copy(alpha = 0.6f), textAlign = TextAlign.Center, fontSize = 13.sp, modifier = Modifier.padding(bottom = 10.dp))
                         androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f, fill = false).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            items(plain.size) { i -> Text(plain[i], color = Color.White.copy(alpha = 0.92f), textAlign = TextAlign.Center, fontSize = 21.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold) }
+                            items(plain.size) { i -> Text(plain[i], fontFamily = lyricFont, color = Color.White.copy(alpha = 0.92f), textAlign = TextAlign.Center, fontSize = 21.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold) }
                         }
                     } else {
                         val prev = ks.getOrNull(active - 1)?.line?.text?.takeIf { active > 0 }
@@ -289,7 +292,7 @@ fun KaraokeScreen(lyrics: Lyrics, songId: String, title: String, artist: String,
                                 transitionSpec = { (androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(340)) { it / 2 } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(340))) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(140)) },
                                 label = "kline"
                             ) { _ ->
-                                Text(karaokeText(cur, p, accent), fontSize = 36.sp, lineHeight = 44.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center,
+                                Text(karaokeText(cur, p, accent), fontFamily = lyricFont, fontSize = 36.sp, lineHeight = 44.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center,
                                     style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(accent.copy(alpha = 0.6f), Offset.Zero, 24f)))
                             }
                         } else {
@@ -358,5 +361,5 @@ private fun KBtn(icon: ImageVector, size: Int, bg: Color, tint: Color, onClick: 
     ) { Icon(icon, null, tint = tint, modifier = Modifier.size((size * 0.5f).dp)) }
 }
 
-private fun Modifier.androidx_blur(r: Int): Modifier = this.then(Modifier.blur(r.dp))
+private fun Modifier.androidx_blur(r: Int): Modifier = this.then(Modifier.softBlur(r.dp))
 private fun Modifier.graphicsLayerAlpha(a: Float): Modifier = this.graphicsLayer { alpha = a }

@@ -29,7 +29,7 @@ data class AnnouncementDesign(
             val d = try {
                 AnnouncementDesign(
                     m.groupValues[1].toInt().coerceIn(0, STYLES.lastIndex), m.groupValues[2].toLong(16), m.groupValues[3].toLong(16),
-                    m.groupValues[4].ifBlank { "📣" }, m.groupValues[5].takeIf { it.startsWith("https://") }
+                    m.groupValues[4].ifBlank { "📣" }.take(8), com.jimz.jimztune.util.SafeUrl.image(m.groupValues[5])
                 )
             } catch (_: Exception) { null }
             return message.substring(0, m.range.first).trimEnd() to d

@@ -186,7 +186,6 @@ fun StreakCard() {
 fun StreakSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val info = Streak.info()
-    var showRecap by remember { mutableStateOf(false) }
     val tone = levelColor(info.tier.level)
     JimzBottomSheet(onDismiss = onDismiss) {
         Column(
@@ -249,7 +248,6 @@ fun StreakSheet(onDismiss: () -> Unit) {
                     modifier = Modifier.weight(1f),
                     primary = false
                 )
-                PillTextButton("Lihat rekap", onClick = { showRecap = true }, modifier = Modifier.weight(1f))
             }
             Spacer(Modifier.height(10.dp))
             PillTextButton(
@@ -275,7 +273,6 @@ fun StreakSheet(onDismiss: () -> Unit) {
             Spacer(Modifier.height(18.dp))
         }
     }
-    if (showRecap) RecapSheet(onDismiss = { showRecap = false })
 }
 
 /** Status penyimpanan streak dan rekap ke akun, dengan tombol sinkron manual. */

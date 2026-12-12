@@ -25,6 +25,7 @@ object AppGraph {
     private lateinit var app: Context
 
     fun init(context: Context) {
+        com.jimz.jimztune.util.Perf.init(context)
         if (!::app.isInitialized) app = context.applicationContext
         com.jimz.jimztune.player.fx.AudioFx.init(app)
         com.jimz.jimztune.ui.theme.AppTheme.init(app)

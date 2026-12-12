@@ -6,6 +6,11 @@ import com.jimz.jimztune.ui.theme.PackCircle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -75,18 +80,15 @@ fun SoftCard(
 @Composable
 fun OptionChip(text: String, selected: Boolean, onClick: () -> Unit, accent: Color = LocalCoverTheme.current.accent) {
     val shape = PackCircle
+    val bg by androidx.compose.animation.animateColorAsState(if (selected) accent else Color.White.copy(alpha = 0.07f), androidx.compose.animation.core.tween(220), label = "chipBg")
     Box(
         modifier = Modifier
             .bounceClick(0.93f, onClick)
             .defaultMinSize(minHeight = 36.dp)
             .clip(shape)
-            .background(if (selected) accent.copy(alpha = 0.30f) else Color.White.copy(alpha = 0.07f))
-            .border(
-                1.dp,
-                if (selected) accent.copy(alpha = 0.75f) else Color.White.copy(alpha = 0.10f),
-                shape
-            )
-            .padding(horizontal = 14.dp, vertical = 7.dp),
+            .background(bg)
+            .then(if (selected) Modifier else Modifier.border(1.dp, Color.White.copy(alpha = 0.10f), shape))
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -99,16 +101,44 @@ fun OptionChip(text: String, selected: Boolean, onClick: () -> Unit, accent: Col
     }
 }
 
-/** Baris pilihan: judul, lalu deretan chip yang bisa digeser ke samping. */
+/**
+ * Baris pilihan: judul, lalu pilihan. Sampai 4 opsi tampil sebagai kontrol bersegmen dengan penanda yang meluncur;
+ * lebih dari itu berupa deretan yang bisa digeser.
+ */
 @Composable
 fun <T> ChoiceRow(title: String, options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit) {
+    val accent = LocalCoverTheme.current.accent
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = Color.White.copy(alpha = 0.92f))
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()).padding(top = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            options.forEach { o -> OptionChip(label(o), o == selected, { onSelect(o) }) }
+        Spacer(Modifier.height(8.dp))
+        if (options.size in 2..4 && options.all { label(it).length <= 14 }) {
+            val idx = options.indexOf(selected).coerceAtLeast(0)
+            androidx.compose.foundation.layout.BoxWithConstraints(
+                Modifier.fillMaxWidth().clip(PackCircle).background(Color.White.copy(alpha = 0.07f)).padding(3.dp)
+            ) {
+                val segW = maxWidth / options.size
+                val x by androidx.compose.animation.core.animateDpAsState(
+                    segW * idx, androidx.compose.animation.core.spring(dampingRatio = 0.72f, stiffness = 420f), label = "seg"
+                )
+                Box(
+                    Modifier.offset(x = x).width(segW).height(36.dp).clip(PackCircle)
+                        .background(Brush.horizontalGradient(listOf(accent, accent.copy(alpha = 0.78f))))
+                )
+                Row(Modifier.fillMaxWidth()) {
+                    options.forEachIndexed { i, o ->
+                        Box(
+                            Modifier.weight(1f).height(36.dp).clip(PackCircle).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { onSelect(o) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(label(o), fontSize = 13.sp, maxLines = 1, fontWeight = if (i == idx) FontWeight.Black else FontWeight.Medium, color = if (i == idx) Color.White else Color.White.copy(alpha = 0.72f))
+                        }
+                    }
+                }
+            }
+        } else {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                options.forEach { o -> OptionChip(label(o), o == selected, { onSelect(o) }) }
+            }
         }
     }
 }

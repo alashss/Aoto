@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.util.softBlur
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -108,7 +110,7 @@ fun CarModeScreen(onClose: () -> Unit) {
         val drift by orb.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(10000, easing = androidx.compose.animation.core.LinearEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "drift")
         Box(Modifier.fillMaxSize().background(Color(0xFF040408))) {
             if (song?.thumbnailUrl != null) {
-                AsyncImage(model = song.thumbnailUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().blur(56.dp).graphicsLayer { alpha = 0.5f })
+                AsyncImage(model = song.thumbnailUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().softBlur(56.dp).graphicsLayer { alpha = 0.5f })
             }
             androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
                 drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.5f), Color.Black.copy(alpha = 0.88f))))
@@ -159,7 +161,7 @@ private fun Cover(url: String?, modifier: Modifier) {
     val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "cg")
     val g by t.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1600, easing = androidx.compose.animation.core.FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "g")
     Box(modifier) {
-        Box(Modifier.fillMaxSize().graphicsLayer { scaleX = 1.04f + 0.06f * g; scaleY = 1.04f + 0.06f * g; alpha = 0.30f + 0.25f * g }.blur(26.dp).clip(PackShape(32.dp)).background(accent))
+        Box(Modifier.fillMaxSize().graphicsLayer { scaleX = 1.04f + 0.06f * g; scaleY = 1.04f + 0.06f * g; alpha = 0.30f + 0.25f * g }.softBlur(26.dp).clip(PackShape(32.dp)).background(accent))
         Box(Modifier.fillMaxSize().clip(PackShape(28.dp)).background(Color.White.copy(alpha = 0.13f))) {
             if (url != null) AsyncImage(model = url.hiRes(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
@@ -168,7 +170,8 @@ private fun Cover(url: String?, modifier: Modifier) {
 
 @Composable
 private fun Info(title: String, artist: String, lyric: String?, next: String?, idx: Int, align: TextAlign) {
-    val accent = AppTheme.colors.accent
+    val accent = LyricFonts.vivid(com.jimz.jimztune.AppGraph.lyricsPrefs, AppTheme.colors.accent)
+    val lyricFont = LyricFonts.family(com.jimz.jimztune.AppGraph.lyricsPrefs.fontId)
     Column(Modifier.fillMaxWidth(), horizontalAlignment = if (align == TextAlign.Center) Alignment.CenterHorizontally else Alignment.Start) {
         Text(title, fontSize = 28.sp, lineHeight = 32.sp, fontWeight = FontWeight.Black, color = Color.White, textAlign = align, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(2.dp))
@@ -182,7 +185,7 @@ private fun Info(title: String, artist: String, lyric: String?, next: String?, i
                 label = "carlyric"
             ) { (_, line) ->
                 Column(horizontalAlignment = if (align == TextAlign.Center) Alignment.CenterHorizontally else Alignment.Start, verticalArrangement = Arrangement.Center) {
-                    Text(line.ifBlank { "♪" }, fontSize = 23.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = align, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    Text(line.ifBlank { "♪" }, fontFamily = lyricFont, fontSize = 23.sp, lineHeight = 29.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, textAlign = align, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(accent.copy(alpha = 0.55f), androidx.compose.ui.geometry.Offset.Zero, 22f)))
                     if (!next.isNullOrBlank()) {
                         Spacer(Modifier.height(6.dp))

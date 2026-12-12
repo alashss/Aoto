@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.util.softBlur
+
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.togetherWith
@@ -265,13 +267,7 @@ private fun LyricsList(
         }
     }
 
-    val highlight = when (prefs.highlight) {
-        1 -> androidx.compose.ui.graphics.lerp(com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent, Color.White, 0.35f)
-        2 -> Color(0xFFFFE066)
-        3 -> Color(0xFF8CF0C4)
-        4 -> Color(0xFFFF8FB8)
-        else -> Color.White
-    }
+    val highlight = LyricFonts.highlight(prefs, com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent)
 
     // Satu baris lirik lengkap (karaoke, terjemahan, romanisasi). Dipakai oleh mode Daftar dan mode Fokus.
     @Composable
@@ -525,7 +521,7 @@ internal fun LyricRow(
                 transformOrigin = TransformOrigin(if (center) 0.5f else 0f, 0.5f)
             }
             .then(
-                if (blurRadius > 0.1f) Modifier.blur(blurRadius.dp, BlurredEdgeTreatment.Unbounded)
+                if (blurRadius > 0.1f) Modifier.softBlur(blurRadius.dp, BlurredEdgeTreatment.Unbounded)
                 else Modifier
             )
     ) {
@@ -535,6 +531,7 @@ internal fun LyricRow(
             fontSize = (28f * sizeScale).sp,
             lineHeight = (36f * sizeScale).sp,
             fontWeight = FontWeight.Bold,
+            fontFamily = LyricFonts.family(com.jimz.jimztune.AppGraph.lyricsPrefs.fontId),
             textAlign = if (center) TextAlign.Center else TextAlign.Start,
             // Baris yang sedang dinyanyikan berpendar halus (seperti ArchiveTune).
             style = if (active && animStyle != 1) {

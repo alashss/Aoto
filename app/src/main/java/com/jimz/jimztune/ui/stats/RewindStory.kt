@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.stats
 
+import com.jimz.jimztune.util.softBlur
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
@@ -668,7 +670,7 @@ private fun TopSongSlide(d: RewindData) {
     val ac = acc(4)
     RwFrame(4, back = {
         if (s.art != null) {
-            AsyncImage(model = s.art.hiRes(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().blur(46.dp).graphicsLayer { alpha = 0.42f })
+            AsyncImage(model = s.art.hiRes(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().softBlur(46.dp).graphicsLayer { alpha = 0.42f })
         }
     }) {
         val spin = loopT(5200)

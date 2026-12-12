@@ -1,3 +1,19 @@
+## 2.70.0
+
+- Karaoke, mode mobil, Tebak Lirik, dan Rewind menyembunyikan navbar HP (muncul sebentar kalau digeser dari tepi), dan tombol bawah dinaikkan lagi.
+- Mode Lirik punya 3 mode: Potret, Lanskap, Mobil.
+- Kustom lirik: 12 jenis huruf, warna isian (9 warna siap pakai + penggeser warna bebas), pratinjau langsung, penggeser ukuran baru. Berlaku di halaman lirik, karaoke, dan mode mobil.
+- Pilihan di pengaturan (Ukuran, Rata teks, dst.) diganti kontrol bersegmen dengan penanda meluncur; chip dibuat lebih halus.
+- Rekap dengar dihapus (Rewind tidak lagi bertabrakan dengan fitur lain).
+- Dynamic Island tidak patah-patah saat membesar: jendela dikunci selama animasi; animasi lebih ringan di HP spesifikasi rendah.
+- Mode HP rendah otomatis (RAM kecil): blur dan animasi berat dilewati.
+- Pemutar bisa digulir di mode lanskap.
+- Poster: hanya lambang A + cincin (tanpa kapsul/lingkaran latar).
+- Pilihan ikon aplikasi menampilkan lambang asli dan pratinjau di layar utama.
+- Pencocokan lagu lebih ketat: versi remix/slowed/live tidak lagi menang atas rilis asli, dan unggahan pengganti harus lagu yang sama.
+- Unduhan: notifikasi progres naik per 1%, bilah progres di aplikasi juga halus.
+- Header Pengaturan lebih rapi.
+
 ## 2.69.1
 
 - Perbaikan build: impor matchParentSize di kartu pengumuman.

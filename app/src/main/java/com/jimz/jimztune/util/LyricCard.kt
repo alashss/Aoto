@@ -97,19 +97,12 @@ object LyricCard {
         val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = 28f * size; color = Color.WHITE; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); letterSpacing = 0.18f
         }
-        val tw = tp.measureText("AOTO")
-        val wid = hgt + tw + 24f * size
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        val r = RectF(x, top, x + wid, baseY)
-        p.color = Color.argb(150, 0, 0, 0)
-        c.drawRoundRect(r, hgt / 2, hgt / 2, p)
-        p.style = Paint.Style.STROKE; p.strokeWidth = 2f; p.color = Color.argb(90, 255, 255, 255)
-        c.drawRoundRect(r, hgt / 2, hgt / 2, p)
-        p.style = Paint.Style.FILL
+        // Tanpa kapsul/latar: hanya lambang A + cincin dan tulisan AOTO, dengan bayangan tipis agar terbaca di latar terang.
+        tp.setShadowLayer(6f * size, 0f, 2f * size, Color.argb(160, 0, 0, 0))
         val cx = x + hgt / 2; val cy = top + hgt / 2
-        AotoMark.draw(c, cx, cy + 1f * size, hgt * 0.52f, Color.WHITE, accent)
+        AotoMark.draw(c, cx, cy, hgt * 0.96f, Color.WHITE, accent)
         val fm = tp.fontMetrics
-        c.drawText("AOTO", x + hgt - 4f * size, cy - (fm.ascent + fm.descent) / 2f, tp)
+        c.drawText("AOTO", x + hgt + 6f * size, cy - (fm.ascent + fm.descent) / 2f, tp)
     }
 
     fun render(

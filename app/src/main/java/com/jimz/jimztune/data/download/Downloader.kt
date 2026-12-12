@@ -38,6 +38,9 @@ data class ActiveDownload(val song: SearchItem, val progress: Float = -1f, val e
 class DownloadGroup(val id: String, val name: String, val thumb: String?, val songIds: List<String>)
 
 class Downloader(context: Context) {
+    private val notifier = DownloadNotifier(context)
+    private var batchDone = 0
+    private var batchFailed = 0
     private val groupsFile by lazy { File(dir, "groups.json") }
     private val dir = File(context.filesDir, "downloads").apply { mkdirs() }
     private val indexFile = File(dir, "index.json")
@@ -144,6 +147,7 @@ class Downloader(context: Context) {
                 songs = listOf(song) + songs.filter { it.id != song.id }
                 saveIndex()
                 active.remove(song.id)
+                batchDone++
                 // Lirik ikut disimpan supaya bisa dibaca offline (cache lirik ada di penyimpanan permanen).
                 saveLyrics(song)
             } catch (e: CancellationException) {
@@ -155,8 +159,13 @@ class Downloader(context: Context) {
                 val detail = (e.message ?: e.javaClass.simpleName).take(120)
                 com.jimz.jimztune.util.UserError.log("Unduh", "${song.title}: $detail")
                 active[song.id] = ActiveDownload(song, -1f, detail)
+                batchFailed++
             } finally {
                 jobs.remove(song.id)
+                if (jobs.isEmpty()) {
+                    if (batchDone + batchFailed > 0) notifier.finished(batchDone, batchFailed) else notifier.clear()
+                    batchDone = 0; batchFailed = 0
+                }
             }
         }
     }
@@ -218,7 +227,10 @@ class Downloader(context: Context) {
             try {
                 if (attempt > 0) kotlinx.coroutines.delay(1_000L * attempt) // jeda makin lama antar percobaan
                 val url = StreamResolver.resolve(song.id)
-                fetch(song.id, url) { active[song.id] = ActiveDownload(song, it) }
+                fetch(song.id, url) {
+                    active[song.id] = ActiveDownload(song, it)
+                    notifier.progress(song.title, (it * 100).toInt(), jobs.size)
+                }
                 return
             } catch (e: CancellationException) {
                 throw e
@@ -259,13 +271,13 @@ class Downloader(context: Context) {
                 when (resp.code) {
                     206 -> {
                         total = resp.header("Content-Range")?.substringAfter('/')?.toLongOrNull() ?: total
-                        part.appendBytes(body.bytes())
+                        java.io.FileOutputStream(part, true).use { out -> copyReporting(body.byteStream(), out, start, total, onProgress) }
                         start = part.length()
                     }
                     200 -> {
                         // Server mengabaikan Range dan mengirim file utuh.
                         total = body.contentLength()
-                        part.outputStream().use { out -> body.byteStream().copyTo(out) }
+                        part.outputStream().use { out -> copyReporting(body.byteStream(), out, 0L, total, onProgress) }
                         start = part.length()
                         wholeFile = true
                     }
@@ -285,6 +297,24 @@ class Downloader(context: Context) {
         val target = File(dir, "$safe.$ext")
         target.delete()
         if (!part.renameTo(target)) throw IOException("Gagal menyimpan file")
+    }
+
+    /** Menyalin per 16 KB dan melapor tiap kali persen berubah, supaya bilah progres naik 1% demi 1%, bukan loncat per potongan 1 MB. */
+    private suspend fun copyReporting(input: java.io.InputStream, out: java.io.OutputStream, base: Long, total: Long, onProgress: (Float) -> Unit) {
+        val buf = ByteArray(16 * 1024)
+        var done = base
+        var lastPct = -1
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            out.write(buf, 0, n)
+            done += n
+            currentCoroutineContext().ensureActive()
+            if (total > 0) {
+                val pct = (done * 100 / total).toInt()
+                if (pct != lastPct) { lastPct = pct; onProgress((done.toFloat() / total).coerceIn(0f, 1f)) }
+            }
+        }
     }
 
     private fun saveIndex() {

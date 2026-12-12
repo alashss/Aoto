@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.player
 
+import com.jimz.jimztune.util.softBlur
+
 import com.jimz.jimztune.ui.theme.PackShape
 import com.jimz.jimztune.ui.theme.PackCircle
 
@@ -268,7 +270,7 @@ private fun LockBackdrop(modifier: Modifier, art: String?, accent: Color, drift:
     Box(modifier.background(Color(0xFF0A0A0E))) {
         if (android.os.Build.VERSION.SDK_INT >= 31 && art != null) {
             AsyncImage(
-                art, null, Modifier.fillMaxSize().graphicsLayer { scaleX = 1.5f; scaleY = 1.5f }.blur(48.dp),
+                art, null, Modifier.fillMaxSize().graphicsLayer { scaleX = 1.5f; scaleY = 1.5f }.softBlur(48.dp),
                 contentScale = ContentScale.Crop, alpha = 0.55f,
                 colorFilter = androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToSaturation(1.6f) })
             )
@@ -345,6 +347,7 @@ internal fun LyricsFeed(player: PlayerViewModel, modifier: Modifier = Modifier, 
                         text = l.text, words = l.words, lineStartMs = l.timeMs, synced = synced,
                         distance = if (synced) kotlin.math.abs(i - cur) else 1,
                         center = center, sizeScale = sizeScale, translation = null, roman = null,
+                        highlight = LyricFonts.highlight(prefs, com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent),
                         animStyle = prefs.animStyle, blurOthers = prefs.blurOthers,
                         progress = { (((smoothPos + 180L + offset) - l.timeMs).toFloat() / sweepMs).coerceIn(0f, 1f) },
                         onClick = { if (synced) player.seekTo((l.timeMs - offset).coerceAtLeast(0L)) }

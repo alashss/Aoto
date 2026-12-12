@@ -286,6 +286,25 @@ class IslandController(private val context: Context, private val player: Player)
         }
     }
 
+    /**
+     * Selama animasi ukuran, jendela dikunci ke ukuran terbesar supaya sistem tidak menghitung ulang jendela tiap frame
+     * (itu penyebab patah-patah saat membesar). Setelah selesai, jendela dikembalikan membungkus isi.
+     */
+    private fun pinWindow(u: Ui, w: Int, h: Int) {
+        val lp = u.root.layoutParams as? WindowManager.LayoutParams ?: return
+        lp.width = w + 2 * touchPad
+        lp.height = h + 2 * touchPad
+        try { wm.updateViewLayout(u.root, lp) } catch (_: Exception) {}
+    }
+
+    private fun unpinWindow(u: Ui) {
+        val lp = u.root.layoutParams as? WindowManager.LayoutParams ?: return
+        if (lp.width == WindowManager.LayoutParams.WRAP_CONTENT && lp.height == WindowManager.LayoutParams.WRAP_CONTENT) return
+        lp.width = WindowManager.LayoutParams.WRAP_CONTENT
+        lp.height = WindowManager.LayoutParams.WRAP_CONTENT
+        try { wm.updateViewLayout(u.root, lp) } catch (_: Exception) {}
+    }
+
     /** Animasikan pil ke ukuran target. [stateChanged] = berganti antara ringkas dan terbuka. */
     private fun transition(stateChanged: Boolean, animate: Boolean = true) {
         val u = ui ?: return
@@ -296,17 +315,21 @@ class IslandController(private val context: Context, private val player: Player)
         if (!animate || curW <= 0f) {
             applySize(tw.toFloat(), th.toFloat())
             applyLayerState(u, expanded)
+            unpinWindow(u)
             return
         }
         val w0 = curW
         val h0 = curH
         val opening = expanded
-        if (stateChanged && opening) staggerIn(u)
+        val low = com.jimz.jimztune.util.Perf.low
+        pinWindow(u, (maxOf(w0, tw.toFloat()) * 1.08f).toInt(), (maxOf(h0, th.toFloat()) * 1.08f).toInt())
+        if (stateChanged && opening && !low) staggerIn(u)
         val a = ValueAnimator.ofFloat(0f, 1f)
-        a.duration = if (stateChanged) (if (opening) 560L else 340L) else 280L
+        a.duration = ((if (stateChanged) (if (opening) 520L else 320L) else 260L) * com.jimz.jimztune.util.Perf.speed).toLong()
         a.interpolator = when {
             !stateChanged -> DecelerateInterpolator()
-            opening -> OvershootInterpolator(1.05f)
+            opening && low -> DecelerateInterpolator(1.8f)
+            opening -> OvershootInterpolator(0.9f)
             else -> DecelerateInterpolator(1.7f)
         }
         a.addUpdateListener {
@@ -331,6 +354,10 @@ class IslandController(private val context: Context, private val player: Player)
                 if (anim !== a) return
                 anim = null
                 applyLayerState(cu, expanded)
+                unpinWindow(cu)
+            }
+            override fun onAnimationCancel(animation: Animator) {
+                // Animasi baru akan mengunci ulang jendela; kalau tidak ada, onAnimationEnd di animasi berikutnya yang membuka kuncinya.
             }
         })
         anim = a
@@ -795,6 +822,7 @@ class IslandController(private val context: Context, private val player: Player)
 
     /** Garis tepi pil berdenyut halus selama musik diputar. */
     private fun startGlow() {
+        if (com.jimz.jimztune.util.Perf.low) return // animasi pendar terus-menerus dilewati di HP rendah
         glow?.cancel()
         glow = ValueAnimator.ofFloat(0.12f, 0.55f).apply {
             duration = 1500L

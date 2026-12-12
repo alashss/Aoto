@@ -194,6 +194,9 @@ object StreamResolver {
         for (it in items) {
             if (it.id == videoId || tried.size >= 3) continue
             if (want.isNotEmpty() && words(it.title).intersect(want).isEmpty()) continue
+            // Unggahan pengganti harus lagu yang sama, bukan remix/slowed/live dan sejenisnya.
+            if ((com.jimz.jimztune.data.search.SearchRepository.variantsOf(it.title) - com.jimz.jimztune.data.search.SearchRepository.variantsOf(title)).isNotEmpty()) continue
+            if (want.size >= 2 && words(it.title).intersect(want).size * 2 < want.size) continue
             tried.add(it.id)
             val errs = mutableListOf<String>()
             val win = race(groups.first().first, it.id, errs, groups.first().second) ?: continue

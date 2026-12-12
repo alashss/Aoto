@@ -465,7 +465,7 @@ internal fun AnnouncementsPage(onBack: () -> Unit) {
                     ) { Text(e, fontSize = 22.sp) }
                 }
             }
-            OwnerField(design.img.orEmpty(), { design = design.copy(img = it.trim().takeIf { u -> u.isNotEmpty() }) }, "Gambar sampul (opsional)", hint = "Alamat https://… ; kalau diisi, menggantikan emoji besar")
+            OwnerField(design.img.orEmpty(), { design = design.copy(img = it.trim().takeIf { u -> u.isNotEmpty() }) }, "Gambar sampul (opsional)", hint = "Alamat https dari Supabase/Google/YouTube (host lain ditolak demi keamanan). Menggantikan emoji besar")
             PillTextButton(if (previewing) "Tutup pratinjau" else "Lihat pratinjau", { previewing = !previewing }, Modifier.fillMaxWidth(), primary = false)
             if (previewing) {
                 com.jimz.jimztune.ui.gate.AnnouncementCard(

@@ -12,6 +12,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,7 +68,8 @@ import com.jimz.jimztune.ui.theme.LocalCoverTheme
 /** Saklar global Mode Lirik: lirik layar penuh, bisa potret atau lanskap. */
 object LyricsMode {
     var active by mutableStateOf(false)
-    var landscape by mutableStateOf(false)
+    /** 0 = Potret, 1 = Lanskap, 2 = Mobil. */
+    var mode by androidx.compose.runtime.mutableIntStateOf(0)
 }
 
 @Composable
@@ -93,15 +96,24 @@ private fun LyricsModeScreen(player: PlayerViewModel) {
     LaunchedEffect(song.id) { player.setLyricsVisible(true) }
     DisposableEffect(Unit) { onDispose { player.setLyricsVisible(false) } }
     // Putar layar sesuai pilihan; saat keluar kembalikan ke bebas.
-    DisposableEffect(LyricsMode.landscape) {
-        activity?.requestedOrientation =
-            if (LyricsMode.landscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    DisposableEffect(LyricsMode.mode) {
+        activity?.requestedOrientation = when (LyricsMode.mode) {
+            1 -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            2 -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            else -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
         onDispose { }
     }
+    // Mode Mobil: tombol dan lirik raksasa (layar tersendiri).
+    if (LyricsMode.mode == 2) {
+        CarModeScreen(onClose = { LyricsMode.mode = 0 })
+        return
+    }
+    com.jimz.jimztune.ui.components.ImmersiveEffect()
     DisposableEffect(Unit) { onDispose { activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED } }
 
     val accent = cover.accent
-    val land = LyricsMode.landscape
+    val land = LyricsMode.mode == 1
     Box(
         Modifier.fillMaxSize().background(Color(0xFF0A0A0E)).pointerInput(Unit) { detectTapGestures { } }.drawBehind {
             drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.45f), Color.Transparent), Offset(size.width * 0.2f, size.height * 0.15f), size.width * 0.9f), size.width * 0.9f, Offset(size.width * 0.2f, size.height * 0.15f))
@@ -111,8 +123,9 @@ private fun LyricsModeScreen(player: PlayerViewModel) {
         if (!land) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 TopRow(song.title, song.subtitle, Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+                ModeSwitch(Modifier.padding(horizontal = 14.dp).padding(bottom = 6.dp))
                 LyricsFeed(player, Modifier.weight(1f).fillMaxWidth().padding(horizontal = 22.dp), 1.2f)
-                Controls(player, Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 14.dp))
+                Controls(player, Modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 14.dp, bottom = 26.dp))
             }
         } else {
             Row(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 10.dp)) {
@@ -125,7 +138,7 @@ private fun LyricsModeScreen(player: PlayerViewModel) {
                 Spacer(Modifier.width(24.dp))
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     LyricsFeed(player, Modifier.fillMaxSize(), 1.35f)
-                    Row(Modifier.align(Alignment.TopEnd)) { TopButtons() }
+                    Row(Modifier.align(Alignment.TopEnd), verticalAlignment = Alignment.CenterVertically) { TopButtons(showSwitch = true) }
                 }
             }
         }
@@ -133,12 +146,28 @@ private fun LyricsModeScreen(player: PlayerViewModel) {
 }
 
 @Composable
-private fun TopButtons() {
-    Box(Modifier.size(40.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.12f)).clickable { LyricsMode.landscape = !LyricsMode.landscape }, Alignment.Center) {
-        Text(if (LyricsMode.landscape) "⤢" else "⟳", color = Color.White, fontSize = 20.sp)
-    }
-    Spacer(Modifier.width(8.dp))
+private fun TopButtons(showSwitch: Boolean = false) {
+    if (showSwitch) { ModeSwitch(); Spacer(Modifier.width(8.dp)) }
     RoundIcon(Icons.Rounded.Close, "Tutup") { LyricsMode.active = false }
+}
+
+/** Tiga mode: Potret, Lanskap, Mobil. Penanda aksen meluncur ke pilihan. */
+@Composable
+private fun ModeSwitch(modifier: Modifier = Modifier) {
+    val accent = LocalCoverTheme.current.accent
+    val names = listOf("Potret", "Lanskap", "Mobil")
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.width(228.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.10f)).padding(3.dp)) {
+        val segW = maxWidth / 3
+        val x by androidx.compose.animation.core.animateDpAsState(segW * LyricsMode.mode, androidx.compose.animation.core.spring(0.72f, 420f), label = "modeSw")
+        Box(Modifier.offset(x = x).width(segW).height(32.dp).clip(PackCircle).background(accent))
+        Row(Modifier.fillMaxWidth()) {
+            names.forEachIndexed { i, n ->
+                Box(Modifier.weight(1f).height(32.dp).clip(PackCircle).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { LyricsMode.mode = i }, Alignment.Center) {
+                    Text(n, color = Color.White, fontSize = 12.sp, fontWeight = if (LyricsMode.mode == i) FontWeight.Black else FontWeight.Medium, maxLines = 1)
+                }
+            }
+        }
+    }
 }
 
 @Composable

@@ -152,7 +152,6 @@ fun SettingsScreen(
     var showAppearance by remember { mutableStateOf(false) }
     var showGlass by remember { mutableStateOf(false) }
     var showStreak by remember { mutableStateOf(false) }
-    var showRecap by remember { mutableStateOf(false) }
     var showRewind by remember { mutableStateOf(false) }
     var showCar by remember { mutableStateOf(false) }
     var showStudio by remember { mutableStateOf(false) }
@@ -209,7 +208,7 @@ fun SettingsScreen(
                 SettingRow(Icons.Rounded.GraphicEq, "Audio", "Equalizer, efek suara, kualitas", { page = "audio" }, trailing = { HubChevron() })
                 if (AppGraph.account.isOwner) {
                     RowDivider()
-                    SettingRow(Icons.Rounded.PlayCircle, "Mode lirik", "Lirik layar penuh, bisa potret atau lanskap", { com.jimz.jimztune.ui.player.LyricsMode.active = true }, trailing = { HubChevron() })
+                    SettingRow(Icons.Rounded.PlayCircle, "Mode lirik", "Lirik layar penuh: potret, lanskap, atau mode mobil", { com.jimz.jimztune.ui.player.LyricsMode.active = true }, trailing = { HubChevron() })
                 }
                     RowDivider()
                     run {
@@ -455,15 +454,6 @@ fun SettingsScreen(
                 subtitle = "Lab suara, tebak lirik, mood, nada dering, dan lainnya",
                 onClick = { showStudio = true }
             )
-            if (remote.featureOn("recap")) {
-                RowDivider()
-                SettingRow(
-                    icon = Icons.Rounded.Insights,
-                    title = "Rekap dengar",
-                    subtitle = "Lagu dan artis teratas, bisa dibagikan",
-                    onClick = { showRecap = true }
-                )
-            }
             if (remote.featureOn("island")) {
                 RowDivider()
                 SettingRow(
@@ -831,7 +821,6 @@ fun SettingsScreen(
         if (showAppearance) AppearanceSheet(onDismiss = { showAppearance = false })
         if (showGlass) GlassStyleSheet(onDismiss = { showGlass = false })
         if (showStreak) com.jimz.jimztune.ui.stats.StreakSheet(onDismiss = { showStreak = false })
-        if (showRecap) com.jimz.jimztune.ui.stats.RecapSheet(onDismiss = { showRecap = false })
         if (showRewind) com.jimz.jimztune.ui.stats.RewindSettingsSheet(onDismiss = { showRewind = false })
         if (showCar) com.jimz.jimztune.ui.player.CarModeScreen(onClose = { showCar = false })
         if (showStudio) com.jimz.jimztune.ui.tools.ToolsHubSheet(onDismiss = { showStudio = false })
@@ -882,14 +871,23 @@ fun SettingsScreen(
 
 @Composable
 private fun Section(title: String) {
-    Text(
-        title.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.2.sp,
-        color = LocalCoverTheme.current.accent,
-        modifier = Modifier.padding(start = 26.dp, end = 20.dp, top = 22.dp, bottom = 8.dp)
-    )
+    val accent = LocalCoverTheme.current.accent
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 20.dp, top = 26.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(width = 4.dp, height = 14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(accent))
+        Spacer(Modifier.width(10.dp))
+        Text(
+            title.uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Black,
+            letterSpacing = 1.6.sp,
+            color = Color.White.copy(alpha = 0.85f)
+        )
+        Spacer(Modifier.width(12.dp))
+        Box(Modifier.weight(1f).height(1.dp).background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.45f), Color.Transparent))))
+    }
 }
 
 @Composable
