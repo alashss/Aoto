@@ -147,6 +147,10 @@ class SoundFxProcessor : BaseAudioProcessor() {
         val do8d = pan8d
         val doWarm = warm
         val gB = stemBass; val gV = stemVocal; val gG = stemGuitar; val gH = stemHigh
+        // Vokal 0%: mode kuat. Selain isi tengah, ikut diredam sisa vokal di samping (gema, vokal latar) dan desis konsonan.
+        val deep = gV < 0.02f
+        val sideMid = if (deep) 0.5f else 1f
+        val hiKeep = if (deep) 0.6f else 1f
         val doStem = gB != 1f || gV != 1f || gG != 1f || gH != 1f
         val doReverb = mix > 0.001f && combsL.isNotEmpty()
         if (!doReverb && !do8d && !doWarm && !doStem) {
@@ -166,8 +170,8 @@ class SoundFxProcessor : BaseAudioProcessor() {
                 val m = (l + r) * 0.5f
                 val sd = (l - r) * 0.5f
                 bandsM.split(m); bandsS.split(sd)
-                val m2 = gB * bandsM.low + gV * bandsM.middle + gH * bandsM.high
-                val s2 = gB * bandsS.low + gG * bandsS.middle + gH * bandsS.high
+                val m2 = gB * bandsM.low + gV * bandsM.middle + gH * hiKeep * bandsM.high
+                val s2 = gB * bandsS.low + gG * sideMid * bandsS.middle + gH * bandsS.high
                 l = m2 + s2
                 r = m2 - s2
             }

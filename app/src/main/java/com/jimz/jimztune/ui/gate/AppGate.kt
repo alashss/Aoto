@@ -284,6 +284,26 @@ fun UpdateDialog(config: RemoteConfig, onDismiss: () -> Unit) {
 fun AnnouncementDialog(announcement: Announcement, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val url = announcement.url
+    val (plain, design) = remember(announcement.message) { com.jimz.jimztune.data.remote.AnnouncementDesign.split(announcement.message) }
+    if (design != null) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = onDismiss,
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false)
+        ) {
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(horizontal = 22.dp)) {
+                BouncyIn {
+                    AnnouncementCard(
+                        title = announcement.title, message = plain, design = design,
+                        primaryLabel = if (url != null) (announcement.urlLabel ?: "Buka") else "Oke",
+                        onPrimary = { if (url != null) context.openUrl(url); onDismiss() },
+                        secondaryLabel = if (url != null) "Tutup" else null,
+                        onSecondary = onDismiss
+                    )
+                }
+            }
+        }
+        return
+    }
     JimzDialog(
         onDismiss = onDismiss,
         icon = Icons.Rounded.Campaign,

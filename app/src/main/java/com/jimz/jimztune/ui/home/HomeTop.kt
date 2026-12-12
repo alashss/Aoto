@@ -176,6 +176,8 @@ private fun ProfileCard(onOpenProfile: () -> Unit, onOpenAnnouncements: () -> Un
                 }
                 Spacer(Modifier.width(8.dp))
             }
+            com.jimz.jimztune.ui.stats.RewindButton()
+            if (com.jimz.jimztune.data.stats.Rewind.unlocked || com.jimz.jimztune.AppGraph.account.isOwner) Spacer(Modifier.width(8.dp))
             Box(
                 modifier = Modifier
                     .size(44.dp)

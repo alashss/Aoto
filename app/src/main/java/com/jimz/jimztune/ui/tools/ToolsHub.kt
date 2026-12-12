@@ -38,6 +38,7 @@ private val TOOLS = listOf(
     Tool("mood", "🌈", "Putar per mood", "Galau sampai pesta", Color(0xFF14B8A6), Color(0xFF84CC16)),
     Tool("ring", "🔔", "Nada dering", "Potong lagu unduhan", Color(0xFFF59E0B), Color(0xFFEF4444)),
     Tool("rewind", "🎞️", "Aoto Rewind", "Rangkuman setahun", Color(0xFF2563EB), Color(0xFFA855F7)),
+    Tool("gacha", "🎰", "Gacha lagu", "Undi lagu kejutan", Color(0xFFF59E0B), Color(0xFFDB2777)),
     Tool("car", "🚗", "Mode mobil", "Tombol raksasa", Color(0xFF0EA5E9), Color(0xFF1E293B))
 )
 
@@ -51,6 +52,7 @@ fun ToolsHubSheet(onDismiss: () -> Unit) {
         "mood" -> MoodHubSheet(onDismiss = { open = null })
         "ring" -> RingtoneMakerSheet(onDismiss = { open = null })
         "rewind" -> com.jimz.jimztune.ui.stats.RewindSettingsSheet(onDismiss = { open = null })
+        "gacha" -> GachaSheet(onDismiss = { open = null })
         "car" -> com.jimz.jimztune.ui.player.CarModeScreen(onClose = { open = null })
     }
     JimzBottomSheet(onDismiss = onDismiss) {

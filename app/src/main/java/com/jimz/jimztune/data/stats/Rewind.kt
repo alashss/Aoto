@@ -84,6 +84,10 @@ object Rewind {
 
     /** Diset true oleh notifikasi yang diketuk, atau tombol uji owner: layar utama langsung menampilkan popup. */
     var arrivalRequest by mutableStateOf(false)
+    /** Posisi tombol Rewind di layar (koordinat jendela), diisi oleh tombolnya; null bila tombol tidak terlihat. */
+    var buttonRect by mutableStateOf<androidx.compose.ui.geometry.Rect?>(null)
+    /** Sorotan penunjuk tombol sedang diminta tampil. */
+    var pointerOn by mutableStateOf(false)
 
     private fun prefs() = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 

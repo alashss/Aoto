@@ -1,3 +1,18 @@
+## 2.69.0
+
+- Rewind: banner besar di Beranda diganti tombol kecil berlogo A dengan cincin di header (titik oranye berdenyut selama Rewind terbuka). Saat popup "Rewind telah tiba" ditutup dengan "Nanti", layar menyorot tombolnya dengan cincin berdenyut dan jari yang menunjuk.
+- Karaoke kuat: vokal 0% kini juga meredam sisa vokal di samping (gema, vokal latar) dan desis konsonan.
+- Fitur baru Gacha Lagu di Studio Aoto: undi lagu dari favorit dan playlist; makin jarang diputar makin langka (Biasa, Langka, Epik, Harta Karun).
+- Owner: desainer pop-up pengumuman (5 gaya: Gradien, Kaca, Neon, Poster, Pesta; warna, emoji, gambar sampul, pratinjau langsung) dan 5 templat cepat. Desain ikut terkirim lewat penanda di ujung pesan, tanpa perubahan SQL.
+
+## 2.68.0
+
+- Tombol tidak lagi tertutup navbar HP: semua layar penuh (karaoke, mode mobil, Tebak Lirik, Rewind) membaca inset sistem dari jendela aplikasi dan memberi jarak bawah ekstra.
+- Mode mobil: kotak lirik tetap dengan baris yang berganti geser + pudar halus, plus baris berikutnya; tulisan jelas bila lirik belum bersinkron.
+- Karaoke: bisa dibuka untuk lirik tanpa sinkron, lirik tampil sebagai daftar gulir.
+- Lambang A Aoto (huruf A dengan garis gelombang, tanpa cincin) kini ada di semua poster: lirik, lagu, Rewind, dan rekap/streak.
+- Navbar bawah mengikuti gaya UI: Pixel jadi blok bertepi keras dengan penanda kuning, Manga jadi panel bersudut miring dengan penanda merah dan label kapital.
+
 ## 2.67.1
 
 - Perbaikan build: deklarasi scope ganda di RewindStory.

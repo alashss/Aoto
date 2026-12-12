@@ -7,6 +7,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -293,6 +299,16 @@ private fun scheduleText(a: com.jimz.jimztune.data.owner.AdminAnnouncement): Str
     return parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
 
+private class AnnTemplate(val name: String, val title: String, val message: String, val design: com.jimz.jimztune.data.remote.AnnouncementDesign)
+
+private val AnnTemplates = listOf(
+    AnnTemplate("Update baru", "Versi baru sudah rilis!", "Ada fitur dan perbaikan baru. Perbarui Aoto sekarang untuk mencobanya.", com.jimz.jimztune.data.remote.AnnouncementDesign(0, 0xFF0EA5E9, 0xFF6366F1, "🚀")),
+    AnnTemplate("Event / promo", "Ada kejutan buat kamu", "Ikuti event spesial minggu ini dan dapatkan hadiahnya.", com.jimz.jimztune.data.remote.AnnouncementDesign(4, 0xFFEC4899, 0xFF8B5CF6, "🎉")),
+    AnnTemplate("Perbaikan", "Perbaikan sedang berjalan", "Beberapa fitur mungkin sementara terganggu. Terima kasih sudah sabar.", com.jimz.jimztune.data.remote.AnnouncementDesign(1, 0xFFF97316, 0xFFEF4444, "🛠️")),
+    AnnTemplate("Terima kasih", "Terima kasih sudah bersama Aoto", "Dukunganmu bikin Aoto terus berkembang.", com.jimz.jimztune.data.remote.AnnouncementDesign(3, 0xFF10B981, 0xFF0EA5E9, "💜")),
+    AnnTemplate("Neon penting", "Penting!", "Mohon baca info ini sampai selesai.", com.jimz.jimztune.data.remote.AnnouncementDesign(2, 0xFF22D3EE, 0xFF6366F1, "⚠️"))
+)
+
 @Composable
 internal fun AnnouncementsPage(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -318,6 +334,11 @@ internal fun AnnouncementsPage(onBack: () -> Unit) {
     var repeatDaily by remember { mutableStateOf(false) }
     var confirmSend by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
+    var designOn by remember { mutableStateOf(false) }
+    var design by remember { mutableStateOf(com.jimz.jimztune.data.remote.AnnouncementDesign()) }
+    var previewing by remember { mutableStateOf(false) }
+    // Isi yang benar-benar dikirim: teks + penanda desain (bila desain dinyalakan).
+    fun body(): String = message.trim() + if (designOn) design.tag() else ""
 
     val personal = target == 1
     val timesOk = (startTime.isBlank() || TimeRegex.matches(startTime)) && (endTime.isBlank() || TimeRegex.matches(endTime))
@@ -335,7 +356,7 @@ internal fun AnnouncementsPage(onBack: () -> Unit) {
             busy = true
             if (personal) {
                 val who = username.trim().removePrefix("@")
-                val err = OwnerApi.sendMessage(who, title.trim(), message.trim(), url.trim(), urlLabel.trim(), interrupt, expiresDate())
+                val err = OwnerApi.sendMessage(who, title.trim(), body(), url.trim(), urlLabel.trim(), interrupt, expiresDate())
                 if (err == null) {
                     toast(context, "Pesan terkirim ke @$who")
                     title = ""; message = ""; url = ""; urlLabel = ""
@@ -343,7 +364,7 @@ internal fun AnnouncementsPage(onBack: () -> Unit) {
             } else {
                 val starts = StartDays[startIndex].takeIf { it > 0L }?.let { java.time.LocalDate.now().plusDays(it).toString() }
                 val r = OwnerApi.sendAnnouncement(
-                    title.trim(), message.trim(), url.trim(), urlLabel.trim(), interrupt, expiresDate(),
+                    title.trim(), body(), url.trim(), urlLabel.trim(), interrupt, expiresDate(),
                     startsDate = if (scheduleOn) starts else null,
                     days = if (scheduleOn) days else emptySet(),
                     startTime = if (scheduleOn) startTime.takeIf { it.isNotBlank() } else null,
@@ -372,7 +393,7 @@ internal fun AnnouncementsPage(onBack: () -> Unit) {
         if (busy) return
         scope.launch {
             busy = true
-            val err = OwnerApi.sendMessage(me, "[Tes] " + title.trim(), message.trim(), url.trim(), urlLabel.trim(), interrupt, null)
+            val err = OwnerApi.sendMessage(me, "[Tes] " + title.trim(), body(), url.trim(), urlLabel.trim(), interrupt, null)
             toast(context, err ?: "Tes dikirim ke akunmu. Sebentar lagi muncul.")
             busy = false
             msgLoader.reload()
@@ -404,6 +425,57 @@ internal fun AnnouncementsPage(onBack: () -> Unit) {
         OwnerSection(if (personal) "Isi pesan" else "Buat pengumuman")
         OwnerField(title, { title = it.take(80) }, "Judul")
         OwnerField(message, { message = it.take(500) }, "Isi pengumuman", singleLine = false, minLines = 4)
+        OwnerSection("Templat cepat")
+        ChipRow(AnnTemplates.map { it.name }, -1) { i ->
+            val tp = AnnTemplates[i]
+            title = tp.title; message = tp.message; design = tp.design; designOn = true
+        }
+        OwnerSection("Desain pop-up")
+        GroupCard {
+            OwnerSwitchRow(
+                title = "Pakai desain khusus",
+                subtitle = if (designOn) "Pop-up tampil sebagai kartu bergaya dengan animasi" else "Mati: pop-up biasa",
+                checked = designOn,
+                onChange = { designOn = it }
+            )
+        }
+        if (designOn) {
+            Text("Gaya", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(start = 6.dp))
+            ChipRow(com.jimz.jimztune.data.remote.AnnouncementDesign.STYLES, design.style) { design = design.copy(style = it) }
+            Text("Warna", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(start = 6.dp))
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                com.jimz.jimztune.data.remote.AnnouncementDesign.PALETTES.forEach { (a, b) ->
+                    val on = design.c1 == a && design.c2 == b
+                    Box(
+                        Modifier.size(38.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(Brush.linearGradient(listOf(Color(a), Color(b))))
+                            .border(if (on) 3.dp else 1.dp, if (on) Color.White else Color.White.copy(alpha = 0.25f), androidx.compose.foundation.shape.CircleShape)
+                            .clickable { design = design.copy(c1 = a, c2 = b) }
+                    )
+                }
+            }
+            Text("Emoji", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.6f), modifier = Modifier.padding(start = 6.dp))
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.jimz.jimztune.data.remote.AnnouncementDesign.EMOJIS.forEach { e ->
+                    Box(
+                        Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(if (design.emoji == e) Color.White.copy(alpha = 0.25f) else Color.White.copy(alpha = 0.08f))
+                            .clickable { design = design.copy(emoji = e) },
+                        contentAlignment = Alignment.Center
+                    ) { Text(e, fontSize = 22.sp) }
+                }
+            }
+            OwnerField(design.img.orEmpty(), { design = design.copy(img = it.trim().takeIf { u -> u.isNotEmpty() }) }, "Gambar sampul (opsional)", hint = "Alamat https://… ; kalau diisi, menggantikan emoji besar")
+            PillTextButton(if (previewing) "Tutup pratinjau" else "Lihat pratinjau", { previewing = !previewing }, Modifier.fillMaxWidth(), primary = false)
+            if (previewing) {
+                com.jimz.jimztune.ui.gate.AnnouncementCard(
+                    title = title, message = message.ifBlank { "Isi pengumuman akan tampil di sini." }, design = design,
+                    primaryLabel = if (url.isNotBlank()) urlLabel.ifBlank { "Buka" } else "Oke", onPrimary = {},
+                    secondaryLabel = if (url.isNotBlank()) "Tutup" else null
+                )
+            }
+            Text("Catatan: aplikasi versi lama menampilkan penanda desain sebagai teks kecil di akhir pesan.", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.5f), modifier = Modifier.padding(start = 6.dp))
+        }
         OwnerField(url, { url = it.trim() }, "Tautan (opsional)")
         if (url.isNotBlank()) OwnerField(urlLabel, { urlLabel = it.take(24) }, "Tulisan tombol tautan", hint = "Contoh: Buka, Lihat, Unduh")
         GroupCard {

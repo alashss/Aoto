@@ -54,41 +54,9 @@ import kotlin.math.sin
 private val IDN = Locale("id", "ID")
 
 /** Kartu Rewind di Beranda: hanya tampil sejak tanggal yang diatur sampai pergantian tahun (lalu hilang dan hitungan mulai dari nol). */
+/** Banner besar di Beranda sudah diganti tombol kecil [RewindButton] di header; fungsi ini dibiarkan kosong agar pemanggil lama aman. */
 @Composable
-fun RewindHomeCard() {
-    val owner = com.jimz.jimztune.AppGraph.account.isOwner
-    if (!Rewind.unlocked && !owner) return
-    var open by remember { mutableStateOf(false) }
-    val t = rememberInfiniteTransition(label = "rwCard")
-    val ph by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart), label = "bars")
-    val shape = PackShape(24.dp)
-    Box(
-        Modifier
-            .padding(horizontal = 20.dp, vertical = 6.dp)
-            .fillMaxWidth()
-            .clip(shape)
-            .background(Brush.linearGradient(listOf(Color(0xFF5B21B6), Color(0xFFE8115B), Color(0xFFFF8A4C))))
-            .clickable { open = true }
-            .padding(horizontal = 18.dp, vertical = 16.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(if (Rewind.unlocked) "AOTO REWIND" else "AOTO REWIND · PRATINJAU OWNER", fontSize = 11.sp, letterSpacing = 1.8.sp, fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.8f))
-                Text("${Rewind.year}", fontSize = 40.sp, lineHeight = 42.sp, fontWeight = FontWeight.Black, color = Color.White)
-                Text("Tahun musikmu sudah siap. Ketuk untuk melihatnya.", fontSize = 13.sp, color = Color.White.copy(alpha = 0.9f))
-            }
-            Spacer(Modifier.width(12.dp))
-            Canvas(Modifier.size(64.dp, 56.dp)) {
-                val n = 6; val gap = size.width * 0.06f; val bw = (size.width - gap * (n - 1)) / n
-                for (i in 0 until n) {
-                    val h = size.height * (0.3f + 0.7f * abs(sin((ph + i * 0.17f) * 6.2832f)))
-                    drawRoundRect(Color.White.copy(alpha = 0.9f), Offset(i * (bw + gap), size.height - h), Size(bw, h), CornerRadius(bw / 2))
-                }
-            }
-        }
-    }
-    if (open) RewindSheet(Rewind.year) { open = false }
-}
+fun RewindHomeCard() {}
 
 /** Pengaturan Rewind: nyala/mati, tanggal muncul, dan pratinjau. */
 @Composable
@@ -106,8 +74,8 @@ fun RewindSettingsSheet(onDismiss: () -> Unit) {
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Tampilkan di Beranda", fontWeight = FontWeight.SemiBold)
-                    Text("Kartu Rewind muncul mulai tanggal di bawah", fontSize = 12.sp, color = Color.White.copy(alpha = 0.65f))
+                    Text("Tampilkan tombol di Beranda", fontWeight = FontWeight.SemiBold)
+                    Text("Tombol berlogo A muncul di header Beranda mulai tanggal di bawah", fontSize = 12.sp, color = Color.White.copy(alpha = 0.65f))
                 }
                 GlassSwitch(checked = Rewind.enabled, onCheckedChange = { Rewind.updateEnabled(it) })
             }
