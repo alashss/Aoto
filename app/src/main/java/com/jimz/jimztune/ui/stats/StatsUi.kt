@@ -10,6 +10,9 @@ import androidx.compose.animation.core.animateFloat
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -199,6 +202,7 @@ fun StreakSheet(onDismiss: () -> Unit) {
 
             SectionHeader("Minggu ini")
             WeekStrip(info, tone)
+            MilestoneLadder(info, tone)
 
             SectionHeader("Ringkasan")
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -349,18 +353,42 @@ private fun StreakHero(info: StreakInfo, tone: Color) {
             animationSpec = androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.FastOutSlowInEasing),
             label = "shownDays"
         )
+        val nxt = Streak.nextMilestone(info.current)
+        val ringTarget = if (nxt == null) 1f else {
+            val fr = Streak.currentMilestone(info.current)
+            ((info.current - fr).toFloat() / (nxt - fr).toFloat()).coerceIn(0f, 1f)
+        }
+        val ringFrac by androidx.compose.animation.core.animateFloatAsState(ringTarget, androidx.compose.animation.core.tween(1200, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "ring")
+        val spin by pulse.animateFloat(0f, 360f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(9000, easing = androidx.compose.animation.core.LinearEasing)), label = "spin")
         Box(
             modifier = Modifier
-                .size(150.dp)
+                .size(210.dp)
                 .drawBehind {
                     val a = if (info.current > 0) 0.42f * glow else 0.10f
-                    drawCircle(
-                        Brush.radialGradient(listOf(tone.copy(alpha = a), Color.Transparent), radius = size.minDimension / 2f)
+                    drawCircle(Brush.radialGradient(listOf(tone.copy(alpha = a), Color.Transparent), radius = size.minDimension / 2f))
+                    val stroke = 10.dp.toPx()
+                    val r = size.minDimension / 2f - stroke
+                    val c = Offset(size.width / 2, size.height / 2)
+                    // 60 garis skala yang berputar pelan
+                    for (i in 0 until 60) {
+                        val ang = Math.toRadians((i * 6.0 + spin * 0.25))
+                        val len = if (i % 5 == 0) 9.dp.toPx() else 4.dp.toPx()
+                        val r0 = r + stroke * 0.9f
+                        drawLine(tone.copy(alpha = if (i % 5 == 0) 0.55f else 0.22f), Offset(c.x + (kotlin.math.cos(ang) * r0).toFloat(), c.y + (kotlin.math.sin(ang) * r0).toFloat()), Offset(c.x + (kotlin.math.cos(ang) * (r0 + len)).toFloat(), c.y + (kotlin.math.sin(ang) * (r0 + len)).toFloat()), 1.5.dp.toPx())
+                    }
+                    // Jalur dan busur progres menuju tingkat api berikutnya
+                    drawCircle(Color.White.copy(alpha = 0.08f), r, c, style = androidx.compose.ui.graphics.drawscope.Stroke(stroke))
+                    drawArc(
+                        Brush.sweepGradient(listOf(tone.copy(alpha = 0.4f), tone, Color.White), c), -90f, 360f * ringFrac, false,
+                        Offset(c.x - r, c.y - r), Size(r * 2, r * 2), style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                     )
+                    // Percikan yang mengorbit di ujung busur
+                    val tip = Math.toRadians((-90.0 + 360.0 * ringFrac))
+                    drawCircle(Color.White, 5.dp.toPx(), Offset(c.x + (kotlin.math.cos(tip) * r).toFloat(), c.y + (kotlin.math.sin(tip) * r).toFloat()))
                 },
             contentAlignment = Alignment.Center
         ) {
-            FlameIcon(info.tier.level, 104.dp)
+            FlameIcon(info.tier.level, 112.dp)
         }
         Spacer(Modifier.height(2.dp))
         Text("$shownDays", fontSize = 60.sp, fontWeight = FontWeight.Black, lineHeight = 62.sp)
@@ -544,6 +572,39 @@ private fun Heatmap(tone: Color) {
                 )
             }
             Text("Banyak", fontSize = 10.sp, color = Color.White.copy(alpha = 0.45f), modifier = Modifier.padding(start = 6.dp))
+        }
+    }
+}
+
+
+/** Tangga api: enam tingkat dari percikan sampai api biru; yang sudah dicapai menyala, yang berikutnya berdenyut. */
+@Composable
+private fun MilestoneLadder(info: StreakInfo, tone: Color) {
+    val steps = listOf(1, 3, 7, 14, 30, 100)
+    val next = Streak.nextMilestone(info.current)
+    val pulse = androidx.compose.animation.core.rememberInfiniteTransition(label = "ladder")
+    val beat by pulse.animateFloat(0.9f, 1.12f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(900), androidx.compose.animation.core.RepeatMode.Reverse), label = "beat")
+    SoftCard {
+        Column {
+            Text("Tangga api", fontWeight = FontWeight.Bold, color = Color.White)
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                steps.forEach { n ->
+                    val done = info.current >= n
+                    val isNext = n == next
+                    val tier = Streak.tierOf(n)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(
+                            Modifier.size(42.dp).graphicsLayer { val k = if (isNext) beat else 1f; scaleX = k; scaleY = k }
+                                .clip(PackCircle)
+                                .background(if (done) tone.copy(alpha = 0.32f) else Color.White.copy(alpha = 0.06f))
+                                .border(if (isNext) 2.dp else 1.dp, if (done || isNext) tone else Color.White.copy(alpha = 0.12f), PackCircle),
+                            contentAlignment = Alignment.Center
+                        ) { Text(if (done) tier.emoji.take(2) else "🔒", fontSize = 18.sp, modifier = Modifier.graphicsLayer { alpha = if (done) 1f else 0.5f }) }
+                        Text("${n}h", fontSize = 11.sp, color = Color.White.copy(alpha = if (done) 0.9f else 0.45f), modifier = Modifier.padding(top = 4.dp))
+                    }
+                }
+            }
         }
     }
 }

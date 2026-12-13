@@ -22,7 +22,7 @@ object ProfileStyle {
         "🎌 Otaku playlist", "🎮 Gamer soundtrack", "📚 Belajar sambil dengar", "🕺 Anak dangdut", "🎷 Jazz malam", "🥁 Beat addict"
     )
 
-    private val tag = Regex("\\n?⟦p:(\\d)\\|([0-9,]*)⟧\\s*$")
+    private val tag = Regex("\\n?⟦p:(\\d)\\|([0-9,]*)(?:\\|\\d)?⟧\\s*$")
 
     fun split(raw: String): Pair<String, Style> {
         val m = tag.find(raw) ?: return raw to Style()
@@ -44,3 +44,5 @@ fun Modifier.profileDeco(deco: Int, radius: Float, light: Boolean = false): Modi
         drawIntoCanvas { Deco.draw(it.nativeCanvas, deco, size.width, size.height, radius, light) }
         drawContent()
     }
+
+

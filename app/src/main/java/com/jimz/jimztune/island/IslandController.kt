@@ -526,9 +526,9 @@ class IslandController(private val context: Context, private val player: Player)
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val cover = coverView(20)
+        val cover = coverView(22)
         val coverBox = FrameLayout(context).apply {
-            addView(cover, FrameLayout.LayoutParams(dp(76), dp(76)))
+            addView(cover, FrameLayout.LayoutParams(dp(92), dp(92)))
             setOnClickListener { openMain() }
         }
         val texts = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -537,7 +537,7 @@ class IslandController(private val context: Context, private val player: Player)
         texts.addView(title)
         texts.addView(artist, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(5) })
         val fullEq = IslandEqView(context)
-        row1.addView(coverBox, LinearLayout.LayoutParams(dp(76), dp(76)))
+        row1.addView(coverBox, LinearLayout.LayoutParams(dp(92), dp(92)))
         row1.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
             marginStart = dp(16)
             marginEnd = dp(12)
@@ -611,13 +611,15 @@ class IslandController(private val context: Context, private val player: Player)
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        controls.addView(prev, LinearLayout.LayoutParams(dp(68), dp(56)))
-        controls.addView(play, LinearLayout.LayoutParams(dp(66), dp(66)).apply {
-            marginStart = dp(18)
-            marginEnd = dp(18)
+        // Tata letak baru: kontrol ada di samping sampul, di bawah judul, bukan baris terpisah di dasar.
+        controls.gravity = Gravity.CENTER_VERTICAL or Gravity.START
+        controls.addView(prev, LinearLayout.LayoutParams(dp(44), dp(40)))
+        controls.addView(play, LinearLayout.LayoutParams(dp(50), dp(50)).apply {
+            marginStart = dp(8)
+            marginEnd = dp(8)
         })
-        controls.addView(next, LinearLayout.LayoutParams(dp(68), dp(56)))
-        full.addView(controls, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
+        controls.addView(next, LinearLayout.LayoutParams(dp(44), dp(40)))
+        texts.addView(controls, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
 
         pill.addView(compact, FrameLayout.LayoutParams(narrowW, compactH, Gravity.CENTER))
         pill.addView(full, FrameLayout.LayoutParams(fullW, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL))

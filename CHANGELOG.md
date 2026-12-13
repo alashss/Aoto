@@ -1,3 +1,13 @@
+## 2.74.1
+
+- Bingkai avatar dihapus (tidak ada fitur kosmetik).
+
+## 2.74.0
+
+- Streak: cincin kemajuan berputar dengan garis skala di sekitar api, plus Tangga api (6 tingkat). Widget streak: cincin kemajuan, skala, dan bara.
+- Dynamic Island: tata letak terbuka baru, kontrol di samping sampul (sampul lebih besar).
+- Profil: Bingkai avatar beranimasi (Emas, Pelangi, Neon, Putus-putus, Api).
+
 ## 2.73.0
 
 - Studio Aoto jadi halaman penuh (tombol baru di header Beranda), ada Poster Lagu baru: gaya Vinil, Tiket, Polaroid, Neon, Gelombang.

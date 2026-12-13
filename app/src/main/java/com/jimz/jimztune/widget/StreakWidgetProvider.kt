@@ -179,7 +179,43 @@ class StreakWidgetProvider : AppWidgetProvider() {
             // Api.
             val flame = minOf(w * 0.34f, h * 0.36f)
             val fx = (w - flame) / 2f
-            val fy = h * 0.07f
+            val fy = h * 0.115f
+
+            // Cincin kemajuan menuju tingkat api berikutnya, dengan garis skala dan bara yang beterbangan.
+            run {
+                val cxr = w / 2f; val cyr = fy + flame / 2f; val rr = flame * 0.62f
+                val rp = Paint(Paint.ANTI_ALIAS_FLAG)
+                rp.style = Paint.Style.STROKE; rp.strokeWidth = d * 5f
+                rp.color = Color.argb(34, 255, 255, 255)
+                c.drawCircle(cxr, cyr, rr, rp)
+                val cur = info?.current ?: 0
+                val nx = Streak.nextMilestone(cur)
+                val frac = if (nx == null) 1f else ((cur - Streak.currentMilestone(cur)).toFloat() / (nx - Streak.currentMilestone(cur)).toFloat()).coerceIn(0f, 1f)
+                if (lit && frac > 0f) {
+                    rp.strokeCap = Paint.Cap.ROUND
+                    rp.shader = android.graphics.SweepGradient(cxr, cyr, intArrayOf(pal[2], pal[1], pal[0], pal[2]), null)
+                    c.save(); c.rotate(-90f, cxr, cyr)
+                    c.drawArc(RectF(cxr - rr, cyr - rr, cxr + rr, cyr + rr), 0f, 360f * frac, false, rp)
+                    c.restore()
+                    rp.shader = null
+                }
+                rp.strokeWidth = d * 1.2f; rp.strokeCap = Paint.Cap.BUTT
+                for (i in 0 until 48) {
+                    val a = Math.toRadians(i * 7.5)
+                    val l = if (i % 4 == 0) d * 7f else d * 3.5f
+                    rp.color = Color.argb(if (i % 4 == 0) 120 else 55, 255, 255, 255)
+                    c.drawLine(
+                        cxr + (Math.cos(a) * (rr + d * 6f)).toFloat(), cyr + (Math.sin(a) * (rr + d * 6f)).toFloat(),
+                        cxr + (Math.cos(a) * (rr + d * 6f + l)).toFloat(), cyr + (Math.sin(a) * (rr + d * 6f + l)).toFloat(), rp
+                    )
+                }
+                if (lit) for (i in 0 until 14) {
+                    val ex = w * (0.08f + ((i * 37) % 84) / 100f)
+                    val ey = h * (0.30f + ((i * 53) % 55) / 100f) 
+                    p.color = Color.argb(70 + (i * 13) % 120, Color.red(pal[1]), Color.green(pal[1]), Color.blue(pal[1]))
+                    c.drawCircle(ex, ey, d * (1.2f + (i % 3)), p)
+                }
+            }
             val outer = flamePath(fx, fy, flame, 1f)
             if (lit) {
                 p.shader = LinearGradient(0f, fy, 0f, fy + flame, pal[0], pal[1], Shader.TileMode.CLAMP)
