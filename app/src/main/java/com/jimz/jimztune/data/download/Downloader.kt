@@ -231,6 +231,7 @@ class Downloader(context: Context) {
                     active[song.id] = ActiveDownload(song, it)
                     notifier.progress(song.title, (it * 100).toInt(), jobs.size)
                 }
+                verifyDuration(song)
                 return
             } catch (e: CancellationException) {
                 throw e
@@ -240,6 +241,33 @@ class Downloader(context: Context) {
             }
         }
         throw last ?: IOException("Unduhan gagal")
+    }
+
+    /**
+     * Pastikan file yang terunduh benar-benar lagu yang dimaksud: durasinya harus mendekati durasi di hasil pencarian.
+     * Kalau selisihnya jauh (sumber memberi versi/lagu lain), file dibuang dan unduhan diulang dengan sumber lain.
+     */
+    private fun verifyDuration(song: SearchItem) {
+        val want = com.jimz.jimztune.player.parseDurationMs(song.durationText)
+        if (want <= 0L) return
+        val file = localFile(song.id) ?: return
+        val got = try {
+            val r = android.media.MediaMetadataRetriever()
+            try {
+                r.setDataSource(file.absolutePath)
+                r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+            } finally {
+                r.release()
+            }
+        } catch (_: Throwable) {
+            0L
+        }
+        if (got <= 0L) return
+        val diff = Math.abs(got - want)
+        if (diff > 8_000L && diff * 100 > want * 12) {
+            file.delete()
+            throw IOException("Durasi tidak cocok (${got / 1000}s, seharusnya ${want / 1000}s): kemungkinan versi lain")
+        }
     }
 
     /** Mengunduh per potongan 1 MB (Range) karena server video sering menolak unduhan satu aliran penuh. */

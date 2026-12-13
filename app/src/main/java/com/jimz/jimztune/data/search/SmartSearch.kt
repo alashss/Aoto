@@ -70,15 +70,18 @@ object SmartSearch {
             .firstOrNull()
         val an = artist?.let { n(it.title) }.orEmpty()
 
+        // Versi lain (remix, slowed, live, ...) yang tidak diminta selalu di belakang rilis asli.
+        val qVar = SearchRepository.variantsOf(q)
+        fun vp(it0: SearchItem): Int = if ((SearchRepository.variantsOf(it0.title) - qVar).isNotEmpty()) 1 else 0
         val qTokens = q.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length >= 2 }
         fun artistOf(it0: SearchItem) = n(it0.subtitle.substringBefore(" • ").substringBefore(","))
         fun exactArtist(it0: SearchItem): Boolean { val a = artistOf(it0); return a.length >= 4 && qn.contains(a) }
         val official = ytm.filter { it0 -> val hay = n(it0.title + " " + it0.subtitle); qTokens.isNotEmpty() && qTokens.all { tk -> hay.contains(tk) } }
-            .sortedWith(compareBy<SearchItem>({ titleRank(it, q, an.ifEmpty { null }) }, { if (exactArtist(it)) 0 else 1 }))
+            .sortedWith(compareBy<SearchItem>({ vp(it) }, { titleRank(it, q, an.ifEmpty { null }) }, { if (exactArtist(it)) 0 else 1 }))
         val seen0 = HashSet<String>()
         fun keyOf(it0: SearchItem) = it0.title.trim().lowercase().replace(Regex("\\s+"), " ") + "|" + artistOf(it0)
         val merged0 = (official + songs0.items).filter { seen0.add(it.id) && seen0.add(keyOf(it)) }.filter { it.type == SearchType.SONG }
-        val sorted0 = merged0.withIndex().sortedWith(compareBy<IndexedValue<SearchItem>>({ titleRank(it.value, q, an.ifEmpty { null }) }, { it.index })).map { it.value }
+        val sorted0 = merged0.withIndex().sortedWith(compareBy<IndexedValue<SearchItem>>({ vp(it.value) }, { titleRank(it.value, q, an.ifEmpty { null }) }, { it.index })).map { it.value }
         val base = SearchResult(if (official.isEmpty()) promoteOfficial(sorted0) else sorted0, songs0.source)
 
         if (artist == null || subscribersOf(artist.subtitle) < 200_000L) return@coroutineScope base
@@ -90,7 +93,7 @@ object SmartSearch {
         // lagu yang diminta ("iwan fals nak" -> "Nak") tepat di bawah kartu artis
         val matched = if (rem.isEmpty()) emptyList() else pool
             .filter { n(it.subtitle.substringBefore(" • ")).contains(an) && n(it.title).contains(rem) }
-            .withIndex().sortedWith(compareBy<IndexedValue<SearchItem>>({ titleRank(it.value, q, an) }, { it.index })).map { it.value }
+            .withIndex().sortedWith(compareBy<IndexedValue<SearchItem>>({ vp(it.value) }, { titleRank(it.value, q, an) }, { it.index })).map { it.value }
         val (own, other) = base.items.partition { n(it.subtitle.substringBefore(" • ")).contains(an) }
         val seen = HashSet<String>()
         base.copy(items = (listOf(artist) + matched + top + own + other).filter { seen.add(it.id) })

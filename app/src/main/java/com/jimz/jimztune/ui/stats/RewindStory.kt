@@ -145,9 +145,11 @@ private fun RewindStory(year: Int, onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val data = remember(year) { Snapshot.withoutReadObservation { Rewind.load(year) } }
-    val pageCount = if (data.isEmpty) 1 else 11
+    val pageCount = if (data.isEmpty) 1 else 12
     val pager = rememberPagerState(pageCount = { pageCount })
     var paused by remember { mutableStateOf(false) }
+    // Halaman 4 = tebak lagu nomor satu; tidak maju otomatis sebelum dijawab.
+    var guess by remember { mutableStateOf<Int?>(if (data.songs.size < 2) 0 else null) }
     var progress by remember { mutableFloatStateOf(0f) }
     val page = pager.currentPage
     val player: com.jimz.jimztune.player.PlayerViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
@@ -161,12 +163,13 @@ private fun RewindStory(year: Int, onClose: () -> Unit) {
         }
     }
     LaunchedEffect(page) {
-        if (!data.isEmpty) com.jimz.jimztune.util.RewindSound.onPage(context, page, data.songs.firstOrNull()?.id)
+        // Halaman tebakan tidak punya suara sendiri; halaman sesudahnya memakai nomor semula (bergeser satu).
+        if (!data.isEmpty && page != 4) com.jimz.jimztune.util.RewindSound.onPage(context, if (page > 4) page - 1 else page, data.songs.firstOrNull()?.id)
     }
 
     LaunchedEffect(page) { progress = 0f }
-    LaunchedEffect(page, paused, pageCount) {
-        if (page == 0 || page >= pageCount - 1 || paused) return@LaunchedEffect
+    LaunchedEffect(page, paused, pageCount, guess) {
+        if (page == 0 || page >= pageCount - 1 || paused || (page == 4 && guess == null)) return@LaunchedEffect
         val start = progress
         animate(start, 1f, animationSpec = tween(((1f - start) * SLIDE_MS).toInt().coerceAtLeast(1), easing = LinearEasing)) { v, _ -> progress = v }
         if (pager.currentPage == page) withContext(NonCancellable) { pager.animateScrollToPage(page + 1) }
@@ -210,12 +213,13 @@ private fun RewindStory(year: Int, onClose: () -> Unit) {
                     1 -> TotalSlide(data)
                     2 -> CalendarSlide(data)
                     3 -> MonthsSlide(data)
-                    4 -> TopSongSlide(data)
-                    5 -> SongListSlide(data)
-                    6 -> TopArtistSlide(data)
-                    7 -> ArtistListSlide(data)
-                    8 -> WeekSlide(data)
-                    9 -> PersonaSlide(data)
+                    4 -> GuessSlide(data, guess) { guess = it }
+                    5 -> TopSongSlide(data)
+                    6 -> SongListSlide(data)
+                    7 -> TopArtistSlide(data)
+                    8 -> ArtistListSlide(data)
+                    9 -> WeekSlide(data)
+                    10 -> PersonaSlide(data)
                     else -> FinalSlide(data, onClose) {
                         scope.launch {
                             val bmp = com.jimz.jimztune.util.RewindPoster.render(context, data, num(data.minutes))
@@ -252,6 +256,7 @@ private fun RewindStory(year: Int, onClose: () -> Unit) {
                 ) { Icon(Icons.Rounded.Close, contentDescription = "Tutup", tint = Color.White, modifier = Modifier.size(18.dp)) }
             }
         }
+        if (!data.isEmpty) ReactionRail(Modifier.align(Alignment.CenterEnd).padding(end = 10.dp))
     }
 }
 
@@ -660,6 +665,107 @@ private fun MonthsSlide(d: RewindData) = RwFrame(3) {
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth()) {
             for (m in 0 until 12) Text("${letters[m]}", Modifier.weight(1f), textAlign = TextAlign.Center, fontSize = 12.sp, fontWeight = if (m == peak) FontWeight.Black else FontWeight.Medium, color = if (m == peak) Color.White else Color.White.copy(alpha = 0.55f))
+        }
+    }
+}
+
+private class Burst(val id: Int, val emoji: String, val dx: Float, val delayMs: Long)
+
+/** Deretan reaksi di tepi kanan: ketuk untuk melontarkan emoji yang melayang naik. */
+@Composable
+private fun ReactionRail(modifier: Modifier = Modifier) {
+    val bursts = remember { androidx.compose.runtime.mutableStateListOf<Burst>() }
+    var next by remember { mutableStateOf(0) }
+    val context = LocalContext.current
+    Box(modifier) {
+        for (b in bursts.toList()) androidx.compose.runtime.key(b.id) {
+            val t = remember { androidx.compose.animation.core.Animatable(0f) }
+            LaunchedEffect(Unit) {
+                delay(b.delayMs)
+                t.animateTo(1f, tween(1500, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+                bursts.remove(b)
+            }
+            Text(
+                b.emoji, fontSize = 30.sp,
+                modifier = Modifier.align(Alignment.Center).graphicsLayer {
+                    translationY = -620.dp.toPx() * t.value
+                    translationX = b.dx * density * t.value
+                    alpha = if (t.value == 0f) 0f else 1f - t.value * t.value
+                    val sc = 0.6f + 0.8f * (1f - t.value)
+                    scaleX = sc; scaleY = sc
+                    rotationZ = b.dx * 0.25f * t.value
+                }
+            )
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("🔥", "😍", "😭", "🤯").forEach { e ->
+                Box(
+                    Modifier.size(42.dp).clip(PackCircle).background(Color.Black.copy(alpha = 0.28f)).clickable {
+                        com.jimz.jimztune.util.RewindSound.sfx("pop", 0.7f)
+                        repeat(6) { i -> bursts.add(Burst(next++, e, (Math.random() * 120 - 80).toFloat(), i * 90L)) }
+                    },
+                    contentAlignment = Alignment.Center
+                ) { Text(e, fontSize = 20.sp) }
+            }
+        }
+    }
+}
+
+/** Tebak dulu: pilih lagu yang paling sering diputar; jawabannya terungkap dengan konfeti kalau benar. */
+@Composable
+private fun GuessSlide(d: RewindData, guess: Int?, onGuess: (Int) -> Unit) = RwFrame(4) {
+    val ac = acc(4)
+    val top = d.songs.first()
+    val options = remember(d) { d.songs.take(4).shuffled(kotlin.random.Random(d.year * 31 + d.songs.size)) }
+    val correct = options.indexOfFirst { it.id == top.id }
+    val answered = guess != null
+    val ok = answered && guess == correct
+    if (answered && ok) Confetti(0L)
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Reveal(0) { Kicker("Tebak dulu!", ac.a) }
+        Spacer(Modifier.height(8.dp))
+        Reveal(1) { Huge("Lagu mana yang paling sering kamu putar?", 30, TextAlign.Center) }
+        Spacer(Modifier.height(18.dp))
+        options.forEachIndexed { i, s ->
+            Reveal(2 + i) {
+                val bg = when {
+                    !answered -> Color.White.copy(alpha = 0.13f)
+                    i == correct -> Color(0xFF22C55E).copy(alpha = 0.55f)
+                    i == guess -> Color(0xFFEF4444).copy(alpha = 0.5f)
+                    else -> Color.White.copy(alpha = 0.06f)
+                }
+                Row(
+                    Modifier.padding(vertical = 5.dp).fillMaxWidth().clip(PackShape(18.dp)).background(bg)
+                        .clickable(enabled = !answered) {
+                            onGuess(i)
+                            com.jimz.jimztune.util.RewindSound.sfx(if (i == correct) "sparkle" else "boom", 0.9f)
+                        }
+                        .padding(10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Cover(s.art, 50.dp, 12.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(s.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(s.artist, fontSize = 13.sp, color = Color.White.copy(alpha = 0.7f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    if (answered && i == correct) Text("✓", fontSize = 22.sp, color = Color.White, fontWeight = FontWeight.Black)
+                    if (answered && i == guess && i != correct) Text("✗", fontSize = 22.sp, color = Color.White, fontWeight = FontWeight.Black)
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        if (answered) {
+            Reveal(0) {
+                Text(
+                    if (ok) "Benar! Kamu hafal selera sendiri 🎉" else "Hampir! Jawabannya ${top.title}",
+                    fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            Text("Ketuk layar untuk lanjut", fontSize = 12.sp, color = Color.White.copy(alpha = 0.6f))
+        } else {
+            Text("Ketuk salah satu jawaban", fontSize = 12.sp, color = Color.White.copy(alpha = 0.6f))
         }
     }
 }

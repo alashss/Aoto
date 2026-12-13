@@ -1,3 +1,13 @@
+## 2.71.1
+
+- Unduhan sekarang dicek durasinya: kalau file yang terunduh beda jauh dari durasi lagu aslinya (versi/lagu lain), dibuang dan diulang dengan sumber lain.
+
+## 2.71.0
+
+- Rewind interaktif: slide "Tebak dulu" (tebak lagu nomor satu, ada konfeti) dan tombol reaksi emoji yang melayang di setiap slide.
+- Pengaturan dirapikan jadi 4 grup: Akun, Tampilan & suara, Fitur, Data & info.
+- Pencarian: versi remix/slowed/sped up/cover diturunkan kalau tidak diminta, supaya lagu asli tampil duluan.
+
 ## 2.70.1
 
 - Perbaikan build: bentrok nama setSizeLevel di LyricsPrefs.

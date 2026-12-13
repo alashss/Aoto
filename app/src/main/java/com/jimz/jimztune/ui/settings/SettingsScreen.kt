@@ -198,19 +198,40 @@ fun SettingsScreen(
             }
         }
         if (pg == "hub") {
+            Section("Akun")
             GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
                 SettingRow(Icons.Rounded.Person, "Akun", "Profil, login, profil publik", { page = "akun" }, trailing = { HubChevron() })
                 RowDivider()
                 SettingRow(Icons.Rounded.Lock, "Privasi", "Siapa yang bisa melihat profilmu, daftar blokir, cadangan", { page = "privasi" }, trailing = { HubChevron() })
-                RowDivider()
-                SettingRow(Icons.Rounded.Palette, "Tampilan", "Tema, gaya, animasi, personalisasi", { page = "tampilan" }, trailing = { HubChevron() })
+            }
+            Section("Tampilan & suara")
+            GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+                SettingRow(Icons.Rounded.Palette, "Tampilan", "Tema, gaya, kaca, animasi, hemat baterai", { page = "tampilan" }, trailing = { HubChevron() })
                 RowDivider()
                 SettingRow(Icons.Rounded.GraphicEq, "Audio", "Equalizer, efek suara, kualitas", { page = "audio" }, trailing = { HubChevron() })
+            }
+            Section("Fitur")
+            GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+                SettingRow(Icons.Rounded.AutoAwesome, "Studio Aoto", "Lab suara, tebak lirik, gacha, mood, nada dering", { showStudio = true }, trailing = { HubChevron() })
+                RowDivider()
+                SettingRow(Icons.Rounded.Insights, "Aoto Rewind", "Rangkuman musik setahun, atur kapan muncul", { showRewind = true }, trailing = { HubChevron() })
+                RowDivider()
+                SettingRow(Icons.Rounded.DirectionsCar, "Mode mobil", "Tombol besar untuk dipakai sambil berkendara", { showCar = true }, trailing = { HubChevron() })
+                if (remote.featureOn("streak")) {
+                    RowDivider()
+                    SettingRow(Icons.Rounded.LocalFireDepartment, "Streak", "Hari berturut-turut mendengarkan", { showStreak = true }, trailing = { HubChevron() })
+                }
+                if (remote.featureOn("island")) {
+                    RowDivider()
+                    SettingRow(Icons.Rounded.PhoneAndroid, "Dynamic Island", if (com.jimz.jimztune.island.IslandPrefs.enabled) "Aktif" else "Mati", { showIsland = true }, trailing = { HubChevron() })
+                }
                 if (AppGraph.account.isOwner) {
                     RowDivider()
                     SettingRow(Icons.Rounded.PlayCircle, "Mode lirik", "Lirik layar penuh: potret, lanskap, atau mode mobil", { com.jimz.jimztune.ui.player.LyricsMode.active = true }, trailing = { HubChevron() })
-                }
                     RowDivider()
+                    SettingRow(Icons.Rounded.Lock, "Mode kunci layar", "Lirik besar + kontrol, layar tetap menyala", { com.jimz.jimztune.ui.player.LockMode.active = true }, trailing = { HubChevron() })
+                }
+                RowDivider()
                     run {
                         val ctx = androidx.compose.ui.platform.LocalContext.current
                         var lsOn by remember { mutableStateOf(com.jimz.jimztune.util.LockScreenLyrics.enabled(ctx) && com.jimz.jimztune.util.LockScreenLyrics.canDraw(ctx)) }
@@ -242,14 +263,16 @@ fun SettingsScreen(
                             }
                         )
                     }
-                if (AppGraph.account.isOwner) {
-                    SettingRow(Icons.Rounded.PlayCircle, "Mode kunci layar", "Lirik besar + kontrol, layar tetap menyala", { com.jimz.jimztune.ui.player.LockMode.active = true }, trailing = { HubChevron() })
-                    SettingRow(Icons.Rounded.PlayCircle, "Pemutaran", "Catatan pemutar (khusus owner)", { page = "pemutaran" }, trailing = { HubChevron() })
-                }
-                RowDivider()
+            }
+            Section("Data & info")
+            GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
                 SettingRow(Icons.Rounded.Storage, "Penyimpanan", "Unduhan dan cache", { page = "data" }, trailing = { HubChevron() })
                 RowDivider()
                 SettingRow(Icons.Rounded.Info, "Tentang & bantuan", "Pengumuman, widget, donasi, versi", { page = "aplikasi" }, trailing = { HubChevron() })
+                if (AppGraph.account.isOwner) {
+                    RowDivider()
+                    SettingRow(Icons.Rounded.PlayCircle, "Pemutaran", "Catatan pemutar (khusus owner)", { page = "pemutaran" }, trailing = { HubChevron() })
+                }
             }
         }
 
@@ -424,45 +447,6 @@ fun SettingsScreen(
                 subtitle = "Blur, pembiasan, pantulan, tepi, bayangan",
                 onClick = { showGlass = true }
             )
-            if (remote.featureOn("streak")) {
-                RowDivider()
-                SettingRow(
-                    icon = Icons.Rounded.LocalFireDepartment,
-                    title = "Streak",
-                    subtitle = "Hari berturut-turut mendengarkan",
-                    onClick = { showStreak = true }
-                )
-            }
-            RowDivider()
-            SettingRow(
-                icon = Icons.Rounded.Insights,
-                title = "Aoto Rewind",
-                subtitle = "Rangkuman musik setahun, atur kapan muncul",
-                onClick = { showRewind = true }
-            )
-            RowDivider()
-            SettingRow(
-                icon = Icons.Rounded.DirectionsCar,
-                title = "Mode mobil",
-                subtitle = "Tombol besar untuk dipakai sambil berkendara",
-                onClick = { showCar = true }
-            )
-            RowDivider()
-            SettingRow(
-                icon = Icons.Rounded.AutoAwesome,
-                title = "Studio Aoto",
-                subtitle = "Lab suara, tebak lirik, mood, nada dering, dan lainnya",
-                onClick = { showStudio = true }
-            )
-            if (remote.featureOn("island")) {
-                RowDivider()
-                SettingRow(
-                    icon = Icons.Rounded.PhoneAndroid,
-                    title = "Dynamic Island",
-                    subtitle = if (com.jimz.jimztune.island.IslandPrefs.enabled) "Aktif" else "Mati",
-                    onClick = { showIsland = true }
-                )
-            }
         }
 
         // ---- Personalisasi ----
