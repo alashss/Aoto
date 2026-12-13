@@ -58,7 +58,7 @@ class LyricsPrefs(context: Context) {
         prefs.edit().putInt("font", fontId).apply()
     }
 
-    fun setSizeLevel(level: Int) = setSize(level)
+    fun chooseSize(level: Int) = setSize(level)
 
     /** Baris yang bukan sedang dinyanyikan diburamkan. */
     var blurOthers by mutableStateOf(prefs.getBoolean("blur", true))

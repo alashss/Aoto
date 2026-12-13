@@ -133,7 +133,7 @@ fun LyricSizeSlider() {
     val accent = LocalCoverTheme.current.accent
     val n = LyricsPrefs.SIZES.size
     var widthPx by remember { mutableFloatStateOf(1f) }
-    fun pick(x: Float) { prefs.setSizeLevel(((x / widthPx) * (n - 1)).let { Math.round(it) }.coerceIn(0, n - 1)) }
+    fun pick(x: Float) { prefs.chooseSize(((x / widthPx) * (n - 1)).let { Math.round(it) }.coerceIn(0, n - 1)) }
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Ukuran teks", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))

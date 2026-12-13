@@ -1,3 +1,7 @@
+## 2.70.1
+
+- Perbaikan build: bentrok nama setSizeLevel di LyricsPrefs.
+
 ## 2.70.0
 
 - Karaoke, mode mobil, Tebak Lirik, dan Rewind menyembunyikan navbar HP (muncul sebentar kalau digeser dari tepi), dan tombol bawah dinaikkan lagi.
