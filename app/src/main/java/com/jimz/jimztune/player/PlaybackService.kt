@@ -517,7 +517,11 @@ class PlaybackService : MediaSessionService() {
          */
         fun cacheKeyFor(id: String, url: String): String {
             val uri = Uri.parse(url)
-            if (uri.scheme == "file") return "$id|local"
+            if (uri.scheme == "file") {
+                // Kunci memuat ukuran + waktu ubah file: unduhan ulang (file baru) tidak boleh memakai sisa cache file lama.
+                val f = uri.path?.let { java.io.File(it) }
+                return "$id|local|${f?.length() ?: 0}|${f?.lastModified() ?: 0}"
+            }
             val itag = uri.getQueryParameter("itag") ?: "x"
             val clen = uri.getQueryParameter("clen") ?: "x"
             val host = if (itag == "x" && clen == "x") "|" + (uri.host ?: "") else ""

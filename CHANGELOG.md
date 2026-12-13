@@ -1,3 +1,7 @@
+## 2.71.2
+
+- Lagu terunduh tidak lagi memakai sisa cache dari file lama (unduh ulang sekarang benar-benar memutar file baru).
+
 ## 2.71.1
 
 - Unduhan sekarang dicek durasinya: kalau file yang terunduh beda jauh dari durasi lagu aslinya (versi/lagu lain), dibuang dan diulang dengan sumber lain.
