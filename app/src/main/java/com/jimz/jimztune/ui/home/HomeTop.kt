@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.home
 
+import com.jimz.jimztune.ui.ranking.moneyRain
 import com.jimz.jimztune.ui.theme.PackShape
 import com.jimz.jimztune.ui.theme.PackCircle
 
@@ -318,6 +319,7 @@ private fun RankingCard(kind: RankKind, onOpen: (RankPeriod) -> Unit) {
         modifier = Modifier
             .fillMaxSize()
             .background(Brush.linearGradient(RankColors.gradient(kind)))
+            .moneyRain(kind == RankKind.DONATE)
             .clickable { onOpen(period) }
             .padding(start = 12.dp, end = 12.dp, top = 9.dp, bottom = 10.dp)
     ) {

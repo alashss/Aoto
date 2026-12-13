@@ -256,7 +256,6 @@ private fun RewindStory(year: Int, onClose: () -> Unit) {
                 ) { Icon(Icons.Rounded.Close, contentDescription = "Tutup", tint = Color.White, modifier = Modifier.size(18.dp)) }
             }
         }
-        if (!data.isEmpty) ReactionRail(Modifier.align(Alignment.CenterEnd).padding(end = 10.dp))
     }
 }
 
@@ -665,48 +664,6 @@ private fun MonthsSlide(d: RewindData) = RwFrame(3) {
         Spacer(Modifier.height(6.dp))
         Row(Modifier.fillMaxWidth()) {
             for (m in 0 until 12) Text("${letters[m]}", Modifier.weight(1f), textAlign = TextAlign.Center, fontSize = 12.sp, fontWeight = if (m == peak) FontWeight.Black else FontWeight.Medium, color = if (m == peak) Color.White else Color.White.copy(alpha = 0.55f))
-        }
-    }
-}
-
-private class Burst(val id: Int, val emoji: String, val dx: Float, val delayMs: Long)
-
-/** Deretan reaksi di tepi kanan: ketuk untuk melontarkan emoji yang melayang naik. */
-@Composable
-private fun ReactionRail(modifier: Modifier = Modifier) {
-    val bursts = remember { androidx.compose.runtime.mutableStateListOf<Burst>() }
-    var next by remember { mutableStateOf(0) }
-    val context = LocalContext.current
-    Box(modifier) {
-        for (b in bursts.toList()) androidx.compose.runtime.key(b.id) {
-            val t = remember { androidx.compose.animation.core.Animatable(0f) }
-            LaunchedEffect(Unit) {
-                delay(b.delayMs)
-                t.animateTo(1f, tween(1500, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
-                bursts.remove(b)
-            }
-            Text(
-                b.emoji, fontSize = 30.sp,
-                modifier = Modifier.align(Alignment.Center).graphicsLayer {
-                    translationY = -620.dp.toPx() * t.value
-                    translationX = b.dx * density * t.value
-                    alpha = if (t.value == 0f) 0f else 1f - t.value * t.value
-                    val sc = 0.6f + 0.8f * (1f - t.value)
-                    scaleX = sc; scaleY = sc
-                    rotationZ = b.dx * 0.25f * t.value
-                }
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("🔥", "😍", "😭", "🤯").forEach { e ->
-                Box(
-                    Modifier.size(42.dp).clip(PackCircle).background(Color.Black.copy(alpha = 0.28f)).clickable {
-                        com.jimz.jimztune.util.RewindSound.sfx("pop", 0.7f)
-                        repeat(6) { i -> bursts.add(Burst(next++, e, (Math.random() * 120 - 80).toFloat(), i * 90L)) }
-                    },
-                    contentAlignment = Alignment.Center
-                ) { Text(e, fontSize = 20.sp) }
-            }
         }
     }
 }

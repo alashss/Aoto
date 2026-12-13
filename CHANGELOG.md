@@ -1,3 +1,10 @@
+## 2.72.0
+
+- Rewind: adegan pembuka layar penuh (lambang Aoto, gelombang kejut, tahun berputar, banjir warna) sebelum cerita; reaksi emoji dihapus.
+- Top Donatur: hujan uang di dalam kartu beranda dan kolom The Big 3.
+- Chat: centang diganti teks kecil Terkirim / Sampai / Dibaca.
+- Nada dering dihapus dari Studio Aoto.
+
 ## 2.71.2
 
 - Lagu terunduh tidak lagi memakai sisa cache dari file lama (unduh ulang sekarang benar-benar memutar file baru).

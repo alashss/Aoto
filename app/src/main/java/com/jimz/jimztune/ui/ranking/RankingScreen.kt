@@ -250,6 +250,7 @@ private fun Podium(kind: RankKind, period: RankPeriod, rows: List<RankRow>) {
             .fillMaxWidth()
             .clip(shape)
             .background(Brush.verticalGradient(RankColors.gradient(kind) + Color(0xFF12163A)))
+            .moneyRain(kind == RankKind.DONATE, 22)
             .border(1.dp, Color.White.copy(alpha = 0.10f), shape)
             .padding(top = 14.dp)
     ) {

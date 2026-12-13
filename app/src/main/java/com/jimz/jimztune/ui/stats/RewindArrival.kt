@@ -45,6 +45,7 @@ fun RewindArrivalHost() {
     val context = LocalContext.current
     var show by remember { mutableStateOf(false) }
     var story by remember { mutableStateOf(false) }
+    var scene by remember { mutableStateOf(false) }
 
     LaunchedEffect(Rewind.unlocked, Rewind.year) {
         if (Rewind.popupDue()) {
@@ -85,13 +86,14 @@ fun RewindArrivalHost() {
                 Spacer(Modifier.height(20.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PillTextButton("Nanti", { close(); if (Rewind.buttonRect != null) Rewind.pointerOn = true }, Modifier.weight(1f), primary = false, accent = Color.White)
-                    PillTextButton("Lihat", { close(); story = true }, Modifier.weight(1f), primary = true, accent = Color.White)
+                    PillTextButton("Lihat", { close(); scene = true }, Modifier.weight(1f), primary = true, accent = Color.White)
                 }
             }
         }
     }
+    if (scene) RewindScene(Rewind.year) { scene = false; story = true }
     if (story) RewindSheet(Rewind.year) { story = false }
-    if (Rewind.pointerOn && !show && !story) RewindPointer(onOpen = { Rewind.pointerOn = false; story = true }, onClose = { Rewind.pointerOn = false })
+    if (Rewind.pointerOn && !show && !story && !scene) RewindPointer(onOpen = { Rewind.pointerOn = false; scene = true }, onClose = { Rewind.pointerOn = false })
 }
 
 private fun Offset0(d: Float) = androidx.compose.ui.geometry.Offset(0f + 200f * d, 0f)

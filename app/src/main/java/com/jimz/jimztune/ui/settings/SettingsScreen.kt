@@ -212,7 +212,7 @@ fun SettingsScreen(
             }
             Section("Fitur")
             GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
-                SettingRow(Icons.Rounded.AutoAwesome, "Studio Aoto", "Lab suara, tebak lirik, gacha, mood, nada dering", { showStudio = true }, trailing = { HubChevron() })
+                SettingRow(Icons.Rounded.AutoAwesome, "Studio Aoto", "Lab suara, tebak lirik, gacha, mood, mode mobil", { showStudio = true }, trailing = { HubChevron() })
                 RowDivider()
                 SettingRow(Icons.Rounded.Insights, "Aoto Rewind", "Rangkuman musik setahun, atur kapan muncul", { showRewind = true }, trailing = { HubChevron() })
                 RowDivider()

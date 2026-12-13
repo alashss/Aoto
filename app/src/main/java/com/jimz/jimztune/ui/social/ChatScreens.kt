@@ -366,9 +366,9 @@ private fun Bubble(m: DmMessage, first: Boolean, last: Boolean, isLast: Boolean,
         if (last || isLast) Row(Modifier.padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(hourText(m.createdAt), color = Color.White.copy(alpha = 0.42f), fontSize = 10.sp)
             if (mine) Text(
-                if (m.read || m.delivered) "  ✓✓" else "  ✓",
-                color = if (m.read) Color(0xFF4FC3F7) else Color.White.copy(alpha = 0.42f),
-                fontSize = 11.sp, fontWeight = FontWeight.Bold
+                "  " + (if (m.read) "Dibaca" else if (m.delivered) "Sampai" else "Terkirim"),
+                color = Color.White.copy(alpha = if (m.read) 0.65f else 0.42f),
+                fontSize = 10.sp
             )
         }
     }
