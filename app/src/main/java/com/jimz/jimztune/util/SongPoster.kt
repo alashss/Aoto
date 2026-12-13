@@ -69,7 +69,7 @@ object SongPoster {
                 val disc = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = RadialGradient(cx, cy, r, intArrayOf(0xFF1A1A1A.toInt(), 0xFF050505.toInt()), null, Shader.TileMode.CLAMP) }
                 c.drawCircle(cx + 40f, cy, r, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(90, 0, 0, 0); maskFilter = android.graphics.BlurMaskFilter(40f, android.graphics.BlurMaskFilter.Blur.NORMAL) })
                 c.drawCircle(cx, cy, r, disc)
-                val g = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.argb(28, 255, 255, 255); strokeWidth = 2f }
+                val g = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.style = Paint.Style.STROKE; color = Color.argb(28, 255, 255, 255); strokeWidth = 2f }
                 var rr = 140f; while (rr < r - 10f) { c.drawCircle(cx, cy, rr, g); rr += 16f }
                 // kilau
                 val sh = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = android.graphics.SweepGradient(cx, cy, intArrayOf(0x00FFFFFF, 0x33FFFFFF, 0x00FFFFFF, 0x00FFFFFF, 0x33FFFFFF, 0x00FFFFFF), floatArrayOf(0f, 0.12f, 0.25f, 0.5f, 0.62f, 0.75f)) }
@@ -95,7 +95,7 @@ object SongPoster {
                 text(c, "ADMIT ONE • AOTO LIVE", tk.left + 56f, ty, 28f, tint(accent, 0.8f, 0.55f), spacing = 0.2f)
                 text(c, title, tk.left + 56f, ty + 82f, 66f, 0xFF161616.toInt(), maxW = tk.width() - 112f)
                 // garis sobekan
-                val dash = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = 0x55000000; strokeWidth = 4f; pathEffect = android.graphics.DashPathEffect(floatArrayOf(18f, 14f), 0f) }
+                val dash = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.style = Paint.Style.STROKE; color = 0x55000000; strokeWidth = 4f; pathEffect = android.graphics.DashPathEffect(floatArrayOf(18f, 14f), 0f) }
                 c.drawLine(tk.left + 50f, ny, tk.right - 50f, ny, dash)
                 text(c, artist, tk.left + 56f, ny + 90f, 44f, 0xFF3A3A3A.toInt(), false, maxW = tk.width() - 112f)
                 if (!lyric.isNullOrBlank()) text(c, lyric, tk.left + 56f, ny + 150f, 32f, 0xFF777777.toInt(), false, maxW = tk.width() - 112f)
@@ -128,10 +128,10 @@ object SongPoster {
                 c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), Paint().apply { shader = RadialGradient(cx, 520f + oy, 760f, Color.argb(90, Color.red(neon), Color.green(neon), Color.blue(neon)), Color.TRANSPARENT, Shader.TileMode.CLAMP) })
                 // cincin neon di sekeliling sampul
                 val cr = RectF(cx - 280f, 240f + oy, cx + 280f, 800f + oy)
-                val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 14f; color = neon; maskFilter = android.graphics.BlurMaskFilter(26f, android.graphics.BlurMaskFilter.Blur.NORMAL) }
+                val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.style = Paint.Style.STROKE; strokeWidth = 14f; color = neon; maskFilter = android.graphics.BlurMaskFilter(26f, android.graphics.BlurMaskFilter.Blur.NORMAL) }
                 c.drawOval(RectF(cr.left - 24f, cr.top - 24f, cr.right + 24f, cr.bottom + 24f), glow)
                 drawCover(c, cover, cr, accent, 0f, circle = true)
-                c.drawOval(RectF(cr.left - 24f, cr.top - 24f, cr.right + 24f, cr.bottom + 24f), Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 5f; color = Color.WHITE })
+                c.drawOval(RectF(cr.left - 24f, cr.top - 24f, cr.right + 24f, cr.bottom + 24f), Paint(Paint.ANTI_ALIAS_FLAG).apply { this.style = Paint.Style.STROKE; strokeWidth = 5f; color = Color.WHITE })
                 val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 84f; typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER; color = neon; maskFilter = android.graphics.BlurMaskFilter(18f, android.graphics.BlurMaskFilter.Blur.NORMAL) }
                 var t = title; while (t.length > 3 && tp.measureText(t) > 980f) t = t.dropLast(2)
                 if (t.length < title.length) t = t.trimEnd() + "…"

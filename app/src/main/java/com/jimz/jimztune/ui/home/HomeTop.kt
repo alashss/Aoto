@@ -2,6 +2,7 @@ package com.jimz.jimztune.ui.home
 
 import androidx.compose.material.icons.rounded.AutoAwesome
 import com.jimz.jimztune.ui.ranking.moneyRain
+import com.jimz.jimztune.ui.ranking.noteRain
 import com.jimz.jimztune.ui.theme.PackShape
 import com.jimz.jimztune.ui.theme.PackCircle
 

@@ -1,3 +1,7 @@
+## 2.74.2
+
+- Perbaikan build: noteRain, profileDeco, SongPoster.
+
 ## 2.74.1
 
 - Bingkai avatar dihapus (tidak ada fitur kosmetik).

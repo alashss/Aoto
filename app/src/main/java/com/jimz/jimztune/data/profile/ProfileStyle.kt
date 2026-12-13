@@ -39,7 +39,7 @@ object ProfileStyle {
 }
 
 /** Menggambar motif kartu di atas latar kartu, di bawah isinya. */
-fun Modifier.profileDeco(deco: Int, radius: Float, light: Boolean = false): Modifier =
+fun Modifier.profileDeco(deco: Int, radius: Float = 48f, light: Boolean = false): Modifier =
     if (deco == 0) this else drawWithContent {
         drawIntoCanvas { Deco.draw(it.nativeCanvas, deco, size.width, size.height, radius, light) }
         drawContent()
