@@ -236,6 +236,7 @@ object WidgetArt {
             )
             c.drawRoundRect(rect, radius, radius, scrim)
         }
+        if (theme.deco != 0) com.jimz.jimztune.util.Deco.draw(c, theme.deco, w.toFloat(), h.toFloat(), radius, theme.light)
         if (theme.stroke != 0) {
             val sp = Paint(Paint.ANTI_ALIAS_FLAG)
             sp.style = Paint.Style.STROKE

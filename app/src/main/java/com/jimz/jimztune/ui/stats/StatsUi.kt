@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.stats
 
+import com.jimz.jimztune.ui.ranking.embers
 import com.jimz.jimztune.ui.theme.PackShape
 import com.jimz.jimztune.ui.theme.PackCircle
 
@@ -127,6 +128,7 @@ fun StreakCard() {
                     listOf(tone.copy(alpha = if (info.current > 0) 0.26f else 0.10f), Color.White.copy(alpha = 0.05f))
                 )
             )
+            .embers(tone, info.current > 0, 10)
             .border(1.dp, tone.copy(alpha = if (info.current > 0) 0.35f else 0.12f), shape)
             .clickable { open = true }
             .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -327,6 +329,7 @@ private fun StreakHero(info: StreakInfo, tone: Color) {
                     listOf(tone.copy(alpha = if (info.current > 0) 0.30f else 0.10f), Color.White.copy(alpha = 0.03f))
                 )
             )
+            .embers(tone, info.current > 0, 24)
             .border(1.dp, tone.copy(alpha = if (info.current > 0) 0.35f else 0.10f), shape)
             .padding(horizontal = 20.dp, vertical = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally

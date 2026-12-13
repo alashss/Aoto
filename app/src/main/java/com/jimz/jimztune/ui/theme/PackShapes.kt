@@ -36,14 +36,14 @@ class PixelShape(private val stepDp: Dp) : Shape {
 
 /** Bentuk komponen untuk gaya aktif (null = pakai bentuk bulat biasa). [r] = radius dasar. */
 internal fun packShapeFor(style: UiStyle, r: Dp): Shape? = when (style) {
-    UiStyle.PIXEL -> PixelShape((r.value / 6f).coerceIn(2f, 4f).dp)
+    UiStyle.PIXEL, UiStyle.BLOCK -> PixelShape((r.value / 6f).coerceIn(2f, 4f).dp)
     UiStyle.MANGA -> CutCornerShape(topStart = (r.value * 0.55f).dp, topEnd = 0.dp, bottomEnd = (r.value * 0.55f).dp, bottomStart = 0.dp)
     else -> null
 }
 
 /** Bentuk untuk komponen Material (harus CornerBasedShape). */
 internal fun materialShapeFor(style: UiStyle, r: Dp): androidx.compose.foundation.shape.CornerBasedShape? = when (style) {
-    UiStyle.PIXEL -> CutCornerShape(4.dp)
+    UiStyle.PIXEL, UiStyle.BLOCK -> CutCornerShape(4.dp)
     UiStyle.MANGA -> CutCornerShape(topStart = (r.value * 0.55f).dp, topEnd = 0.dp, bottomEnd = (r.value * 0.55f).dp, bottomStart = 0.dp)
     else -> null
 }

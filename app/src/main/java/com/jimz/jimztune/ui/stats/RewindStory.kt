@@ -291,6 +291,28 @@ private fun RwFrame(index: Int, back: @Composable () -> Unit = {}, content: @Com
             glow(w * (0.10f + 0.25f * drift), h * (0.12f + 0.06f * drift), w * 0.95f, ac.a.copy(alpha = 0.42f))
             glow(w * (0.95f - 0.30f * drift), h * (0.88f - 0.08f * drift), w * 1.0f, ac.b.copy(alpha = 0.34f))
             glow(w * 0.5f, h * (0.5f + 0.1f * (1f - drift)), w * 0.7f, ac.a.copy(alpha = 0.10f))
+            // Motif khas tiap slide supaya tidak ada dua halaman yang terasa sama.
+            val stroke = Stroke(2.5f)
+            when (index % 4) {
+                0 -> for (k in 1..7) drawCircle(ac.b.copy(alpha = 0.16f - k * 0.015f), w * (0.12f + k * 0.11f) * (0.95f + 0.1f * drift), Offset(w * 0.98f, h * 0.30f), style = stroke)
+                1 -> for (k in -3..8) {
+                    val sx = w * (k * 0.16f) + drift * w * 0.05f
+                    drawLine(ac.a.copy(alpha = 0.10f), Offset(sx, h), Offset(sx + w * 0.5f, 0f), 26f)
+                }
+                2 -> for (gx in 0..9) for (gy in 0..16) drawCircle(ac.b.copy(alpha = 0.12f), 3f + 2f * drift, Offset(w * (gx + 0.5f) / 10f, h * (gy + 0.5f) / 17f))
+                else -> for (k in 0 until 7) {
+                    val cx = w * (0.1f + 0.14f * k); val cy = h * (0.25f + 0.5f * ((k * 37 % 10) / 10f)) + drift * 30f * (if (k % 2 == 0) 1 else -1)
+                    val s2 = 26f + (k % 3) * 14f
+                    drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(cx, cy - s2); lineTo(cx + s2, cy + s2); lineTo(cx - s2, cy + s2); close() }, ac.a.copy(alpha = 0.12f), style = stroke)
+                }
+            }
+            // Kilau bintang kecil yang berkelip
+            val sparks = if (com.jimz.jimztune.util.Perf.low) 10 else 26
+            for (k in 0 until sparks) {
+                val sx = ((k * 7919) % 1000) / 1000f * w; val sy = ((k * 104729) % 1000) / 1000f * h
+                val tw = 0.5f + 0.5f * kotlin.math.sin((drift + k * 0.13f) * 6.28f)
+                drawCircle(Color.White.copy(alpha = 0.08f + 0.35f * tw), 1.5f + 2f * tw, Offset(sx, sy))
+            }
             var x = -mq * unitW
             while (x < w) { drawText(tm, unit, Offset(x, h * 0.075f), style, softWrap = false, maxLines = 1); x += unitW }
             x = -unitW + mq * unitW

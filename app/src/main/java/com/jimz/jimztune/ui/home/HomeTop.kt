@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.home
 
+import androidx.compose.material.icons.rounded.AutoAwesome
 import com.jimz.jimztune.ui.ranking.moneyRain
 import com.jimz.jimztune.ui.theme.PackShape
 import com.jimz.jimztune.ui.theme.PackCircle
@@ -177,6 +178,13 @@ private fun ProfileCard(onOpenProfile: () -> Unit, onOpenAnnouncements: () -> Un
                 }
                 Spacer(Modifier.width(8.dp))
             }
+            var studio by remember { mutableStateOf(false) }
+            Box(
+                modifier = Modifier.size(44.dp).glassLite(PackCircle).clip(PackCircle).clickable { studio = true },
+                contentAlignment = Alignment.Center
+            ) { Icon(Icons.Rounded.AutoAwesome, contentDescription = "Studio Aoto", modifier = Modifier.size(24.dp)) }
+            Spacer(Modifier.width(8.dp))
+            if (studio) com.jimz.jimztune.ui.tools.ToolsHubSheet(onDismiss = { studio = false })
             com.jimz.jimztune.ui.stats.RewindButton()
             if (com.jimz.jimztune.data.stats.Rewind.unlocked || com.jimz.jimztune.AppGraph.account.isOwner) Spacer(Modifier.width(8.dp))
             Box(
@@ -320,6 +328,7 @@ private fun RankingCard(kind: RankKind, onOpen: (RankPeriod) -> Unit) {
             .fillMaxSize()
             .background(Brush.linearGradient(RankColors.gradient(kind)))
             .moneyRain(kind == RankKind.DONATE)
+            .noteRain(kind == RankKind.LISTEN)
             .clickable { onOpen(period) }
             .padding(start = 12.dp, end = 12.dp, top = 9.dp, bottom = 10.dp)
     ) {

@@ -56,6 +56,10 @@ object Packs {
         UiStyle.AURORA -> AURORA
         UiStyle.VAPOR -> VAPOR
         UiStyle.MANGA -> MANGA
+        UiStyle.BLOCK -> BLOCK
+        UiStyle.DEEPSEA -> DEEPSEA
+        UiStyle.DUSK -> DUSK
+        UiStyle.SPACE -> SPACE
         else -> null
     }
 
@@ -70,6 +74,10 @@ object Packs {
     private val AURORA = StylePack(0xFF06111A, 0xFF0E202C, 0xFF16384A, 0xFF34E8B0, 0xFFA78BFA, 0xFFEAFBF5, 0xFF8FB8AB, 1.4f, false, Def, Def)
     private val VAPOR get() = StylePack(0xFF12062B, 0xFF230B4A, 0xFF3A1170, 0xFFFF5FD2, 0xFF4FE3FF, 0xFFFFE6FA, 0xFFC79BE8, 0.5f, false, Anon, Def)
     // Hitam-putih tinta dengan satu warna aksen merah, ala halaman manga yang dinegatifkan.
+    private val BLOCK get() = StylePack(0xFF0B1730, 0xFF2B2118, 0xFF3A2D20, 0xFF7BD34A, 0xFFE0B25C, 0xFFF4F1E6, 0xFFB8AD94, 0f, true, Pixel, Pixel, 0.3f)
+    private val DEEPSEA get() = StylePack(0xFF03131F, 0xFF0A2B40, 0xFF0F4C6B, 0xFF34E8D0, 0xFFFFB454, 0xFFE6FBFF, 0xFF8FBFCC, 1.3f, false, Def, Def)
+    private val DUSK get() = StylePack(0xFF1B1030, 0xFF2D1752, 0xFF3F2070, 0xFFFFB38A, 0xFFFF6FB5, 0xFFFFF1E6, 0xFFD2B5D8, 1.4f, false, Def, Def)
+    private val SPACE get() = StylePack(0xFF04040C, 0xFF0C0F24, 0xFF161B3A, 0xFFA5B4FF, 0xFFFFB454, 0xFFEEF0FF, 0xFF8E95C2, 1.0f, false, Anon, Def, 0.2f)
     private val MANGA get() = StylePack(0xFF0A0A0A, 0xFF141414, 0xFF1F1F1F, 0xFFFF3B3B, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFB5B5B5, 0f, true, Anton, Def, 0.4f)
 }
 
@@ -209,6 +217,10 @@ fun Modifier.packBackground(style: UiStyle): Modifier {
                 y -= cell
             }
         }
+        UiStyle.BLOCK -> this.blockBackground(bg, ac)
+        UiStyle.DEEPSEA -> this.deepSeaBackground(ac)
+        UiStyle.DUSK -> this.duskBackground()
+        UiStyle.SPACE -> this.spaceBackground(ac, sf)
         else -> base
     }
 }

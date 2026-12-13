@@ -83,6 +83,18 @@ object RewindPoster {
         p.shader = RadialGradient(W * 0.05f, H * 0.62f, 720f, withAlpha(th.b, 95), Color.TRANSPARENT, Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, W.toFloat(), H.toFloat(), p)
         p.shader = null
+        // Hiasan: cincin konsentris di kanan atas, garis diagonal tipis, dan kilau bintang tersebar.
+        p.style = Paint.Style.STROKE; p.strokeWidth = 3f
+        for (k in 1..8) { p.color = withAlpha(th.b, (70 - k * 7).coerceAtLeast(8)); c.drawCircle(W * 0.96f, 260f, 120f + k * 95f, p) }
+        p.strokeWidth = 30f; p.color = withAlpha(th.a, 14)
+        for (k in -2..9) c.drawLine(W * k * 0.16f, H.toFloat(), W * k * 0.16f + W * 0.5f, 0f, p)
+        p.style = Paint.Style.FILL
+        for (k in 0 until 60) {
+            val sx = ((k * 7919) % 1000) / 1000f * W; val sy = ((k * 104729) % 1000) / 1000f * H
+            p.color = Color.argb(30 + (k * 37 % 120), 255, 255, 255)
+            c.drawCircle(sx, sy, 2f + (k % 4), p)
+        }
+        p.shader = null
         val rnd = Random(d.year.toLong() * 31 + d.persona.name.hashCode())
         repeat(150) {
             p.color = Color.argb(30 + rnd.nextInt(110), 255, 255, 255)

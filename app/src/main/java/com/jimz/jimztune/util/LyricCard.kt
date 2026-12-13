@@ -53,7 +53,9 @@ object LyricCard {
         /** 0..1: bayangan teks. */
         val shadow: Float = 0f,
         /** Warna teks buatan sendiri; menimpa [ink] kalau tidak null. */
-        val customInk: Int? = null
+        val customInk: Int? = null,
+        /** Latar ilustrasi (lihat [SceneArt]); 0 = tanpa. */
+        val scene: Int = 0
     )
     // Catatan: logo Aoto SELALU digambar (lihat [drawLogo]); tidak ada opsi untuk mematikannya.
 
@@ -125,8 +127,10 @@ object LyricCard {
         Color.colorToHSV(accent, hsv)
 
         // ---- latar ----
-        val useCover = cover != null && (o.bg == Bg.BLUR || o.bg == Bg.GLASS)
-        if (useCover) {
+        val useCover = o.scene == 0 && cover != null && (o.bg == Bg.BLUR || o.bg == Bg.GLASS)
+        if (o.scene != 0) {
+            SceneArt.draw(c, o.scene, w.toFloat(), h.toFloat())
+        } else if (useCover) {
             c.drawBitmap(blurred(cover!!, w, h, o.blur), 0f, 0f, null)
             p.color = Color.argb((o.dim.coerceIn(0f, 1f) * 255).toInt(), 0, 0, 0)
             c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)

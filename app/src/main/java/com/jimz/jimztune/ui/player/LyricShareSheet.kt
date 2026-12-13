@@ -54,7 +54,7 @@ private const val MAX_LINES = 8
 private enum class CardThemes(
     val label: String, val bg: LyricCard.Bg, val font: LyricCard.Font, val align: LyricCard.Align, val bold: Boolean,
     val ink: LyricCard.Ink, val blur: Float, val dim: Float, val glass: Float, val corner: Float, val shadow: Float,
-    val scale: Float, val spacing: Float, val cover: Boolean
+    val scale: Float, val spacing: Float, val cover: Boolean, val scene: Int = 0
 ) {
     AURORA("Aurora", LyricCard.Bg.GRADIENT, LyricCard.Font.ROUNDED, LyricCard.Align.LEFT, true, LyricCard.Ink.WHITE, 0.8f, 0.3f, 0.5f, 56f, 0.3f, 1f, 1.14f, true),
     POSTER("Poster", LyricCard.Bg.BLUR, LyricCard.Font.CONDENSED, LyricCard.Align.CENTER, true, LyricCard.Ink.WHITE, 1f, 0.55f, 0.5f, 56f, 0.6f, 1.2f, 1.05f, false),
@@ -62,7 +62,14 @@ private enum class CardThemes(
     MINIMAL("Minimal", LyricCard.Bg.SOLID, LyricCard.Font.DEFAULT, LyricCard.Align.LEFT, false, LyricCard.Ink.WHITE, 0.8f, 0.35f, 0.5f, 56f, 0f, 0.9f, 1.3f, false),
     KERTAS("Kertas", LyricCard.Bg.SOLID, LyricCard.Font.SERIF, LyricCard.Align.CENTER, false, LyricCard.Ink.BLACK, 0.8f, 0.35f, 0.5f, 56f, 0f, 1f, 1.25f, true),
     NEON("Neon", LyricCard.Bg.BLUR, LyricCard.Font.MONO, LyricCard.Align.CENTER, true, LyricCard.Ink.MINT, 1f, 0.7f, 0.5f, 56f, 1f, 1f, 1.2f, false),
-    PUISI("Puisi", LyricCard.Bg.GRADIENT, LyricCard.Font.CURSIVE, LyricCard.Align.CENTER, false, LyricCard.Ink.CREAM, 0.8f, 0.35f, 0.5f, 56f, 0.2f, 1.15f, 1.2f, true)
+    PUISI("Puisi", LyricCard.Bg.GRADIENT, LyricCard.Font.CURSIVE, LyricCard.Align.CENTER, false, LyricCard.Ink.CREAM, 0.8f, 0.35f, 0.5f, 56f, 0.2f, 1.15f, 1.2f, true),
+    BLOK("Blok", LyricCard.Bg.GRADIENT, LyricCard.Font.MONO, LyricCard.Align.LEFT, true, LyricCard.Ink.WHITE, 0.8f, 0.3f, 0.5f, 56f, 0.8f, 1f, 1.2f, false, 1),
+    LAUT("Laut", LyricCard.Bg.GRADIENT, LyricCard.Font.ROUNDED, LyricCard.Align.CENTER, true, LyricCard.Ink.WHITE, 0.8f, 0.3f, 0.5f, 56f, 0.5f, 1f, 1.18f, false, 2),
+    SENJA("Senja", LyricCard.Bg.GRADIENT, LyricCard.Font.SERIF, LyricCard.Align.CENTER, true, LyricCard.Ink.CREAM, 0.8f, 0.3f, 0.5f, 56f, 0.6f, 1.05f, 1.2f, false, 3),
+    ANTARIKSA("Antariksa", LyricCard.Bg.GRADIENT, LyricCard.Font.CONDENSED, LyricCard.Align.LEFT, true, LyricCard.Ink.WHITE, 0.8f, 0.3f, 0.5f, 56f, 0.7f, 1.1f, 1.1f, false, 4),
+    RETRO("Retro 80an", LyricCard.Bg.GRADIENT, LyricCard.Font.CONDENSED, LyricCard.Align.CENTER, true, LyricCard.Ink.PINK, 0.8f, 0.3f, 0.5f, 56f, 0.9f, 1.1f, 1.1f, false, 5),
+    SAKURA("Sakura", LyricCard.Bg.GRADIENT, LyricCard.Font.CURSIVE, LyricCard.Align.CENTER, false, LyricCard.Ink.BLACK, 0.8f, 0.3f, 0.5f, 56f, 0f, 1.1f, 1.25f, false, 6),
+    VINIL("Vinil", LyricCard.Bg.GRADIENT, LyricCard.Font.DEFAULT, LyricCard.Align.LEFT, true, LyricCard.Ink.ORANGE, 0.8f, 0.3f, 0.5f, 56f, 0.4f, 1f, 1.15f, false, 7)
 }
 private enum class Tab(val label: String) { THEME("Tema"), LYRICS("Lirik"), STYLE("Gaya"), TEXT("Teks") }
 
@@ -88,6 +95,7 @@ fun LyricShareSheet(lyrics: Lyrics, positionMs: Long, title: String, artist: Str
     val thumbs = remember { androidx.compose.runtime.mutableStateMapOf<CardThemes, android.graphics.Bitmap>() }
     var story by remember { mutableStateOf(false) }
     var bg by remember { mutableStateOf(LyricCard.Bg.GLASS) }
+    var scene by remember { mutableStateOf(0) }
     var align by remember { mutableStateOf(LyricCard.Align.LEFT) }
     var font by remember { mutableStateOf(LyricCard.Font.DEFAULT) }
     var bold by remember { mutableStateOf(true) }
@@ -119,9 +127,10 @@ fun LyricShareSheet(lyrics: Lyrics, positionMs: Long, title: String, artist: Str
         story = story, bg = bg, align = align, font = font, bold = bold, ink = ink, showCover = showCover,
         blur = blur, dim = dim, textScale = textScale, lineSpacing = spacing, glassOpacity = glassOpacity,
         corner = corner, shadow = shadow,
-        customInk = customHue?.let { android.graphics.Color.HSVToColor(floatArrayOf(it, 0.55f, 1f)) }
+        customInk = customHue?.let { android.graphics.Color.HSVToColor(floatArrayOf(it, 0.55f, 1f)) },
+        scene = scene
     )
-    androidx.compose.runtime.LaunchedEffect(selected.toList(), options.story, bg, align, font, bold, ink, customHue, showCover, blur, dim, glassOpacity, corner, textScale, spacing, shadow, cover) {
+    androidx.compose.runtime.LaunchedEffect(selected.toList(), options.story, scene, bg, align, font, bold, ink, customHue, showCover, blur, dim, glassOpacity, corner, textScale, spacing, shadow, cover) {
         val picked = selected.sorted().mapNotNull { lines.getOrNull(it)?.value }
         if (picked.isEmpty()) { preview = null; return@LaunchedEffect }
         kotlinx.coroutines.delay(100)
@@ -131,6 +140,7 @@ fun LyricShareSheet(lyrics: Lyrics, positionMs: Long, title: String, artist: Str
     }
     fun applyTheme(t: CardThemes) {
         theme = t
+        scene = t.scene
         bg = t.bg; font = t.font; align = t.align; bold = t.bold; ink = t.ink; customHue = null
         blur = t.blur; dim = t.dim; glassOpacity = t.glass; corner = t.corner; shadow = t.shadow
         textScale = t.scale; spacing = t.spacing; showCover = t.cover
@@ -142,7 +152,7 @@ fun LyricShareSheet(lyrics: Lyrics, positionMs: Long, title: String, artist: Str
             val bmp = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                 LyricCard.render(
                     LyricCard.Options(story = story, bg = t.bg, align = t.align, font = t.font, bold = t.bold, ink = t.ink, showCover = t.cover,
-                        blur = t.blur, dim = t.dim, textScale = t.scale, lineSpacing = t.spacing, glassOpacity = t.glass, corner = t.corner, shadow = t.shadow),
+                        blur = t.blur, dim = t.dim, textScale = t.scale, lineSpacing = t.spacing, glassOpacity = t.glass, corner = t.corner, shadow = t.shadow, scene = t.scene),
                     accent.toArgb(), title, artist, picked.take(3), cover, scale = 0.18f
                 )
             }
@@ -173,7 +183,7 @@ fun LyricShareSheet(lyrics: Lyrics, positionMs: Long, title: String, artist: Str
                     style = MaterialTheme.typography.labelLarge,
                     color = accent,
                     modifier = Modifier.clip(PackCircle).clickable {
-                        bg = LyricCard.Bg.GLASS; align = LyricCard.Align.LEFT; font = LyricCard.Font.DEFAULT; bold = true
+                        bg = LyricCard.Bg.GLASS; scene = 0; align = LyricCard.Align.LEFT; font = LyricCard.Font.DEFAULT; bold = true
                         ink = LyricCard.Ink.AUTO; customHue = null; blur = 0.8f; dim = 0.35f; glassOpacity = 0.5f
                         corner = 56f; textScale = 1f; spacing = 1.14f; shadow = 0f; showCover = true
                     }.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -257,7 +267,7 @@ fun LyricShareSheet(lyrics: Lyrics, positionMs: Long, title: String, artist: Str
                         )
                     }
                     Tab.STYLE -> Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ChipRow("Latar", LyricCard.Bg.entries, bg, { it.label }) { bg = it }
+                        ChipRow("Latar", LyricCard.Bg.entries, bg, { it.label }) { bg = it; scene = 0 }
                         ChipRow("Format", listOf(false, true), story, { if (it) "Story 9:16" else "Kotak" }) { story = it }
                         ChipRow("Sampul", listOf(true, false), showCover, { if (it) "Tampil" else "Sembunyi" }) { showCover = it }
                         if (bg == LyricCard.Bg.BLUR || bg == LyricCard.Bg.GLASS) {

@@ -1,3 +1,14 @@
+## 2.73.0
+
+- Studio Aoto jadi halaman penuh (tombol baru di header Beranda), ada Poster Lagu baru: gaya Vinil, Tiket, Polaroid, Neon, Gelombang.
+- Top Dengar punya efek sendiri (not musik + equalizer); Top Donatur tetap hujan uang. Streak punya bara api.
+- Peringkat: podium naik bergantian, mahkota bergoyang, cahaya emas hanya di juara 1, baris daftar masuk bergantian dengan bar proporsi.
+- Dynamic Island dan widget: 6-7 tema ilustrasi baru (Blok piksel, Vinil, Gelombang, Malam berbintang, Retro 80an, Kelopak/Berlian).
+- Tema aplikasi ilustrasi baru: Blok Craft, Laut Dalam, Senja Pegunungan, Antariksa.
+- Poster lirik: 7 tema ilustrasi baru (Blok, Laut, Senja, Antariksa, Retro, Sakura, Vinil).
+- Profil: Gaya profil (motif kartu + vibe musik, maks 3).
+- Slide Rewind punya motif berbeda tiap halaman dan kilau bintang; poster Rewind diberi cincin dan garis.
+
 ## 2.72.0
 
 - Rewind: adegan pembuka layar penuh (lambang Aoto, gelombang kejut, tahun berputar, banjir warna) sebelum cerita; reaksi emoji dihapus.

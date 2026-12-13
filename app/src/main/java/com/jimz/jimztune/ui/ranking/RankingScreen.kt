@@ -44,6 +44,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
+import com.jimz.jimztune.ui.theme.PackCircle
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -99,9 +102,9 @@ fun RankingScreen(initialKind: RankKind, initialPeriod: RankPeriod, onBack: () -
             ) {
                 IconButton(onClick = onBack) { Icon(Icons.Rounded.ArrowBack, contentDescription = "Kembali") }
                 Text(
-                    "Peringkat",
+                    if (kind == RankKind.LISTEN) "Peringkat pendengar" else "Peringkat donatur",
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Black
                 )
             }
 
@@ -212,6 +215,7 @@ private fun PeriodSwitch(selected: RankPeriod, accent: Color, modifier: Modifier
 @Composable
 private fun BoardList(kind: RankKind, period: RankPeriod, board: RankBoard, myId: String?, bottomPad: Int) {
     val rest = board.rows.filter { it.rank > 3 }
+    val topValue = board.rows.maxOfOrNull { it.value } ?: 0L
     LazyColumn(contentPadding = PaddingValues(top = 10.dp, bottom = bottomPad.dp)) {
         item { Podium(kind, period, board.rows) }
         if (rest.isNotEmpty()) {
@@ -235,7 +239,7 @@ private fun BoardList(kind: RankKind, period: RankPeriod, board: RankBoard, myId
             }
         }
         items(rest, key = { "r" + it.rank + (it.userId ?: it.name) }) { row ->
-            RankListRow(row, kind, mine = row.userId != null && row.userId == myId)
+            RankListRow(row, kind, mine = row.userId != null && row.userId == myId, frac = if (topValue > 0) row.value.toFloat() / topValue else 0f)
         }
     }
 }
@@ -251,6 +255,7 @@ private fun Podium(kind: RankKind, period: RankPeriod, rows: List<RankRow>) {
             .clip(shape)
             .background(Brush.verticalGradient(RankColors.gradient(kind) + Color(0xFF12163A)))
             .moneyRain(kind == RankKind.DONATE, 22)
+            .noteRain(kind == RankKind.LISTEN, 18)
             .border(1.dp, Color.White.copy(alpha = 0.10f), shape)
             .padding(top = 14.dp)
     ) {
@@ -281,8 +286,25 @@ private fun PodiumSlot(row: RankRow?, place: Int, kind: RankKind, modifier: Modi
     val avatar = if (place == 1) 74.dp else 56.dp
     val block = when (place) { 1 -> 78.dp; 2 -> 54.dp; else -> 42.dp }
     val tap = if (row?.userId != null) Modifier.clip(PackShape(14.dp)).clickable { com.jimz.jimztune.data.social.SocialNav.openProfile(row.userId) } else Modifier
-    Column(modifier = modifier.then(tap).padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (place == 1) Text("👑", fontSize = 22.sp)
+    // Naik bergantian: 3 → 2 → 1. Blok tumbuh dari dasar dengan pantulan, isi memudar masuk.
+    val rise = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(when (place) { 3 -> 120L; 2 -> 320L; else -> 560L })
+        rise.animateTo(1f, androidx.compose.animation.core.spring(0.55f, androidx.compose.animation.core.Spring.StiffnessLow))
+    }
+    val inf = androidx.compose.animation.core.rememberInfiniteTransition(label = "pod")
+    val bob by inf.animateFloat(-3f, 3f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1300, easing = androidx.compose.animation.core.FastOutSlowInEasing), androidx.compose.animation.core.RepeatMode.Reverse), label = "bob")
+    val glowA by inf.animateFloat(0.25f, 0.6f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(1600), androidx.compose.animation.core.RepeatMode.Reverse), label = "glow")
+    Column(
+        modifier = modifier.then(tap).padding(horizontal = 4.dp)
+            .then(if (place == 1) Modifier.drawBehind {
+                // Hanya juara 1 yang punya cahaya emas berdenyut.
+                drawCircle(Brush.radialGradient(listOf(medal.copy(alpha = glowA), Color.Transparent), Offset(size.width / 2, size.height * 0.28f), size.width * 0.9f), size.width * 0.9f, Offset(size.width / 2, size.height * 0.28f))
+            } else Modifier)
+            .graphicsLayer { alpha = rise.value.coerceIn(0f, 1f); translationY = (1f - rise.value) * 60f },
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (place == 1) Text("👑", fontSize = 22.sp, modifier = Modifier.graphicsLayer { translationY = bob; rotationZ = bob * 2f })
         if (row != null) {
             RankAvatar(row.avatarUrl, row.name, avatar, ring = medal)
             Spacer(Modifier.height(6.dp))
@@ -318,7 +340,7 @@ private fun PodiumSlot(row: RankRow?, place: Int, kind: RankKind, modifier: Modi
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(block)
+                .height(block * rise.value.coerceAtLeast(0.01f))
                 .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))
                 .background(Brush.verticalGradient(listOf(medal.copy(alpha = 0.55f), medal.copy(alpha = 0.10f)))),
             contentAlignment = Alignment.TopCenter
@@ -335,11 +357,17 @@ private fun PodiumSlot(row: RankRow?, place: Int, kind: RankKind, modifier: Modi
 }
 
 @Composable
-private fun RankListRow(row: RankRow, kind: RankKind, mine: Boolean) {
+private fun RankListRow(row: RankRow, kind: RankKind, mine: Boolean, frac: Float = 0f) {
     val accent = LocalCoverTheme.current.accent
     val shape = PackShape(16.dp)
+    val enter = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) {
+        delay(((row.rank - 4).coerceIn(0, 9)) * 55L)
+        enter.animateTo(1f, androidx.compose.animation.core.spring(0.8f, androidx.compose.animation.core.Spring.StiffnessLow))
+    }
     Row(
         modifier = Modifier
+            .graphicsLayer { alpha = enter.value.coerceIn(0f, 1f); translationX = (1f - enter.value) * 90f }
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 3.dp)
             .clip(shape)
@@ -377,7 +405,12 @@ private fun RankListRow(row: RankRow, kind: RankKind, mine: Boolean) {
             }
         }
         Spacer(Modifier.width(8.dp))
-        Text(kind.format(row.value), fontWeight = FontWeight.Bold, color = accent, maxLines = 1)
+        Column(horizontalAlignment = Alignment.End) {
+            Text(kind.format(row.value), fontWeight = FontWeight.Bold, color = accent, maxLines = 1)
+            if (frac > 0f) Box(Modifier.padding(top = 4.dp).width(64.dp).height(4.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.1f))) {
+                Box(Modifier.fillMaxWidth(frac * enter.value).height(4.dp).clip(PackCircle).background(accent))
+            }
+        }
     }
 }
 

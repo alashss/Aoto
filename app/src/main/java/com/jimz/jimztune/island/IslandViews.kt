@@ -316,3 +316,19 @@ class GlassOverlay(private val radius: () -> Float) : android.graphics.drawable.
     @Deprecated("Deprecated in Java")
     override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
 }
+
+/** Lapisan hiasan ilustrasi (piksel, vinil, gelombang, bintang, retro, berlian) di atas latar pil. */
+class DecoOverlay(private val kind: Int, private val radius: () -> Float) : android.graphics.drawable.Drawable() {
+    override fun draw(canvas: Canvas) {
+        val b = bounds
+        if (b.isEmpty) return
+        canvas.save()
+        canvas.translate(b.left.toFloat(), b.top.toFloat())
+        com.jimz.jimztune.util.Deco.draw(canvas, kind, b.width().toFloat(), b.height().toFloat(), minOf(radius(), b.height() / 2f))
+        canvas.restore()
+    }
+    override fun setAlpha(alpha: Int) {}
+    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {}
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
+}

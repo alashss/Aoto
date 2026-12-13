@@ -91,7 +91,11 @@ enum class UiStyle(val label: String, val hint: String) {
     PIXEL("Pixel Art", "Tema penuh ala game 16-bit: palet 16 warna, sudut bertangga, bayangan keras, langit berbintang dan siluet kota"),
     AURORA("Aurora Gradient", "Tema penuh: cahaya aurora hijau-ungu-biru, sudut sangat bulat"),
     VAPOR("Vaporwave", "Tema penuh: sunset ungu-pink dengan matahari dan grid, judul retro mono"),
-    MANGA("Manga", "Tema penuh: panel komik berbingkai tebal, garis kecepatan, screentone, sudut miring, satu aksen merah")
+    MANGA("Manga", "Tema penuh: panel komik berbingkai tebal, garis kecepatan, screentone, sudut miring, satu aksen merah"),
+    BLOCK("Blok Craft", "Tema ilustrasi: dunia balok malam hari dengan bulan kotak, bukit, pohon, dan kartu berumput"),
+    DEEPSEA("Laut Dalam", "Tema ilustrasi: sinar dari permukaan, gelembung, ikan kecil, dan rumput laut"),
+    DUSK("Senja Pegunungan", "Tema ilustrasi: matahari senja di balik pegunungan berlapis ungu"),
+    SPACE("Antariksa", "Tema ilustrasi: planet bercincin, bintang, dan nebula di langit hitam")
 }
 
 /** Gaya yang memakai blur latar sungguhan di bar navigasi. */

@@ -11,7 +11,8 @@ class WidgetTheme(
     val colors: IntArray?,
     val light: Boolean = false,
     val stroke: Int = 0,
-    val glass: Boolean = false
+    val glass: Boolean = false,
+    val deco: Int = 0
 ) {
     val main: Int get() = if (light) 0xFF14172B.toInt() else 0xFFFFFFFF.toInt()
     val soft: Int get() = if (light) 0xAA14172B.toInt() else 0x99FFFFFF.toInt()
@@ -32,7 +33,14 @@ object WidgetThemes {
         WidgetTheme(9, "Mentega", intArrayOf(0xFFFFF4C9.toInt(), 0xFFFFDC8A.toInt()), light = true),
         WidgetTheme(10, "Neon", intArrayOf(0xFF0A0A12.toInt(), 0xFF14101F.toInt()), stroke = 0xFF21E6C1.toInt()),
         WidgetTheme(11, "Kaca", intArrayOf(0xCC1B2030.toInt(), 0xCC0E111C.toInt()), stroke = 0x33FFFFFF),
-        WidgetTheme(12, "Liquid Glass", null, glass = true)
+        WidgetTheme(12, "Liquid Glass", null, glass = true),
+        WidgetTheme(13, "Blok (piksel)", intArrayOf(0xFF7EC8F5.toInt(), 0xFFB9E4FF.toInt()), light = true, deco = com.jimz.jimztune.util.Deco.PIXEL),
+        WidgetTheme(14, "Vinil", intArrayOf(0xFF1B1B22.toInt(), 0xFF0A0A0E.toInt()), deco = com.jimz.jimztune.util.Deco.VINYL),
+        WidgetTheme(15, "Gelombang", intArrayOf(0xFF0B3C5D.toInt(), 0xFF1D8A99.toInt()), deco = com.jimz.jimztune.util.Deco.WAVES),
+        WidgetTheme(16, "Malam berbintang", intArrayOf(0xFF1B1F5C.toInt(), 0xFF0A0B25.toInt()), deco = com.jimz.jimztune.util.Deco.STARS),
+        WidgetTheme(17, "Retro 80an", intArrayOf(0xFF2B0B4F.toInt(), 0xFF6A1B7A.toInt(), 0xFF150626.toInt()), deco = com.jimz.jimztune.util.Deco.RETRO),
+        WidgetTheme(18, "Kelopak", intArrayOf(0xFFFFEAF1.toInt(), 0xFFFFD0E0.toInt()), light = true, deco = com.jimz.jimztune.util.Deco.PETALS),
+        WidgetTheme(19, "Berlian", intArrayOf(0xFF3B1D6E.toInt(), 0xFF7B2F9E.toInt()), deco = com.jimz.jimztune.util.Deco.DIAMONDS)
     )
 
     fun get(id: Int): WidgetTheme = ALL.getOrElse(id) { ALL[0] }

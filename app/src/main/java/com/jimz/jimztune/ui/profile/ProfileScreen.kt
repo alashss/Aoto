@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.profile
 
+import androidx.compose.foundation.horizontalScroll
+import com.jimz.jimztune.data.profile.profileDeco
 import com.jimz.jimztune.ui.theme.PackShape
 import com.jimz.jimztune.ui.theme.PackCircle
 
@@ -288,15 +290,27 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
 
                 // ---- Kartu tentang ----
                 Spacer(Modifier.height(14.dp))
-                GroupCard(modifier = Modifier.padding(horizontal = 20.dp).plate(PackShape(24.dp), LocalPlate.current)) {
+                val bioParts = com.jimz.jimztune.data.profile.ProfileStyle.split(p?.bio.orEmpty())
+                GroupCard(modifier = Modifier.padding(horizontal = 20.dp).plate(PackShape(24.dp), LocalPlate.current).profileDeco(bioParts.second.deco)) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Label("TENTANG SAYA", accent)
                         Text(
-                            p?.bio?.ifBlank { null } ?: "Belum ada bio. Ketuk Edit profil untuk menulisnya.",
-                            color = Color.White.copy(alpha = if (p?.bio.isNullOrBlank()) 0.45f else 0.92f),
+                            bioParts.first.ifBlank { null } ?: "Belum ada bio. Ketuk Edit profil untuk menulisnya.",
+                            color = Color.White.copy(alpha = if (bioParts.first.isBlank()) 0.45f else 0.92f),
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.padding(top = 6.dp)
                         )
+                        if (bioParts.second.tags.isNotEmpty()) {
+                            Spacer(Modifier.height(10.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
+                                bioParts.second.tags.forEach { t ->
+                                    Text(
+                                        com.jimz.jimztune.data.profile.ProfileStyle.TAGS[t], fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier.clip(PackCircle).background(accent.copy(alpha = 0.22f)).border(1.dp, accent.copy(alpha = 0.5f), PackCircle).padding(horizontal = 10.dp, vertical = 5.dp)
+                                    )
+                                }
+                            }
+                        }
                         val since = p?.createdAt?.let(::formatDate)
                         if (since != null) {
                             Spacer(Modifier.height(16.dp))

@@ -1,5 +1,7 @@
 package com.jimz.jimztune.ui.social
 
+import androidx.compose.foundation.horizontalScroll
+import com.jimz.jimztune.data.profile.profileDeco
 import com.jimz.jimztune.ui.theme.PackShape
 import com.jimz.jimztune.ui.theme.PackCircle
 
@@ -225,9 +227,26 @@ private fun ProfileBodyInner(p: UserProfile, busy: Boolean, info: String?, onInf
                 Spacer(Modifier.height(10.dp))
                 Text("💭  " + p.note, color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp)
             }
-            if (p.bio.isNotBlank()) {
+            val bioParts = com.jimz.jimztune.data.profile.ProfileStyle.split(p.bio)
+            if (bioParts.first.isNotBlank() || !bioParts.second.isDefault) {
                 Spacer(Modifier.height(12.dp))
-                Text(p.bio, color = Color.White.copy(alpha = 0.85f), fontSize = 14.sp, lineHeight = 20.sp)
+                Column(
+                    Modifier.fillMaxWidth().clip(PackShape(18.dp)).background(Color.White.copy(alpha = 0.05f))
+                        .profileDeco(bioParts.second.deco, 48f).padding(14.dp)
+                ) {
+                    if (bioParts.first.isNotBlank()) Text(bioParts.first, color = Color.White.copy(alpha = 0.88f), fontSize = 14.sp, lineHeight = 20.sp)
+                    if (bioParts.second.tags.isNotEmpty()) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
+                            bioParts.second.tags.forEach { t ->
+                                Text(
+                                    com.jimz.jimztune.data.profile.ProfileStyle.TAGS[t], fontSize = 12.sp, color = Color.White, fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.clip(PackCircle).background(accent.copy(alpha = 0.22f)).border(1.dp, accent.copy(alpha = 0.5f), PackCircle).padding(horizontal = 10.dp, vertical = 5.dp)
+                                )
+                            }
+                        }
+                    }
+                }
             }
             if (p.badges.isNotEmpty()) {
                 Spacer(Modifier.height(12.dp))

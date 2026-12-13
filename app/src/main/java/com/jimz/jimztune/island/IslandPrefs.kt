@@ -16,7 +16,8 @@ class IslandTheme(
     val light: Boolean = false,
     val accent: Int = 0,
     val stroke: Int = 0x22FFFFFF,
-    val minimal: Boolean = false
+    val minimal: Boolean = false,
+    val deco: Int = 0
 )
 
 /** Pengaturan Dynamic Island (pil pemutar yang melayang di atas aplikasi lain). */
@@ -36,7 +37,13 @@ object IslandPrefs {
         IslandTheme("Neon", intArrayOf(0xFF08080F.toInt()), accent = 0xFF21E6C1.toInt()),
         IslandTheme("Emas", intArrayOf(0xFF241A05.toInt(), 0xFF000000.toInt()), accent = 0xFFFFC94D.toInt()),
         IslandTheme("Kaca", intArrayOf(0xCC141824.toInt())),
-        IslandTheme("Liquid Glass", intArrayOf(0xCC2A2D36.toInt(), 0xCC0C0D12.toInt()), accent = 0xFFFFFFFF.toInt(), stroke = 0x66FFFFFF)
+        IslandTheme("Liquid Glass", intArrayOf(0xCC2A2D36.toInt(), 0xCC0C0D12.toInt()), accent = 0xFFFFFFFF.toInt(), stroke = 0x66FFFFFF),
+        IslandTheme("Blok (piksel)", intArrayOf(0xFF3A2A18.toInt(), 0xFF1E140A.toInt()), accent = 0xFF7BD34A.toInt(), deco = com.jimz.jimztune.util.Deco.PIXEL),
+        IslandTheme("Vinil", intArrayOf(0xFF16161C.toInt(), 0xFF050507.toInt()), accent = 0xFFFF8A4C.toInt(), deco = com.jimz.jimztune.util.Deco.VINYL),
+        IslandTheme("Gelombang", intArrayOf(0xFF0B3C5D.toInt(), 0xFF0A2540.toInt()), accent = 0xFF5CE1E6.toInt(), deco = com.jimz.jimztune.util.Deco.WAVES),
+        IslandTheme("Malam berbintang", intArrayOf(0xFF1B1F5C.toInt(), 0xFF07081C.toInt()), accent = 0xFFFFE08A.toInt(), deco = com.jimz.jimztune.util.Deco.STARS),
+        IslandTheme("Retro 80an", intArrayOf(0xFF2B0B4F.toInt(), 0xFF150626.toInt()), accent = 0xFFFF5CC8.toInt(), deco = com.jimz.jimztune.util.Deco.RETRO),
+        IslandTheme("Berlian", intArrayOf(0xFF3B1D6E.toInt(), 0xFF1B0B3A.toInt()), accent = 0xFFE9B8FF.toInt(), deco = com.jimz.jimztune.util.Deco.DIAMONDS)
     )
     val STYLES: List<String> = THEMES.map { it.name }
 

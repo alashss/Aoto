@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.profile
 
+import androidx.compose.foundation.horizontalScroll
 import com.jimz.jimztune.ui.theme.PackShape
 import com.jimz.jimztune.ui.theme.PackCircle
 
@@ -86,7 +87,11 @@ fun EditProfileScreen(onDone: () -> Unit, onboarding: Boolean = false) {
 
     var displayName by remember { mutableStateOf(p?.displayName.orEmpty()) }
     var username by remember { mutableStateOf(p?.username.orEmpty()) }
-    var bio by remember { mutableStateOf(p?.bio.orEmpty()) }
+    val parsed = remember { com.jimz.jimztune.data.profile.ProfileStyle.split(p?.bio.orEmpty()) }
+    var bio by remember { mutableStateOf(parsed.first) }
+    var pDeco by remember { mutableStateOf(parsed.second.deco) }
+    var pTags by remember { mutableStateOf(parsed.second.tags) }
+    val styleTail = com.jimz.jimztune.data.profile.ProfileStyle.suffix(com.jimz.jimztune.data.profile.ProfileStyle.Style(pDeco, pTags))
     var statusEmoji by remember { mutableStateOf(p?.statusEmoji.orEmpty()) }
     var statusText by remember { mutableStateOf(p?.statusText.orEmpty()) }
     var accentHex by remember { mutableStateOf(p?.accentHex ?: Palette[0]) }
@@ -153,7 +158,7 @@ fun EditProfileScreen(onDone: () -> Unit, onboarding: Boolean = false) {
             val changes = JSONObject()
                 .put("display_name", name)
                 .put("username", if (user.isEmpty()) JSONObject.NULL else user)
-                .put("bio", bio.trim())
+                .put("bio", com.jimz.jimztune.data.profile.ProfileStyle.join(bio.trim(), com.jimz.jimztune.data.profile.ProfileStyle.Style(pDeco, pTags)))
                 .put("status_emoji", statusEmoji.trim())
                 .put("status_text", statusText.trim())
                 .put("accent_color", accentHex)
@@ -284,11 +289,11 @@ fun EditProfileScreen(onDone: () -> Unit, onboarding: Boolean = false) {
                 }
                 OutlinedTextField(
                     value = bio,
-                    onValueChange = { bio = it.take(160) },
+                    onValueChange = { bio = it.take(160 - styleTail.length) },
                     label = { Text("Tentang saya") },
                     minLines = 3,
                     maxLines = 5,
-                    supportingText = { Text("${bio.length}/160") },
+                    supportingText = { Text("${bio.length}/${160 - styleTail.length}") },
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     colors = jimzFieldColors(accent),
                     modifier = Modifier.fillMaxWidth()
@@ -346,6 +351,33 @@ fun EditProfileScreen(onDone: () -> Unit, onboarding: Boolean = false) {
                             Text(v, color = accent, fontWeight = FontWeight.Black, fontSize = 17.sp)
                             Text(l, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
                         }
+                    }
+                }
+
+                Text(
+                    "GAYA PROFIL",
+                    style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, letterSpacing = 1.2.sp,
+                    color = accent, modifier = Modifier.padding(top = 10.dp)
+                )
+                Text("Motif di kartu \"Tentang saya\" dan vibe musikmu (maks 3). Terlihat oleh yang membuka profilmu.", style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.6f))
+                Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.jimz.jimztune.data.profile.ProfileStyle.DECOS.forEachIndexed { i, label ->
+                        val on = pDeco == i
+                        Text(
+                            label, color = if (on) Color.Black else Color.White, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
+                            modifier = Modifier.clip(PackCircle).background(if (on) accent else Color.White.copy(alpha = 0.1f)).clickable { pDeco = i }.padding(horizontal = 16.dp, vertical = 8.dp)
+                        )
+                    }
+                }
+                Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.jimz.jimztune.data.profile.ProfileStyle.TAGS.forEachIndexed { i, label ->
+                        val on = i in pTags
+                        Text(
+                            label, color = if (on) Color.Black else Color.White, fontSize = 13.sp,
+                            modifier = Modifier.clip(PackCircle).background(if (on) accent else Color.White.copy(alpha = 0.1f))
+                                .clickable { pTags = if (on) pTags - i else if (pTags.size < 3) pTags + i else pTags }
+                                .padding(horizontal = 14.dp, vertical = 8.dp)
+                        )
                     }
                 }
 
