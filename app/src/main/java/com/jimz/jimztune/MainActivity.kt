@@ -127,6 +127,7 @@ class MainActivity : ComponentActivity() {
                         if (auth.loginVisible) LoginScreen() else JimzTuneApp()
                         if (auth.recoveryMode) NewPasswordDialog()
                     }
+                    com.jimz.jimztune.ui.components.PosterPickHost()
                     androidx.compose.animation.AnimatedVisibility(
                         visible = showLoader,
                         enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(0)),

@@ -48,6 +48,7 @@ fun SongListRow(
     val thumbShape = PackShape(6.dp)
     val online = LocalOnline.current
     val unavailable = !online && !AppGraph.downloads.isDownloaded(song.id)
+    val selected = PosterPick.has(song)
 
     Row(
         modifier = modifier
@@ -55,8 +56,8 @@ fun SongListRow(
             .graphicsLayer { alpha = if (unavailable) 0.38f else 1f }
             .padding(horizontal = 8.dp, vertical = 0.dp)
             .clip(PackShape(8.dp))
-            .background(if (playing) accent.copy(alpha = 0.10f) else Color.Transparent)
-            .bounceClick(0.98f, onClick)
+            .background(if (selected) Color(0xFF22C55E).copy(alpha = 0.28f) else if (playing) accent.copy(alpha = 0.10f) else Color.Transparent)
+            .bounceClick(0.98f, { PosterPick.toggle(song) }, { if (PosterPick.active) PosterPick.toggle(song) else onClick() })
             .padding(start = 8.dp, end = 0.dp, top = 5.dp, bottom = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

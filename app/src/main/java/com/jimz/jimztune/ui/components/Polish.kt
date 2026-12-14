@@ -19,6 +19,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -298,7 +299,11 @@ fun MiniEqualizer(modifier: Modifier = Modifier, color: Color = Color.White) {
 
 
 /** Klik dengan umpan balik tekan: mengecil sedikit lalu memantul kembali (pegas). */
-fun Modifier.bounceClick(pressed: Float = 0.96f, onClick: () -> Unit): Modifier = composed {
+fun Modifier.bounceClick(pressed: Float = 0.96f, onClick: () -> Unit): Modifier = bounceClick(pressed, null, onClick)
+
+/** Sama seperti di atas, ditambah tekan-tahan. */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+fun Modifier.bounceClick(pressed: Float, onLongClick: (() -> Unit)?, onClick: () -> Unit): Modifier = composed {
     val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val down by src.collectIsPressedAsState()
     val sc by androidx.compose.animation.core.animateFloatAsState(
@@ -306,5 +311,7 @@ fun Modifier.bounceClick(pressed: Float = 0.96f, onClick: () -> Unit): Modifier 
         androidx.compose.animation.core.spring(dampingRatio = 0.55f, stiffness = 520f),
         label = "bounce"
     )
-    this.graphicsLayer { scaleX = sc; scaleY = sc }.clickable(interactionSource = src, indication = null, onClick = onClick)
+    val g = this.graphicsLayer { scaleX = sc; scaleY = sc }
+    if (onLongClick == null) g.clickable(interactionSource = src, indication = null, onClick = onClick)
+    else g.combinedClickable(interactionSource = src, indication = null, onLongClick = onLongClick, onClick = onClick)
 }

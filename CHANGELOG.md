@@ -1,3 +1,7 @@
+## 2.78.0
+
+- Pilih lagu untuk Poster foto di semua daftar lagu (Koleksi, favorit, unduhan, dst): tahan lama satu lagu jadi hijau, ketuk sampai 4, tombol Poster di bilah bawah.
+
 ## 2.77.1
 
 - Perbaikan build: import graphicsLayer di PhotoPosterScreen.
