@@ -17,7 +17,11 @@ import kotlin.math.sin
 
 /** Poster lagu: 5 gaya (Vinil, Tiket, Polaroid, Neon, Gelombang) dari sampul, judul, artis, dan satu baris lirik opsional. */
 object SongPoster {
-    enum class Style(val label: String) { VINYL("Vinil"), TICKET("Tiket"), POLAROID("Polaroid"), NEON("Neon"), WAVE("Gelombang") }
+    enum class Style(val label: String, val scene: Int = 0) {
+        VINYL("Vinil"), TICKET("Tiket"), POLAROID("Polaroid"), NEON("Neon"), WAVE("Gelombang"),
+        BLOK("Blok piksel", 1), LAUT("Laut", 2), SENJA("Senja", 3), ANTARIKSA("Antariksa", 4), RETRO("Retro 80an", 5), SAKURA("Sakura", 6),
+        KODE("Kode QR")
+    }
 
     private fun tint(accent: Int, s: Float, v: Float): Int {
         val h = FloatArray(3); Color.colorToHSV(accent, h); return Color.HSVToColor(floatArrayOf(h[0], s, v))
@@ -55,7 +59,7 @@ object SongPoster {
         c.drawColor(Color.argb(dim, 0, 0, 0))
     }
 
-    fun render(style: Style, accent: Int, title: String, artist: String, lyric: String?, cover: Bitmap?, story: Boolean = false, scale: Float = 1f): Bitmap {
+    fun render(style: Style, accent: Int, title: String, artist: String, lyric: String?, cover: Bitmap?, story: Boolean = false, scale: Float = 1f, qr: Bitmap? = null): Bitmap {
         val w = 1080; val h = if (story) 1920 else 1350
         val bmp = Bitmap.createBitmap((w * scale).toInt(), (h * scale).toInt(), Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp); c.scale(scale, scale)
@@ -139,6 +143,31 @@ object SongPoster {
                 text(c, t, cx, 960f + oy, 84f, Color.WHITE, align = Paint.Align.CENTER)
                 text(c, artist.uppercase(), cx, 1040f + oy, 38f, neon, false, Paint.Align.CENTER, 900f, 0.25f)
                 if (!lyric.isNullOrBlank()) text(c, lyric, cx, 1140f + oy, 34f, Color.argb(190, 255, 255, 255), false, Paint.Align.CENTER, 940f)
+            }
+            Style.BLOK, Style.LAUT, Style.SENJA, Style.ANTARIKSA, Style.RETRO, Style.SAKURA -> {
+                val light = style == Style.SAKURA
+                SceneArt.draw(c, style.scene, w.toFloat(), h.toFloat())
+                val side = 600f; val top = 190f + oy
+                val r = RectF(cx - side / 2, top, cx + side / 2, top + side)
+                val sh = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(110, 0, 0, 0); maskFilter = android.graphics.BlurMaskFilter(34f, android.graphics.BlurMaskFilter.Blur.NORMAL) }
+                c.drawRoundRect(RectF(r.left + 8f, r.top + 22f, r.right + 8f, r.bottom + 22f), 40f, 40f, sh)
+                drawCover(c, cover, r, accent, if (style == Style.BLOK) 6f else 40f)
+                c.drawRoundRect(r, if (style == Style.BLOK) 6f else 40f, if (style == Style.BLOK) 6f else 40f, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.style = Paint.Style.STROKE; strokeWidth = if (style == Style.BLOK) 10f else 5f; color = if (style == Style.BLOK) 0xFF1B1208.toInt() else Color.argb(200, 255, 255, 255) })
+                val ink = if (light) 0xFF3A1B2A.toInt() else Color.WHITE
+                text(c, title, cx, top + side + 110f, 64f, ink, align = Paint.Align.CENTER, maxW = 940f)
+                text(c, artist, cx, top + side + 174f, 38f, Color.argb(215, Color.red(ink), Color.green(ink), Color.blue(ink)), false, Paint.Align.CENTER, 900f)
+                if (!lyric.isNullOrBlank()) text(c, "“$lyric”", cx, top + side + 244f, 32f, Color.argb(190, Color.red(ink), Color.green(ink), Color.blue(ink)), false, Paint.Align.CENTER, 940f)
+            }
+            Style.KODE -> {
+                background(c, w, h, cover, accent, 150)
+                val card = RectF(cx - 380f, 170f + oy, cx + 380f, 1010f + oy)
+                c.drawRoundRect(card, 56f, 56f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(70, 0, 0, 0); maskFilter = android.graphics.BlurMaskFilter(40f, android.graphics.BlurMaskFilter.Blur.NORMAL) })
+                c.drawRoundRect(card, 56f, 56f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = tint(accent, 0.55f, 0.95f) })
+                drawCover(c, cover, RectF(card.left + 50f, card.top + 50f, card.left + 210f, card.top + 210f), accent, 24f)
+                text(c, title, card.left + 240f, card.top + 112f, 44f, Color.WHITE, maxW = 440f)
+                text(c, artist, card.left + 240f, card.top + 168f, 30f, Color.argb(220, 255, 255, 255), false, maxW = 440f)
+                if (qr != null) c.drawBitmap(qr, null, RectF(card.left + 50f, card.top + 250f, card.right - 50f, card.top + 250f + (card.width() - 100f)), Paint(Paint.FILTER_BITMAP_FLAG))
+                text(c, "Pindai dengan Aoto untuk memutar", cx, card.bottom - 40f, 28f, Color.argb(230, 255, 255, 255), false, Paint.Align.CENTER, 700f)
             }
             Style.WAVE -> {
                 background(c, w, h, cover, accent, 150)

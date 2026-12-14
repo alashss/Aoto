@@ -97,7 +97,8 @@ fun Modifier.cardSurface(shape: Shape, style: UiStyle = AppTheme.uiStyle): Modif
  *  - tepi bercahaya: terang di sisi yang menghadap cahaya, redup di sisi lain, plus garis dalam tipis
  *    yang memberi kesan ketebalan kaca.
  */
-fun Modifier.realGlass(shape: Shape, accent: Color): Modifier = this
+fun Modifier.realGlass(shape: Shape, accent: Color): Modifier =
+    if (Packs.of(AppTheme.uiStyle) != null) this.cardSurface(shape) else this
     .background(
         Brush.linearGradient(
             0f to Color.White.copy(alpha = 0.20f),
@@ -174,6 +175,7 @@ fun Modifier.realGlass(shape: Shape, accent: Color): Modifier = this
  *    (pecahan warna seperti kaca sungguhan), plus garis dalam tipis.
  */
 fun Modifier.liquidGlass(shape: Shape, accent: Color): Modifier {
+    if (Packs.of(AppTheme.uiStyle) != null) return this.cardSurface(shape)
     val refl = GlassStyle.reflection
     val rim = GlassStyle.rim
     val refr = GlassStyle.refraction
@@ -341,6 +343,7 @@ fun Modifier.oceanBackground(accent: Color): Modifier {
 
 /** Kaca ringan untuk daftar/gelembung chat (tanpa bayangan, murah digambar): isi bening bergradasi + tepi tipis. [tint] mewarnai kaca. */
 fun Modifier.glassLite(shape: Shape, tint: Color? = null): Modifier {
+    if (Packs.of(AppTheme.uiStyle) != null) return this.cardSurface(shape)
     val rim = GlassStyle.rim
     return this
         .background(

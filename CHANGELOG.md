@@ -1,3 +1,11 @@
+## 2.75.0
+
+- Poster lagu digabung ke "Bagikan kartu lagu" (gaya: Vinil, Tiket, Blok, Laut, Senja, Antariksa, Retro, Sakura, Kode QR, dll).
+- Poster foto: pilih foto, kartu lagu melayang (geser/cubit), 9 gaya kartu, 7 filter, Generate, versi Live (video MP4), watermark AOTO di tengah bawah.
+- Pilih lagu dari koleksi: tahan lama satu lagu (hijau), ketuk sampai 4, tombol Poster.
+- Kode lagu ala Spotify: QR lagu, pindai untuk langsung memutar (aoto://s/...).
+- Glass/navbar mengikuti tema tampilan (Block tidak lagi liquid glass).
+
 ## 2.74.2
 
 - Perbaikan build: noteRain, profileDeco, SongPoster.

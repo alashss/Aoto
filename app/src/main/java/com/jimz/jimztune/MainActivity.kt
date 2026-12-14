@@ -96,6 +96,7 @@ class MainActivity : ComponentActivity() {
         handleLockIntent(intent)
         handleRewindIntent(intent)
         handleChatIntent(intent)
+        handleSongIntent(intent)
         scheduleChatCheck()
         // Aplikasi dibuka dari tautan jimztune://auth (login Google / konfirmasi email) saat belum berjalan.
         if (savedInstanceState == null) handleAuthIntent(intent)
@@ -119,6 +120,9 @@ class MainActivity : ComponentActivity() {
                     // PlayerViewModel milik activity, sama persis dengan yang dipakai JimzTuneApp.
                     val player: PlayerViewModel = viewModel()
                     val auth = AppGraph.auth
+                    LaunchedEffect(com.jimz.jimztune.util.SongCode.pending) {
+                        com.jimz.jimztune.util.SongCode.pending?.let { player.play(listOf(it), 0); com.jimz.jimztune.util.SongCode.pending = null }
+                    }
                     AppGate(onBlocked = player::stop, onInterrupt = player::stop) {
                         if (auth.loginVisible) LoginScreen() else JimzTuneApp()
                         if (auth.recoveryMode) NewPasswordDialog()
@@ -142,8 +146,16 @@ class MainActivity : ComponentActivity() {
         setIntent(intent)
         handleLockIntent(intent)
         handleChatIntent(intent)
+        handleSongIntent(intent)
         handleAuthIntent(intent)
         handleRewindIntent(intent)
+    }
+
+    /** Kode lagu (aoto://s/ID) dibuka: antrekan untuk diputar. */
+    private fun handleSongIntent(intent: Intent?) {
+        val song = com.jimz.jimztune.util.SongCode.parse(intent?.data?.toString()) ?: return
+        intent?.data = null
+        com.jimz.jimztune.util.SongCode.pending = song
     }
 
     /** Notifikasi Rewind diketuk: tampilkan popup Rewind. */

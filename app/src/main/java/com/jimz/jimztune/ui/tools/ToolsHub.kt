@@ -56,7 +56,8 @@ private val TOOLS = listOf(
     Tool("rewind", "🎞️", "Aoto Rewind", "Rangkuman setahun", Color(0xFF2563EB), Color(0xFFA855F7)),
     Tool("gacha", "🎰", "Gacha lagu", "Undi lagu kejutan", Color(0xFFF59E0B), Color(0xFFDB2777)),
     Tool("car", "🚗", "Mode mobil", "Tombol raksasa", Color(0xFF0EA5E9), Color(0xFF1E293B)),
-    Tool("poster", "🖼️", "Poster lagu", "Vinil, tiket, polaroid, neon", Color(0xFFEC4899), Color(0xFF8B5CF6))
+    Tool("photo", "🖼️", "Poster foto", "Kartu lagu di fotomu, ada versi live", Color(0xFFEC4899), Color(0xFF8B5CF6)),
+    Tool("scan", "📷", "Kode lagu", "Pindai QR untuk putar, atau buat kodemu", Color(0xFF10B981), Color(0xFF0EA5E9))
 )
 
 /**
@@ -73,7 +74,8 @@ fun ToolsHubSheet(onDismiss: () -> Unit) {
         "rewind" -> com.jimz.jimztune.ui.stats.RewindSettingsSheet(onDismiss = { open = null })
         "gacha" -> GachaSheet(onDismiss = { open = null })
         "car" -> com.jimz.jimztune.ui.player.CarModeScreen(onClose = { open = null })
-        "poster" -> PosterSheet(onDismiss = { open = null })
+        "photo" -> PhotoPosterScreen(emptyList(), onClose = { open = null })
+        "scan" -> SongCodeSheet(onDismiss = { open = null })
     }
     com.jimz.jimztune.ui.components.FullDialog(onClose = onDismiss, extraBottom = 8.dp) { pad ->
         Box(Modifier.fillMaxSize().background(Color(0xFF0B0A14))) {

@@ -42,8 +42,8 @@ android {
         applicationId = "com.jimz.jimztune"
         minSdk = 26
         targetSdk = 35
-        versionCode = 156
-        versionName = "2.74.2"
+        versionCode = 157
+        versionName = "2.75.0"
 
         buildConfigField("String", "CLOUD_URL", buildSetting("CLOUD_URL", "GANTI_CLOUD_URL").asBuildConfigString())
         buildConfigField("String", "CLOUD_KEY", buildSetting("CLOUD_KEY", "GANTI_CLOUD_KEY").asBuildConfigString())
@@ -145,6 +145,8 @@ dependencies {
     implementation("com.github.teamnewpipe:newpipeextractor:v0.26.5")
     // Kamus morfologi Jepang (kanji -> bacaan kana) untuk romanisasi lirik. ICU membaca kanji ala Mandarin, jadi tidak cukup.
     implementation("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
+    implementation("com.google.zxing:core:3.5.3")
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     // NewPipeExtractor butuh versi "_nio" kalau minSdk < 33 (tanpa ini NewPipe gagal saat dipakai).
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
 

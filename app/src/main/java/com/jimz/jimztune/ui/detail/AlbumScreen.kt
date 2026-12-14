@@ -7,6 +7,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -136,9 +137,21 @@ private fun AlbumContent(
     val accent = LocalCoverTheme.current.accent
     val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
+    // Pilih lagu untuk poster: tahan lama satu lagu (hijau), lalu ketuk lagu lain sampai 4.
+    val picked = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateListOf<String>() }
+    var posterOpen by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (posterOpen) com.jimz.jimztune.ui.tools.PhotoPosterScreen(
+        picked.mapNotNull { id -> page.tracks.firstOrNull { it.id == id } }, onClose = { posterOpen = false; picked.clear() }
+    )
+    fun toggle(id: String) {
+        if (id in picked) picked.remove(id)
+        else if (picked.size < 4) picked.add(id)
+        else android.widget.Toast.makeText(context, "Maksimal 4 lagu", android.widget.Toast.LENGTH_SHORT).show()
+    }
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = topInset + 60.dp, bottom = overlay)
+        contentPadding = PaddingValues(top = topInset + 60.dp, bottom = overlay + (if (picked.isNotEmpty()) 72.dp else 0.dp))
     ) {
         item {
             Column(
@@ -289,21 +302,36 @@ private fun AlbumContent(
                 playing = page.tracks[i].id == currentId,
                 accent = accent,
                 showThumb = showThumbs,
-                onClick = { onPlay(page.tracks, i) }
+                selected = page.tracks[i].id in picked,
+                onLongClick = { toggle(page.tracks[i].id) },
+                onClick = { if (picked.isNotEmpty()) toggle(page.tracks[i].id) else onPlay(page.tracks, i) }
             )
         }
+    }
+    if (picked.isNotEmpty()) {
+        Row(
+            Modifier.align(Alignment.BottomCenter).padding(bottom = overlay + 8.dp, start = 16.dp, end = 16.dp).fillMaxWidth()
+                .clip(PackShape(20.dp)).background(Color(0xFF16161F)).padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("${picked.size}/4 dipilih", color = Color(0xFF4ADE80), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(start = 8.dp))
+            androidx.compose.material3.TextButton(onClick = { picked.clear() }) { Text("Batal") }
+            androidx.compose.material3.Button(onClick = { posterOpen = true }) { Text("Poster") }
+        }
+    }
     }
 }
 
 @Composable
-private fun TrackRow(number: Int, song: SearchItem, playing: Boolean, accent: Color, showThumb: Boolean, onClick: () -> Unit) {
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun TrackRow(number: Int, song: SearchItem, playing: Boolean, accent: Color, showThumb: Boolean, selected: Boolean = false, onLongClick: () -> Unit = {}, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 10.dp, vertical = 1.dp)
             .clip(PackShape(14.dp))
-            .background(if (playing) accent.copy(alpha = 0.10f) else Color.Transparent)
-            .clickable(onClick = onClick)
+            .background(if (selected) Color(0xFF22C55E).copy(alpha = 0.30f) else if (playing) accent.copy(alpha = 0.10f) else Color.Transparent)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(start = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

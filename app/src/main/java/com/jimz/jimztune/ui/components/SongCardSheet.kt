@@ -53,6 +53,10 @@ fun SongCardSheet(song: SearchItem, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     val artist = song.subtitle.substringBefore(" • ").trim()
     var story by remember { mutableStateOf(false) }
+    // null = kartu klasik; selain itu salah satu gaya poster (Vinil, Tiket, Blok piksel, Kode QR, ...).
+    var style by remember { mutableStateOf<com.jimz.jimztune.util.SongPoster.Style?>(null) }
+    var lyric by remember { mutableStateOf("") }
+    var photoPoster by remember { mutableStateOf(false) }
     var watermark by remember { mutableStateOf(true) }
     var cover by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
     var preview by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
@@ -67,24 +71,26 @@ fun SongCardSheet(song: SearchItem, onDismiss: () -> Unit) {
         } catch (_: Exception) {
         }
     }
-    LaunchedEffect(story, watermark, cover) {
+    fun draw(scale: Float): android.graphics.Bitmap {
+        val st = style ?: return SongCard.render(story, accent.toArgb(), song.title, artist, cover, watermark, scale = scale)
+        val qr = if (st == com.jimz.jimztune.util.SongPoster.Style.KODE) com.jimz.jimztune.util.SongCode.qr(com.jimz.jimztune.util.SongCode.link(song), 640, 0xFF111111.toInt(), 0xFFFFFFFF.toInt()) else null
+        return com.jimz.jimztune.util.SongPoster.render(st, accent.toArgb(), song.title, artist, lyric.takeIf { it.isNotBlank() }, cover, story, scale, qr)
+    }
+    LaunchedEffect(story, watermark, cover, style, lyric) {
         delay(100)
-        preview = withContext(Dispatchers.Default) {
-            SongCard.render(story, accent.toArgb(), song.title, artist, cover, watermark, scale = 0.4f)
-        }
+        preview = withContext(Dispatchers.Default) { draw(0.4f) }
     }
     fun export(action: (android.graphics.Bitmap) -> Unit) {
         if (busy) return
         busy = true
         scope.launch {
-            val full = withContext(Dispatchers.Default) {
-                SongCard.render(story, accent.toArgb(), song.title, artist, cover, watermark)
-            }
+            val full = withContext(Dispatchers.Default) { draw(1f) }
             busy = false
             action(full)
         }
     }
 
+    if (photoPoster) com.jimz.jimztune.ui.tools.PhotoPosterScreen(listOf(song), onClose = { photoPoster = false })
     JimzBottomSheet(onDismiss = onDismiss) {
         Column(
             Modifier
@@ -112,7 +118,24 @@ fun SongCardSheet(song: SearchItem, onDismiss: () -> Unit) {
                     OptionChip("Story 9:16", story, { story = true })
                 }
             }
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+                Text("Gaya", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.55f), modifier = Modifier.width(56.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OptionChip("Klasik", style == null, { style = null })
+                    com.jimz.jimztune.util.SongPoster.Style.entries.forEach { st -> OptionChip(st.label, style == st, { style = st }) }
+                }
+            }
+            if (style != null && style != com.jimz.jimztune.util.SongPoster.Style.KODE) {
+                Spacer(Modifier.height(8.dp))
+                androidx.compose.material3.OutlinedTextField(
+                    value = lyric, onValueChange = { lyric = it.take(70) }, singleLine = true,
+                    label = { Text("Satu baris lirik (opsional)") }, modifier = Modifier.fillMaxWidth()
+                )
+            }
             Spacer(Modifier.height(14.dp))
+            OutlinedButton(onClick = { photoPoster = true }, modifier = Modifier.fillMaxWidth()) { Text("Poster foto (letakkan kartu di fotomu)") }
+            Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 OutlinedButton(
                     onClick = {

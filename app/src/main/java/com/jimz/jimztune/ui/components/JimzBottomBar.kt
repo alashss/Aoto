@@ -75,7 +75,8 @@ fun JimzBottomBar(
     val haptic = LocalHapticFeedback.current
     val selected = selectedIndex.coerceAtLeast(0)
     val uiStyle = com.jimz.jimztune.ui.theme.AppTheme.uiStyle
-    val isPixel = uiStyle == com.jimz.jimztune.ui.theme.UiStyle.PIXEL
+    val isPixel = uiStyle == com.jimz.jimztune.ui.theme.UiStyle.PIXEL || uiStyle == com.jimz.jimztune.ui.theme.UiStyle.BLOCK
+    val illustrated = uiStyle == com.jimz.jimztune.ui.theme.UiStyle.DEEPSEA || uiStyle == com.jimz.jimztune.ui.theme.UiStyle.DUSK || uiStyle == com.jimz.jimztune.ui.theme.UiStyle.SPACE
     val isManga = uiStyle == com.jimz.jimztune.ui.theme.UiStyle.MANGA
     val blocky = isPixel || isManga
     val shape: androidx.compose.ui.graphics.Shape =
@@ -87,7 +88,7 @@ fun JimzBottomBar(
     val onAccent = if (isPixel) Color(0xFF1A1C2C) else Color.White
     val themeColors = com.jimz.jimztune.ui.theme.AppTheme.colors
     val cover = LocalCoverTheme.current
-    val accent = cover.accent
+    val accent = if (illustrated) packAccent else cover.accent
 
     // Warna latar bar ikut bergeser sedikit ke warna cover — tidak terlalu mencolok, cukup terasa nyambung
     val barTopColor by animateColorAsState(
