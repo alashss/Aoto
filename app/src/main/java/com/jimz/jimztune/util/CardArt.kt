@@ -193,6 +193,7 @@ object CardArt {
                 var bx = rect.left + 640f; var i = 0
                 while (bx < rect.right - 40) { val bw = 4f + (i * 7 % 5) * 3f; c.drawRect(bx, rect.top + 60, bx + bw, rect.bottom - 60, p); bx += bw + 6f; i++ }
             }
+            else -> {}
         }
         wm(c, W - 100f, 24f, style == Style.MINIMAL || style == Style.TIKET)
         return bmp

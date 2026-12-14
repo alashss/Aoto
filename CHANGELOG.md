@@ -1,3 +1,7 @@
+## 2.79.1
+
+- Perbaikan build: import animateFloat dan cabang else pada CardArt.
+
 ## 2.79.0
 
 - Foto Live mulus 30 fps dan tajam (sampai 1080x1920): lapisan dibakar sekali + canvas perangkat keras. 8 gaya gerak (Paralaks, Orbit, Denyut, Melayang, Sinema, Goyang, Gelombang, Kilau) dengan tombol pratinjau gerak langsung di editor.
