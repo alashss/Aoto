@@ -1,3 +1,7 @@
+## 2.77.1
+
+- Perbaikan build: import graphicsLayer di PhotoPosterScreen.
+
 ## 2.77.0
 
 - Poster foto dirombak: dibuka dari menu titik tiga lagu, pilih sampai 4 lagu dari playlist/album tempat lagu itu berada (hijau = terpilih), lalu editor.
