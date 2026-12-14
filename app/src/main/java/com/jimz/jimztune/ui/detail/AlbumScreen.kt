@@ -148,6 +148,7 @@ private fun AlbumContent(
         else if (picked.size < 4) picked.add(id)
         else android.widget.Toast.makeText(context, "Maksimal 4 lagu", android.widget.Toast.LENGTH_SHORT).show()
     }
+    androidx.compose.runtime.CompositionLocalProvider(com.jimz.jimztune.ui.components.LocalSongSiblings provides page.tracks) {
     Box(Modifier.fillMaxSize()) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -318,6 +319,7 @@ private fun AlbumContent(
             androidx.compose.material3.TextButton(onClick = { picked.clear() }) { Text("Batal") }
             androidx.compose.material3.Button(onClick = { posterOpen = true }) { Text("Poster") }
         }
+    }
     }
     }
 }

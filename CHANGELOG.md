@@ -1,3 +1,10 @@
+## 2.77.0
+
+- Poster foto dirombak: dibuka dari menu titik tiga lagu, pilih sampai 4 lagu dari playlist/album tempat lagu itu berada (hijau = terpilih), lalu editor.
+- Pratinjau tajam dan mulus: tiga lapisan resolusi layar, kartu digeser tanpa menggambar ulang; bayangan/cahaya/miring dibakar sekali.
+- Foto Live: gerak mengikuti jam asli (tidak patah-patah) dan berulang mulus.
+- Kode lagu: di menu titik tiga lagu, dan tombol pindai di halaman Cari. Poster foto, Kode lagu, dan Mode mobil dikeluarkan dari Studio.
+
 ## 2.76.0
 
 - Studio Poster foto dibuat ulang: potong orang otomatis (ML Kit), kartu bisa di belakang/depan orang, 6 tata letak, 4 format (9:16, 4:5, 1:1, 16:9), 9 gaya kartu dengan miring 3D, latar (asli/kabur/gradien/polos), efek, teks.

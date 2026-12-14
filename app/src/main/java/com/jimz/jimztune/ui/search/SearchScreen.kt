@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MusicNote
@@ -114,11 +115,20 @@ fun SearchScreen(
             .fillMaxSize()
             .statusBarsPadding()
     ) {
-        Text(
-            "Cari",
-            style = NeonTitleStyle,
-            modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 12.dp)
-        )
+        Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Cari",
+                style = NeonTitleStyle,
+                modifier = Modifier.weight(1f).padding(start = 20.dp, top = 16.dp, bottom = 12.dp)
+            )
+            val scanCtx = androidx.compose.ui.platform.LocalContext.current
+            IconButton(onClick = {
+                com.jimz.jimztune.util.SongCode.scan(scanCtx) { hit ->
+                    if (hit != null) com.jimz.jimztune.util.SongCode.pending = hit
+                    else android.widget.Toast.makeText(scanCtx, "Bukan kode lagu Aoto", android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }) { Icon(Icons.Rounded.QrCodeScanner, contentDescription = "Pindai kode lagu") }
+        }
 
         OutlinedTextField(
             value = vm.query,

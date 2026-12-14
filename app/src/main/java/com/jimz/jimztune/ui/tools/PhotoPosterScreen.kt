@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -71,10 +74,10 @@ import java.io.File
 import kotlin.math.roundToInt
 
 private val FORMATS = listOf("9:16" to (1080 to 1920), "4:5" to (1080 to 1350), "1:1" to (1080 to 1080), "16:9" to (1920 to 1080))
-private val TABS = listOf("Foto", "Kartu", "Gaya", "Latar", "Efek", "Teks", "Live")
+private val TABS = listOf("🖼️" to "Foto", "🎴" to "Kartu", "✨" to "Gaya", "🌫️" to "Latar", "🎞️" to "Efek", "🔤" to "Teks", "🎬" to "Live")
 private val BG_COLORS = listOf(0xFF0B0B12.toInt(), 0xFF1E3A8A.toInt(), 0xFF7F1D1D.toInt(), 0xFF14532D.toInt(), 0xFF4C1D95.toInt(), 0xFFF5F0E6.toInt())
 
-/** Studio Poster AOTO: foto sendiri + kartu lagu melayang, orang dipotong otomatis supaya kartu bisa di belakangnya. */
+/** Poster foto: foto sendiri + kartu lagu melayang. Orang dipotong otomatis supaya kartu bisa berada di belakangnya. */
 @Composable
 fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
     val context = LocalContext.current
@@ -113,7 +116,8 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
     var textSize by remember { mutableStateOf(90f) }
     var motion by remember { mutableStateOf(0) }
     var covers by remember { mutableStateOf<Map<String, android.graphics.Bitmap>>(emptyMap()) }
-    var preview by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+    var decorated by remember { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
+    var layers by remember { mutableStateOf<Triple<android.graphics.Bitmap, android.graphics.Bitmap, android.graphics.Bitmap>?>(null) }
     var result by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
     var busy by remember { mutableStateOf(false) }
     var liveProgress by remember { mutableStateOf<Float?>(null) }
@@ -143,12 +147,10 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
 
     LaunchedEffect(photo, blurLevel) {
         val p = photo
+        delay(60)
         bgBlur = if (p == null) null else withContext(Dispatchers.Default) { PosterScene.blur(p, (6 + blurLevel * 40).toInt()) }
     }
-    LaunchedEffect(list.toList(), layoutKind) {
-        val n = list.size
-        slots.clear(); slots.addAll(PosterLayouts.arrange(layoutKind, n))
-    }
+    LaunchedEffect(list.toList(), layoutKind) { slots.clear(); slots.addAll(PosterLayouts.arrange(layoutKind, list.size)) }
     LaunchedEffect(list.toList()) {
         list.forEach { s ->
             if (covers[s.id] == null && s.thumbnailUrl != null) {
@@ -160,32 +162,37 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
             }
         }
     }
-    val cardBitmaps = remember(list.toList(), covers, cardStyle) {
-        list.map { CardArt.render(context, cardStyle, it.title, artist(it), covers[it.id], accent.toArgb()) }
+    // kartu + bayangan/cahaya/miring dibakar sekali di sini; menggeser kartu tidak perlu menggambar ulang apa pun
+    LaunchedEffect(list.toList(), covers, cardStyle, tilt, shadow, cardGlow) {
+        delay(50)
+        val items = list.toList()
+        decorated = withContext(Dispatchers.Default) {
+            items.mapIndexed { i, it ->
+                val base = CardArt.render(context, cardStyle, it.title, artist(it), covers[it.id], accent.toArgb())
+                PosterScene.decorate(base, tilt, shadow, cardGlow, accent.toArgb(), if (i % 2 == 0) 1 else -1)
+            }
+        }
     }
-    fun spec(w: Int, h: Int, forLive: Boolean = false): PosterSpec = PosterSpec(
+    fun spec(w: Int, h: Int): PosterSpec = PosterSpec(
         w, h, photo, cutout, bgBlur, filter, pScale, pDx, pDy, bgMode, bgDim, bgColor, accent.toArgb(),
-        cardBitmaps.mapIndexedNotNull { i, b -> slots.getOrNull(i)?.let { PosterCard(b, it) } },
-        depth, tilt, shadow, cardGlow, vignette, grain, bloom, text, textX, textY, textSize, Color.White.toArgb(), if (forLive) motion else motion
+        decorated.mapIndexedNotNull { i, b -> slots.getOrNull(i)?.let { PosterCard(b, it) } }, depth,
+        vignette, grain, bloom, text, textX, textY, textSize, Color.White.toArgb(), motion
     )
     val (fw, fh) = FORMATS[fmt].second
-    val key = listOf(slots.toList(), cardBitmaps, photo, cutout, bgBlur, filter, pScale, pDx, pDy, bgMode, bgDim, bgColor, depth, tilt, shadow, cardGlow, vignette, grain, bloom, text, textX, textY, textSize, fmt)
-    LaunchedEffect(key) {
-        delay(40)
-        val k = 640f / maxOf(fw, fh)
-        val sp = spec((fw * k).toInt(), (fh * k).toInt())
-        preview = withContext(Dispatchers.Default) { PosterScene.still(sp) }
-    }
 
     FullDialog(onClose = onClose) { insets ->
-        Box(Modifier.fillMaxSize().background(Color(0xFF0B0B12)).padding(insets)) {
+        Box(
+            Modifier.fillMaxSize()
+                .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF14101F), Color(0xFF07070C))))
+                .padding(insets)
+        ) {
             val r = result
             if (r != null) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Hasil poster", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("Poster jadi ✨", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(12.dp))
-                    Image(r.asImageBitmap(), "Hasil", Modifier.fillMaxWidth(0.8f).clip(RoundedCornerShape(14.dp)), contentScale = ContentScale.FillWidth)
-                    Spacer(Modifier.height(14.dp))
+                    Image(r.asImageBitmap(), "Hasil", Modifier.fillMaxWidth(0.8f).shadow(18.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)), contentScale = ContentScale.FillWidth)
+                    Spacer(Modifier.height(16.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(onClick = { ShareImage.share(context, r, "aoto_poster") }, modifier = Modifier.weight(1f)) { Text("Bagikan") }
                         OutlinedButton(onClick = { toast(if (ShareImage.saveToGallery(context, r, "aoto_poster")) "Tersimpan di galeri" else "Gagal menyimpan") }, modifier = Modifier.weight(1f)) { Text("Simpan") }
@@ -199,11 +206,11 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                             scope.launch {
                                 val lk = 1280f / maxOf(fw, fh)
                                 val lw = ((fw * lk).toInt() / 2) * 2; val lh = ((fh * lk).toInt() / 2) * 2
-                                val f = withContext(Dispatchers.Default) { PosterScene.live(context, lw, lh, { w, h -> spec(w, h, true) }) { liveProgress = it } }
+                                val f = withContext(Dispatchers.Default) { PosterScene.live(context, lw, lh, { w, h -> spec(w, h) }) { liveProgress = it } }
                                 liveProgress = null; liveFile = f
                                 if (f == null) toast("Perangkat ini gagal membuat video")
                             }
-                        }, modifier = Modifier.fillMaxWidth()) { Text("Buat foto Live (gerak)") }
+                        }, modifier = Modifier.fillMaxWidth()) { Text("🎬  Buat foto Live (gerak)") }
                     } else {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Button(onClick = { PosterScene.shareVideo(context, lf) }, modifier = Modifier.weight(1f)) { Text("Bagikan Live") }
@@ -217,66 +224,130 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                 }
             } else {
                 Column(Modifier.fillMaxSize()) {
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("Studio Poster", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        Text("Tutup", color = Color.White.copy(0.7f), modifier = Modifier.clickable { onClose() }.padding(8.dp))
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("‹", color = Color.White, fontSize = 30.sp, modifier = Modifier.clickable { onClose() }.padding(horizontal = 10.dp))
+                        Text("Poster foto", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Button(
+                            enabled = !busy && decorated.isNotEmpty() && !cutting,
+                            onClick = {
+                                busy = true
+                                scope.launch {
+                                    val sp = spec(fw, fh)
+                                    result = withContext(Dispatchers.Default) { PosterScene.still(sp) }
+                                    liveFile = null; busy = false
+                                }
+                            }
+                        ) { Text(if (busy) "Membuat…" else "Buat poster") }
                     }
-                    // pratinjau persis hasil akhir; kartu digeser/dicubit lewat lapisan sentuh transparan
-                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                    BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
                         val ar = fw.toFloat() / fh
                         val boxW = if (maxWidth / maxHeight > ar) maxHeight * ar else maxWidth
                         val boxH = boxW / ar
-                        Box(Modifier.size(boxW, boxH).clip(RoundedCornerShape(12.dp)).background(Color(0xFF16161F))) {
-                            preview?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds) }
-                            val pw = with(LocalDensity.current) { boxW.toPx() }
-                            val ph = with(LocalDensity.current) { boxH.toPx() }
-                            cardBitmaps.forEachIndexed { i, bm ->
-                                val s = slots.getOrNull(i) ?: return@forEachIndexed
-                                val wPx = pw * PosterScene.CARD_FRAC * s.scale
-                                val hPx = wPx * bm.height / bm.width
+                        val dens = LocalDensity.current
+                        val pw = with(dens) { boxW.toPx() }
+                        val ph = with(dens) { boxH.toPx() }
+                        // tiga lapisan (latar, orang, hiasan atas) sebesar layar: tajam, dan hanya digambar ulang saat pengaturan berubah
+                        val lk = minOf(1f, 1400f / maxOf(pw, ph))
+                        val lw = (pw * lk).toInt().coerceAtLeast(2); val lh = (ph * lk).toInt().coerceAtLeast(2)
+                        val layerKey = listOf(photo, cutout, bgBlur, filter, pScale, pDx, pDy, bgMode, bgDim, bgColor, vignette, grain, bloom, text, textX, textY, textSize, fmt, lw, lh, depth)
+                        LaunchedEffect(layerKey) {
+                            delay(30)
+                            val sp = spec(lw, lh)
+                            layers = withContext(Dispatchers.Default) {
+                                val a = android.graphics.Bitmap.createBitmap(lw, lh, android.graphics.Bitmap.Config.ARGB_8888)
+                                PosterScene.drawBackground(android.graphics.Canvas(a), sp, null)
+                                val b = android.graphics.Bitmap.createBitmap(lw, lh, android.graphics.Bitmap.Config.ARGB_8888)
+                                PosterScene.drawPerson(android.graphics.Canvas(b), sp, null)
+                                val c = android.graphics.Bitmap.createBitmap(lw, lh, android.graphics.Bitmap.Config.ARGB_8888)
+                                PosterScene.drawOverlay(android.graphics.Canvas(c), sp, null)
+                                Triple(a, b, c)
+                            }
+                        }
+                        Box(Modifier.size(boxW, boxH).shadow(16.dp, RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)).background(Color(0xFF16161F))) {
+                            val ly = layers
+                            if (ly != null) Image(ly.first.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                            val sp0 = spec(2, 2)
+                            @Composable
+                            fun CardImg(i: Int) {
+                                val bm = decorated.getOrNull(i) ?: return
+                                val sl = slots.getOrNull(i) ?: return
+                                val sc = PosterScene.cardScale(pw.toInt(), sl)
+                                val wPx = bm.width * sc; val hPx = bm.height * sc
+                                Image(
+                                    bm.asImageBitmap(), null,
+                                    Modifier
+                                        .offset { IntOffset((sl.x * pw - wPx / 2f).roundToInt(), (sl.y * ph - hPx / 2f).roundToInt()) }
+                                        .size(with(dens) { wPx.toDp() }, with(dens) { hPx.toDp() })
+                                        .graphicsLayer { rotationZ = sl.rot },
+                                    contentScale = ContentScale.FillBounds
+                                )
+                            }
+                            decorated.indices.forEach { i -> if (PosterScene.isBehind(sp0, i)) CardImg(i) }
+                            if (ly != null) Image(ly.second.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                            decorated.indices.forEach { i -> if (!PosterScene.isBehind(sp0, i)) CardImg(i) }
+                            if (ly != null) Image(ly.third.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                            // lapisan sentuh transparan di paling atas: menggeser/mencubit kartu tidak menggambar ulang gambar
+                            decorated.indices.forEach { i ->
+                                val sl = slots.getOrNull(i) ?: return@forEach
+                                val wPx = pw * PosterScene.CARD_FRAC * sl.scale
+                                val hPx = wPx * CardArt.H / CardArt.W
                                 Box(
                                     Modifier
-                                        .offset { IntOffset((s.x * pw - wPx / 2f).roundToInt(), (s.y * ph - hPx / 2f).roundToInt()) }
-                                        .size(with(LocalDensity.current) { wPx.toDp() }, with(LocalDensity.current) { hPx.toDp() })
+                                        .offset { IntOffset((sl.x * pw - wPx / 2f).roundToInt(), (sl.y * ph - hPx / 2f).roundToInt()) }
+                                        .size(with(dens) { wPx.toDp() }, with(dens) { hPx.toDp() })
                                         .pointerInput(i, pw, ph) {
                                             detectTransformGestures { _, pan, zoom, _ ->
                                                 val c = slots.getOrNull(i) ?: return@detectTransformGestures
                                                 slots[i] = c.copy(
-                                                    x = (c.x + pan.x / pw).coerceIn(0.03f, 0.97f), y = (c.y + pan.y / ph).coerceIn(0.03f, 0.9f),
+                                                    x = (c.x + pan.x / pw).coerceIn(0.03f, 0.97f), y = (c.y + pan.y / ph).coerceIn(0.03f, 0.93f),
                                                     scale = (c.scale * zoom).coerceIn(0.2f, 1.3f)
                                                 )
                                             }
                                         }
                                 )
                             }
-                            if (cutting) Text("Memotong orang…", color = Color.White, modifier = Modifier.align(Alignment.Center).background(Color(0xAA000000), RoundedCornerShape(10.dp)).padding(12.dp))
+                            if (cutting) Text("Memotong orang…", color = Color.White, modifier = Modifier.align(Alignment.Center).background(Color(0xAA000000), RoundedCornerShape(12.dp)).padding(14.dp))
+                            if (photo == null) Text("Mulai dari tab Foto ↓", color = Color.White.copy(0.85f), fontSize = 13.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 14.dp))
                         }
                     }
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TABS.forEachIndexed { i, t -> OptionChip(t, tab == i, { tab = i }) }
+                    // dok tab
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp).clip(RoundedCornerShape(20.dp)).background(Color.White.copy(0.07f)).padding(4.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        TABS.forEachIndexed { i, (e, l) ->
+                            Column(
+                                Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (tab == i) accent.copy(alpha = 0.30f) else Color.Transparent)
+                                    .clickable { tab = i }.padding(vertical = 6.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(e, fontSize = 17.sp)
+                                Text(l, fontSize = 10.sp, color = if (tab == i) Color.White else Color.White.copy(0.6f), maxLines = 1)
+                            }
+                        }
                     }
-                    Column(Modifier.height(170.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+                    Column(Modifier.height(176.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp)) {
                         when (tab) {
                             0 -> {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Button(onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) { Text(if (photo == null) "Pilih foto" else "Ganti foto") }
                                     FORMATS.forEachIndexed { i, f -> OptionChip(f.first, fmt == i, { fmt = i }) }
                                 }
                                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     PosterScene.filters.forEachIndexed { i, f -> OptionChip(f.label, filter == i, { filter = i }) }
                                 }
-                                Sl("Ukuran", pScale, 0.5f..2f) { pScale = it }
-                                Sl("Geser kiri-kanan", pDx, -0.5f..0.5f) { pDx = it }
-                                Sl("Geser atas-bawah", pDy, -0.5f..0.5f) { pDy = it }
+                                Sl("Ukuran", pScale, 0.5f..2f, accent) { pScale = it }
+                                Sl("Kiri-kanan", pDx, -0.5f..0.5f, accent) { pDx = it }
+                                Sl("Atas-bawah", pDy, -0.5f..0.5f, accent) { pDy = it }
                             }
                             1 -> {
                                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    PosterLayouts.names.forEachIndexed { i, n -> OptionChip(n, layoutKind == i, { layoutKind = i }) }
+                                    PosterLayouts.names.forEachIndexed { i, n -> OptionChip(n, layoutKind == i, { layoutKind = i; slots.clear(); slots.addAll(PosterLayouts.arrange(i, list.size)) }) }
                                 }
                                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OptionChip("Selang-seling", depth == 0, { depth = 0 }); OptionChip("Semua depan", depth == 1, { depth = 1 }); OptionChip("Semua belakang", depth == 2, { depth = 2 })
                                 }
-                                Text(if (cutout != null) "Geser kartu di gambar, cubit untuk ukuran." else "Pilih foto agar kartu bisa diselipkan di belakang orang.", color = Color.White.copy(0.55f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                                Text(if (cutout != null) "Seret kartu langsung di gambar, cubit untuk ukuran." else "Pilih foto dulu agar kartu bisa diselipkan di belakang orang.", color = Color.White.copy(0.55f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     list.toList().forEach { s -> OptionChip(s.title.take(16) + "  ✕", true, { if (list.size > 1) list.remove(s) }) }
                                     val cur = player.ui.current
@@ -287,54 +358,42 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     CardArt.Style.entries.forEach { s -> OptionChip(s.label, cardStyle == s, { cardStyle = s }) }
                                 }
-                                Sl("Miring 3D", tilt, 0f..40f) { tilt = it }
-                                Sl("Bayangan", shadow, 0f..1f) { shadow = it }
-                                Sl("Cahaya kartu", cardGlow, 0f..1f) { cardGlow = it }
+                                Sl("Miring 3D", tilt, 0f..40f, accent) { tilt = it }
+                                Sl("Bayangan", shadow, 0f..1f, accent) { shadow = it }
+                                Sl("Cahaya kartu", cardGlow, 0f..1f, accent) { cardGlow = it }
                             }
                             3 -> {
                                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OptionChip("Asli", bgMode == 0, { bgMode = 0 }); OptionChip("Kabur", bgMode == 1, { bgMode = 1 })
                                     OptionChip("Gradien", bgMode == 2, { bgMode = 2 }); OptionChip("Polos", bgMode == 3, { bgMode = 3 })
                                 }
-                                if (cutout == null) Text("Mode latar bekerja setelah orang berhasil dipotong.", color = Color.White.copy(0.55f), fontSize = 12.sp)
+                                if (cutout == null) Text("Mode latar aktif setelah orang berhasil dipotong.", color = Color.White.copy(0.55f), fontSize = 12.sp)
                                 if (bgMode == 3) Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     BG_COLORS.forEach { cl -> Box(Modifier.size(32.dp).clip(RoundedCornerShape(16.dp)).background(Color(cl)).clickable { bgColor = cl }) }
                                 }
-                                Sl("Gelap", bgDim, 0f..0.8f) { bgDim = it }
-                                Sl("Kabur", blurLevel, 0f..1f) { blurLevel = it }
+                                Sl("Gelap", bgDim, 0f..0.8f, accent) { bgDim = it }
+                                Sl("Kabur", blurLevel, 0f..1f, accent) { blurLevel = it }
                             }
                             4 -> {
-                                Sl("Vinyet", vignette, 0f..1f) { vignette = it }
-                                Sl("Cahaya lembut", bloom, 0f..1f) { bloom = it }
-                                Sl("Butiran film", grain, 0f..1f) { grain = it }
+                                Sl("Vinyet", vignette, 0f..1f, accent) { vignette = it }
+                                Sl("Cahaya lembut", bloom, 0f..1f, accent) { bloom = it }
+                                Sl("Butiran film", grain, 0f..1f, accent) { grain = it }
                             }
                             5 -> {
                                 androidx.compose.material3.OutlinedTextField(value = text, onValueChange = { text = it.take(40) }, singleLine = true, label = { Text("Teks di poster") }, modifier = Modifier.fillMaxWidth())
-                                Sl("Posisi kiri-kanan", textX, 0f..1f) { textX = it }
-                                Sl("Posisi atas-bawah", textY, 0.05f..0.95f) { textY = it }
-                                Sl("Ukuran teks", textSize, 40f..200f) { textSize = it }
+                                Sl("Kiri-kanan", textX, 0f..1f, accent) { textX = it }
+                                Sl("Atas-bawah", textY, 0.05f..0.95f, accent) { textY = it }
+                                Sl("Ukuran", textSize, 40f..200f, accent) { textSize = it }
                             }
                             else -> {
-                                Text("Gerak foto Live (video MP4 yang berulang mulus)", color = Color.White.copy(0.7f), fontSize = 12.sp)
+                                Text("Foto Live = video MP4 pendek yang berulang mulus.", color = Color.White.copy(0.7f), fontSize = 12.sp)
                                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     PosterScene.motions.forEachIndexed { i, n -> OptionChip(n, motion == i, { motion = i }) }
                                 }
-                                Text("Paralaks: orang bergoyang, latar bergeser, kartu melayang. Orbit: kartu mengitari. Denyut: orang berdenyut pelan. Semua dengan kilau cahaya.", color = Color.White.copy(0.55f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                                Text("Paralaks: orang bergoyang, latar bergeser, kartu melayang. Orbit: kartu mengitari. Denyut: orang berdenyut pelan. Semuanya dengan kilau cahaya. Buat videonya setelah menekan Buat poster.", color = Color.White.copy(0.55f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                             }
                         }
                     }
-                    Button(
-                        enabled = !busy && list.isNotEmpty() && !cutting,
-                        onClick = {
-                            busy = true
-                            scope.launch {
-                                val sp = spec(fw, fh)
-                                result = withContext(Dispatchers.Default) { PosterScene.still(sp) }
-                                liveFile = null; busy = false
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp).height(50.dp)
-                    ) { Text(if (busy) "Membuat…" else "Generate poster") }
                 }
             }
         }
@@ -342,9 +401,13 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
 }
 
 @Composable
-private fun Sl(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onChange: (Float) -> Unit) {
+private fun Sl(label: String, value: Float, range: ClosedFloatingPointRange<Float>, accent: Color, onChange: (Float) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = Color.White.copy(0.7f), fontSize = 12.sp, modifier = Modifier.size(width = 110.dp, height = 20.dp))
-        Slider(value = value.coerceIn(range.start, range.endInclusive), onValueChange = onChange, valueRange = range, modifier = Modifier.weight(1f).height(32.dp))
+        Text(label, color = Color.White.copy(0.7f), fontSize = 12.sp, modifier = Modifier.width(92.dp))
+        Slider(
+            value = value.coerceIn(range.start, range.endInclusive), onValueChange = onChange, valueRange = range,
+            colors = SliderDefaults.colors(thumbColor = accent, activeTrackColor = accent),
+            modifier = Modifier.weight(1f).height(32.dp)
+        )
     }
 }

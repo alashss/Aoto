@@ -90,7 +90,7 @@ fun SongCardSheet(song: SearchItem, onDismiss: () -> Unit) {
         }
     }
 
-    if (photoPoster) com.jimz.jimztune.ui.tools.PhotoPosterScreen(listOf(song), onClose = { photoPoster = false })
+    if (photoPoster) com.jimz.jimztune.ui.tools.PosterSongPicker(song, com.jimz.jimztune.ui.components.LocalSongSiblings.current, onDismiss = { photoPoster = false })
     JimzBottomSheet(onDismiss = onDismiss) {
         Column(
             Modifier

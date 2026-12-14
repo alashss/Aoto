@@ -69,6 +69,9 @@ import com.jimz.jimztune.util.songShareText
  * ubin aksi cepat (favorit, playlist, unduh, bagikan), daftar aksi lain, dan, kalau dibuka dari layar pemutar
  * ([showPlayerControls]), pengatur suara ringkas plus timer tidur.
  */
+/** Daftar lagu di layar yang sedang dibuka (mis. isi playlist); dipakai pemilih Poster foto. */
+val LocalSongSiblings = androidx.compose.runtime.staticCompositionLocalOf<List<SearchItem>> { emptyList() }
+
 @Composable
 fun SongMenuButton(
     song: SearchItem,
@@ -82,6 +85,8 @@ fun SongMenuButton(
     var fxSheet by remember { mutableStateOf(false) }
     var sleepSheet by remember { mutableStateOf(false) }
     var cardSheet by remember { mutableStateOf(false) }
+    var posterPick by remember { mutableStateOf(false) }
+    var codeSheet by remember { mutableStateOf(false) }
     var moodSheet by remember { mutableStateOf(false) }
     val library = AppGraph.library
     val downloads = AppGraph.downloads
@@ -95,6 +100,8 @@ fun SongMenuButton(
     }
 
     if (cardSheet) SongCardSheet(song, onDismiss = { cardSheet = false })
+    if (posterPick) com.jimz.jimztune.ui.tools.PosterSongPicker(song, LocalSongSiblings.current, onDismiss = { posterPick = false })
+    if (codeSheet) com.jimz.jimztune.ui.tools.SongCodeSheet(song, onDismiss = { codeSheet = false })
     if (moodSheet) com.jimz.jimztune.ui.tools.MoodTagSheet(song, onDismiss = { moodSheet = false })
 
     if (open) {
@@ -213,6 +220,26 @@ fun SongMenuButton(
                         onClick = {
                             open = false
                             cardSheet = true
+                        }
+                    )
+                    MenuDivider()
+                    MenuRow(
+                        icon = Icons.Rounded.Image,
+                        label = "Poster foto",
+                        subtitle = "Pilih sampai 4 lagu dari playlist ini, taruh di fotomu",
+                        onClick = {
+                            open = false
+                            posterPick = true
+                        }
+                    )
+                    MenuDivider()
+                    MenuRow(
+                        icon = Icons.Rounded.Share,
+                        label = "Kode lagu (QR)",
+                        subtitle = "Pindai di Aoto untuk langsung memutar",
+                        onClick = {
+                            open = false
+                            codeSheet = true
                         }
                     )
                     MenuDivider()

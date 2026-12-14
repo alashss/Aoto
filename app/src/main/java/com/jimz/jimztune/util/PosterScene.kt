@@ -41,7 +41,7 @@ class PosterSpec(
     val photo: Bitmap?, val cutout: Bitmap?, val bgBlur: Bitmap?,
     val filter: Int, val photoScale: Float, val photoDx: Float, val photoDy: Float,
     val bgMode: Int, val bgDim: Float, val bgColor: Int, val accent: Int,
-    val cards: List<PosterCard>, val depth: Int, val tilt: Float, val shadow: Float, val cardGlow: Float,
+    val cards: List<PosterCard>, val depth: Int,
     val vignette: Float, val grain: Float, val bloom: Float,
     val text: String, val textX: Float, val textY: Float, val textSize: Float, val textColor: Int,
     val motion: Int
@@ -109,53 +109,66 @@ object PosterScene {
         c.drawBitmap(bmp, m, p)
     }
 
+    private const val PAD = 130
+
+    /** Membakar bayangan, cahaya, dan miring 3D ke bitmap kartu (sekali per perubahan), supaya menggambarnya murah dan mulus. */
+    fun decorate(card: Bitmap, tilt: Float, shadow: Float, glow: Float, accent: Int, sign: Int): Bitmap {
+        val ow = card.width + PAD * 2; val oh = card.height + PAD * 2
+        val out = Bitmap.createBitmap(ow, oh, Bitmap.Config.ARGB_8888)
+        val c = Canvas(out)
+        c.translate(ow / 2f, oh / 2f)
+        if (kotlin.math.abs(tilt) > 0.5f) {
+            val cam = android.graphics.Camera(); val m = Matrix()
+            cam.save(); cam.setLocation(0f, 0f, -60f); cam.rotateY(tilt * sign); cam.rotateX(tilt * 0.25f); cam.getMatrix(m); cam.restore()
+            c.concat(m)
+        }
+        val r = RectF(-card.width / 2f, -card.height / 2f, card.width / 2f, card.height / 2f)
+        if (glow > 0f) {
+            val g = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent; alpha = (glow * 210).toInt(); maskFilter = android.graphics.BlurMaskFilter(46f, android.graphics.BlurMaskFilter.Blur.NORMAL) }
+            c.drawRoundRect(r, 44f, 44f, g)
+        }
+        if (shadow > 0f) {
+            val sh = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; alpha = (shadow * 175).toInt(); maskFilter = android.graphics.BlurMaskFilter(30f, android.graphics.BlurMaskFilter.Blur.NORMAL) }
+            c.drawRoundRect(RectF(r.left + 10f, r.top + 26f, r.right - 10f, r.bottom + 26f), 44f, 44f, sh)
+        }
+        c.drawBitmap(card, r.left, r.top, Paint(Paint.FILTER_BITMAP_FLAG))
+        return out
+    }
+
+    /** Skala dari bitmap kartu hasil [decorate] ke piksel poster berlebar [w]. */
+    fun cardScale(w: Int, slot: Slot): Float = w * CARD_FRAC * slot.scale / CardArt.W
+
     private fun drawCard(c: Canvas, sp: PosterSpec, cd: PosterCard, i: Int, k: Float, ph: Float?, p: Paint) {
-        val w = sp.w; val h = sp.h
         var dx = 0f; var dy = 0f; var wob = 0f
         if (ph != null) {
             if (sp.motion == 1) { dx = kotlin.math.cos(ph + i * 1.57f) * 42f * k; dy = sin(ph + i * 1.57f) * 30f * k; wob = sin(ph + i) * 2f }
             else { dx = kotlin.math.cos(ph + i * 1.1f) * 10f * k; dy = sin(ph + i * 1.7f) * 16f * k; wob = sin(ph + i) * 1.6f }
         }
-        val tw = w * CARD_FRAC * cd.slot.scale
-        val sc = tw / cd.bitmap.width
-        val th = cd.bitmap.height * sc
+        val sc = cardScale(sp.w, cd.slot)
         c.save()
-        c.translate(cd.slot.x * w + dx, cd.slot.y * h + dy)
+        c.translate(cd.slot.x * sp.w + dx, cd.slot.y * sp.h + dy)
         c.rotate(cd.slot.rot + wob)
-        if (sp.cardGlow > 0f) {
-            val g = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = sp.accent; alpha = (sp.cardGlow * 200).toInt(); maskFilter = android.graphics.BlurMaskFilter(44f * k, android.graphics.BlurMaskFilter.Blur.NORMAL) }
-            c.drawRoundRect(RectF(-tw / 2f, -th / 2f, tw / 2f, th / 2f), 40f * k, 40f * k, g)
-        }
-        if (sp.shadow > 0f) {
-            val sh = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; alpha = (sp.shadow * 170).toInt(); maskFilter = android.graphics.BlurMaskFilter(26f * k, android.graphics.BlurMaskFilter.Blur.NORMAL) }
-            c.drawRoundRect(RectF(-tw / 2f + 8f * k, -th / 2f + 22f * k, tw / 2f - 8f * k, th / 2f + 22f * k), 40f * k, 40f * k, sh)
-        }
         c.scale(sc, sc)
-        if (kotlin.math.abs(sp.tilt) > 0.5f) {
-            val cam = android.graphics.Camera()
-            val m = Matrix()
-            cam.save(); cam.setLocation(0f, 0f, -60f); cam.rotateY(sp.tilt * if (i % 2 == 0) 1f else -1f); cam.rotateX(sp.tilt * 0.25f); cam.getMatrix(m); cam.restore()
-            c.concat(m)
-        }
         c.drawBitmap(cd.bitmap, -cd.bitmap.width / 2f, -cd.bitmap.height / 2f, p)
         c.restore()
     }
 
-    /** Menggambar satu bingkai. [t] 0..1 (periodik, jadi video bisa berulang mulus) untuk Live; null untuk gambar diam. */
-    fun draw(c: Canvas, sp: PosterSpec, t: Float?) {
+    fun isBehind(sp: PosterSpec, i: Int) = sp.cutout != null && (sp.depth == 2 || (sp.depth == 0 && i % 2 == 0))
+
+    /** Lapisan 1: latar (foto/gradien/polos) + gelap + cahaya lembut + butiran. */
+    fun drawBackground(c: Canvas, sp: PosterSpec, t: Float?) {
         val w = sp.w; val h = sp.h
         val k = w.coerceAtMost(h) / 1080f
         val ph = t?.let { it * 2f * PI.toFloat() }
         val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         val photo = sp.photo
-        val fm = sp.filter.let { filters.getOrNull(it)?.m }
-        // 1. latar
+        val fm = filters.getOrNull(sp.filter)?.m
         val bgMove = if (ph != null) sin(ph) * 9f * k else 0f
         val bgZoom = if (ph != null) 1.06f else 1f
         if (photo == null || (sp.cutout != null && sp.bgMode >= 2)) {
             if (sp.bgMode == 3 && photo != null) p.color = sp.bgColor
             else p.shader = LinearGradient(0f, 0f, w.toFloat(), h.toFloat(), sp.accent, 0xFF0B0B12.toInt(), Shader.TileMode.CLAMP)
-            if (sp.bgMode == 3 && photo != null) c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p) else c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
+            c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
             p.shader = null; p.color = Color.WHITE
         } else {
             val src = if (sp.cutout != null && sp.bgMode == 1 && sp.bgBlur != null) sp.bgBlur else photo
@@ -165,26 +178,38 @@ object PosterScene {
             p.colorFilter = null
         }
         if (sp.bgDim > 0f) { p.color = Color.BLACK; p.alpha = (sp.bgDim * 255).toInt(); c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p); p.color = Color.WHITE; p.alpha = 255 }
-        // 2. kartu di belakang orang
-        val hasCut = sp.cutout != null
-        fun behind(i: Int) = hasCut && (sp.depth == 2 || (sp.depth == 0 && i % 2 == 0))
-        sp.cards.forEachIndexed { i, cd -> if (behind(i)) drawCard(c, sp, cd, i, k, ph, p) }
-        // 3. orang (potongan)
-        if (hasCut) {
-            val sway = if (ph != null) sin(ph) * 12f * k else 0f
-            val pulse = if (ph != null) (if (sp.motion == 2) 1f + 0.03f * sin(ph) else 1f + 0.012f * sin(ph * 2f)) else 1f
-            if (fm != null) p.colorFilter = ColorMatrixColorFilter(ColorMatrix(fm))
-            layer(c, sp.cutout!!, w, h, sp.photoScale * pulse, sp.photoDx * w + sway, sp.photoDy * h, p)
-            p.colorFilter = null
+        if (sp.bloom > 0f && photo != null) {
+            p.xfermode = PorterDuffXfermode(PorterDuff.Mode.SCREEN); p.alpha = (sp.bloom * 110).toInt()
+            layer(c, sp.bgBlur ?: photo, w, h, sp.photoScale, sp.photoDx * w, sp.photoDy * h, p)
+            p.xfermode = null; p.alpha = 255
         }
-        // 4. vinyet
+        if (sp.grain > 0f) {
+            val gp = Paint().apply { shader = android.graphics.BitmapShader(noise, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT); alpha = (sp.grain * 70).toInt(); xfermode = PorterDuffXfermode(PorterDuff.Mode.OVERLAY) }
+            c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), gp)
+        }
+    }
+
+    /** Lapisan 3: orang hasil potongan (transparan di luar badan). */
+    fun drawPerson(c: Canvas, sp: PosterSpec, t: Float?) {
+        val cut = sp.cutout ?: return
+        val k = sp.w.coerceAtMost(sp.h) / 1080f
+        val ph = t?.let { it * 2f * PI.toFloat() }
+        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val sway = if (ph != null) sin(ph) * 12f * k else 0f
+        val pulse = if (ph != null) (if (sp.motion == 2) 1f + 0.03f * sin(ph) else 1f + 0.012f * sin(ph * 2f)) else 1f
+        filters.getOrNull(sp.filter)?.m?.let { p.colorFilter = ColorMatrixColorFilter(ColorMatrix(it)) }
+        layer(c, cut, sp.w, sp.h, sp.photoScale * pulse, sp.photoDx * sp.w + sway, sp.photoDy * sp.h, p)
+    }
+
+    /** Lapisan teratas: vinyet, teks, kilau Live, bayangan bawah, dan watermark AOTO (selalu ada). */
+    fun drawOverlay(c: Canvas, sp: PosterSpec, t: Float?) {
+        val w = sp.w; val h = sp.h
+        val k = w.coerceAtMost(h) / 1080f
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
         if (sp.vignette > 0f) {
-            p.shader = RadialGradient(w / 2f, h / 2f, h * 0.75f, intArrayOf(0x00000000, 0x00000000, ((sp.vignette * 200).toInt() shl 24)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+            p.shader = RadialGradient(w / 2f, h / 2f, maxOf(w, h) * 0.75f, intArrayOf(0x00000000, 0x00000000, ((sp.vignette * 200).toInt() shl 24)), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
             c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p); p.shader = null
         }
-        // 5. kartu di depan
-        sp.cards.forEachIndexed { i, cd -> if (!behind(i)) drawCard(c, sp, cd, i, k, ph, p) }
-        // 6. teks
         if (sp.text.isNotBlank()) {
             val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = sp.textColor; textSize = sp.textSize * k; typeface = boldFace; textAlign = Paint.Align.CENTER
@@ -192,19 +217,8 @@ object PosterScene {
             }
             c.drawText(sp.text.take(40), sp.textX * w, sp.textY * h, tp)
         }
-        // 7. efek
-        if (sp.bloom > 0f && photo != null) {
-            p.xfermode = PorterDuffXfermode(PorterDuff.Mode.SCREEN); p.alpha = (sp.bloom * 110).toInt()
-            val bl = sp.bgBlur ?: photo
-            layer(c, bl, w, h, sp.photoScale, sp.photoDx * w, sp.photoDy * h, p)
-            p.xfermode = null; p.alpha = 255
-        }
-        if (sp.grain > 0f) {
-            val gp = Paint().apply { shader = android.graphics.BitmapShader(noise, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT); alpha = (sp.grain * 70).toInt(); xfermode = PorterDuffXfermode(PorterDuff.Mode.OVERLAY) }
-            c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), gp)
-        }
         if (t != null) {
-            // kilau cahaya menyapu diagonal + kilap bintang
+            val ph = t * 2f * PI.toFloat()
             val bx = (t * 1.8f - 0.4f) * w
             p.shader = LinearGradient(bx - 160f * k, 0f, bx + 160f * k, 160f * k, intArrayOf(0x00FFFFFF, 0x33FFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP)
             c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p); p.shader = null
@@ -212,17 +226,28 @@ object PosterScene {
             for (i in 0 until 16) {
                 val sx = ((i * 7919) % 1000) / 1000f * w
                 val sy = ((i * 104729) % 1000) / 1000f * h * 0.9f
-                val tw = (sin(ph!! * 2f + i * 0.9f) + 1f) / 2f
+                val tw = (sin(ph * 2f + i * 0.9f) + 1f) / 2f
                 val r = (4f + (i % 4) * 3f) * k * tw
                 st.alpha = (tw * 220).toInt()
                 c.drawRect(sx - r, sy - r * 0.18f, sx + r, sy + r * 0.18f, st)
                 c.drawRect(sx - r * 0.18f, sy - r, sx + r * 0.18f, sy + r, st)
             }
         }
-        // 8. bayangan bawah + watermark (selalu ada)
         p.shader = LinearGradient(0f, h - 260f * k, 0f, h.toFloat(), 0x00000000, 0xAA000000.toInt(), Shader.TileMode.CLAMP)
         c.drawRect(0f, h - 260f * k, w.toFloat(), h.toFloat(), p); p.shader = null
         watermark(c, w, h)
+    }
+
+    /** Menggambar satu bingkai utuh. [t] 0..1 (periodik) untuk Live; null untuk gambar diam. */
+    fun draw(c: Canvas, sp: PosterSpec, t: Float?) {
+        val k = sp.w.coerceAtMost(sp.h) / 1080f
+        val ph = t?.let { it * 2f * PI.toFloat() }
+        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        drawBackground(c, sp, t)
+        sp.cards.forEachIndexed { i, cd -> if (isBehind(sp, i)) drawCard(c, sp, cd, i, k, ph, p) }
+        drawPerson(c, sp, t)
+        sp.cards.forEachIndexed { i, cd -> if (!isBehind(sp, i)) drawCard(c, sp, cd, i, k, ph, p) }
+        drawOverlay(c, sp, t)
     }
 
     /** Watermark AOTO di tengah bawah. Selalu digambar, tidak bisa dimatikan. */
@@ -244,7 +269,7 @@ object PosterScene {
 
     /** Merekam video MP4 pendek (H.264) yang bisa diulang mulus. [make] membuat spec untuk ukuran video. */
     suspend fun live(context: Context, w: Int, h: Int, make: (Int, Int) -> PosterSpec, onProgress: (Float) -> Unit): File? {
-        val fps = 30; val frames = 96
+        val fps = 30
         val sp = make(w, h)
         val dir = File(context.cacheDir, "shared").apply { mkdirs() }
         val out = File(dir, "aoto_live_${System.currentTimeMillis()}.mp4")
@@ -285,13 +310,21 @@ object PosterScene {
                     }
                 }
             }
-            for (f in 0 until frames) {
+            // Waktu gerak mengikuti jam asli (bukan hitungan bingkai), jadi kalau HP lambat gerakannya tetap benar,
+            // hanya kurang rapat. Cap waktu Surface = jam sistem, jadi durasi video juga persis.
+            val dur = 3200L
+            val start = android.os.SystemClock.elapsedRealtime()
+            while (true) {
+                val t0 = android.os.SystemClock.elapsedRealtime()
+                val el = t0 - start
+                if (el >= dur) break
                 val canvas = surface.lockCanvas(null)
-                draw(canvas, sp, f / frames.toFloat())
+                draw(canvas, sp, el / dur.toFloat())
                 surface.unlockCanvasAndPost(canvas)
                 drain(false)
-                onProgress(f / frames.toFloat())
-                delay(1000L / fps)
+                onProgress(el / dur.toFloat())
+                val spent = android.os.SystemClock.elapsedRealtime() - t0
+                if (spent < 1000L / fps) delay(1000L / fps - spent)
             }
             codec.signalEndOfInputStream()
             drain(true)
