@@ -56,7 +56,14 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle assembleRelease --no-daemon
+        run: |
+          # Ulangi sampai 3 kali kalau repositori membatasi (429) atau jaringan putus sesaat.
+          for i in 1 2 3; do
+            gradle assembleRelease --no-daemon && exit 0
+            echo "::warning::Percobaan $i gagal, mengulang..."
+            sleep $((i * 20))
+          done
+          exit 1
 
       - name: Beri nama tetap pada APK
         run: cp app/build/outputs/apk/release/app-release.apk Aoto.apk

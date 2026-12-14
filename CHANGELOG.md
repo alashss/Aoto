@@ -1,3 +1,9 @@
+## 2.76.0
+
+- Studio Poster foto dibuat ulang: potong orang otomatis (ML Kit), kartu bisa di belakang/depan orang, 6 tata letak, 4 format (9:16, 4:5, 1:1, 16:9), 9 gaya kartu dengan miring 3D, latar (asli/kabur/gradien/polos), efek, teks.
+- Foto Live: video MP4 berulang mulus (paralaks, orbit, denyut) + kilau cahaya. Watermark AOTO tetap di tengah bawah.
+- Perbaikan rilis: galat 429 dari Maven Central (cermin Google + ulang otomatis di workflow).
+
 ## 2.75.0
 
 - Poster lagu digabung ke "Bagikan kartu lagu" (gaya: Vinil, Tiket, Blok, Laut, Senja, Antariksa, Retro, Sakura, Kode QR, dll).
