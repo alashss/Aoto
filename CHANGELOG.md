@@ -1,3 +1,9 @@
+## 2.79.0
+
+- Foto Live mulus 30 fps dan tajam (sampai 1080x1920): lapisan dibakar sekali + canvas perangkat keras. 8 gaya gerak (Paralaks, Orbit, Denyut, Melayang, Sinema, Goyang, Gelombang, Kilau) dengan tombol pratinjau gerak langsung di editor.
+- Potongan orang lebih rapi: tepi dihaluskan, dikontraskan, dan digeser ke dalam.
+- 11 bentuk kartu baru (Pemutar tegak, Polaroid, Kotak sampul, Pil, Piringan, Kaset, Tiket tegak, Stiker, Kutipan, Piksel tegak, Neon tegak) + slider ukuran kartu. Setiap kartu memuat watermark kecil AOTO.
+
 ## 2.78.0
 
 - Pilih lagu untuk Poster foto di semua daftar lagu (Koleksi, favorit, unduhan, dst): tahan lama satu lagu jadi hijau, ketuk sampai 4, tombol Poster di bilah bawah.

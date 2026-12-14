@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -116,6 +118,8 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
     var textY by remember { mutableStateOf(0.1f) }
     var textSize by remember { mutableStateOf(90f) }
     var motion by remember { mutableStateOf(0) }
+    var cardMul by remember { mutableStateOf(1f) }
+    var livePrev by remember { mutableStateOf(false) }
     var covers by remember { mutableStateOf<Map<String, android.graphics.Bitmap>>(emptyMap()) }
     var decorated by remember { mutableStateOf<List<android.graphics.Bitmap>>(emptyList()) }
     var layers by remember { mutableStateOf<Triple<android.graphics.Bitmap, android.graphics.Bitmap, android.graphics.Bitmap>?>(null) }
@@ -132,7 +136,7 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
         scope.launch {
             val b = withContext(Dispatchers.IO) {
                 try {
-                    val req = coil.request.ImageRequest.Builder(context).data(uri).size(1280, 1280).allowHardware(false).build()
+                    val req = coil.request.ImageRequest.Builder(context).data(uri).size(1800, 1800).allowHardware(false).build()
                     (coil.Coil.imageLoader(context).execute(req).drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap
                 } catch (_: Throwable) { null }
             }
@@ -176,7 +180,7 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
     }
     fun spec(w: Int, h: Int): PosterSpec = PosterSpec(
         w, h, photo, cutout, bgBlur, filter, pScale, pDx, pDy, bgMode, bgDim, bgColor, accent.toArgb(),
-        decorated.mapIndexedNotNull { i, b -> slots.getOrNull(i)?.let { PosterCard(b, it) } }, depth,
+        decorated.mapIndexedNotNull { i, b -> slots.getOrNull(i)?.let { PosterCard(b, it.copy(scale = it.scale * cardMul)) } }, depth,
         vignette, grain, bloom, text, textX, textY, textSize, Color.White.toArgb(), motion
     )
     val (fw, fh) = FORMATS[fmt].second
@@ -205,9 +209,7 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                         OutlinedButton(onClick = {
                             liveProgress = 0f
                             scope.launch {
-                                val lk = 1280f / maxOf(fw, fh)
-                                val lw = ((fw * lk).toInt() / 2) * 2; val lh = ((fh * lk).toInt() / 2) * 2
-                                val f = withContext(Dispatchers.Default) { PosterScene.live(context, lw, lh, { w, h -> spec(w, h) }) { liveProgress = it } }
+                                val f = withContext(Dispatchers.Default) { PosterScene.live(context, fw, fh, { w, h -> spec(w, h) }) { liveProgress = it } }
                                 liveProgress = null; liveFile = f
                                 if (f == null) toast("Perangkat ini gagal membuat video")
                             }
@@ -266,42 +268,63 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                         }
                         Box(Modifier.size(boxW, boxH).shadow(16.dp, RoundedCornerShape(14.dp)).clip(RoundedCornerShape(14.dp)).background(Color(0xFF16161F))) {
                             val ly = layers
-                            if (ly != null) Image(ly.first.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
                             val sp0 = spec(2, 2)
+                            val tr = androidx.compose.animation.core.rememberInfiniteTransition(label = "live")
+                            val tAnim by tr.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(3600, easing = androidx.compose.animation.core.LinearEasing)), label = "t")
+                            val lt = if (livePrev) tAnim else null
+                            val kp = minOf(pw, ph) / 1080f
+                            val mo = if (lt != null) PosterScene.personMotion(motion, lt, kp) else null
                             @Composable
                             fun CardImg(i: Int) {
                                 val bm = decorated.getOrNull(i) ?: return
-                                val sl = slots.getOrNull(i) ?: return
+                                val sl0 = slots.getOrNull(i) ?: return
+                                val sl = sl0.copy(scale = sl0.scale * cardMul)
                                 val sc = PosterScene.cardScale(pw.toInt(), sl)
                                 val wPx = bm.width * sc; val hPx = bm.height * sc
+                                val cm = if (lt != null) PosterScene.cardMotion(motion, i, lt, kp) else null
                                 Image(
                                     bm.asImageBitmap(), null,
                                     Modifier
                                         .offset { IntOffset((sl.x * pw - wPx / 2f).roundToInt(), (sl.y * ph - hPx / 2f).roundToInt()) }
                                         .size(with(dens) { wPx.toDp() }, with(dens) { hPx.toDp() })
-                                        .graphicsLayer { rotationZ = sl.rot },
+                                        .graphicsLayer { translationX = cm?.get(0) ?: 0f; translationY = cm?.get(1) ?: 0f; rotationZ = sl.rot + (cm?.get(2) ?: 0f) },
                                     contentScale = ContentScale.FillBounds
                                 )
                             }
+                            if (ly != null) Image(
+                                ly.first.asImageBitmap(), null,
+                                Modifier.fillMaxSize().graphicsLayer { if (mo != null) { translationX = mo.bgDx; translationY = mo.bgDy; scaleX = mo.bgZoom; scaleY = mo.bgZoom } },
+                                contentScale = ContentScale.FillBounds
+                            )
                             decorated.indices.forEach { i -> if (PosterScene.isBehind(sp0, i)) CardImg(i) }
-                            if (ly != null) Image(ly.second.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                            if (ly != null) Image(
+                                ly.second.asImageBitmap(), null,
+                                Modifier.fillMaxSize().graphicsLayer {
+                                    if (mo != null) { translationX = mo.pDx; translationY = mo.pDy; rotationZ = mo.pRot; scaleX = mo.pScale; scaleY = mo.pScale; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.9f) }
+                                },
+                                contentScale = ContentScale.FillBounds
+                            )
                             decorated.indices.forEach { i -> if (!PosterScene.isBehind(sp0, i)) CardImg(i) }
                             if (ly != null) Image(ly.third.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+                            if (lt != null) androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                                drawIntoCanvas { cv -> PosterScene.drawSweep(cv.nativeCanvas, pw.toInt(), ph.toInt(), lt, kp, PosterScene.sparkleCount(motion)) }
+                            }
                             // lapisan sentuh transparan di paling atas: menggeser/mencubit kartu tidak menggambar ulang gambar
                             decorated.indices.forEach { i ->
                                 val sl = slots.getOrNull(i) ?: return@forEach
-                                val wPx = pw * PosterScene.CARD_FRAC * sl.scale
-                                val hPx = wPx * CardArt.H / CardArt.W
+                                val bm = decorated[i]
+                                val sc = PosterScene.cardScale(pw.toInt(), sl.copy(scale = sl.scale * cardMul))
+                                val wPx = (bm.width - 260) * sc; val hPx = (bm.height - 260) * sc
                                 Box(
                                     Modifier
                                         .offset { IntOffset((sl.x * pw - wPx / 2f).roundToInt(), (sl.y * ph - hPx / 2f).roundToInt()) }
                                         .size(with(dens) { wPx.toDp() }, with(dens) { hPx.toDp() })
-                                        .pointerInput(i, pw, ph) {
+                                        .pointerInput(i, pw, ph, cardMul) {
                                             detectTransformGestures { _, pan, zoom, _ ->
                                                 val c = slots.getOrNull(i) ?: return@detectTransformGestures
                                                 slots[i] = c.copy(
                                                     x = (c.x + pan.x / pw).coerceIn(0.03f, 0.97f), y = (c.y + pan.y / ph).coerceIn(0.03f, 0.93f),
-                                                    scale = (c.scale * zoom).coerceIn(0.2f, 1.3f)
+                                                    scale = (c.scale * zoom).coerceIn(0.15f, 1.6f)
                                                 )
                                             }
                                         }
@@ -359,6 +382,7 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     CardArt.Style.entries.forEach { s -> OptionChip(s.label, cardStyle == s, { cardStyle = s }) }
                                 }
+                                Sl("Ukuran kartu", cardMul, 0.4f..1.6f, accent) { cardMul = it }
                                 Sl("Miring 3D", tilt, 0f..40f, accent) { tilt = it }
                                 Sl("Bayangan", shadow, 0f..1f, accent) { shadow = it }
                                 Sl("Cahaya kartu", cardGlow, 0f..1f, accent) { cardGlow = it }
@@ -387,11 +411,14 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                                 Sl("Ukuran", textSize, 40f..200f, accent) { textSize = it }
                             }
                             else -> {
-                                Text("Foto Live = video MP4 pendek yang berulang mulus.", color = Color.White.copy(0.7f), fontSize = 12.sp)
-                                Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    PosterScene.motions.forEachIndexed { i, n -> OptionChip(n, motion == i, { motion = i }) }
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Button(onClick = { livePrev = !livePrev }) { Text(if (livePrev) "⏸ Hentikan pratinjau" else "▶ Putar pratinjau gerak") }
+                                    Text(PosterScene.motionInfo.getOrElse(motion) { "" }, color = Color.White.copy(0.6f), fontSize = 11.sp, modifier = Modifier.weight(1f))
                                 }
-                                Text("Paralaks: orang bergoyang, latar bergeser, kartu melayang. Orbit: kartu mengitari. Denyut: orang berdenyut pelan. Semuanya dengan kilau cahaya. Buat videonya setelah menekan Buat poster.", color = Color.White.copy(0.55f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                                Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    PosterScene.motions.forEachIndexed { i, n -> OptionChip(n, motion == i, { motion = i; livePrev = true }) }
+                                }
+                                Text("Video MP4 sampai 1080x1920, 30 fps, berulang mulus. Buat videonya setelah menekan Buat poster.", color = Color.White.copy(0.5f), fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
                             }
                         }
                     }

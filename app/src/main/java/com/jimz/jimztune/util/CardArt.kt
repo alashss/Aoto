@@ -24,10 +24,23 @@ object CardArt {
     const val H = 260
 
     enum class Style(val label: String) {
-        KACA("Kaca"), BLOK("Blok"), NEON("Neon"), VINIL("Vinil"), RETRO("Retro"), SENJA("Senja"), PIKSEL("Piksel 8-bit"), MINIMAL("Minimal"), TIKET("Tiket")
+        KACA("Kaca"), BLOK("Blok"), NEON("Neon"), VINIL("Vinil"), RETRO("Retro"), SENJA("Senja"), PIKSEL("Piksel 8-bit"), MINIMAL("Minimal"), TIKET("Tiket"),
+        // bentuk lain: tegak, kotak, bulat, dll (digambar di CardShapes)
+        TEGAK("Pemutar tegak"), POLAROID("Polaroid"), KOTAK("Kotak sampul"), PIL("Pil"), PIRINGAN("Piringan"), KASET("Kaset"),
+        TIKET_TEGAK("Tiket tegak"), STIKER("Stiker"), LIRIK("Kutipan"), PIKSEL_TEGAK("Piksel tegak"), NEON_TEGAK("Neon tegak")
     }
 
-    private fun txt(c: Canvas, s: String, x: Float, y: Float, size: Float, color: Int, face: Typeface, maxW: Float, glow: Int? = null) {
+    /** Menanam watermark kecil AOTO di kartu (selalu ada di setiap kartu). */
+    internal fun wm(c: Canvas, cx: Float, cy: Float, dark: Boolean, s: Float = 1f) {
+        val ink = if (dark) 0xFF161616.toInt() else Color.WHITE
+        AotoMark.draw(c, cx - 27f * s, cy, 22f * s, ink, AotoMark.ORANGE, 205)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = ink; alpha = 205; textSize = 17f * s; typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD); letterSpacing = 0.28f
+        }
+        c.drawText("AOTO", cx - 12f * s, cy + 6f * s, p)
+    }
+
+    internal fun txt(c: Canvas, s: String, x: Float, y: Float, size: Float, color: Int, face: Typeface, maxW: Float, glow: Int? = null) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; textSize = size; typeface = face }
         var t = s
         if (p.measureText(t) > maxW) {
@@ -41,7 +54,7 @@ object CardArt {
         c.drawText(t, x, y, p)
     }
 
-    private fun cover(c: Canvas, bmp: Bitmap?, r: RectF, rad: Float, accent: Int) {
+    internal fun cover(c: Canvas, bmp: Bitmap?, r: RectF, rad: Float, accent: Int) {
         c.save()
         c.clipPath(Path().apply { addRoundRect(r, rad, rad, Path.Direction.CW) })
         if (bmp != null) {
@@ -52,7 +65,7 @@ object CardArt {
         c.restore()
     }
 
-    private fun progress(c: Canvas, x: Float, y: Float, w: Float, frac: Float, track: Int, fill: Int, thick: Float, round: Boolean = true) {
+    internal fun progress(c: Canvas, x: Float, y: Float, w: Float, frac: Float, track: Int, fill: Int, thick: Float, round: Boolean = true) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.color = track
         if (round) c.drawRoundRect(RectF(x, y, x + w, y + thick), thick, thick, p) else c.drawRect(x, y, x + w, y + thick, p)
@@ -60,12 +73,13 @@ object CardArt {
         if (round) c.drawRoundRect(RectF(x, y, x + w * frac, y + thick), thick, thick, p) else c.drawRect(x, y, x + w * frac, y + thick, p)
     }
 
-    private fun play(c: Canvas, cx: Float, cy: Float, r: Float, color: Int) {
+    internal fun play(c: Canvas, cx: Float, cy: Float, r: Float, color: Int) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
         c.drawPath(Path().apply { moveTo(cx - r * 0.35f, cy - r * 0.55f); lineTo(cx + r * 0.6f, cy); lineTo(cx - r * 0.35f, cy + r * 0.55f); close() }, p)
     }
 
     fun render(ctx: Context, style: Style, title: String, artist: String, cover: Bitmap?, accent: Int): Bitmap {
+        if (style.ordinal >= Style.TEGAK.ordinal) return CardShapes.render(ctx, style, title, artist, cover, accent)
         val bmp = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         val bold = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
@@ -180,6 +194,7 @@ object CardArt {
                 while (bx < rect.right - 40) { val bw = 4f + (i * 7 % 5) * 3f; c.drawRect(bx, rect.top + 60, bx + bw, rect.bottom - 60, p); bx += bw + 6f; i++ }
             }
         }
+        wm(c, W - 100f, 24f, style == Style.MINIMAL || style == Style.TIKET)
         return bmp
     }
 }

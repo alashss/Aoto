@@ -73,7 +73,72 @@ object PosterLayouts {
 /** Adegan Poster foto. Satu jalur gambar dipakai pratinjau, PNG akhir, dan video Live. Watermark AOTO selalu ada. */
 object PosterScene {
     const val CARD_FRAC = 0.8f
-    val motions = listOf("Paralaks", "Orbit", "Denyut")
+    val motions = listOf("Paralaks", "Orbit", "Denyut", "Melayang", "Sinema", "Goyang", "Gelombang", "Kilau")
+    val motionInfo = listOf(
+        "Orang bergoyang, latar bergeser, kartu melayang pelan.",
+        "Kartu mengitari orang dalam lingkaran.",
+        "Orang berdenyut pelan seperti detak lagu.",
+        "Kartu naik-turun bergantian seperti balon.",
+        "Kamera mendorong masuk pelan, ala film.",
+        "Orang dan kartu miring-miring mengikuti irama.",
+        "Kartu bergelombang kiri-kanan.",
+        "Hujan kilau di seluruh poster."
+    )
+
+    /** Gerak orang/latar pada waktu [t] (0..1, periodik). Satuan piksel sudah dikali [k]. */
+    class Mo(val bgDx: Float, val bgDy: Float, val bgZoom: Float, val pDx: Float, val pDy: Float, val pRot: Float, val pScale: Float)
+
+    fun personMotion(m: Int, t: Float, k: Float): Mo {
+        val ph = t * 2f * PI.toFloat()
+        val s1 = sin(ph); val ease = (1f - kotlin.math.cos(ph)) / 2f
+        return when (m) {
+            1 -> Mo(-s1 * 6f * k, 0f, 1.05f, s1 * 6f * k, 0f, 0f, 1f)
+            2 -> Mo(0f, 0f, 1.04f + 0.02f * s1, 0f, 0f, 0f, 1f + 0.03f * s1)
+            3 -> Mo(0f, -s1 * 10f * k, 1.05f, 0f, 0f, 0f, 1f)
+            4 -> Mo(0f, 0f, 1.03f + 0.05f * ease, 0f, 0f, 0f, 1f + 0.025f * ease)
+            5 -> Mo(-s1 * 6f * k, 0f, 1.05f, s1 * 8f * k, 0f, s1 * 1.8f, 1f)
+            6 -> Mo(-s1 * 8f * k, 0f, 1.05f, s1 * 8f * k, 0f, 0f, 1f)
+            7 -> Mo(0f, 0f, 1.04f, 0f, 0f, 0f, 1f + 0.012f * s1)
+            else -> Mo(-s1 * 9f * k, 0f, 1.06f, s1 * 12f * k, 0f, 0f, 1f + 0.012f * sin(ph * 2f))
+        }
+    }
+
+    /** dx, dy (piksel), rot (derajat) untuk kartu ke-[i] pada waktu [t]. */
+    fun cardMotion(m: Int, i: Int, t: Float, k: Float): FloatArray {
+        val ph = t * 2f * PI.toFloat()
+        val ease = (1f - kotlin.math.cos(ph)) / 2f
+        return when (m) {
+            1 -> floatArrayOf(kotlin.math.cos(ph + i * 1.57f) * 42f * k, sin(ph + i * 1.57f) * 30f * k, sin(ph + i) * 2f)
+            2 -> floatArrayOf(0f, sin(ph + i) * 8f * k, 0f)
+            3 -> floatArrayOf(sin(ph * 2f + i) * 6f * k, sin(ph + i * 1.6f) * 38f * k, sin(ph + i) * 1.2f)
+            4 -> floatArrayOf(0f, -ease * 22f * k, 0f)
+            5 -> floatArrayOf(sin(ph + i) * 6f * k, 0f, sin(ph + i * 1.3f) * 7f)
+            6 -> floatArrayOf(sin(ph + i * 1.2f) * 30f * k, kotlin.math.cos(ph + i * 1.2f) * 14f * k, sin(ph + i) * 2.5f)
+            7 -> floatArrayOf(0f, sin(ph + i) * 8f * k, sin(ph + i) * 1f)
+            else -> floatArrayOf(kotlin.math.cos(ph + i * 1.1f) * 10f * k, sin(ph + i * 1.7f) * 16f * k, sin(ph + i) * 1.6f)
+        }
+    }
+
+    fun sparkleCount(m: Int) = if (m == 7) 44 else 16
+
+    /** Kilau cahaya menyapu + bintang kecil berkedip. Dipakai Live dan pratinjau Live. */
+    fun drawSweep(c: Canvas, w: Int, h: Int, t: Float, k: Float, count: Int) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        val ph = t * 2f * PI.toFloat()
+        val bx = (t * 1.8f - 0.4f) * w
+        p.shader = LinearGradient(bx - 160f * k, 0f, bx + 160f * k, 160f * k, intArrayOf(0x00FFFFFF, 0x33FFFFFF, 0x00FFFFFF), null, Shader.TileMode.CLAMP)
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p); p.shader = null
+        p.color = Color.WHITE
+        for (i in 0 until count) {
+            val sx = ((i * 7919) % 1000) / 1000f * w
+            val sy = ((i * 104729) % 1000) / 1000f * h * 0.9f
+            val tw = (sin(ph * 2f + i * 0.9f) + 1f) / 2f
+            val r = (4f + (i % 4) * 3f) * k * tw
+            p.alpha = (tw * 220).toInt()
+            c.drawRect(sx - r, sy - r * 0.18f, sx + r, sy + r * 0.18f, p)
+            c.drawRect(sx - r * 0.18f, sy - r, sx + r * 0.18f, sy + r, p)
+        }
+    }
 
     class Filter(val label: String, val m: FloatArray?)
 
@@ -140,10 +205,7 @@ object PosterScene {
 
     private fun drawCard(c: Canvas, sp: PosterSpec, cd: PosterCard, i: Int, k: Float, ph: Float?, p: Paint) {
         var dx = 0f; var dy = 0f; var wob = 0f
-        if (ph != null) {
-            if (sp.motion == 1) { dx = kotlin.math.cos(ph + i * 1.57f) * 42f * k; dy = sin(ph + i * 1.57f) * 30f * k; wob = sin(ph + i) * 2f }
-            else { dx = kotlin.math.cos(ph + i * 1.1f) * 10f * k; dy = sin(ph + i * 1.7f) * 16f * k; wob = sin(ph + i) * 1.6f }
-        }
+        if (ph != null) { val mv = cardMotion(sp.motion, i, ph / (2f * PI.toFloat()), k); dx = mv[0]; dy = mv[1]; wob = mv[2] }
         val sc = cardScale(sp.w, cd.slot)
         c.save()
         c.translate(cd.slot.x * sp.w + dx, cd.slot.y * sp.h + dy)
@@ -267,10 +329,44 @@ object PosterScene {
         return b
     }
 
-    /** Merekam video MP4 pendek (H.264) yang bisa diulang mulus. [make] membuat spec untuk ukuran video. */
-    suspend fun live(context: Context, w: Int, h: Int, make: (Int, Int) -> PosterSpec, onProgress: (Float) -> Unit): File? {
+    /** Bingkai Live: lapisan sudah dibakar sekali (latar, orang, hiasan atas), jadi tiap bingkai hanya memindah bitmap. */
+    private fun liveFrame(c: Canvas, sp: PosterSpec, bg: Bitmap, person: Bitmap?, over: Bitmap, t: Float) {
+        val w = sp.w; val h = sp.h
+        val k = w.coerceAtMost(h) / 1080f
+        val mo = personMotion(sp.motion, t, k)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        c.save(); c.translate(w / 2f + mo.bgDx, h / 2f + mo.bgDy); c.scale(mo.bgZoom, mo.bgZoom)
+        c.drawBitmap(bg, -w / 2f, -h / 2f, p); c.restore()
+        sp.cards.forEachIndexed { i, cd -> if (isBehind(sp, i)) drawCard(c, sp, cd, i, k, t * 2f * PI.toFloat(), p) }
+        if (person != null) {
+            c.save(); c.translate(w / 2f + mo.pDx, h * 0.9f + mo.pDy); c.rotate(mo.pRot); c.scale(mo.pScale, mo.pScale)
+            c.drawBitmap(person, -w / 2f, -h * 0.9f, p); c.restore()
+        }
+        sp.cards.forEachIndexed { i, cd -> if (!isBehind(sp, i)) drawCard(c, sp, cd, i, k, t * 2f * PI.toFloat(), p) }
+        c.drawBitmap(over, 0f, 0f, p)
+        drawSweep(c, w, h, t, k, sparkleCount(sp.motion))
+    }
+
+    /**
+     * Merekam video MP4 pendek (H.264, sampai 1080x1920) yang berulang mulus. [make] membuat spec untuk ukuran video.
+     * Canvas perangkat keras dan lapisan yang dibakar membuat tiap bingkai murah, jadi gerak halus 30 fps.
+     */
+    suspend fun live(context: Context, fw: Int, fh: Int, make: (Int, Int) -> PosterSpec, onProgress: (Float) -> Unit): File? {
+        for (longSide in intArrayOf(1920, 1280)) {
+            val k = longSide.toFloat() / maxOf(fw, fh)
+            val w = ((fw * k).toInt() / 2) * 2; val h = ((fh * k).toInt() / 2) * 2
+            val f = liveAt(context, w, h, make, onProgress)
+            if (f != null) return f
+        }
+        return null
+    }
+
+    private suspend fun liveAt(context: Context, w: Int, h: Int, make: (Int, Int) -> PosterSpec, onProgress: (Float) -> Unit): File? {
         val fps = 30
         val sp = make(w, h)
+        val bg = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { drawBackground(Canvas(it), sp, null) }
+        val person = if (sp.cutout != null) Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { drawPerson(Canvas(it), sp, null) } else null
+        val over = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).also { drawOverlay(Canvas(it), sp, null) }
         val dir = File(context.cacheDir, "shared").apply { mkdirs() }
         val out = File(dir, "aoto_live_${System.currentTimeMillis()}.mp4")
         var codec: MediaCodec? = null
@@ -279,7 +375,7 @@ object PosterScene {
         try {
             val fmt = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h).apply {
                 setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
-                setInteger(MediaFormat.KEY_BIT_RATE, 6_000_000)
+                setInteger(MediaFormat.KEY_BIT_RATE, if (w * h > 1_500_000) 14_000_000 else 8_000_000)
                 setInteger(MediaFormat.KEY_FRAME_RATE, fps)
                 setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
             }
@@ -310,16 +406,15 @@ object PosterScene {
                     }
                 }
             }
-            // Waktu gerak mengikuti jam asli (bukan hitungan bingkai), jadi kalau HP lambat gerakannya tetap benar,
-            // hanya kurang rapat. Cap waktu Surface = jam sistem, jadi durasi video juga persis.
-            val dur = 3200L
+            // Gerak mengikuti jam asli supaya kecepatan benar; cap waktu Surface juga jam sistem.
+            val dur = 3600L
             val start = android.os.SystemClock.elapsedRealtime()
             while (true) {
                 val t0 = android.os.SystemClock.elapsedRealtime()
                 val el = t0 - start
                 if (el >= dur) break
-                val canvas = surface.lockCanvas(null)
-                draw(canvas, sp, el / dur.toFloat())
+                val canvas = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) surface.lockHardwareCanvas() else surface.lockCanvas(null)
+                liveFrame(canvas, sp, bg, person, over, el / dur.toFloat())
                 surface.unlockCanvasAndPost(canvas)
                 drain(false)
                 onProgress(el / dur.toFloat())
