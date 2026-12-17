@@ -119,6 +119,7 @@ class IslandController(private val context: Context, private val player: Player)
     private var radius = 0f
     private var anim: ValueAnimator? = null
     private var animTw = 0
+    private var lastPeekId: String? = null
     private var animTh = 0
     private var textGen = 0
     private var glowCol = 0
@@ -145,7 +146,13 @@ class IslandController(private val context: Context, private val player: Player)
         }
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
             refresh()
-            if (ui != null && mediaItem != null && IslandPrefs.autoExpand) peek()
+            // Hanya lagu yang benar-benar berganti yang membuka pil; muat ulang antrean / ulang lagu yang sama tidak.
+            val id = mediaItem?.mediaId
+            val real = reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO || reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK
+            if (id != null && id != lastPeekId && real) {
+                lastPeekId = id
+                if (ui != null && IslandPrefs.autoExpand) peek()
+            }
         }
         override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) = refresh()
     }

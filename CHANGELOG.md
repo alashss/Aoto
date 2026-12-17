@@ -1,3 +1,9 @@
+## 2.84.0
+
+- Dynamic Island: tidak lagi membuka sendiri berulang (hanya saat lagu benar-benar berganti); tema Kaca/Liquid Glass lebih pekat supaya teks terbaca.
+- Tombol Acak semua memakai ikon, bukan emoji.
+- Koleksi: chip Favorit dihapus dari atas (Lagu yang disukai sudah tersemat di daftar); tab awal jadi Playlist.
+
 ## 2.83.0
 
 - Setelan dan Profil searah gaya baru: judul layar 26sp tegas, judul bagian polos 18sp (tanpa garis neon/huruf kapital), jarak 16dp seragam.

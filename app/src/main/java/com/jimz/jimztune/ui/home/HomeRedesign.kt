@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -92,10 +93,14 @@ internal fun HomeChips(busy: String?, onPick: (label: String, query: String) -> 
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         val accent = LocalCoverTheme.current.accent
-        Text(
-            "🔀  Acak semua", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF0B0B12),
-            modifier = Modifier.clip(PackCircle).background(accent).clickable(onClick = onShuffle).padding(horizontal = 16.dp, vertical = 8.dp)
-        )
+        Row(
+            Modifier.clip(PackCircle).background(accent).clickable(onClick = onShuffle).padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Rounded.Shuffle, contentDescription = null, tint = Color(0xFF0B0B12), modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("Acak semua", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF0B0B12))
+        }
         MOODS.forEach { (label, query) ->
             val loading = busy == label
             Text(

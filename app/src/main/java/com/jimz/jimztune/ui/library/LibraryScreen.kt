@@ -166,7 +166,7 @@ fun LibraryScreen(
 ) {
     val library = AppGraph.library
     val downloads = AppGraph.downloads
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(1) }
     var openPlaylistId by rememberSaveable { mutableStateOf<String?>(null) }
 
     BackHandler(enabled = tab == 1 && openPlaylistId != null) { openPlaylistId = null }
@@ -175,7 +175,7 @@ fun LibraryScreen(
     androidx.compose.runtime.CompositionLocalProvider(com.jimz.jimztune.ui.components.LocalOnline provides online) {
     Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
         LibraryHeader(onAdd = { tab = 1; openPlaylistId = null; LibraryUi.requestCreate = true })
-        LibraryChips(TABS, listOf(1, 0, 2, 3, 5, 4), tab) { tab = it; openPlaylistId = null }
+        LibraryChips(TABS, listOf(1, 2, 3, 5, 4), tab) { tab = it; openPlaylistId = null }
         Box(modifier = Modifier.weight(1f)) {
             // Pindah tab: isi lama bergeser keluar sambil memudar, isi baru masuk dari arah tab yang dipilih.
             AnimatedContent(
