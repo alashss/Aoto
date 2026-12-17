@@ -174,20 +174,8 @@ fun LibraryScreen(
 
     androidx.compose.runtime.CompositionLocalProvider(com.jimz.jimztune.ui.components.LocalOnline provides online) {
     Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
-        ScreenHeader(
-            title = "Koleksi",
-            subtitle = "${library.favorites.size} favorit  •  ${library.playlists.size} playlist  •  ${library.likedArtists.size} artis  •  ${library.likedAlbums.size} album  •  ${downloads.songs.size} unduhan"
-        )
-        SegmentedTabs(
-            labels = TABS,
-            selected = tab,
-            onSelect = {
-                tab = it
-                openPlaylistId = null
-            },
-            modifier = Modifier.padding(horizontal = 20.dp)
-        )
-        Spacer(Modifier.height(6.dp))
+        LibraryHeader(onAdd = { tab = 1; openPlaylistId = null; LibraryUi.requestCreate = true })
+        LibraryChips(TABS, listOf(1, 0, 2, 3, 5, 4), tab) { tab = it; openPlaylistId = null }
         Box(modifier = Modifier.weight(1f)) {
             // Pindah tab: isi lama bergeser keluar sambil memudar, isi baru masuk dari arah tab yang dipilih.
             AnimatedContent(
@@ -215,7 +203,8 @@ fun LibraryScreen(
                         currentId = currentId,
                         onPlay = onPlay,
                         openId = openPlaylistId,
-                        onOpen = { openPlaylistId = it }
+                        onOpen = { openPlaylistId = it },
+                        onOpenFavorites = { tab = 0; openPlaylistId = null }
                     )
                     2 -> RefList(
                         refs = library.likedArtists, round = true,
@@ -368,7 +357,8 @@ private fun PlaylistTab(
     currentId: String?,
     onPlay: (List<SearchItem>, Int) -> Unit,
     openId: String?,
-    onOpen: (String?) -> Unit
+    onOpen: (String?) -> Unit,
+    onOpenFavorites: () -> Unit = {}
 ) {
     val library = AppGraph.library
     val inviteScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -377,6 +367,7 @@ private fun PlaylistTab(
     androidx.compose.runtime.LaunchedEffect(Unit) { try { com.jimz.jimztune.data.share.PlaylistSync.syncAll() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { } }
     var showCreate by remember { mutableStateOf(false) }
     var showImport by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(LibraryUi.requestCreate) { if (LibraryUi.requestCreate) { showCreate = true; LibraryUi.requestCreate = false } }
     var showAddSongs by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     var showPlSettings by remember { mutableStateOf(false) }
@@ -455,27 +446,14 @@ private fun PlaylistTab(
             }
         } else LazyColumn(contentPadding = PaddingValues(bottom = LocalOverlayPadding.current)) {
             item {
-                NewPlaylistButton(
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
-                    onClick = { showCreate = true }
-                )
-            }
-            item {
-                ImportPlaylistButton(
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp),
-                    onClick = { showImport = true }
-                )
-            }
-            if (library.playlists.isEmpty() && library.likedPlaylists.isEmpty()) {
-                item {
-                    Text(
-                        "Belum ada playlist. Buat satu, lalu simpan lagu lewat menu ⋮. Playlist dari pencarian bisa disuka atau disimpan ke sini.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
-                    )
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Terbaru", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    ViewModeButton()
                 }
             }
+            item { LikedPinnedRow(library.favorites.size, onOpenFavorites) }
+            item { ActionRow(Icons.Rounded.Add, "Buat playlist") { showCreate = true } }
+            item { ActionRow(Icons.Rounded.Download, "Impor playlist") { showImport = true } }
             item { ListLabel("Playlist cerdas") }
             items(smartLists, key = { "smart_" + it.id }) { sm ->
                 SmartRow(sm, Modifier.animateItem()) { onOpen("smart:" + sm.id) }
@@ -746,79 +724,21 @@ private fun PlaylistTile(title: String, subtitle: String, cover: @Composable (an
 
 @Composable
 private fun PlaylistRow(playlist: Playlist, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val accent = LocalCoverTheme.current.accent
-    val cardShape = PackShape(10.dp)
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 5.dp)
-            .clip(cardShape)
-            .cardSurface(cardShape)
-            .clickable(onClick = onClick)
-            .padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        PlaylistCover(playlist, size = 56.dp)
-        Spacer(Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                playlist.name,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                "${playlist.songs.size} lagu",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = accent.copy(alpha = 0.8f))
+    SpotRow(playlist.name, "Playlist • ${playlist.songs.size} lagu", modifier = modifier, onClick = onClick) {
+        PlaylistCover(playlist, size = 58.dp, radius = 6.dp)
     }
 }
 
 @Composable
 private fun SmartRow(smart: SmartLists.Smart, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val accent = LocalCoverTheme.current.accent
-    val cardShape = PackShape(10.dp)
     val icon = when (smart.id) {
         "month" -> Icons.Rounded.TrendingUp
         "old" -> Icons.Rounded.Replay
         else -> Icons.Rounded.History
     }
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 5.dp)
-            .clip(cardShape)
-            .cardSurface(cardShape)
-            .clickable(onClick = onClick)
-            .padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(PackShape(14.dp))
-                .background(accent.copy(alpha = 0.18f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(28.dp))
-        }
-        Spacer(Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(smart.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                "${smart.songs.size} lagu · ${smart.hint}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = accent.copy(alpha = 0.8f))
+    SpotRow(smart.title, "Pintar • ${smart.songs.size} lagu", modifier = modifier, onClick = onClick) {
+        IconCover(icon, listOf(accent.copy(alpha = 0.55f), accent.copy(alpha = 0.22f)))
     }
 }
 
@@ -826,10 +746,10 @@ private fun SmartRow(smart: SmartLists.Smart, modifier: Modifier = Modifier, onC
 private fun ListLabel(text: String) {
     Text(
         text,
-        style = MaterialTheme.typography.titleSmall,
+        fontSize = 13.sp,
         fontWeight = FontWeight.SemiBold,
-        color = LocalCoverTheme.current.accent,
-        modifier = Modifier.padding(start = 24.dp, end = 20.dp, top = 14.dp, bottom = 4.dp)
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, end = 20.dp, top = 16.dp, bottom = 2.dp)
     )
 }
 
@@ -841,50 +761,23 @@ private fun LikedPlaylistRow(
     onClick: () -> Unit,
     onUnlike: () -> Unit
 ) {
-    val cardShape = PackShape(10.dp)
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 5.dp)
-            .clip(cardShape)
-            .cardSurface(cardShape)
-            .clickable(onClick = onClick)
-            .padding(start = 10.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
+    val ctx = LocalContext.current
+    SpotRow(
+        ref.title, "Playlist • " + ref.subtitle.ifBlank { "YouTube Music" }.substringBefore(" • "),
+        modifier = modifier, onClick = onClick,
+        trailing = {
+            IconButton(onClick = { com.jimz.jimztune.ui.components.sharePlaylistRef(ctx, ref) }) {
+                Icon(Icons.Rounded.Share, contentDescription = "Bagikan", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(onClick = onUnlike) {
+                Icon(Icons.Rounded.Favorite, contentDescription = "Batal suka playlist", tint = LikeColor)
+            }
+        }
     ) {
         AsyncImage(
-            model = ref.thumbnailUrl,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(56.dp)
-                .glassLite(PackShape(14.dp))
-                .clip(PackShape(14.dp))
+            model = ref.thumbnailUrl, contentDescription = null, contentScale = ContentScale.Crop,
+            modifier = Modifier.size(58.dp).clip(PackShape(6.dp))
         )
-        Spacer(Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                ref.title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                ref.subtitle.ifBlank { "Playlist YouTube Music" },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        val ctx = LocalContext.current
-        IconButton(onClick = { com.jimz.jimztune.ui.components.sharePlaylistRef(ctx, ref) }) {
-            Icon(Icons.Rounded.Share, contentDescription = "Bagikan", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        IconButton(onClick = onUnlike) {
-            Icon(Icons.Rounded.Favorite, contentDescription = "Batal suka playlist", tint = LikeColor)
-        }
     }
 }
 

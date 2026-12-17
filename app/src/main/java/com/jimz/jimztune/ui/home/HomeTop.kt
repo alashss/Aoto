@@ -76,20 +76,18 @@ fun HomeTop(
 ) {
     Column {
         if (AppGraph.auth.isLoggedIn) {
-            ProfileCard(onOpenProfile, onOpenAnnouncements)
+            HomeHeader(
+                onOpenSearch = onOpenSearch, onOpenProfile = onOpenProfile, onOpenAnnouncements = onOpenAnnouncements,
+                onOpenRanking = { onOpenRanking(RankKind.LISTEN, RankPeriod.ALL) },
+                showRanking = AppGraph.remote.featureOn("ranking")
+            )
         } else {
-            Header(onOpenSearch = null)
+            Header(onOpenSearch = onOpenSearch)
         }
-
-        SearchRow(
-            onOpenSearch,
-            onOpenRanking = { onOpenRanking(RankKind.LISTEN, RankPeriod.ALL) },
-            showRanking = AppGraph.remote.featureOn("ranking")
-        )
 
         BannerCarousel(
             banners = banners,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = 8.dp),
             extraPages = buildList<@Composable () -> Unit> {
                 if (AppGraph.remote.featureOn("ranking")) {
                     if (AppGraph.remote.featureOn("top_listeners")) add { RankingCard(RankKind.LISTEN) { p -> onOpenRanking(RankKind.LISTEN, p) } }

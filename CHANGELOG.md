@@ -1,3 +1,8 @@
+## 2.80.0
+
+- Koleksi dirombak gaya Spotify: header simpel (avatar, judul, tombol +), chip filter yang bisa digeser, daftar baris datar (sampul + judul + keterangan), "Lagu yang disukai" tersemat di atas, baris Buat/Impor playlist.
+- Beranda dirombak: header ringkas (avatar, sapaan, level, peringkat, notifikasi, cari), chip Acak semua + suasana, akses cepat kisi 2 kolom, banner baru dengan kartu berikutnya mengintip dan indikator memanjang, judul bagian lebih tegas.
+
 ## 2.79.1
 
 - Perbaikan build: import animateFloat dan cabang else pada CardArt.

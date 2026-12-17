@@ -160,33 +160,36 @@ fun HomeScreen(
         contentPadding = PaddingValues(bottom = overlay)
     ) {
         item { top() }
-        if (com.jimz.jimztune.data.social.RoomSession.roomId != null) item { com.jimz.jimztune.ui.social.RoomHomeCard() }
-        item { com.jimz.jimztune.ui.stats.RewindHomeCard() }
-        if (AppGraph.remote.featureOn("streak")) item { com.jimz.jimztune.ui.stats.StreakCard() }
-        item { com.jimz.jimztune.ui.home.GlobalChatHomeCard() }
-        if (maintenance.enabled && isOwner) {
-            item { OwnerMaintenanceNotice() }
-        }
-
-        item {
-            MoodChips(busy = vm.moodBusy) { label, query ->
-                vm.playMood(label, query, onResult = { onPlay(it, 0) }, onFail = {
-                    android.widget.Toast.makeText(ctx, "Belum bisa memuat lagu. Coba lagi.", android.widget.Toast.LENGTH_SHORT).show()
-                })
-            }
-        }
-
         item {
             val pool = {
                 (vm.shelves.flatMap { it.items } + recent + AppGraph.library.favorites + dial)
                     .filter { it.type == com.jimz.jimztune.data.model.SearchType.SONG && !it.isLongVersion }
                     .distinctBy { it.id }
             }
-            ShuffleAllCard(count = pool().size) {
-                val all = pool().shuffled().take(150)
-                if (all.isEmpty()) android.widget.Toast.makeText(ctx, "Belum ada lagu untuk diacak", android.widget.Toast.LENGTH_SHORT).show()
-                else onPlay(all, 0)
-            }
+            HomeChips(
+                busy = vm.moodBusy,
+                onPick = { label, query ->
+                    vm.playMood(label, query, onResult = { onPlay(it, 0) }, onFail = {
+                        android.widget.Toast.makeText(ctx, "Belum bisa memuat lagu. Coba lagi.", android.widget.Toast.LENGTH_SHORT).show()
+                    })
+                },
+                onShuffle = {
+                    val all = pool().shuffled().take(150)
+                    if (all.isEmpty()) android.widget.Toast.makeText(ctx, "Belum ada lagu untuk diacak", android.widget.Toast.LENGTH_SHORT).show()
+                    else onPlay(all, 0)
+                }
+            )
+        }
+        item {
+            val grid = (dial + (quick?.items ?: emptyList())).filter { it.type == com.jimz.jimztune.data.model.SearchType.SONG }.distinctBy { it.id }.take(6)
+            if (grid.size >= 2) QuickGrid(grid, currentId, onPlay)
+        }
+        if (com.jimz.jimztune.data.social.RoomSession.roomId != null) item { com.jimz.jimztune.ui.social.RoomHomeCard() }
+        item { com.jimz.jimztune.ui.stats.RewindHomeCard() }
+        if (AppGraph.remote.featureOn("streak")) item { com.jimz.jimztune.ui.stats.StreakCard() }
+        item { com.jimz.jimztune.ui.home.GlobalChatHomeCard() }
+        if (maintenance.enabled && isOwner) {
+            item { OwnerMaintenanceNotice() }
         }
 
         if (quick != null) {
@@ -197,13 +200,6 @@ fun HomeScreen(
                     quick.failed -> RetryRow(vm::load)
                     else -> QuickPicks(quick.items.take(28), currentId, onPlay)
                 }
-            }
-        }
-
-        if (dial.size >= 3) {
-            item {
-                SectionTitle("Speed dial")
-                SpeedDial(dial, currentId, onPlay)
             }
         }
 
@@ -500,7 +496,7 @@ internal fun Header(onOpenSearch: (() -> Unit)?) {
     }
 }
 
-private val MOODS = listOf(
+internal val MOODS = listOf(
     "Bahagia" to "lagu ceria bahagia indonesia|happy upbeat pop songs|feel good hits",
     "Santai" to "lagu santai akustik indonesia|chill acoustic songs|relaxing pop songs",
     "Perjalanan" to "lagu perjalanan road trip indonesia|road trip songs|driving songs",
@@ -588,9 +584,9 @@ private fun SpeedDial(songs: List<SearchItem>, currentId: String?, onPlay: (List
 private fun SectionTitle(title: String) {
     Text(
         title,
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 28.dp, bottom = 12.dp)
+        fontSize = 22.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 10.dp)
     )
 }
 
@@ -798,7 +794,7 @@ private fun PlaceholderRows() {
     }
 }
 
-private fun greeting(): String {
+internal fun greeting(): String {
     val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
     return when {
         hour < 11 -> "Selamat pagi"

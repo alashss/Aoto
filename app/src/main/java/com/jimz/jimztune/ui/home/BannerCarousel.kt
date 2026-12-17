@@ -15,6 +15,11 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -55,11 +60,10 @@ fun BannerCarousel(
     if (pageCount == 0) return
     val context = LocalContext.current
     val pagerState = rememberPagerState(pageCount = { pageCount })
-    val shape = PackShape(22.dp)
+    val shape = PackShape(24.dp)
 
     // Geser otomatis tiap 5 detik. Efek dimulai ulang hanya saat halaman SUDAH BERHENTI (settledPage), bukan saat
     // currentPage berganti di tengah animasi; kalau tidak, animasinya ikut terbatalkan dan carousel macet di antara dua kartu.
-    // Setelah user menggeser sendiri, jeda 5 detik dihitung ulang dari halaman tempat ia berhenti.
     LaunchedEffect(pageCount, pagerState.settledPage) {
         if (pageCount > 1) {
             delay(5_000)
@@ -69,68 +73,74 @@ fun BannerCarousel(
         }
     }
 
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .aspectRatio(2.2f)
-            .clip(shape)
-            .cardSurface(shape)
-    ) {
-        HorizontalPager(state = pagerState, modifier = Modifier.matchParentSize()) { page ->
-            if (page >= banners.size) {
-                extraPages[page - banners.size]()
-                return@HorizontalPager
-            }
-            val banner = banners[page]
+    androidx.compose.foundation.layout.Column(modifier = modifier.fillMaxWidth()) {
+        // Kartu berikutnya mengintip di tepi; yang aktif sedikit lebih besar.
+        HorizontalPager(
+            state = pagerState,
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
+            pageSpacing = 10.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) { page ->
+            val off = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction).let { kotlin.math.abs(it) }.coerceIn(0f, 1f)
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .then(
-                        if (banner.linkUrl != null) Modifier.clickable { context.openUrl(banner.linkUrl) } else Modifier
-                    )
+                    .fillMaxWidth()
+                    .aspectRatio(2.1f)
+                    .graphicsLayer { val sc = 1f - 0.05f * off; scaleX = sc; scaleY = sc; alpha = 1f - 0.35f * off }
+                    .clip(shape)
+                    .cardSurface(shape)
             ) {
-                AsyncImage(
-                    model = banner.imageUrl,
-                    contentDescription = banner.title,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                if (!banner.title.isNullOrBlank()) {
+                if (page >= banners.size) {
+                    extraPages[page - banners.size]()
+                } else {
+                    val banner = banners[page]
                     Box(
                         modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .fillMaxWidth()
-                            .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f))))
-                            .padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 12.dp)
+                            .fillMaxSize()
+                            .then(if (banner.linkUrl != null) Modifier.clickable { context.openUrl(banner.linkUrl) } else Modifier)
                     ) {
-                        Text(
-                            banner.title,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.White,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                        AsyncImage(
+                            model = banner.imageUrl,
+                            contentDescription = banner.title,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
                         )
+                        if (!banner.title.isNullOrBlank()) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .fillMaxWidth()
+                                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f))))
+                                    .padding(start = 18.dp, end = 18.dp, top = 36.dp, bottom = 14.dp)
+                            ) {
+                                Text(
+                                    banner.title,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
                     }
                 }
             }
         }
-
         if (pageCount > 1) {
             Row(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 3.dp),
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 repeat(pageCount) { i ->
                     val active = i == pagerState.currentPage
+                    val w by androidx.compose.animation.core.animateDpAsState(if (active) 18.dp else 6.dp, label = "dot")
                     Box(
                         modifier = Modifier
-                            .size(if (active) 7.dp else 5.dp)
+                            .height(6.dp)
+                            .width(w)
                             .clip(PackCircle)
-                            .background(Color.White.copy(alpha = if (active) 0.95f else 0.45f))
+                            .background(Color.White.copy(alpha = if (active) 0.95f else 0.35f))
                     )
                 }
             }
