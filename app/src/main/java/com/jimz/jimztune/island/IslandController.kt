@@ -349,7 +349,9 @@ class IslandController(private val context: Context, private val player: Player)
         val h0 = curH
         val opening = expanded
         val low = com.jimz.jimztune.util.Perf.low
-        pinWindow(u, (maxOf(w0, tw.toFloat()) * 1.08f).toInt(), (maxOf(h0, th.toFloat()) * 1.08f).toInt())
+        val pinW = (maxOf(w0, tw.toFloat()) * 1.08f).toInt()
+        val pinH = (maxOf(h0, th.toFloat()) * 1.08f).toInt()
+        pinWindow(u, pinW, pinH)
         if (stateChanged && opening && !low) staggerIn(u)
         val a = ValueAnimator.ofFloat(0f, 1f)
         a.duration = ((if (stateChanged) (if (opening) 520L else 320L) else 260L) * com.jimz.jimztune.util.Perf.speed).toLong()
@@ -388,7 +390,34 @@ class IslandController(private val context: Context, private val player: Player)
             }
         })
         anim = a
-        a.start()
+        startWhenPinned(u, pinW + 2 * touchPad, pinH + 2 * touchPad, a)
+    }
+
+    /**
+     * Jendela diubah ukurannya secara asinkron oleh sistem. Kalau animasi langsung jalan, pil sempat lebih lebar dari
+     * jendela dan tampak "bergeser dari kiri ke kanan" sampai jendela menyusul. Jadi animasi menunggu jendela siap.
+     */
+    private fun startWhenPinned(u: Ui, needW: Int, needH: Int, a: ValueAnimator) {
+        val dm = context.resources.displayMetrics
+        val w = minOf(needW, dm.widthPixels) - 2
+        val h = minOf(needH, dm.heightPixels) - 2
+        if (u.root.width >= w && u.root.height >= h) {
+            a.start()
+            return
+        }
+        val l = object : View.OnLayoutChangeListener {
+            override fun onLayoutChange(v: View, left: Int, top: Int, right: Int, bottom: Int, ol: Int, ot: Int, or: Int, ob: Int) {
+                if (right - left >= w && bottom - top >= h) {
+                    v.removeOnLayoutChangeListener(this)
+                    if (anim === a && !a.isStarted) a.start()
+                }
+            }
+        }
+        u.root.addOnLayoutChangeListener(l)
+        main.postDelayed({
+            u.root.removeOnLayoutChangeListener(l)
+            if (anim === a && !a.isStarted) a.start()
+        }, 140L)
     }
 
     // ---------- tampilan ----------

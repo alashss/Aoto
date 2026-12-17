@@ -1,3 +1,7 @@
+## 2.84.1
+
+- Dynamic Island: perbaikan glitch pil "bergeser dari kiri ke kanan" saat buka/tutup. Animasi kini menunggu jendela overlay selesai membesar sebelum mulai.
+
 ## 2.84.0
 
 - Dynamic Island: tidak lagi membuka sendiri berulang (hanya saat lagu benar-benar berganti); tema Kaca/Liquid Glass lebih pekat supaya teks terbaca.
