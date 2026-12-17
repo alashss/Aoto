@@ -1,3 +1,7 @@
+## 2.81.0
+
+- Dynamic Island: tidak kedip lagi saat lirik berganti, ukuran pil tidak dihitung ulang kalau tidak berubah, bentuk ringkas ikut mulus saat melebar, animasi teks tidak bertumpuk, pendar tepi dan progres tidak menggambar ulang berlebihan, titik putar membal tetap di tengah.
+
 ## 2.80.0
 
 - Koleksi dirombak gaya Spotify: header simpel (avatar, judul, tombol +), chip filter yang bisa digeser, daftar baris datar (sampul + judul + keterangan), "Lagu yang disukai" tersemat di atas, baris Buat/Impor playlist.

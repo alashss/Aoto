@@ -118,6 +118,12 @@ class IslandController(private val context: Context, private val player: Player)
     private var curH = 0f
     private var radius = 0f
     private var anim: ValueAnimator? = null
+    private var animTw = 0
+    private var animTh = 0
+    private var textGen = 0
+    private var glowCol = 0
+    private var lastFrac = -1f
+    private var lastPosSec = -1L
     private var spin: ObjectAnimator? = null
     private var glow: ValueAnimator? = null
     private var glowAlpha = 0.25f
@@ -234,8 +240,12 @@ class IslandController(private val context: Context, private val player: Player)
         curW = w
         curH = h
         val lp = u.pill.layoutParams
-        lp.width = w.roundToInt()
-        lp.height = h.roundToInt()
+        val iw = w.roundToInt()
+        val ih = h.roundToInt()
+        u.pill.pivotX = iw / 2f
+        if (lp.width == iw && lp.height == ih) return
+        lp.width = iw
+        lp.height = ih
         u.pill.layoutParams = lp
         radius = minOf(h / 2f, dpf(36f))
         u.bg.cornerRadius = radius
@@ -292,8 +302,11 @@ class IslandController(private val context: Context, private val player: Player)
      */
     private fun pinWindow(u: Ui, w: Int, h: Int) {
         val lp = u.root.layoutParams as? WindowManager.LayoutParams ?: return
-        lp.width = w + 2 * touchPad
-        lp.height = h + 2 * touchPad
+        val nw = w + 2 * touchPad
+        val nh = h + 2 * touchPad
+        if (lp.width == nw && lp.height == nh) return
+        lp.width = nw
+        lp.height = nh
         try { wm.updateViewLayout(u.root, lp) } catch (_: Exception) {}
     }
 
@@ -309,6 +322,13 @@ class IslandController(private val context: Context, private val player: Player)
     private fun transition(stateChanged: Boolean, animate: Boolean = true) {
         val u = ui ?: return
         val (tw, th) = targetSize(u)
+        // Tujuan sama dengan yang sedang dijalankan / sudah tercapai: jangan mulai ulang (penyebab kedip & patah).
+        if (!stateChanged) {
+            if (anim != null && animTw == tw && animTh == th) return
+            if (anim == null && abs(curW - tw) < 1.5f && abs(curH - th) < 1.5f) return
+        }
+        animTw = tw
+        animTh = th
         val old = anim
         anim = null
         old?.cancel()
@@ -681,7 +701,7 @@ class IslandController(private val context: Context, private val player: Player)
         curW = startW.toFloat()
         curH = startH.toFloat()
         radius = startH / 2f
-        compact.layoutParams = FrameLayout.LayoutParams(startW, startH, Gravity.CENTER)
+        compact.layoutParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER)
         pill.layoutParams = FrameLayout.LayoutParams(startW, startH, Gravity.TOP or Gravity.CENTER_HORIZONTAL)
         if (minimal) compactText.visibility = View.GONE
         syncCompactParts(ui!!)
@@ -703,14 +723,6 @@ class IslandController(private val context: Context, private val player: Player)
         u.thin.visibility = if (paused) View.INVISIBLE else View.VISIBLE
         u.miniPlay.visibility = if (paused) View.VISIBLE else View.GONE
         u.compactCover.alpha = if (paused) 0.72f else 1f
-        val lp = u.compact.layoutParams
-        lp.width = when {
-            paused -> miniW
-            wideCompact -> wideW
-            else -> narrowW
-        }
-        lp.height = if (paused) miniH else compactH
-        u.compact.layoutParams = lp
     }
 
     /** Muncul dari atas dengan membal kecil. */
@@ -839,6 +851,8 @@ class IslandController(private val context: Context, private val player: Player)
                 if (!IslandPrefs.glowEdge) return@addUpdateListener
                 val a = accent(shownStyle)
                 val col = (a and 0x00FFFFFF) or ((glowAlpha * if (player.isPlaying) 255 else 60).toInt() shl 24)
+                if (col == glowCol) return@addUpdateListener
+                glowCol = col
                 u.bg.setStroke(dp(2), col)
             }
             start()
@@ -914,12 +928,14 @@ class IslandController(private val context: Context, private val player: Player)
         // Ringkas: baris lirik (atau judul saat jeda lirik). Dilunakkan saat teks berganti.
         if (wideCompact) setCompactText(u, lyric ?: titleText)
 
-        u.title.text = titleText
-        u.artist.text = artistText
-        u.artist.visibility = if (artistText.isBlank()) View.GONE else View.VISIBLE
+        if (u.title.text.toString() != titleText) u.title.text = titleText
+        if (u.artist.text.toString() != artistText) u.artist.text = artistText
+        val av = if (artistText.isBlank()) View.GONE else View.VISIBLE
+        if (u.artist.visibility != av) u.artist.visibility = av
         val hasLyric = lyric != null
         setFullLyric(u, lyric)
-        u.lyric.visibility = if (hasLyric) View.VISIBLE else View.GONE
+        val lv = if (hasLyric) View.VISIBLE else View.GONE
+        if (u.lyric.visibility != lv) u.lyric.visibility = lv
         if (hasLyric != lyricShownInFull) {
             lyricShownInFull = hasLyric
             if (expanded) transition(stateChanged = false)
@@ -938,9 +954,16 @@ class IslandController(private val context: Context, private val player: Player)
         val frac = if (known) pos.toFloat() / dur else 0f
         u.thin.fraction = frac
         if (expanded) {
-            u.progress.setFraction(frac)
-            u.timeLeft.text = fmt(pos)
-            u.timeRight.text = if (known) fmt(dur) else "--:--"
+            if (abs(frac - lastFrac) > 0.0005f) {
+                lastFrac = frac
+                u.progress.setFraction(frac)
+            }
+            val sec = pos / 1000
+            if (sec != lastPosSec) {
+                lastPosSec = sec
+                u.timeLeft.text = fmt(pos)
+                u.timeRight.text = if (known) fmt(dur) else "--:--"
+            }
         }
     }
 
@@ -952,6 +975,7 @@ class IslandController(private val context: Context, private val player: Player)
         if (t == lastFullLyric) return
         val hadText = !lastFullLyric.isNullOrEmpty()
         lastFullLyric = t
+        val gen = ++textGen
         u.lyric.animate().cancel()
         if (!expanded || !hadText || t.isEmpty()) {
             u.lyric.alpha = 1f
@@ -961,28 +985,36 @@ class IslandController(private val context: Context, private val player: Player)
         }
         u.lyric.animate().alpha(0f).translationY(-dpf(10f)).setDuration(130L).withEndAction {
             val cu = ui ?: return@withEndAction
-            cu.lyric.text = t
+            if (gen != textGen) return@withEndAction
+            cu.lyric.text = lastFullLyric.orEmpty()
             cu.lyric.translationY = dpf(14f)
-            // Baris baru bisa lebih panjang (2-3 baris): ukuran pil menyesuaikan dengan animasi.
-            transition(stateChanged = false)
-            cu.lyric.animate().alpha(1f).translationY(0f).setDuration(300L)
+            // Ukuran pil hanya disesuaikan kalau tinggi isi benar-benar berubah.
+            if (expanded) transition(stateChanged = false)
+            cu.lyric.animate().alpha(1f).translationY(0f).setDuration(260L)
                 .setInterpolator(DecelerateInterpolator(1.5f)).start()
         }.start()
     }
+
+    private var compactGen = 0
 
     private fun setCompactText(u: Ui, value: String) {
         if (value == lastCompactText) return
         val first = lastCompactText == null
         lastCompactText = value
+        val gen = ++compactGen
+        u.compactText.animate().cancel()
         if (first || expanded) {
+            u.compactText.alpha = 1f
+            u.compactText.translationY = 0f
             u.compactText.text = value
             return
         }
         u.compactText.animate().alpha(0f).translationY(-dpf(6f)).setDuration(110L).withEndAction {
             val cu = ui ?: return@withEndAction
-            cu.compactText.text = value
+            if (gen != compactGen) return@withEndAction
+            cu.compactText.text = lastCompactText.orEmpty()
             cu.compactText.translationY = dpf(6f)
-            cu.compactText.animate().alpha(1f).translationY(0f).setDuration(220L).start()
+            cu.compactText.animate().alpha(1f).translationY(0f).setDuration(200L).start()
         }.start()
     }
 
@@ -1098,5 +1130,10 @@ class IslandController(private val context: Context, private val player: Player)
         lyricShownInFull = false
         lastFullLyric = null
         lastCompactText = null
+        glowCol = 0
+        lastFrac = -1f
+        lastPosSec = -1L
+        animTw = 0
+        animTh = 0
     }
 }
