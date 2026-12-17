@@ -31,8 +31,17 @@ object SongCode {
     /** Mengurai tautan kode lagu; null kalau bukan kode Aoto. */
     fun parse(raw: String?): SearchItem? {
         val u = try { Uri.parse(raw ?: return null) } catch (_: Exception) { return null }
+        val ytId = when {
+            u.host == "youtu.be" -> u.pathSegments.firstOrNull()
+            u.host?.endsWith("youtube.com") == true -> u.getQueryParameter("v")
+            else -> null
+        }?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{11}")) }
+        if (ytId != null) return SearchItem(
+            id = ytId, type = SearchType.SONG, title = "Lagu dari tautan", subtitle = "",
+            thumbnailUrl = "https://i.ytimg.com/vi/$ytId/hqdefault.jpg"
+        )
         if (u.scheme != "aoto" || u.host != "s") return null
-        val id = u.pathSegments.firstOrNull()?.takeIf { it.matches(Regex("[A-Za-z0-9_-]{6,20}")) } ?: return null
+        val id = u.pathSegments.firstOrNull()?.takeIf { it.matches(Regex("[A-Za-z0-9_.:-]{3,64}")) } ?: return null
         return SearchItem(
             id = id, type = SearchType.SONG,
             title = u.getQueryParameter("t").orEmpty().ifBlank { "Lagu dari kode" }.take(80),
@@ -56,32 +65,78 @@ object SongCode {
         }
     }
 
-    /** Gambar QR berpoin bulat, dengan lambang Aoto di tengah (koreksi kesalahan tinggi menjaga keterbacaan). */
+    /**
+     * Gambar QR yang dijamin terbaca: modul persegi hitam di atas putih dengan zona tenang 4 modul (wajib oleh standar QR),
+     * koreksi kesalahan tinggi, dan lambang Aoto kecil di tengah.
+     */
     fun qr(text: String, size: Int, ink: Int, paper: Int): Bitmap {
-        val hints = mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.H, EncodeHintType.MARGIN to 0)
+        val hints = mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.H, EncodeHintType.MARGIN to 0, EncodeHintType.CHARACTER_SET to "UTF-8")
         val m = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, hints)
         val n = m.width
+        val quiet = 4
+        val total = n + 2 * quiet
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         c.drawColor(paper)
-        val cell = size.toFloat() / n
-        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink }
-        fun inFinder(x: Int, y: Int) = (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7)
-        val mid = n / 2f; val hole = n * 0.11f
+        val cell = size.toFloat() / total
+        val p = Paint().apply { color = ink; isAntiAlias = false }
         for (y in 0 until n) for (x in 0 until n) {
-            if (!m.get(x, y) || inFinder(x, y)) continue
-            if (Math.abs(x + 0.5f - mid) < hole && Math.abs(y + 0.5f - mid) < hole) continue
-            c.drawRoundRect(RectF(x * cell + cell * 0.06f, y * cell + cell * 0.06f, (x + 1) * cell - cell * 0.06f, (y + 1) * cell - cell * 0.06f), cell * 0.45f, cell * 0.45f, p)
+            if (!m.get(x, y)) continue
+            c.drawRect((x + quiet) * cell, (y + quiet) * cell, (x + quiet + 1) * cell + 0.5f, (y + quiet + 1) * cell + 0.5f, p)
         }
-        // Tiga penanda sudut berbentuk kotak membulat
-        for ((fx, fy) in listOf(0 to 0, n - 7 to 0, 0 to n - 7)) {
-            val l = fx * cell; val t = fy * cell
-            c.drawRoundRect(RectF(l, t, l + 7 * cell, t + 7 * cell), cell * 1.8f, cell * 1.8f, p)
-            val q = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = paper }
-            c.drawRoundRect(RectF(l + cell, t + cell, l + 6 * cell, t + 6 * cell), cell * 1.3f, cell * 1.3f, q)
-            c.drawRoundRect(RectF(l + 2 * cell, t + 2 * cell, l + 5 * cell, t + 5 * cell), cell * 0.9f, cell * 0.9f, p)
-        }
-        AotoMark.draw(c, size / 2f, size / 2f, size * 0.17f, ink, ink, 255, ring = false)
+        // Lambang kecil di tengah (maks ~8% luas; koreksi H menutupinya).
+        val r = size * 0.06f
+        val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = paper }
+        c.drawCircle(size / 2f, size / 2f, r * 1.25f, bg)
+        AotoMark.draw(c, size / 2f, size / 2f, r, ink, ink, 255, ring = false)
         return bmp
+    }
+
+    /** Membaca QR dari gambar (tangkapan layar / foto di galeri), tanpa kamera. */
+    fun decodeImage(context: Context, uri: Uri): SearchItem? = try {
+        val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it, null, opts) }
+        var sample = 1
+        while (maxOf(opts.outWidth, opts.outHeight) / sample > 2000) sample *= 2
+        val bmp = context.contentResolver.openInputStream(uri)?.use {
+            android.graphics.BitmapFactory.decodeStream(it, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+        }
+        if (bmp == null) null else {
+            val w = bmp.width; val h = bmp.height
+            val px = IntArray(w * h)
+            bmp.getPixels(px, 0, w, 0, 0, w, h)
+            val src = com.google.zxing.RGBLuminanceSource(w, h, px)
+            val reader = com.google.zxing.MultiFormatReader().apply {
+                setHints(mapOf(
+                    com.google.zxing.DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE),
+                    com.google.zxing.DecodeHintType.TRY_HARDER to true
+                ))
+            }
+            fun tryDecode(s: com.google.zxing.LuminanceSource): String? = try {
+                reader.decodeWithState(com.google.zxing.BinaryBitmap(com.google.zxing.common.HybridBinarizer(s))).text
+            } catch (_: Exception) { null } finally { reader.reset() }
+            val raw = tryDecode(src) ?: tryDecode(src.invert())
+            parse(raw)
+        }
+    } catch (_: Throwable) { null }
+
+    /** Pindai dengan kamera lalu putar; pesan galat dibedakan (dibatalkan / modul belum siap / bukan kode Aoto). */
+    fun scanAndPlay(context: Context, onDone: () -> Unit = {}) {
+        fun toast(m: String) = android.widget.Toast.makeText(context, m, android.widget.Toast.LENGTH_LONG).show()
+        try {
+            com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(
+                context,
+                com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions.Builder()
+                    .setBarcodeFormats(com.google.mlkit.vision.barcode.common.Barcode.FORMAT_QR_CODE).enableAutoZoom().build()
+            ).startScan()
+                .addOnSuccessListener {
+                    val hit = parse(it.rawValue)
+                    if (hit != null) { pending = hit; onDone() } else toast("Kode terbaca, tapi bukan kode lagu Aoto")
+                }
+                .addOnCanceledListener { }
+                .addOnFailureListener { toast("Pemindai kamera belum siap atau tidak tersedia di HP ini. Coba lagi sebentar, atau pakai \"Dari galeri\".") }
+        } catch (_: Throwable) {
+            toast("Pemindai kamera tidak tersedia di HP ini. Pakai \"Dari galeri\".")
+        }
     }
 }

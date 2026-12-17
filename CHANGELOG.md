@@ -1,3 +1,9 @@
+## 2.85.0
+
+- Kode lagu (QR): kode kini standar (modul persegi hitam-putih, zona tenang 4 modul) sehingga terbaca kamera; ada tombol "Dari galeri / tangkapan layar" untuk membaca QR dari gambar; pesan galat dibedakan; tautan YouTube juga dikenali.
+- Foto Live kini berupa Motion Photo sungguhan (JPEG + video tertanam, dibaca Google Foto), selain video MP4.
+- Editor poster dirapikan: 5 grup (Foto, Kartu, Latar & efek, Teks, Gerak) dengan ikon, label bagian, panel lebih tinggi, emoji dibuang.
+
 ## 2.84.1
 
 - Dynamic Island: perbaikan glitch pil "bergeser dari kiri ke kanan" saat buka/tutup. Animasi kini menunggu jendela overlay selesai membesar sebelum mulai.

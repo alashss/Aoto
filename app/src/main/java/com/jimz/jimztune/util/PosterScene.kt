@@ -462,4 +462,66 @@ object PosterScene {
             true
         } catch (_: Exception) { false }
     }
+
+    /**
+     * Motion Photo (format Google): JPEG berisi metadata XMP lalu video MP4 menempel di ujung berkas. Google Foto dan
+     * galeri yang mendukung memutarnya sebagai foto yang bergerak, persis seperti Live Photo. Aplikasi lain tetap
+     * menampilkannya sebagai foto biasa.
+     */
+    fun motionPhoto(context: Context, still: Bitmap, mp4: File): File? = try {
+        val jpg = java.io.ByteArrayOutputStream().also { still.compress(Bitmap.CompressFormat.JPEG, 95, it) }.toByteArray()
+        val video = mp4.readBytes()
+        val len = video.size
+        val xmp = "<?xpacket begin=\"\uFEFF\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>" +
+            "<x:xmpmeta xmlns:x=\"adobe:ns:meta/\" x:xmptk=\"Aoto\"><rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">" +
+            "<rdf:Description rdf:about=\"\" xmlns:GCamera=\"http://ns.google.com/photos/1.0/camera/\" " +
+            "xmlns:Container=\"http://ns.google.com/photos/1.0/container/\" xmlns:Item=\"http://ns.google.com/photos/1.0/container/item/\" " +
+            "GCamera:MotionPhoto=\"1\" GCamera:MotionPhotoVersion=\"1\" GCamera:MotionPhotoPresentationTimestampUs=\"0\" " +
+            "GCamera:MicroVideo=\"1\" GCamera:MicroVideoVersion=\"1\" GCamera:MicroVideoOffset=\"$len\" GCamera:MicroVideoPresentationTimestampUs=\"0\">" +
+            "<Container:Directory><rdf:Seq>" +
+            "<rdf:li rdf:parseType=\"Resource\"><Container:Item Item:Mime=\"image/jpeg\" Item:Semantic=\"Primary\" Item:Length=\"0\" Item:Padding=\"0\"/></rdf:li>" +
+            "<rdf:li rdf:parseType=\"Resource\"><Container:Item Item:Mime=\"video/mp4\" Item:Semantic=\"MotionPhoto\" Item:Length=\"$len\" Item:Padding=\"0\"/></rdf:li>" +
+            "</rdf:Seq></Container:Directory></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end=\"w\"?>"
+        val ns = "http://ns.adobe.com/xap/1.0/\u0000".toByteArray(Charsets.ISO_8859_1)
+        val body = xmp.toByteArray(Charsets.UTF_8)
+        val segLen = 2 + ns.size + body.size
+        require(segLen <= 65535)
+        val out = File(File(context.cacheDir, "shared").apply { mkdirs() }, "aoto_live_${System.currentTimeMillis()}.jpg")
+        out.outputStream().use { o ->
+            o.write(jpg, 0, 2) // SOI
+            o.write(0xFF); o.write(0xE1); o.write(segLen shr 8); o.write(segLen and 0xFF)
+            o.write(ns); o.write(body)
+            o.write(jpg, 2, jpg.size - 2)
+            o.write(video)
+        }
+        out
+    } catch (_: Throwable) { null }
+
+    fun shareMotion(context: Context, f: File) {
+        try {
+            val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", f)
+            val send = Intent(Intent.ACTION_SEND).setType("image/jpeg").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            context.startActivity(Intent.createChooser(send, "Bagikan").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: Exception) {
+            android.widget.Toast.makeText(context, "Tidak bisa membagikan", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun saveMotion(context: Context, f: File): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+        return try {
+            val v = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, f.name)
+                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Aoto")
+                put(MediaStore.Images.Media.IS_PENDING, 1)
+            }
+            val r = context.contentResolver
+            val uri = r.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v) ?: return false
+            val os = r.openOutputStream(uri) ?: return false
+            os.use { o -> f.inputStream().use { it.copyTo(o) } }
+            v.clear(); v.put(MediaStore.Images.Media.IS_PENDING, 0); r.update(uri, v, null, null)
+            true
+        } catch (_: Exception) { false }
+    }
 }

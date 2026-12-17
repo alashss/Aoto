@@ -78,7 +78,13 @@ import java.io.File
 import kotlin.math.roundToInt
 
 private val FORMATS = listOf("9:16" to (1080 to 1920), "4:5" to (1080 to 1350), "1:1" to (1080 to 1080), "16:9" to (1920 to 1080))
-private val TABS = listOf("🖼️" to "Foto", "🎴" to "Kartu", "✨" to "Gaya", "🌫️" to "Latar", "🎞️" to "Efek", "🔤" to "Teks", "🎬" to "Live")
+private val TABS = listOf(
+    androidx.compose.material.icons.Icons.Rounded.Image to "Foto",
+    androidx.compose.material.icons.Icons.Rounded.ViewCarousel to "Kartu",
+    androidx.compose.material.icons.Icons.Rounded.Palette to "Latar & efek",
+    androidx.compose.material.icons.Icons.Rounded.TextFields to "Teks",
+    androidx.compose.material.icons.Icons.Rounded.Videocam to "Gerak"
+)
 private val BG_COLORS = listOf(0xFF0B0B12.toInt(), 0xFF1E3A8A.toInt(), 0xFF7F1D1D.toInt(), 0xFF14532D.toInt(), 0xFF4C1D95.toInt(), 0xFFF5F0E6.toInt())
 
 /** Poster foto: foto sendiri + kartu lagu melayang. Orang dipotong otomatis supaya kartu bisa berada di belakangnya. */
@@ -195,7 +201,7 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
             val r = result
             if (r != null) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Poster jadi ✨", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text("Poster jadi", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(12.dp))
                     Image(r.asImageBitmap(), "Hasil", Modifier.fillMaxWidth(0.8f).shadow(18.dp, RoundedCornerShape(16.dp)).clip(RoundedCornerShape(16.dp)), contentScale = ContentScale.FillWidth)
                     Spacer(Modifier.height(16.dp))
@@ -214,12 +220,26 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                                 liveProgress = null; liveFile = f
                                 if (f == null) toast("Perangkat ini gagal membuat video")
                             }
-                        }, modifier = Modifier.fillMaxWidth()) { Text("🎬  Buat foto Live (gerak)") }
+                        }, modifier = Modifier.fillMaxWidth()) { Text("Buat foto Live (gerak)") }
                     } else {
+                        Text("Foto Live siap", color = Color.White, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(6.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Button(onClick = { PosterScene.shareVideo(context, lf) }, modifier = Modifier.weight(1f)) { Text("Bagikan Live") }
-                            OutlinedButton(onClick = { toast(if (PosterScene.saveVideo(context, lf)) "Live tersimpan" else "Gagal menyimpan") }, modifier = Modifier.weight(1f)) { Text("Simpan Live") }
+                            Button(onClick = {
+                                val mp = PosterScene.motionPhoto(context, r, lf)
+                                if (mp != null) PosterScene.shareMotion(context, mp) else toast("Gagal membuat foto Live")
+                            }, modifier = Modifier.weight(1f)) { Text("Bagikan foto Live") }
+                            OutlinedButton(onClick = {
+                                val mp = PosterScene.motionPhoto(context, r, lf)
+                                toast(if (mp != null && PosterScene.saveMotion(context, mp)) "Tersimpan di Galeri (buka di Google Foto untuk melihat geraknya)" else "Gagal menyimpan")
+                            }, modifier = Modifier.weight(1f)) { Text("Simpan foto Live") }
                         }
+                        Spacer(Modifier.height(8.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(onClick = { PosterScene.shareVideo(context, lf) }, modifier = Modifier.weight(1f)) { Text("Bagikan video") }
+                            OutlinedButton(onClick = { toast(if (PosterScene.saveVideo(context, lf)) "Video tersimpan" else "Gagal menyimpan") }, modifier = Modifier.weight(1f)) { Text("Simpan video") }
+                        }
+                        Text("WhatsApp/Instagram menampilkan foto Live sebagai foto diam. Untuk status/story, bagikan sebagai video.", color = Color.White.copy(0.5f), fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
                     }
                     Spacer(Modifier.height(10.dp))
                     OutlinedButton(onClick = { result = null; liveFile = null }, modifier = Modifier.fillMaxWidth()) { Text("Atur ulang") }
@@ -229,7 +249,7 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
             } else {
                 Column(Modifier.fillMaxSize()) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("‹", color = Color.White, fontSize = 30.sp, modifier = Modifier.clickable { onClose() }.padding(horizontal = 10.dp))
+                        androidx.compose.material3.IconButton(onClick = onClose) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", tint = Color.White) }
                         Text("Poster foto", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         Button(
                             enabled = !busy && decorated.isNotEmpty() && !cutting,
@@ -332,7 +352,7 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                                 )
                             }
                             if (cutting) Text("Memotong orang…", color = Color.White, modifier = Modifier.align(Alignment.Center).background(Color(0xAA000000), RoundedCornerShape(12.dp)).padding(14.dp))
-                            if (photo == null) Text("Mulai dari tab Foto ↓", color = Color.White.copy(0.85f), fontSize = 13.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 14.dp))
+                            if (photo == null) Text("Mulai dari tab Foto", color = Color.White.copy(0.85f), fontSize = 13.sp, modifier = Modifier.align(Alignment.TopCenter).padding(top = 14.dp))
                         }
                     }
                     // dok tab
@@ -346,12 +366,12 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                                     .clickable { tab = i }.padding(vertical = 6.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
-                                Text(e, fontSize = 17.sp)
-                                Text(l, fontSize = 10.sp, color = if (tab == i) Color.White else Color.White.copy(0.6f), maxLines = 1)
+                                androidx.compose.material3.Icon(e, null, tint = if (tab == i) Color.White else Color.White.copy(0.6f), modifier = Modifier.size(22.dp))
+                                Text(l, fontSize = 11.sp, color = if (tab == i) Color.White else Color.White.copy(0.6f), maxLines = 1)
                             }
                         }
                     }
-                    Column(Modifier.height(176.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    Column(Modifier.height(232.dp).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp)) {
                         when (tab) {
                             0 -> {
                                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -366,6 +386,7 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                                 Sl("Atas-bawah", pDy, -0.5f..0.5f, accent) { pDy = it }
                             }
                             1 -> {
+                                SecLabel("Susunan")
                                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     PosterLayouts.names.forEachIndexed { i, n -> OptionChip(n, layoutKind == i, { layoutKind = i; slots.clear(); slots.addAll(PosterLayouts.arrange(i, list.size)) }) }
                                 }
@@ -374,12 +395,11 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                                 }
                                 Text(if (cutout != null) "Seret kartu langsung di gambar, cubit untuk ukuran." else "Pilih foto dulu agar kartu bisa diselipkan di belakang orang.", color = Color.White.copy(0.55f), fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    list.toList().forEach { s -> OptionChip(s.title.take(16) + "  ✕", true, { if (list.size > 1) list.remove(s) }) }
+                                    list.toList().forEach { s -> OptionChip(s.title.take(16) + "  ×", true, { if (list.size > 1) list.remove(s) }) }
                                     val cur = player.ui.current
                                     if (list.size < 4 && cur != null && list.none { it.id == cur.id }) OptionChip("+ Lagu diputar", false, { list.add(cur) })
                                 }
-                            }
-                            2 -> {
+                                SecLabel("Gaya kartu")
                                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     CardArt.Style.entries.forEach { s -> OptionChip(s.label, cardStyle == s, { cardStyle = s }) }
                                 }
@@ -388,7 +408,8 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                                 Sl("Bayangan", shadow, 0f..1f, accent) { shadow = it }
                                 Sl("Cahaya kartu", cardGlow, 0f..1f, accent) { cardGlow = it }
                             }
-                            3 -> {
+                            2 -> {
+                                SecLabel("Latar")
                                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     OptionChip("Asli", bgMode == 0, { bgMode = 0 }); OptionChip("Kabur", bgMode == 1, { bgMode = 1 })
                                     OptionChip("Gradien", bgMode == 2, { bgMode = 2 }); OptionChip("Polos", bgMode == 3, { bgMode = 3 })
@@ -399,27 +420,27 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                                 }
                                 Sl("Gelap", bgDim, 0f..0.8f, accent) { bgDim = it }
                                 Sl("Kabur", blurLevel, 0f..1f, accent) { blurLevel = it }
-                            }
-                            4 -> {
+                                SecLabel("Efek")
                                 Sl("Vinyet", vignette, 0f..1f, accent) { vignette = it }
                                 Sl("Cahaya lembut", bloom, 0f..1f, accent) { bloom = it }
                                 Sl("Butiran film", grain, 0f..1f, accent) { grain = it }
                             }
-                            5 -> {
+                            3 -> {
                                 androidx.compose.material3.OutlinedTextField(value = text, onValueChange = { text = it.take(40) }, singleLine = true, label = { Text("Teks di poster") }, modifier = Modifier.fillMaxWidth())
                                 Sl("Kiri-kanan", textX, 0f..1f, accent) { textX = it }
                                 Sl("Atas-bawah", textY, 0.05f..0.95f, accent) { textY = it }
                                 Sl("Ukuran", textSize, 40f..200f, accent) { textSize = it }
                             }
                             else -> {
+                                SecLabel("Gerak foto Live")
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    Button(onClick = { livePrev = !livePrev }) { Text(if (livePrev) "⏸ Hentikan pratinjau" else "▶ Putar pratinjau gerak") }
+                                    Button(onClick = { livePrev = !livePrev }) { Text(if (livePrev) "Hentikan pratinjau" else "Putar pratinjau gerak") }
                                     Text(PosterScene.motionInfo.getOrElse(motion) { "" }, color = Color.White.copy(0.6f), fontSize = 11.sp, modifier = Modifier.weight(1f))
                                 }
                                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     PosterScene.motions.forEachIndexed { i, n -> OptionChip(n, motion == i, { motion = i; livePrev = true }) }
                                 }
-                                Text("Video MP4 sampai 1080x1920, 30 fps, berulang mulus. Buat videonya setelah menekan Buat poster.", color = Color.White.copy(0.5f), fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
+                                Text("Hasilnya Motion Photo (foto yang bergerak di Google Foto) dan juga video MP4. Buat setelah menekan Buat poster.", color = Color.White.copy(0.5f), fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
                             }
                         }
                     }
@@ -439,4 +460,9 @@ private fun Sl(label: String, value: Float, range: ClosedFloatingPointRange<Floa
             modifier = Modifier.weight(1f).height(32.dp)
         )
     }
+}
+
+@Composable
+private fun SecLabel(text: String) {
+    Text(text, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
 }

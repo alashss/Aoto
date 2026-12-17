@@ -38,6 +38,13 @@ fun SongCodeSheet(song: SearchItem? = null, onDismiss: () -> Unit) {
     val player: PlayerViewModel = viewModel()
     val s = song ?: player.ui.current
     val qr = remember(s?.id) { s?.let { SongCode.qr(SongCode.link(it), 720, 0xFF111111.toInt(), 0xFFFFFFFF.toInt()) } }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            val hit = SongCode.decodeImage(context, uri)
+            if (hit != null) { SongCode.pending = hit; onDismiss() }
+            else android.widget.Toast.makeText(context, "Tidak ada kode lagu Aoto di gambar itu", android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
     JimzBottomSheet(onDismiss = onDismiss) {
         Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("Kode lagu", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -45,19 +52,18 @@ fun SongCodeSheet(song: SearchItem? = null, onDismiss: () -> Unit) {
             Text(s?.title ?: "Putar sebuah lagu dulu untuk membuat kodenya.", color = Color.White.copy(alpha = 0.7f), maxLines = 1)
             Spacer(Modifier.height(14.dp))
             if (qr != null) {
-                Image(qr.asImageBitmap(), "Kode lagu", Modifier.size(230.dp).clip(RoundedCornerShape(20.dp)))
+                Image(qr.asImageBitmap(), "Kode lagu", Modifier.size(260.dp).clip(RoundedCornerShape(8.dp)))
                 Spacer(Modifier.height(6.dp))
                 Text("Pindai kode ini dari Aoto, lagunya langsung main.", color = Color.White.copy(alpha = 0.55f), style = MaterialTheme.typography.bodySmall)
             }
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = {
-                    SongCode.scan(context) { hit ->
-                        if (hit != null) { SongCode.pending = hit; onDismiss() }
-                        else android.widget.Toast.makeText(context, "Bukan kode lagu Aoto", android.widget.Toast.LENGTH_SHORT).show()
-                    }
-                }, modifier = Modifier.weight(1f)) { Text("Pindai kode") }
+                Button(onClick = { SongCode.scanAndPlay(context) { onDismiss() } }, modifier = Modifier.weight(1f)) { Text("Pindai kode") }
                 OutlinedButton(enabled = qr != null, onClick = { qr?.let { ShareImage.share(context, it, "aoto_kode") } }, modifier = Modifier.weight(1f)) { Text("Bagikan kode") }
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = { picker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }, modifier = Modifier.fillMaxWidth()) {
+                Text("Dari galeri / tangkapan layar")
             }
             Spacer(Modifier.height(24.dp))
         }

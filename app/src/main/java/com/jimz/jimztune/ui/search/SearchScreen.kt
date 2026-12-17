@@ -125,10 +125,7 @@ fun SearchScreen(
             )
             val scanCtx = androidx.compose.ui.platform.LocalContext.current
             IconButton(onClick = {
-                com.jimz.jimztune.util.SongCode.scan(scanCtx) { hit ->
-                    if (hit != null) com.jimz.jimztune.util.SongCode.pending = hit
-                    else android.widget.Toast.makeText(scanCtx, "Bukan kode lagu Aoto", android.widget.Toast.LENGTH_SHORT).show()
-                }
+                com.jimz.jimztune.util.SongCode.scanAndPlay(scanCtx)
             }) { Icon(Icons.Rounded.QrCodeScanner, contentDescription = "Pindai kode lagu") }
         }
 
