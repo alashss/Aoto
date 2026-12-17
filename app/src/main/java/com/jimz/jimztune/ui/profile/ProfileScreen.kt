@@ -473,10 +473,9 @@ private fun syncColor(s: SyncStatus): Color = when (s) {
 private fun Label(text: String, accent: Color) {
     Text(
         text,
-        style = MaterialTheme.typography.labelMedium,
-        fontWeight = FontWeight.SemiBold,
-        letterSpacing = 1.2.sp,
-        color = accent
+        fontSize = 18.sp,
+        fontWeight = FontWeight.Bold,
+        color = Color.White
     )
 }
 

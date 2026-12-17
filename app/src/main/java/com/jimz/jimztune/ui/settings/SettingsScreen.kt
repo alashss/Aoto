@@ -199,19 +199,19 @@ fun SettingsScreen(
         }
         if (pg == "hub") {
             Section("Akun")
-            GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+            GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
                 SettingRow(Icons.Rounded.Person, "Akun", "Profil, login, profil publik", { page = "akun" }, trailing = { HubChevron() })
                 RowDivider()
                 SettingRow(Icons.Rounded.Lock, "Privasi", "Siapa yang bisa melihat profilmu, daftar blokir, cadangan", { page = "privasi" }, trailing = { HubChevron() })
             }
             Section("Tampilan & suara")
-            GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+            GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
                 SettingRow(Icons.Rounded.Palette, "Tampilan", "Tema, gaya, kaca, animasi, hemat baterai", { page = "tampilan" }, trailing = { HubChevron() })
                 RowDivider()
                 SettingRow(Icons.Rounded.GraphicEq, "Audio", "Equalizer, efek suara, kualitas", { page = "audio" }, trailing = { HubChevron() })
             }
             Section("Fitur")
-            GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+            GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
                 SettingRow(Icons.Rounded.AutoAwesome, "Studio Aoto", "Lab suara, tebak lirik, gacha, mood, mode mobil", { showStudio = true }, trailing = { HubChevron() })
                 RowDivider()
                 SettingRow(Icons.Rounded.Insights, "Aoto Rewind", "Rangkuman musik setahun, atur kapan muncul", { showRewind = true }, trailing = { HubChevron() })
@@ -265,7 +265,7 @@ fun SettingsScreen(
                     }
             }
             Section("Data & info")
-            GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+            GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
                 SettingRow(Icons.Rounded.Storage, "Penyimpanan", "Unduhan dan cache", { page = "data" }, trailing = { HubChevron() })
                 RowDivider()
                 SettingRow(Icons.Rounded.Info, "Tentang & bantuan", "Pengumuman, widget, donasi, versi", { page = "aplikasi" }, trailing = { HubChevron() })
@@ -283,7 +283,7 @@ fun SettingsScreen(
             Section("Akun")
             val auth = AppGraph.auth
             val profile = AppGraph.profile.profile
-            GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+            GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
                 if (auth.isLoggedIn) {
                     Row(
                         modifier = Modifier
@@ -390,7 +390,7 @@ fun SettingsScreen(
         if (pg == "audio") {
         // ---- Audio ----
         Section("Audio")
-        GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+        GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconBadge(Icons.Rounded.GraphicEq)
@@ -433,7 +433,7 @@ fun SettingsScreen(
         if (pg == "tampilan") {
 
         Section("Tampilan & fitur")
-        GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+        GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
             SettingRow(
                 icon = Icons.Rounded.Palette,
                 title = "Tampilan & tema",
@@ -452,7 +452,7 @@ fun SettingsScreen(
         // ---- Personalisasi ----
         Section("Personalisasi")
         var hiRefresh by remember { mutableStateOf(com.jimz.jimztune.util.PrivacyPrefs.highRefresh(context)) }
-        GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+        GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
             SettingRow(
                 icon = Icons.Rounded.Bolt,
                 title = "Refresh rate tinggi",
@@ -518,7 +518,7 @@ fun SettingsScreen(
         // ---- Pemutaran (log hanya untuk owner; user biasa tidak melihatnya) ----
         if (AppGraph.account.isOwner) {
         Section("Pemutaran")
-        GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+        GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
             var showPlayerLog by remember { mutableStateOf(false) }
             SettingRow(
                 icon = Icons.Rounded.Description,
@@ -562,7 +562,7 @@ fun SettingsScreen(
         if (pg == "data") {
         // ---- Penyimpanan ----
         Section("Penyimpanan")
-        GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+        GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
             SettingRow(
                 icon = Icons.Rounded.Storage,
                 title = "Rincian penyimpanan",
@@ -586,7 +586,7 @@ fun SettingsScreen(
         if (pg == "privasi") {
             if (AppGraph.auth.isLoggedIn) {
                 Section("Profil sosial")
-                GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+                GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
                     SettingRow(
                         Icons.Rounded.Lock, "Privasi & tampilan profil",
                         "Atur siapa yang bisa melihat profilmu, bagian yang disembunyikan, dan daftar blokir",
@@ -644,7 +644,7 @@ fun SettingsScreen(
             }
         }
         var btResume by remember { mutableStateOf(com.jimz.jimztune.util.PrivacyPrefs.btResume(context)) }
-        GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+        GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
             SettingRow(
                 icon = Icons.Rounded.PhoneAndroid,
                 title = "Blokir tangkapan layar",
@@ -711,7 +711,7 @@ fun SettingsScreen(
         // ---- Aplikasi ----
         Section("Aplikasi")
         val announcements = remote.activeAnnouncements()
-        GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+        GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
             SettingRow(
                 icon = Icons.Rounded.SystemUpdate,
                 title = "Cek pembaruan",
@@ -855,23 +855,12 @@ fun SettingsScreen(
 
 @Composable
 private fun Section(title: String) {
-    val accent = LocalCoverTheme.current.accent
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 20.dp, top = 26.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(Modifier.size(width = 4.dp, height = 14.dp).clip(androidx.compose.foundation.shape.CircleShape).background(accent))
-        Spacer(Modifier.width(10.dp))
-        Text(
-            title.uppercase(),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Black,
-            letterSpacing = 1.6.sp,
-            color = Color.White.copy(alpha = 0.85f)
-        )
-        Spacer(Modifier.width(12.dp))
-        Box(Modifier.weight(1f).height(1.dp).background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.45f), Color.Transparent))))
-    }
+    Text(
+        title,
+        fontSize = 18.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 8.dp)
+    )
 }
 
 @Composable

@@ -71,8 +71,8 @@ private val Ink = Color(0xFF0B1030)
 /** Judul layar dengan keterangan kecil di bawahnya. */
 @Composable
 fun ScreenHeader(title: String, subtitle: String? = null, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 14.dp)) {
-        Text(title, style = NeonTitleStyle)
+    Column(modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) {
+        Text(title, fontSize = 26.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
         if (subtitle != null) {
             Text(
                 subtitle,

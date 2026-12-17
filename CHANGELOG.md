@@ -1,3 +1,7 @@
+## 2.83.0
+
+- Setelan dan Profil searah gaya baru: judul layar 26sp tegas, judul bagian polos 18sp (tanpa garis neon/huruf kapital), jarak 16dp seragam.
+
 ## 2.82.0
 
 - Cari dirombak searah Koleksi: judul tegas, kolom cari tanpa garis tepi, jarak 16dp seragam.
