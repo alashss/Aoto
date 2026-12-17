@@ -1,5 +1,6 @@
 package com.jimz.jimztune.ui.search
 
+import androidx.compose.ui.unit.sp
 import com.jimz.jimztune.ui.theme.PackShape
 import com.jimz.jimztune.ui.theme.PackCircle
 
@@ -118,8 +119,9 @@ fun SearchScreen(
         Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "Cari",
-                style = NeonTitleStyle,
-                modifier = Modifier.weight(1f).padding(start = 20.dp, top = 16.dp, bottom = 12.dp)
+                fontSize = 26.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                modifier = Modifier.weight(1f).padding(start = 16.dp, top = 14.dp, bottom = 10.dp)
             )
             val scanCtx = androidx.compose.ui.platform.LocalContext.current
             IconButton(onClick = {
@@ -135,7 +137,7 @@ fun SearchScreen(
             onValueChange = vm::onQueryChange,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 16.dp)
                 .onFocusChanged { vm.onFocusChange(it.isFocused) },
             placeholder = {
                 Text(
@@ -156,10 +158,10 @@ fun SearchScreen(
             singleLine = true,
             shape = PackShape(28.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = JimzBlueSoft,
-                unfocusedBorderColor = Color.White.copy(alpha = 0.30f),
-                focusedContainerColor = Color.White.copy(alpha = 0.10f),
-                unfocusedContainerColor = Color.White.copy(alpha = 0.07f),
+                focusedBorderColor = Color.White.copy(alpha = 0.55f),
+                unfocusedBorderColor = Color.Transparent,
+                focusedContainerColor = Color.White.copy(alpha = 0.14f),
+                unfocusedContainerColor = Color.White.copy(alpha = 0.10f),
                 cursorColor = JimzBlueSoft
             ),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -169,7 +171,7 @@ fun SearchScreen(
         Row(
             modifier = Modifier
                 .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FilterChip(

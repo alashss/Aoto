@@ -1,3 +1,8 @@
+## 2.82.0
+
+- Cari dirombak searah Koleksi: judul tegas, kolom cari tanpa garis tepi, jarak 16dp seragam.
+- Rak lagu Beranda: kartu lebih besar (144dp), judul lebih jelas, margin seragam.
+
 ## 2.81.0
 
 - Dynamic Island: tidak kedip lagi saat lirik berganti, ukuran pil tidak dihitung ulang kalau tidak berubah, bentuk ringkas ikut mulus saat melebar, animasi teks tidak bertumpuk, pendar tepi dan progres tidak menggambar ulang berlebihan, titik putar membal tetap di tengah.

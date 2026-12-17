@@ -309,7 +309,7 @@ private fun MaintenanceHome(
                 SoftHint("Belum ada playlist. Buat dari tab Koleksi.")
             } else {
                 LazyRow(
-                    contentPadding = PaddingValues(horizontal = 20.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     items(playlists, key = { it.id }) { p ->
@@ -597,7 +597,7 @@ private fun QuickPicks(songs: List<SearchItem>, currentId: String?, onPlay: (Lis
     LazyHorizontalGrid(
         rows = GridCells.Fixed(rows),
         modifier = Modifier.height(64.dp * rows),
-        contentPadding = PaddingValues(horizontal = 20.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         gridItemsIndexed(songs) { index, song ->
@@ -649,7 +649,7 @@ private fun QuickPickRow(song: SearchItem, playing: Boolean, onClick: () -> Unit
 @Composable
 private fun SongRow(songs: List<SearchItem>, currentId: String?, onPlay: (List<SearchItem>, Int) -> Unit) {
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 20.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         itemsIndexed(songs) { index, song ->
@@ -663,13 +663,13 @@ private fun SongCard(song: SearchItem, playing: Boolean, onClick: () -> Unit) {
     val shape = PackShape(10.dp)
     Column(
         modifier = Modifier
-            .width(132.dp)
+            .width(144.dp)
             .clip(shape)
             .bounceClick(0.97f, onClick)
     ) {
         Box(
             Modifier
-                .size(132.dp)
+                .size(144.dp)
                 .clip(shape)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         ) {
@@ -689,12 +689,12 @@ private fun SongCard(song: SearchItem, playing: Boolean, onClick: () -> Unit) {
         Text(
             song.title,
             style = MaterialTheme.typography.bodyMedium,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.SemiBold,
             color = if (playing) JimzBlueSoft else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 2.dp)
+            modifier = Modifier.padding(horizontal = 2.dp, vertical = 0.dp)
         )
         Text(
             song.subtitle.substringBefore(" • "),
@@ -714,7 +714,7 @@ private fun CompactTwoRows(songs: List<SearchItem>, currentId: String?, onPlay: 
     LazyHorizontalGrid(
         rows = GridCells.Fixed(2),
         modifier = Modifier.height(120.dp),
-        contentPadding = PaddingValues(horizontal = 20.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
