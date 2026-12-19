@@ -1,3 +1,7 @@
+## 2.87.1
+
+- Perbaikan build: impor getValue/setValue di Kode lagu.
+
 ## 2.87.0
 
 - Pemutar: tombol putar/jeda putih polos ala Spotify, ikon favorit mengikuti warna sampul.
