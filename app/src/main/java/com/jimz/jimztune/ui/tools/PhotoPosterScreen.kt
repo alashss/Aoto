@@ -1,5 +1,12 @@
 package com.jimz.jimztune.ui.tools
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -79,11 +86,11 @@ import kotlin.math.roundToInt
 
 private val FORMATS = listOf("9:16" to (1080 to 1920), "4:5" to (1080 to 1350), "1:1" to (1080 to 1080), "16:9" to (1920 to 1080))
 private val TABS = listOf(
-    androidx.compose.material.icons.Icons.Rounded.Image to "Foto",
-    androidx.compose.material.icons.Icons.Rounded.ViewCarousel to "Kartu",
-    androidx.compose.material.icons.Icons.Rounded.Palette to "Latar & efek",
-    androidx.compose.material.icons.Icons.Rounded.TextFields to "Teks",
-    androidx.compose.material.icons.Icons.Rounded.Videocam to "Gerak"
+    Icons.Rounded.Image to "Foto",
+    Icons.Rounded.ViewCarousel to "Kartu",
+    Icons.Rounded.Palette to "Latar & efek",
+    Icons.Rounded.TextFields to "Teks",
+    Icons.Rounded.Videocam to "Gerak"
 )
 private val BG_COLORS = listOf(0xFF0B0B12.toInt(), 0xFF1E3A8A.toInt(), 0xFF7F1D1D.toInt(), 0xFF14532D.toInt(), 0xFF4C1D95.toInt(), 0xFFF5F0E6.toInt())
 
@@ -249,7 +256,7 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
             } else {
                 Column(Modifier.fillMaxSize()) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.IconButton(onClick = onClose) { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", tint = Color.White) }
+                        androidx.compose.material3.IconButton(onClick = onClose) { androidx.compose.material3.Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Kembali", tint = Color.White) }
                         Text("Poster foto", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         Button(
                             enabled = !busy && decorated.isNotEmpty() && !cutting,

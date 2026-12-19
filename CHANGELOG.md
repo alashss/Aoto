@@ -1,3 +1,7 @@
+## 2.85.1
+
+- Perbaikan build: impor ikon editor poster.
+
 ## 2.85.0
 
 - Kode lagu (QR): kode kini standar (modul persegi hitam-putih, zona tenang 4 modul) sehingga terbaca kamera; ada tombol "Dari galeri / tangkapan layar" untuk membaca QR dari gambar; pesan galat dibedakan; tautan YouTube juga dikenali.
