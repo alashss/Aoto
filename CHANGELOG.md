@@ -1,3 +1,7 @@
+## 2.87.0
+
+- Pemutar: tombol putar/jeda putih polos ala Spotify, ikon favorit mengikuti warna sampul.
+
 ## 2.86.0
 
 - Dynamic Island dikembalikan ke versi lama yang stabil (tanpa perubahan animasi terbaru yang menyebabkan glitch).

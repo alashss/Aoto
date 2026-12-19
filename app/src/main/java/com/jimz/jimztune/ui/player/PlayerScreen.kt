@@ -405,7 +405,7 @@ fun PlayerScreen(
                         Icon(
                             imageVector = if (favorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                             contentDescription = if (favorite) "Hapus dari favorit" else "Tambah ke favorit",
-                            tint = if (favorite) MaterialTheme.colorScheme.tertiary else Color.White
+                            tint = if (favorite) com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent else Color.White
                         )
                     }
                     SongMenuButton(song, tint = Color.White, showPlayerControls = true)
@@ -459,20 +459,19 @@ fun PlayerScreen(
                     Box(
                         modifier = Modifier
                             .size(72.dp)
-                            .liquidGlass(PackCircle, com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent)
                             .clip(PackCircle)
-                            .background(com.jimz.jimztune.ui.theme.LocalCoverTheme.current.accent.copy(alpha = 0.28f))
+                            .background(Color.White)
                             .bounceClick(0.92f, onToggle),
                         contentAlignment = Alignment.Center
                     ) {
                         if (state.isBuffering && !state.isPlaying) {
-                            CircularProgressIndicator(color = Color.White, strokeWidth = 3.dp, modifier = Modifier.size(30.dp))
+                            CircularProgressIndicator(color = Color.Black, strokeWidth = 3.dp, modifier = Modifier.size(30.dp))
                         } else {
                             Icon(
                                 imageVector = if (state.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                                 contentDescription = if (state.isPlaying) "Jeda" else "Putar",
-                                tint = Color.White,
-                                modifier = Modifier.size(38.dp)
+                                tint = Color.Black,
+                                modifier = Modifier.size(40.dp)
                             )
                         }
                     }
