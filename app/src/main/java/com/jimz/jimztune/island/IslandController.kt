@@ -212,6 +212,7 @@ class IslandController(private val context: Context, private val player: Player)
     private val fullW get() = minOf(dp(404), context.resources.displayMetrics.widthPixels - dp(16))
 
     /** Ruang sentuh ekstra di sekeliling pil, supaya pil kecil mudah diketuk. */
+    private val PIN_WINDOW = false
     private val touchPad get() = dp(10)
 
     private fun fullHeight(u: Ui): Int {
@@ -291,6 +292,8 @@ class IslandController(private val context: Context, private val player: Player)
      * (itu penyebab patah-patah saat membesar). Setelah selesai, jendela dikembalikan membungkus isi.
      */
     private fun pinWindow(u: Ui, w: Int, h: Int) {
+        // Dinonaktifkan (kembali ke perilaku lama): mengubah ukuran jendela secara asinkron membuat pil tampak bergeser/glitch.
+        if (!PIN_WINDOW) return
         val lp = u.root.layoutParams as? WindowManager.LayoutParams ?: return
         lp.width = w + 2 * touchPad
         lp.height = h + 2 * touchPad
@@ -298,6 +301,7 @@ class IslandController(private val context: Context, private val player: Player)
     }
 
     private fun unpinWindow(u: Ui) {
+        if (!PIN_WINDOW) return
         val lp = u.root.layoutParams as? WindowManager.LayoutParams ?: return
         if (lp.width == WindowManager.LayoutParams.WRAP_CONTENT && lp.height == WindowManager.LayoutParams.WRAP_CONTENT) return
         lp.width = WindowManager.LayoutParams.WRAP_CONTENT

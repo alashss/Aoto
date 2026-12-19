@@ -1,3 +1,7 @@
+## 2.87.2
+
+- Dynamic Island: penguncian ukuran jendela (sejak 2.70.0) dimatikan, kembali ke perilaku lama; ini penyebab pil tampak bergeser/glitch saat diketuk.
+
 ## 2.87.1
 
 - Perbaikan build: impor getValue/setValue di Kode lagu.
