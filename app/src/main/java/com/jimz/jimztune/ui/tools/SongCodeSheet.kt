@@ -45,6 +45,8 @@ fun SongCodeSheet(song: SearchItem? = null, onDismiss: () -> Unit) {
             else android.widget.Toast.makeText(context, "Tidak ada kode lagu Aoto di gambar itu", android.widget.Toast.LENGTH_LONG).show()
         }
     }
+    var showScan by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (showScan) QrScanDialog { showScan = false; onDismiss() }
     JimzBottomSheet(onDismiss = onDismiss) {
         Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text("Kode lagu", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
@@ -58,7 +60,7 @@ fun SongCodeSheet(song: SearchItem? = null, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = { SongCode.scanAndPlay(context) { onDismiss() } }, modifier = Modifier.weight(1f)) { Text("Pindai kode") }
+                Button(onClick = { showScan = true }, modifier = Modifier.weight(1f)) { Text("Pindai kode") }
                 OutlinedButton(enabled = qr != null, onClick = { qr?.let { ShareImage.share(context, it, "aoto_kode") } }, modifier = Modifier.weight(1f)) { Text("Bagikan kode") }
             }
             Spacer(Modifier.height(8.dp))

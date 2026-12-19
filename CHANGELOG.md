@@ -1,3 +1,9 @@
+## 2.86.0
+
+- Dynamic Island dikembalikan ke versi lama yang stabil (tanpa perubahan animasi terbaru yang menyebabkan glitch).
+- Koleksi: tampilan kotak dihapus, hanya daftar.
+- Pemindai kode lagu buatan sendiri (CameraX + zxing): bingkai persegi, garis pindai, senter, jalur galeri; tidak lagi memakai tampilan pemindai Google.
+
 ## 2.85.1
 
 - Perbaikan build: impor ikon editor poster.

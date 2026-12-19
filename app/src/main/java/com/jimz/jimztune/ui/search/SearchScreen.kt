@@ -123,10 +123,9 @@ fun SearchScreen(
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 modifier = Modifier.weight(1f).padding(start = 16.dp, top = 14.dp, bottom = 10.dp)
             )
-            val scanCtx = androidx.compose.ui.platform.LocalContext.current
-            IconButton(onClick = {
-                com.jimz.jimztune.util.SongCode.scanAndPlay(scanCtx)
-            }) { Icon(Icons.Rounded.QrCodeScanner, contentDescription = "Pindai kode lagu") }
+            var showScan by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+            if (showScan) com.jimz.jimztune.ui.tools.QrScanDialog { showScan = false }
+            IconButton(onClick = { showScan = true }) { Icon(Icons.Rounded.QrCodeScanner, contentDescription = "Pindai kode lagu") }
         }
 
         OutlinedTextField(

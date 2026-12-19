@@ -321,19 +321,15 @@ private fun SongList(
             onPlayAll = { onPlay(shown, 0) },
             onShuffle = { onPlay(shown.shuffled(), 0) },
             trailing = {
-                val viewEntry = com.jimz.jimztune.ui.components.BarEntry(
-                    if (LibraryView.grid) "Tampilan daftar" else "Tampilan kotak",
-                    if (LibraryView.grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView
-                ) { LibraryView.toggle() }
                 com.jimz.jimztune.ui.components.BarMenuButton(
-                    actions = barEntries + viewEntry,
+                    actions = barEntries,
                     sort = if (sortKey != null) SortMode.entries.map { m -> com.jimz.jimztune.ui.components.BarEntry(m.label, null, m == sortMode) { setSort(m) } } else emptyList()
                 )
             }
         )
         extraHeader?.invoke()
     }
-    if (LibraryView.grid) {
+    if (false) {
         SongGrid(shown, currentId, onPlay, LocalOverlayPadding.current, listHeader, extraFooter)
         return
     }
@@ -413,7 +409,7 @@ private fun PlaylistTab(
 
     if (open == null) {
         val smartLists = remember { SmartLists.build() }
-        if (LibraryView.grid) {
+        if (false) {
             androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                 columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(2),
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = LocalOverlayPadding.current),
@@ -425,7 +421,6 @@ private fun PlaylistTab(
                 item(span = { span() }) {
                     Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         NewPlaylistButton(modifier = Modifier.weight(1f), onClick = { showCreate = true })
-                        ViewModeButton()
                     }
                 }
                 item(span = { span() }) { ImportPlaylistButton(onClick = { showImport = true }) }
@@ -448,7 +443,6 @@ private fun PlaylistTab(
             item {
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Terbaru", fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                    ViewModeButton()
                 }
             }
             item { LikedPinnedRow(library.favorites.size, onOpenFavorites) }
@@ -784,10 +778,7 @@ private fun LikedPlaylistRow(
 @Composable
 private fun DlMenu(mode: SortMode, set: (SortMode) -> Unit) {
     com.jimz.jimztune.ui.components.BarMenuButton(
-        actions = listOf(com.jimz.jimztune.ui.components.BarEntry(
-            if (LibraryView.grid) "Tampilan daftar" else "Tampilan kotak",
-            if (LibraryView.grid) Icons.Rounded.ViewAgenda else Icons.Rounded.GridView
-        ) { LibraryView.toggle() }),
+        actions = emptyList(),
         sort = SortMode.entries.map { m -> com.jimz.jimztune.ui.components.BarEntry(m.label, null, m == mode) { set(m) } }
     )
 }
@@ -875,7 +866,7 @@ private fun DownloadsAllTab(currentId: String?, onPlay: (List<SearchItem>, Int) 
     val (dlMode, setDlMode) = rememberSortMode("downloads")
     val shownSongs = remember(songs.toList(), dlMode) { sortSongs(songs.toList(), dlMode) }
 
-    if (LibraryView.grid && songs.isNotEmpty()) {
+    if (false && songs.isNotEmpty()) {
         SongGrid(shownSongs, currentId, onPlay, LocalOverlayPadding.current) {
             Column {
                 if (active.isNotEmpty()) {
