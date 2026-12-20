@@ -1,3 +1,8 @@
+## 2.87.3
+
+- Perbaikan crash "Reading a state that was created after the snapshot was taken": penyimpanan akun/profil kini dibuat sebelum tampilan dimulai.
+- Layar laporan crash hanya muncul untuk pemilik aplikasi, dan teks "kirim ke Claude" dihapus.
+
 ## 2.87.2
 
 - Dynamic Island: penguncian ukuran jendela (sejak 2.70.0) dimatikan, kembali ke perilaku lama; ini penyebab pil tampak bergeser/glitch saat diketuk.

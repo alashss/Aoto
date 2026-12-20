@@ -93,6 +93,16 @@ class MainActivity : ComponentActivity() {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
+        // Buat penyimpanan berstatus Compose di luar komposisi. Kalau dibuat pertama kali saat komposisi, pembacaan dari
+        // snapshot lain bisa memicu IllegalStateException "state created after the snapshot was taken".
+        try {
+            AppGraph.auth; AppGraph.profile; AppGraph.account; AppGraph.library; AppGraph.settings
+            AppGraph.cloud; AppGraph.remote; AppGraph.history; AppGraph.mood; AppGraph.lyricsPrefs
+        } catch (_: Throwable) { }
+        // Laporan crash hanya untuk pemilik aplikasi; pengguna lain tidak perlu melihatnya.
+        val ownerNow = try { AppGraph.account.isOwner } catch (_: Throwable) { false }
+        if (!ownerNow) CrashLogger.clear(this)
+
         handleLockIntent(intent)
         handleRewindIntent(intent)
         handleChatIntent(intent)
@@ -251,10 +261,10 @@ private fun CrashReportScreen(report: String, onContinue: () -> Unit) {
             .statusBarsPadding()
             .padding(20.dp)
     ) {
-        Text("Aplikasi sempat berhenti", style = MaterialTheme.typography.titleLarge)
+        Text("Laporan error (khusus pemilik)", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(4.dp))
         Text(
-            "Salin teks di bawah (atau screenshot) lalu kirim ke Claude supaya penyebabnya bisa diperbaiki.",
+            "Aplikasi sempat berhenti. Salin teks di bawah untuk dianalisis.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
