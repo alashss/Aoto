@@ -78,9 +78,6 @@ internal fun HomeHeader(
             }
         }
         com.jimz.jimztune.ui.stats.RewindButton()
-        var studio by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-        IconButton(onClick = { studio = true }) { Icon(Icons.Rounded.AutoAwesome, "Studio Aoto") }
-        if (studio) com.jimz.jimztune.ui.tools.ToolsHubSheet(onDismiss = { studio = false })
         if (showRanking) IconButton(onClick = onOpenRanking) { Icon(Icons.Rounded.EmojiEvents, "Peringkat", tint = Color(0xFFFFC857)) }
         IconButton(onClick = onOpenAnnouncements) {
             Box {
@@ -107,6 +104,16 @@ internal fun HomeChips(busy: String?, onPick: (label: String, query: String) -> 
             Icon(Icons.Rounded.Shuffle, contentDescription = null, tint = Color(0xFF0B0B12), modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
             Text("Acak semua", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF0B0B12))
+        }
+        var studio by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        if (studio) com.jimz.jimztune.ui.tools.ToolsHubSheet(onDismiss = { studio = false })
+        Row(
+            Modifier.clip(PackCircle).background(Color.White.copy(alpha = 0.10f)).clickable { studio = true }.padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(6.dp))
+            Text("Studio", fontSize = 14.sp, fontWeight = FontWeight.Medium)
         }
         MOODS.forEach { (label, query) ->
             val loading = busy == label

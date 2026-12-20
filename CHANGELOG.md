@@ -1,3 +1,7 @@
+## 2.88.2
+
+- Studio dipindah dari header ke baris chip Beranda (sebelah Acak semua); header hanya menyisakan Rewind.
+
 ## 2.88.1
 
 - Beranda: tombol Rewind dan Studio dikembalikan ke header (hilang sejak rombak Beranda).
