@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Icon
@@ -24,6 +25,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,6 +77,10 @@ internal fun HomeHeader(
                 )
             }
         }
+        com.jimz.jimztune.ui.stats.RewindButton()
+        var studio by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        IconButton(onClick = { studio = true }) { Icon(Icons.Rounded.AutoAwesome, "Studio Aoto") }
+        if (studio) com.jimz.jimztune.ui.tools.ToolsHubSheet(onDismiss = { studio = false })
         if (showRanking) IconButton(onClick = onOpenRanking) { Icon(Icons.Rounded.EmojiEvents, "Peringkat", tint = Color(0xFFFFC857)) }
         IconButton(onClick = onOpenAnnouncements) {
             Box {

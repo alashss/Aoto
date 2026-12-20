@@ -1,3 +1,7 @@
+## 2.88.1
+
+- Beranda: tombol Rewind dan Studio dikembalikan ke header (hilang sejak rombak Beranda).
+
 ## 2.88.0
 
 - Poster foto: kartu kini punya dua pilihan terpisah. BENTUK (Lebar, Tegak, Kotak, Pil, Piringan, Kaset, Tiket, Polaroid, Stiker, Kutipan) dan TEMA (Kaca, Blok, Neon, Vinil, Retro, Senja, Piksel, Minimal), semua kombinasi bisa dipakai.
