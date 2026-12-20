@@ -31,21 +31,21 @@ internal object CardShapes {
         else -> 520 to 860 // NEON_TEGAK
     }
 
-    private fun fill(c: Canvas, r: RectF, rad: Float, color: Int) {
+    internal fun fill(c: Canvas, r: RectF, rad: Float, color: Int) {
         c.drawRoundRect(r, rad, rad, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color })
     }
 
-    private fun grad(c: Canvas, r: RectF, rad: Float, a: Int, b: Int, vertical: Boolean = false) {
+    internal fun grad(c: Canvas, r: RectF, rad: Float, a: Int, b: Int, vertical: Boolean = false) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.shader = if (vertical) LinearGradient(r.left, r.top, r.left, r.bottom, a, b, Shader.TileMode.CLAMP) else LinearGradient(r.left, r.top, r.right, r.bottom, a, b, Shader.TileMode.CLAMP)
         c.drawRoundRect(r, rad, rad, p)
     }
 
-    private fun stroke(c: Canvas, r: RectF, rad: Float, color: Int, w: Float) {
+    internal fun stroke(c: Canvas, r: RectF, rad: Float, color: Int, w: Float) {
         c.drawRoundRect(r, rad, rad, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; style = Paint.Style.STROKE; strokeWidth = w })
     }
 
-    private fun center(c: Canvas, s: String, cx: Float, y: Float, size: Float, color: Int, face: Typeface, maxW: Float) {
+    internal fun center(c: Canvas, s: String, cx: Float, y: Float, size: Float, color: Int, face: Typeface, maxW: Float) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; textSize = size; typeface = face; textAlign = Paint.Align.CENTER }
         var t = s
         if (p.measureText(t) > maxW) {
@@ -55,7 +55,7 @@ internal object CardShapes {
         c.drawText(t, cx, y, p)
     }
 
-    private fun controls(c: Canvas, cx: Float, cy: Float, s: Float, color: Int, bg: Int) {
+    internal fun controls(c: Canvas, cx: Float, cy: Float, s: Float, color: Int, bg: Int) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         p.color = bg; c.drawCircle(cx, cy, 52f * s, p)
         CardArt.play(c, cx, cy, 36f * s, color)

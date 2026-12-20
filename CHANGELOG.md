@@ -1,3 +1,8 @@
+## 2.88.0
+
+- Poster foto: kartu kini punya dua pilihan terpisah. BENTUK (Lebar, Tegak, Kotak, Pil, Piringan, Kaset, Tiket, Polaroid, Stiker, Kutipan) dan TEMA (Kaca, Blok, Neon, Vinil, Retro, Senja, Piksel, Minimal), semua kombinasi bisa dipakai.
+- Gerak Live baru: "Kartu saja" (hanya kartu bergerak, orang dan latar diam) dan "Goyang utuh" (seluruh poster bergoyang bersama, latar ikut, tanpa bagian terpisah).
+
 ## 2.87.3
 
 - Perbaikan crash "Reading a state that was created after the snapshot was taken": penyimpanan akun/profil kini dibuat sebelum tampilan dimulai.

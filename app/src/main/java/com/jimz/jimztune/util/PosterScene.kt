@@ -73,7 +73,7 @@ object PosterLayouts {
 /** Adegan Poster foto. Satu jalur gambar dipakai pratinjau, PNG akhir, dan video Live. Watermark AOTO selalu ada. */
 object PosterScene {
     const val CARD_FRAC = 0.8f
-    val motions = listOf("Paralaks", "Orbit", "Denyut", "Melayang", "Sinema", "Goyang", "Gelombang", "Kilau")
+    val motions = listOf("Paralaks", "Orbit", "Denyut", "Melayang", "Sinema", "Goyang", "Gelombang", "Kilau", "Kartu saja", "Goyang utuh")
     val motionInfo = listOf(
         "Orang bergoyang, latar bergeser, kartu melayang pelan.",
         "Kartu mengitari orang dalam lingkaran.",
@@ -82,8 +82,17 @@ object PosterScene {
         "Kamera mendorong masuk pelan, ala film.",
         "Orang dan kartu miring-miring mengikuti irama.",
         "Kartu bergelombang kiri-kanan.",
-        "Hujan kilau di seluruh poster."
+        "Hujan kilau di seluruh poster.",
+        "Hanya kartu yang bergerak. Orang dan latar diam, jadi potongan foto tetap rapi.",
+        "Seluruh poster bergoyang bersama: latar, orang, dan kartu ikut, jadi tidak ada bagian yang terpisah."
     )
+
+    /** Gerak untuk seluruh adegan sekaligus (latar + orang + kartu): dx, dy (piksel), rotasi (derajat), skala. Null = tidak dipakai. */
+    fun globalMotion(m: Int, t: Float, k: Float): FloatArray? {
+        if (m != 9) return null
+        val ph = t * 2f * PI.toFloat()
+        return floatArrayOf(sin(ph * 2f) * 9f * k, sin(ph * 3f + 1f) * 7f * k, sin(ph * 2f + 0.6f) * 1.1f, 1.07f)
+    }
 
     /** Gerak orang/latar pada waktu [t] (0..1, periodik). Satuan piksel sudah dikali [k]. */
     class Mo(val bgDx: Float, val bgDy: Float, val bgZoom: Float, val pDx: Float, val pDy: Float, val pRot: Float, val pScale: Float)
@@ -99,6 +108,7 @@ object PosterScene {
             5 -> Mo(-s1 * 6f * k, 0f, 1.05f, s1 * 8f * k, 0f, s1 * 1.8f, 1f)
             6 -> Mo(-s1 * 8f * k, 0f, 1.05f, s1 * 8f * k, 0f, 0f, 1f)
             7 -> Mo(0f, 0f, 1.04f, 0f, 0f, 0f, 1f + 0.012f * s1)
+            8, 9 -> Mo(0f, 0f, 1f, 0f, 0f, 0f, 1f)
             else -> Mo(-s1 * 9f * k, 0f, 1.06f, s1 * 12f * k, 0f, 0f, 1f + 0.012f * sin(ph * 2f))
         }
     }
@@ -115,6 +125,8 @@ object PosterScene {
             5 -> floatArrayOf(sin(ph + i) * 6f * k, 0f, sin(ph + i * 1.3f) * 7f)
             6 -> floatArrayOf(sin(ph + i * 1.2f) * 30f * k, kotlin.math.cos(ph + i * 1.2f) * 14f * k, sin(ph + i) * 2.5f)
             7 -> floatArrayOf(0f, sin(ph + i) * 8f * k, sin(ph + i) * 1f)
+            8 -> floatArrayOf(sin(ph + i * 1.3f) * 16f * k, kotlin.math.cos(ph + i * 0.9f) * 26f * k, sin(ph + i) * 2.4f)
+            9 -> floatArrayOf(0f, 0f, 0f)
             else -> floatArrayOf(kotlin.math.cos(ph + i * 1.1f) * 10f * k, sin(ph + i * 1.7f) * 16f * k, sin(ph + i) * 1.6f)
         }
     }
@@ -335,6 +347,8 @@ object PosterScene {
         val k = w.coerceAtMost(h) / 1080f
         val mo = personMotion(sp.motion, t, k)
         val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val gm = globalMotion(sp.motion, t, k)
+        if (gm != null) { c.save(); c.translate(w / 2f + gm[0], h / 2f + gm[1]); c.rotate(gm[2]); c.scale(gm[3], gm[3]); c.translate(-w / 2f, -h / 2f) }
         c.save(); c.translate(w / 2f + mo.bgDx, h / 2f + mo.bgDy); c.scale(mo.bgZoom, mo.bgZoom)
         c.drawBitmap(bg, -w / 2f, -h / 2f, p); c.restore()
         sp.cards.forEachIndexed { i, cd -> if (isBehind(sp, i)) drawCard(c, sp, cd, i, k, t * 2f * PI.toFloat(), p) }
@@ -343,6 +357,7 @@ object PosterScene {
             c.drawBitmap(person, -w / 2f, -h * 0.9f, p); c.restore()
         }
         sp.cards.forEachIndexed { i, cd -> if (!isBehind(sp, i)) drawCard(c, sp, cd, i, k, t * 2f * PI.toFloat(), p) }
+        if (gm != null) c.restore()
         c.drawBitmap(over, 0f, 0f, p)
         drawSweep(c, w, h, t, k, sparkleCount(sp.motion))
     }

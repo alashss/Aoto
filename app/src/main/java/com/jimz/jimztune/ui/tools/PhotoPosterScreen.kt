@@ -120,7 +120,8 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
     var bgDim by remember { mutableStateOf(0.15f) }
     var bgColor by remember { mutableStateOf(BG_COLORS[0]) }
     var depth by remember { mutableStateOf(0) }
-    var cardStyle by remember { mutableStateOf(CardArt.Style.KACA) }
+    var cardShape by remember { mutableStateOf(com.jimz.jimztune.util.CardThemed.Shape.LEBAR) }
+    var cardTheme by remember { mutableStateOf(com.jimz.jimztune.util.CardThemed.Theme.KACA) }
     var tilt by remember { mutableStateOf(0f) }
     var shadow by remember { mutableStateOf(0.6f) }
     var cardGlow by remember { mutableStateOf(0.25f) }
@@ -182,12 +183,12 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
         }
     }
     // kartu + bayangan/cahaya/miring dibakar sekali di sini; menggeser kartu tidak perlu menggambar ulang apa pun
-    LaunchedEffect(list.toList(), covers, cardStyle, tilt, shadow, cardGlow) {
+    LaunchedEffect(list.toList(), covers, cardShape, cardTheme, tilt, shadow, cardGlow) {
         delay(50)
         val items = list.toList()
         decorated = withContext(Dispatchers.Default) {
             items.mapIndexed { i, it ->
-                val base = CardArt.render(context, cardStyle, it.title, artist(it), covers[it.id], accent.toArgb())
+                val base = com.jimz.jimztune.util.CardThemed.render(context, cardShape, cardTheme, it.title, artist(it), covers[it.id], accent.toArgb())
                 PosterScene.decorate(base, tilt, shadow, cardGlow, accent.toArgb(), if (i % 2 == 0) 1 else -1)
             }
         }
@@ -302,6 +303,7 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                             val lt = if (livePrev) tAnim else null
                             val kp = minOf(pw, ph) / 1080f
                             val mo = if (lt != null) PosterScene.personMotion(motion, lt, kp) else null
+                            val gm = if (lt != null) PosterScene.globalMotion(motion, lt, kp) else null
                             @Composable
                             fun CardImg(i: Int) {
                                 val bm = decorated.getOrNull(i) ?: return
@@ -319,6 +321,7 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                                     contentScale = ContentScale.FillBounds
                                 )
                             }
+                            Box(Modifier.fillMaxSize().graphicsLayer { if (gm != null) { translationX = gm[0]; translationY = gm[1]; rotationZ = gm[2]; scaleX = gm[3]; scaleY = gm[3] } }) {
                             if (ly != null) Image(
                                 ly.first.asImageBitmap(), null,
                                 Modifier.fillMaxSize().graphicsLayer { if (mo != null) { translationX = mo.bgDx; translationY = mo.bgDy; scaleX = mo.bgZoom; scaleY = mo.bgZoom } },
@@ -333,6 +336,7 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                                 contentScale = ContentScale.FillBounds
                             )
                             decorated.indices.forEach { i -> if (!PosterScene.isBehind(sp0, i)) CardImg(i) }
+                            }
                             if (ly != null) Image(ly.third.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
                             if (lt != null) androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
                                 drawIntoCanvas { cv -> PosterScene.drawSweep(cv.nativeCanvas, pw.toInt(), ph.toInt(), lt, kp, PosterScene.sparkleCount(motion)) }
@@ -406,9 +410,13 @@ fun PhotoPosterScreen(songs: List<SearchItem>, onClose: () -> Unit) {
                                     val cur = player.ui.current
                                     if (list.size < 4 && cur != null && list.none { it.id == cur.id }) OptionChip("+ Lagu diputar", false, { list.add(cur) })
                                 }
-                                SecLabel("Gaya kartu")
+                                SecLabel("Bentuk kartu")
                                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    CardArt.Style.entries.forEach { s -> OptionChip(s.label, cardStyle == s, { cardStyle = s }) }
+                                    com.jimz.jimztune.util.CardThemed.Shape.entries.forEach { s -> OptionChip(s.label, cardShape == s, { cardShape = s }) }
+                                }
+                                SecLabel("Tema kartu")
+                                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    com.jimz.jimztune.util.CardThemed.Theme.entries.forEach { s -> OptionChip(s.label, cardTheme == s, { cardTheme = s }) }
                                 }
                                 Sl("Ukuran kartu", cardMul, 0.4f..1.6f, accent) { cardMul = it }
                                 Sl("Miring 3D", tilt, 0f..40f, accent) { tilt = it }
