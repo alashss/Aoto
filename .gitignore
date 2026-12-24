@@ -33,3 +33,7 @@ _private/
 
 # Konfigurasi Firebase pemilik build (diisi dari GitHub Secret GOOGLE_SERVICES_JSON)
 app/google-services.json
+
+# desktop
+desktop/build/
+desktop/.gradle/

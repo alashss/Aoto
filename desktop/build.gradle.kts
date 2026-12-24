@@ -1,0 +1,45 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+
+// Aoto untuk Windows (laptop). Build terpisah dari app Android supaya build APK tidak terganggu.
+plugins {
+    kotlin("jvm") version "2.0.21"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21"
+    id("org.jetbrains.compose") version "1.7.1"
+}
+
+// Versi mengikuti app Android: nilai diambil dari ../app/build.gradle.kts supaya selalu sama.
+val androidGradle = file("../app/build.gradle.kts").readText()
+val appVersion = Regex("""versionName\s*=\s*"([^"]+)"""").find(androidGradle)?.groupValues?.get(1) ?: "1.0.0"
+
+dependencies {
+    implementation(compose.desktop.currentOs)
+    implementation(compose.material3)
+    implementation(compose.materialIconsExtended)
+}
+
+kotlin { jvmToolchain(17) }
+
+compose.desktop {
+    application {
+        mainClass = "com.jimz.jimztune.desktop.MainKt"
+        nativeDistributions {
+            targetFormats(TargetFormat.Msi)
+            packageName = "Aoto"
+            packageVersion = appVersion.substringBefore('-').split('.').take(3).joinToString(".").let { v ->
+                // MSI hanya menerima MAJOR.MINOR.BUILD dan MAJOR minimal 1
+                val p = v.split('.').map { it.toIntOrNull() ?: 0 }.toMutableList()
+                while (p.size < 3) p.add(0)
+                if (p[0] < 1) p[0] = 1
+                p.joinToString(".")
+            }
+            description = "Aoto - pemutar musik"
+            vendor = "Aoto"
+            windows {
+                menuGroup = "Aoto"
+                shortcut = true
+                dirChooser = true
+                upgradeUuid = "5d1b3a2e-8c4f-4e7a-9b61-3f2a7c0d9e11"
+            }
+        }
+    }
+}

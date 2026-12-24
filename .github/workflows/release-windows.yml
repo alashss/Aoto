@@ -1,0 +1,56 @@
+name: Release Windows
+
+# Menghasilkan installer .msi dan versi portabel .zip untuk laptop Windows.
+# Versi diambil dari app/build.gradle.kts, jadi selalu sama dengan APK.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Build installer dan versi portabel
+        working-directory: desktop
+        shell: bash
+        run: |
+          for i in 1 2 3; do
+            gradle packageMsi createDistributable --no-daemon --stacktrace && exit 0
+            echo "::warning::Percobaan $i gagal, mengulang..."
+            sleep $((i * 20))
+          done
+          exit 1
+
+      - name: Rapikan hasil
+        shell: bash
+        run: |
+          mkdir out
+          cp desktop/build/compose/binaries/main/msi/*.msi out/Aoto-Windows.msi
+          (cd desktop/build/compose/binaries/main/app && 7z a -tzip "$GITHUB_WORKSPACE/out/Aoto-Windows-portabel.zip" Aoto)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aoto-Windows
+          retention-days: 14
+          path: out/*
+
+      - name: Lampirkan ke rilis
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
