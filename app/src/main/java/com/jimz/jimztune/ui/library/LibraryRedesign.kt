@@ -1,5 +1,14 @@
 package com.jimz.jimztune.ui.library
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -58,25 +67,45 @@ internal fun LibraryHeader(onAdd: () -> Unit) {
     }
 }
 
-/** Chip filter yang bisa digeser: yang dipilih putih penuh, sisanya samar. [order] = urutan tampil (indeks ke [labels]). */
+/**
+ * Chip filter ala Spotify. Awalnya semua chip tampil. Saat satu dipilih, chip lain menyusut dan memudar ke kiri,
+ * tombol X meluncur masuk dari kiri, dan chip terpilih berpindah ke ujung kiri. Ketuk X untuk mengembalikan semuanya.
+ * [selected] = null berarti belum ada filter. [order] = urutan tampil (indeks ke [labels]).
+ */
 @Composable
-internal fun LibraryChips(labels: List<String>, order: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
+internal fun LibraryChips(labels: List<String>, order: List<Int>, selected: Int?, onSelect: (Int) -> Unit, onClear: () -> Unit) {
     Row(
         Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+        verticalAlignment = Alignment.CenterVertically
     ) {
+        AnimatedVisibility(
+            visible = selected != null,
+            enter = fadeIn(tween(220)) + expandHorizontally(tween(260)) + slideInHorizontally(tween(260)) { -it },
+            exit = fadeOut(tween(160)) + shrinkHorizontally(tween(240)) + slideOutHorizontally(tween(240)) { -it }
+        ) {
+            Box(
+                Modifier.padding(end = 8.dp).size(36.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.10f)).clickable(onClick = onClear),
+                contentAlignment = Alignment.Center
+            ) { Icon(Icons.Rounded.Close, contentDescription = "Hapus filter", modifier = Modifier.size(20.dp)) }
+        }
         order.forEach { i ->
             val on = i == selected
-            Text(
-                labels[i],
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (on) Color(0xFF0B0B12) else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.clip(PackCircle)
-                    .background(if (on) Color.White else Color.White.copy(alpha = 0.10f))
-                    .clickable { onSelect(i) }
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            )
+            AnimatedVisibility(
+                visible = selected == null || on,
+                enter = fadeIn(tween(240, delayMillis = 60)) + expandHorizontally(tween(280)),
+                exit = fadeOut(tween(140)) + shrinkHorizontally(tween(260))
+            ) {
+                Text(
+                    labels[i],
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = if (on) Color(0xFF0B0B12) else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(end = 8.dp).clip(PackCircle)
+                        .background(if (on) Color.White else Color.White.copy(alpha = 0.10f))
+                        .clickable { onSelect(i) }
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
         }
     }
 }

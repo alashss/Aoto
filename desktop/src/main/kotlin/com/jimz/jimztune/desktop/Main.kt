@@ -25,7 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.QueueMusic
@@ -44,6 +44,17 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.material3.Button
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -86,8 +97,6 @@ private val Mid = Color(0xFF9EA6C4)
 
 private enum class Page(val label: String, val icon: ImageVector) {
     SEARCH("Cari", Icons.Rounded.Search),
-    FAV("Favorit", Icons.Rounded.Favorite),
-    HISTORY("Riwayat", Icons.Rounded.History),
     QUEUE("Antrean", Icons.Rounded.QueueMusic)
 }
 
@@ -139,41 +148,122 @@ private fun App() {
     LaunchedEffect(Auth.session?.userId) {
         if (Auth.session != null) while (true) { Sync.pull(); delay(120_000) }
     }
-    Column(Modifier.fillMaxSize().background(Bg)) {
-        Row(Modifier.weight(1f).fillMaxWidth()) {
-            Column(Modifier.width(200.dp).fillMaxHeight().background(Panel).padding(12.dp)) {
-                Text("Aoto", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(8.dp, 8.dp, 8.dp, 20.dp))
-                Page.entries.forEach { p ->
-                    val sel = p == page
-                    Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (sel) High else Color.Transparent)
-                            .clickable { page = p }.padding(12.dp), verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(p.icon, null, tint = if (sel) Accent else Mid, modifier = Modifier.size(22.dp))
-                        Spacer(Modifier.width(12.dp))
-                        Text(p.label, color = if (sel) Color.White else Mid, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
+    Column(Modifier.fillMaxSize().background(Bg).padding(8.dp)) {
+        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Kolom kiri: navigasi di atas, Koleksi di bawah (seperti Spotify desktop)
+            Column(Modifier.width(340.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Panel).padding(12.dp)) {
+                    Text("Aoto", fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White, modifier = Modifier.padding(8.dp, 4.dp, 8.dp, 12.dp))
+                    Page.entries.forEach { p ->
+                        val sel = p == page
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { page = p }.padding(horizontal = 8.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(p.icon, null, tint = if (sel) Color.White else Mid, modifier = Modifier.size(26.dp))
+                            Spacer(Modifier.width(16.dp))
+                            Text(p.label, color = if (sel) Color.White else Mid, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        }
                     }
                 }
-                Spacer(Modifier.weight(1f))
-                val ses = Auth.session
-                if (ses != null) {
-                    Text(ses.email, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 8.dp))
-                    Text(if (Sync.pending > 0) "Menyimpan..." else Sync.status, color = Mid, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 8.dp))
-                    TextButton(onClick = { scope.launch { Auth.signOut() } }) { Text("Keluar", color = Mid) }
-                } else {
-                    Text("Mode tanpa akun: data tidak disimpan di cloud", color = Mid, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 8.dp))
-                }
+                LibraryPanel(Modifier.weight(1f).fillMaxWidth())
             }
-            Box(Modifier.weight(1f).fillMaxHeight().padding(24.dp)) {
-                when (page) {
-                    Page.SEARCH -> SearchPage()
-                    Page.FAV -> ListPage("Favorit", Store.favorites, "Belum ada favorit. Tekan hati di lagu mana pun.")
-                    Page.HISTORY -> ListPage("Riwayat", Store.history, "Belum ada lagu yang diputar.", onClear = Store::clearHistory)
-                    Page.QUEUE -> QueuePage()
+            Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(Panel)) {
+                // Akun di pojok kanan atas panel utama
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Spacer(Modifier.weight(1f))
+                    val ses = Auth.session
+                    if (ses != null) {
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(ses.email, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(if (Sync.pending > 0) "Menyimpan..." else Sync.status, color = Mid, fontSize = 11.sp)
+                        }
+                        TextButton(onClick = { scope.launch { Auth.signOut() } }) { Text("Keluar", color = Mid) }
+                    } else Text("Mode tanpa akun: data tidak disimpan di cloud", color = Mid, fontSize = 11.sp)
+                }
+                Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
+                    when (page) {
+                        Page.SEARCH -> SearchPage()
+                        Page.QUEUE -> QueuePage()
+                    }
                 }
             }
         }
         PlayerBar()
+    }
+}
+
+/** Koleksi: chip Favorit / Riwayat. Pilih satu -> chip lain menyusut, tombol X meluncur masuk dari kiri. */
+@Composable
+private fun LibraryPanel(modifier: Modifier) {
+    var filter by remember { mutableStateOf<Int?>(null) }   // 0 = Favorit, 1 = Riwayat, null = semua
+    val labels = listOf("Favorit", "Riwayat")
+    val list = when (filter) {
+        0 -> Store.favorites.toList()
+        1 -> Store.history.toList()
+        else -> (Store.favorites + Store.history).distinctBy { it.id }
+    }
+    Column(modifier.clip(RoundedCornerShape(12.dp)).background(Panel)) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.LibraryMusic, null, tint = Mid, modifier = Modifier.size(26.dp))
+            Spacer(Modifier.width(12.dp))
+            Text("Koleksi Kamu", color = Mid, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            if (filter == 1 && Store.history.isNotEmpty()) TextButton(onClick = Store::clearHistory) { Text("Hapus", color = Mid, fontSize = 12.sp) }
+        }
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            AnimatedVisibility(
+                visible = filter != null,
+                enter = fadeIn(tween(220)) + expandHorizontally(tween(260)) + slideInHorizontally(tween(260)) { -it },
+                exit = fadeOut(tween(160)) + shrinkHorizontally(tween(240)) + slideOutHorizontally(tween(240)) { -it }
+            ) {
+                Box(Modifier.padding(end = 8.dp).size(32.dp).clip(CircleShape).background(High).clickable { filter = null }, contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Close, "Hapus filter", tint = Color.White, modifier = Modifier.size(18.dp))
+                }
+            }
+            labels.forEachIndexed { i, l ->
+                val on = filter == i
+                AnimatedVisibility(
+                    visible = filter == null || on,
+                    enter = fadeIn(tween(240, delayMillis = 60)) + expandHorizontally(tween(280)),
+                    exit = fadeOut(tween(140)) + shrinkHorizontally(tween(260))
+                ) {
+                    Text(
+                        l, color = if (on) Color.Black else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(end = 8.dp).clip(CircleShape).background(if (on) Color.White else High)
+                            .clickable { filter = i }.padding(horizontal = 14.dp, vertical = 7.dp)
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        if (list.isEmpty()) {
+            Text(
+                if (filter == 1) "Belum ada lagu yang diputar." else "Belum ada favorit. Tekan hati di lagu mana pun.",
+                color = Mid, fontSize = 13.sp, modifier = Modifier.padding(16.dp)
+            )
+        }
+        // Isi baru muncul memudar sambil naik sedikit, bukan geser kiri-kanan
+        AnimatedContent(
+            targetState = filter, modifier = Modifier.weight(1f),
+            transitionSpec = { (fadeIn(tween(260, delayMillis = 60)) + slideInVertically(tween(320)) { it / 25 }) togetherWith fadeOut(tween(120)) },
+            label = "library"
+        ) { _ ->
+            LazyColumn(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
+                itemsIndexed(list, key = { i, s -> "$i-${s.id}" }) { i, s ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { Engine.playList(list, i) }.padding(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Cover(s.thumb, 48.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(s.title, color = if (Engine.current?.id == s.id) Accent else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                            Text(s.artist, color = Mid, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -292,7 +382,7 @@ private fun Cover(url: String, size: androidx.compose.ui.unit.Dp) {
 @Composable
 private fun PlayerBar() {
     val s = Engine.current
-    Column(Modifier.fillMaxWidth().background(Panel).padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)) {
         Engine.error?.let { Text(it, color = Color(0xFFE0607E), fontSize = 12.sp) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.width(300.dp), verticalAlignment = Alignment.CenterVertically) {

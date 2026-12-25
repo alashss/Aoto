@@ -94,9 +94,7 @@ import com.jimz.jimztune.ui.components.ScreenHeader
 import com.jimz.jimztune.ui.components.SegmentedTabs
 import com.jimz.jimztune.ui.components.SongListRow
 import com.jimz.jimztune.ui.components.CompactIconButton
-import com.jimz.jimztune.ui.components.LibraryView
 import com.jimz.jimztune.ui.components.SongGrid
-import com.jimz.jimztune.ui.components.ViewModeButton
 import com.jimz.jimztune.ui.components.SortButton
 import com.jimz.jimztune.ui.components.rememberSortMode
 import com.jimz.jimztune.ui.components.sortSongs
@@ -167,6 +165,8 @@ fun LibraryScreen(
     val library = AppGraph.library
     val downloads = AppGraph.downloads
     var tab by rememberSaveable { mutableIntStateOf(1) }
+    // false = belum ada chip dipilih (tampilan awal: playlist). true = tab di bawah terkunci ke chip terpilih.
+    var filtered by rememberSaveable { mutableStateOf(false) }
     var openPlaylistId by rememberSaveable { mutableStateOf<String?>(null) }
 
     BackHandler(enabled = tab == 1 && openPlaylistId != null) { openPlaylistId = null }
@@ -175,17 +175,19 @@ fun LibraryScreen(
     androidx.compose.runtime.CompositionLocalProvider(com.jimz.jimztune.ui.components.LocalOnline provides online) {
     Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
         LibraryHeader(onAdd = { tab = 1; openPlaylistId = null; LibraryUi.requestCreate = true })
-        LibraryChips(TABS, listOf(1, 2, 3, 5, 4), tab) { tab = it; openPlaylistId = null }
+        LibraryChips(
+            TABS, listOf(1, 2, 3, 5, 4), if (filtered) tab else null,
+            onSelect = { tab = it; filtered = true; openPlaylistId = null },
+            onClear = { tab = 1; filtered = false; openPlaylistId = null }
+        )
         Box(modifier = Modifier.weight(1f)) {
             // Pindah tab: isi lama bergeser keluar sambil memudar, isi baru masuk dari arah tab yang dipilih.
             AnimatedContent(
                 targetState = tab,
                 transitionSpec = {
-                    val dir = if (targetState > initialState) 1 else -1
-                    (slideInHorizontally(tween(340, easing = FastOutSlowInEasing)) { (it * 0.12f).toInt() * dir } +
-                        fadeIn(tween(260, delayMillis = 50))) togetherWith
-                        (slideOutHorizontally(tween(260, easing = FastOutSlowInEasing)) { -(it * 0.08f).toInt() * dir } +
-                            fadeOut(tween(150)))
+                    // Isi baru naik pelan sambil muncul; isi lama langsung memudar (tanpa geser kiri-kanan).
+                    (fadeIn(tween(260, delayMillis = 60)) + androidx.compose.animation.slideInVertically(tween(320, easing = FastOutSlowInEasing)) { (it * 0.04f).toInt() }) togetherWith
+                        fadeOut(tween(120))
                 },
                 label = "library-tab"
             ) { t ->
@@ -204,7 +206,7 @@ fun LibraryScreen(
                         onPlay = onPlay,
                         openId = openPlaylistId,
                         onOpen = { openPlaylistId = it },
-                        onOpenFavorites = { tab = 0; openPlaylistId = null }
+                        onOpenFavorites = { tab = 0; filtered = true; openPlaylistId = null }
                     )
                     2 -> RefList(
                         refs = library.likedArtists, round = true,

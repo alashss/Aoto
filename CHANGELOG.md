@@ -1,3 +1,8 @@
+## 2.89.0
+
+- Koleksi ala Spotify: chip filter beranimasi (pilih satu -> chip lain menyusut ke kiri, tombol X meluncur masuk; ketuk X untuk kembali). Perpindahan isi kini memudar sambil naik pelan, bukan geser kiri-kanan.
+- Windows: layout ala Spotify desktop (navigasi + panel Koleksi di kiri, panel utama di kanan, bar pemutar di bawah) dengan animasi chip yang sama.
+
 ## 2.88.2
 
 - Studio dipindah dari header ke baris chip Beranda (sebelah Acak semua); header hanya menyisakan Rewind.
