@@ -1,32 +1,281 @@
 package com.jimz.jimztune.desktop
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.RepeatOne
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import androidx.compose.ui.graphics.toComposeImageBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import javax.imageio.ImageIO
 
-/**
- * Kerangka Aoto untuk Windows. Tahap 1 (kerangka + jalur rilis) sudah jalan; fitur dipindahkan bertahap dari app Android.
- */
+private val Bg = Color(0xFF0B0B0F)
+private val Panel = Color(0xFF16161C)
+private val Accent = Color(0xFF4C8DFF)
+private val Mid = Color(0xB3FFFFFF)
+
+private enum class Page(val label: String, val icon: ImageVector) {
+    SEARCH("Cari", Icons.Rounded.Search),
+    FAV("Favorit", Icons.Rounded.Favorite),
+    HISTORY("Riwayat", Icons.Rounded.History),
+    QUEUE("Antrean", Icons.Rounded.QueueMusic)
+}
+
 fun main() = application {
-    Window(onCloseRequest = ::exitApplication, title = "Aoto") {
-        MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFF4C8DFF), background = Color(0xFF0B0B0F), surface = Color(0xFF16161C))) {
-            Box(Modifier.fillMaxSize().background(Color(0xFF0B0B0F)), contentAlignment = Alignment.Center) {
-                Column(Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Aoto", fontSize = 40.sp, color = Color.White)
-                    Text("Versi Windows - kerangka tahap 1", fontSize = 14.sp, color = Color(0xB3FFFFFF))
+    Window(onCloseRequest = ::exitApplication, title = "Aoto", state = rememberWindowState(width = 1100.dp, height = 720.dp)) {
+        MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Bg, surface = Panel)) { App() }
+    }
+}
+
+@Composable
+private fun App() {
+    var page by remember { mutableStateOf(Page.SEARCH) }
+    Column(Modifier.fillMaxSize().background(Bg)) {
+        Row(Modifier.weight(1f).fillMaxWidth()) {
+            Column(Modifier.width(200.dp).fillMaxHeight().background(Panel).padding(12.dp)) {
+                Text("Aoto", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(8.dp, 8.dp, 8.dp, 20.dp))
+                Page.entries.forEach { p ->
+                    val sel = p == page
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (sel) Color(0x22FFFFFF) else Color.Transparent)
+                            .clickable { page = p }.padding(12.dp), verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(p.icon, null, tint = if (sel) Accent else Mid, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Text(p.label, color = if (sel) Color.White else Mid, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
+                    }
                 }
+            }
+            Box(Modifier.weight(1f).fillMaxHeight().padding(24.dp)) {
+                when (page) {
+                    Page.SEARCH -> SearchPage()
+                    Page.FAV -> ListPage("Favorit", Store.favorites, "Belum ada favorit. Tekan hati di lagu mana pun.")
+                    Page.HISTORY -> ListPage("Riwayat", Store.history, "Belum ada lagu yang diputar.", onClear = Store::clearHistory)
+                    Page.QUEUE -> QueuePage()
+                }
+            }
+        }
+        PlayerBar()
+    }
+}
+
+@Composable
+private fun SearchPage() {
+    var q by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var err by remember { mutableStateOf<String?>(null) }
+    val results = remember { mutableStateListOf<Song>() }
+    val scope = rememberCoroutineScope()
+    fun go() {
+        val query = q.trim(); if (query.isEmpty() || busy) return
+        busy = true; err = null
+        scope.launch {
+            try { val r = Net.search(query); results.clear(); results.addAll(r); if (r.isEmpty()) err = "Tidak ada hasil." }
+            catch (e: Exception) { err = "Gagal mencari: ${e.message ?: e::class.simpleName}" }
+            busy = false
+        }
+    }
+    Column {
+        Text("Cari", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        Spacer(Modifier.height(12.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = q, onValueChange = { q = it }, singleLine = true, modifier = Modifier.weight(1f),
+                placeholder = { Text("Judul lagu atau artis") },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { go() })
+            )
+            Spacer(Modifier.width(8.dp))
+            TextButton(onClick = { go() }) { Text("Cari") }
+        }
+        Spacer(Modifier.height(8.dp))
+        if (busy) CircularProgressIndicator(Modifier.size(28.dp))
+        err?.let { Text(it, color = Color(0xFFE0607E)) }
+        SongList(results)
+    }
+}
+
+@Composable
+private fun ListPage(title: String, list: List<Song>, empty: String, onClear: (() -> Unit)? = null) {
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
+            if (onClear != null && list.isNotEmpty()) TextButton(onClick = onClear) { Text("Hapus semua") }
+        }
+        Spacer(Modifier.height(12.dp))
+        if (list.isEmpty()) Text(empty, color = Mid) else SongList(list)
+    }
+}
+
+@Composable
+private fun SongList(list: List<Song>) {
+    LazyColumn(Modifier.fillMaxSize()) {
+        itemsIndexed(list, key = { i, s -> "$i-${s.id}" }) { i, s ->
+            SongRow(s, playing = Engine.current?.id == s.id, onClick = { Engine.playList(list.toList(), i) }) {
+                TextButton(onClick = { Engine.playNext(s) }) { Text("Putar berikutnya", fontSize = 12.sp) }
+                TextButton(onClick = { Engine.enqueue(s) }) { Text("+ Antrean", fontSize = 12.sp) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QueuePage() {
+    Column {
+        Text("Antrean", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        Spacer(Modifier.height(12.dp))
+        if (Engine.queue.isEmpty()) Text("Antrean kosong.", color = Mid)
+        LazyColumn(Modifier.fillMaxSize()) {
+            itemsIndexed(Engine.queue, key = { i, s -> "$i-${s.id}" }) { i, s ->
+                SongRow(s, playing = i == Engine.index, onClick = { Engine.jump(i) }) {
+                    IconButton(onClick = { Engine.removeAt(i) }) { Icon(Icons.Rounded.Close, "Hapus dari antrean", tint = Mid) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SongRow(s: Song, playing: Boolean, onClick: () -> Unit, extra: @Composable () -> Unit = {}) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (playing) Color(0x1A4C8DFF) else Color.Transparent)
+            .clickable(onClick = onClick).padding(8.dp), verticalAlignment = Alignment.CenterVertically
+    ) {
+        Cover(s.thumb, 48.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(s.title, color = if (playing) Accent else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
+            Text(s.artist, color = Mid, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
+        }
+        extra()
+        Text(s.durationText, color = Mid, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 8.dp))
+        val fav = Store.isFav(s.id)
+        IconButton(onClick = { Store.toggleFav(s) }) {
+            Icon(if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Favorit", tint = if (fav) Accent else Mid)
+        }
+    }
+}
+
+private val coverCache = HashMap<String, ImageBitmap>()
+
+@Composable
+private fun Cover(url: String, size: androidx.compose.ui.unit.Dp) {
+    val img by produceState<ImageBitmap?>(coverCache[url], url) {
+        if (value == null) {
+            value = withContext(Dispatchers.IO) {
+                Net.imageBytes(url)?.let { b -> try { ImageIO.read(b.inputStream())?.toComposeImageBitmap() } catch (_: Exception) { null } }
+            }?.also { coverCache[url] = it }
+        }
+    }
+    Box(Modifier.size(size).clip(RoundedCornerShape(8.dp)).background(Color(0xFF22222B))) {
+        img?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+    }
+}
+
+@Composable
+private fun PlayerBar() {
+    val s = Engine.current
+    Column(Modifier.fillMaxWidth().background(Panel).padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Engine.error?.let { Text(it, color = Color(0xFFE0607E), fontSize = 12.sp) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.width(300.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (s != null) {
+                    Cover(s.thumb, 56.dp); Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(s.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
+                        Text(s.artist, color = Mid, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
+                    }
+                } else Text("Belum ada lagu diputar", color = Mid)
+            }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = { Engine.shuffle = !Engine.shuffle }) { Icon(Icons.Rounded.Shuffle, "Acak", tint = if (Engine.shuffle) Accent else Mid) }
+                    IconButton(onClick = { Engine.prev() }) { Icon(Icons.Rounded.SkipPrevious, "Sebelumnya", tint = Color.White) }
+                    Box(Modifier.size(44.dp).clip(CircleShape).background(Color.White).clickable { Engine.toggle() }, contentAlignment = Alignment.Center) {
+                        if (Engine.loading) CircularProgressIndicator(Modifier.size(22.dp), color = Color.Black, strokeWidth = 2.dp)
+                        else Icon(if (Engine.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (Engine.playing) "Jeda" else "Putar", tint = Color.Black)
+                    }
+                    IconButton(onClick = { Engine.next() }) { Icon(Icons.Rounded.SkipNext, "Berikutnya", tint = Color.White) }
+                    IconButton(onClick = { Engine.repeat = (Engine.repeat + 1) % 3 }) {
+                        Icon(if (Engine.repeat == 2) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat, "Ulang", tint = if (Engine.repeat > 0) Accent else Mid)
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(fmtTime(Engine.position.toInt()), color = Mid, fontSize = 12.sp)
+                    Slider(
+                        value = Engine.position.coerceIn(0f, Engine.duration.coerceAtLeast(1f)), onValueChange = { Engine.seek(it) },
+                        valueRange = 0f..Engine.duration.coerceAtLeast(1f), enabled = s != null && !Engine.loading, modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
+                    )
+                    Text(fmtTime(Engine.duration.toInt()), color = Mid, fontSize = 12.sp)
+                }
+            }
+            Row(Modifier.width(200.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.VolumeUp, null, tint = Mid)
+                Slider(value = Engine.volume, onValueChange = { Engine.setVolume(it) }, modifier = Modifier.weight(1f))
             }
         }
     }

@@ -15,6 +15,14 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
     implementation(compose.materialIconsExtended)
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.9.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.github.teamnewpipe:newpipeextractor:v0.26.5")
+    implementation("org.json:json:20240303")
+    // Pemutar audio: JavaFX Media (AAC/M4A dari YouTube bisa diputar langsung)
+    implementation("org.openjfx:javafx-base:21.0.5:win")
+    implementation("org.openjfx:javafx-graphics:21.0.5:win")
+    implementation("org.openjfx:javafx-media:21.0.5:win")
 }
 
 kotlin { jvmToolchain(17) }
@@ -32,6 +40,7 @@ compose.desktop {
                 if (p[0] < 1) p[0] = 1
                 p.joinToString(".")
             }
+            includeAllModules = true
             description = "Aoto - pemutar musik"
             vendor = "Aoto"
             windows {
