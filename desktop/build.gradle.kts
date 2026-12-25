@@ -11,6 +11,24 @@ plugins {
 val androidGradle = file("../app/build.gradle.kts").readText()
 val appVersion = Regex("""versionName\s*=\s*"([^"]+)"""").find(androidGradle)?.groupValues?.get(1) ?: "1.0.0"
 
+// Alamat server dibaca dari variabel lingkungan (Secret GitHub CLOUD_URL / CLOUD_KEY), sama seperti build Android.
+val genConfig by tasks.registering {
+    val outDir = layout.buildDirectory.dir("generated/config")
+    val url = System.getenv("CLOUD_URL").orEmpty()
+    val key = System.getenv("CLOUD_KEY").orEmpty()
+    inputs.property("url", url)
+    inputs.property("key", key)
+    outputs.dir(outDir)
+    doLast {
+        fun q(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$") + "\""
+        val f = outDir.get().asFile.resolve("com/jimz/jimztune/desktop/AppConfig.kt")
+        f.parentFile.mkdirs()
+        f.writeText("package com.jimz.jimztune.desktop\n\nobject AppConfig {\n    const val CLOUD_URL = ${q(url)}\n    const val CLOUD_KEY = ${q(key)}\n}\n")
+    }
+}
+kotlin.sourceSets.named("main") { kotlin.srcDir(layout.buildDirectory.dir("generated/config")) }
+tasks.matching { it.name.startsWith("compileKotlin") }.configureEach { dependsOn(genConfig) }
+
 dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)

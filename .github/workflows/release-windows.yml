@@ -28,6 +28,9 @@ jobs:
       - name: Build installer dan versi portabel
         working-directory: desktop
         shell: bash
+        env:
+          CLOUD_URL: ${{ secrets.CLOUD_URL }}
+          CLOUD_KEY: ${{ secrets.CLOUD_KEY }}
         run: |
           for i in 1 2 3; do
             gradle packageMsi createDistributable --no-daemon --stacktrace && exit 0

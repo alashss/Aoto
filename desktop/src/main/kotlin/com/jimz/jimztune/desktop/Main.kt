@@ -44,6 +44,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Button
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import kotlinx.coroutines.delay
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -89,13 +93,52 @@ private enum class Page(val label: String, val icon: ImageVector) {
 
 fun main() = application {
     Window(onCloseRequest = ::exitApplication, title = "Aoto", state = rememberWindowState(width = 1100.dp, height = 720.dp)) {
-        MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Bg, surface = Panel)) { App() }
+        MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Bg, surface = Panel)) { Root() }
+    }
+}
+
+@Composable
+private fun Root() {
+    if (Auth.session == null && !Auth.skipped) LoginPage() else App()
+}
+
+@Composable
+private fun LoginPage() {
+    var email by remember { mutableStateOf("") }
+    var pass by remember { mutableStateOf("") }
+    var err by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    fun go() { if (Auth.busy) return; err = null; scope.launch { err = Auth.signIn(email, pass) } }
+    Box(Modifier.fillMaxSize().background(Bg), contentAlignment = Alignment.Center) {
+        Column(Modifier.width(360.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("Aoto", fontSize = 44.sp, fontWeight = FontWeight.Black, color = Color.White)
+            Text("Masuk dengan akun yang sama seperti di HP", color = Mid, fontSize = 14.sp)
+            Spacer(Modifier.height(24.dp))
+            OutlinedTextField(email, { email = it }, singleLine = true, label = { Text("Email") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                pass, { pass = it }, singleLine = true, label = { Text("Password") }, visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { go() })
+            )
+            err?.let { Spacer(Modifier.height(8.dp)); Text(it, color = Color(0xFFE0607E), fontSize = 13.sp) }
+            if (!Cloud.configured) { Spacer(Modifier.height(8.dp)); Text("Build ini belum punya alamat server (CLOUD_URL / CLOUD_KEY). Login tidak akan jalan.", color = Color(0xFFE0607E), fontSize = 12.sp) }
+            Spacer(Modifier.height(16.dp))
+            Button(onClick = { go() }, enabled = !Auth.busy, modifier = Modifier.fillMaxWidth()) {
+                if (Auth.busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White) else Text("Masuk")
+            }
+            TextButton(onClick = { Auth.skip() }) { Text("Lewati, pakai tanpa akun", color = Mid) }
+            Text("Belum punya akun? Daftar lewat app Android dulu.", color = Mid, fontSize = 12.sp)
+        }
     }
 }
 
 @Composable
 private fun App() {
     var page by remember { mutableStateOf(Page.SEARCH) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Auth.session?.userId) {
+        if (Auth.session != null) while (true) { Sync.pull(); delay(120_000) }
+    }
     Column(Modifier.fillMaxSize().background(Bg)) {
         Row(Modifier.weight(1f).fillMaxWidth()) {
             Column(Modifier.width(200.dp).fillMaxHeight().background(Panel).padding(12.dp)) {
@@ -110,6 +153,15 @@ private fun App() {
                         Spacer(Modifier.width(12.dp))
                         Text(p.label, color = if (sel) Color.White else Mid, fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal)
                     }
+                }
+                Spacer(Modifier.weight(1f))
+                val ses = Auth.session
+                if (ses != null) {
+                    Text(ses.email, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 8.dp))
+                    Text(if (Sync.pending > 0) "Menyimpan..." else Sync.status, color = Mid, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 8.dp))
+                    TextButton(onClick = { scope.launch { Auth.signOut() } }) { Text("Keluar", color = Mid) }
+                } else {
+                    Text("Mode tanpa akun: data tidak disimpan di cloud", color = Mid, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 8.dp))
                 }
             }
             Box(Modifier.weight(1f).fillMaxHeight().padding(24.dp)) {
