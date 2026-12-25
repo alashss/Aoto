@@ -58,7 +58,7 @@ compose.desktop {
                 if (p[0] < 1) p[0] = 1
                 p.joinToString(".")
             }
-            includeAllModules = true
+            modules("java.base", "java.desktop", "java.logging", "java.management", "java.naming", "java.net.http", "java.prefs", "java.sql", "java.xml", "jdk.unsupported", "jdk.crypto.ec", "jdk.localedata")
             description = "Aoto - pemutar musik"
             vendor = "Aoto"
             windows {
