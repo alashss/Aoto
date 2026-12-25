@@ -418,7 +418,7 @@ private fun PlayerBar() {
             }
             Row(Modifier.width(200.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.VolumeUp, null, tint = Mid)
-                Slider(value = Engine.volume, onValueChange = { Engine.setVolume(it) }, modifier = Modifier.weight(1f))
+                Slider(value = Engine.volume, onValueChange = { Engine.changeVolume(it) }, modifier = Modifier.weight(1f))
             }
         }
     }

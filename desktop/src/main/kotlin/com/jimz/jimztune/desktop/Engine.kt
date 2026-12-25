@@ -89,7 +89,7 @@ object Engine {
 
     fun toggle() { val p = mp ?: return; Platform.runLater { if (p.status == MediaPlayer.Status.PLAYING) p.pause() else p.play() } }
     fun seek(sec: Float) { val p = mp ?: return; position = sec; Platform.runLater { p.seek(Duration.seconds(sec.toDouble())) } }
-    fun setVolume(v: Float) { volume = v.coerceIn(0f, 1f); val p = mp ?: return; Platform.runLater { p.volume = volume.toDouble() } }
+    fun changeVolume(v: Float) { volume = v.coerceIn(0f, 1f); val p = mp ?: return; Platform.runLater { p.volume = volume.toDouble() } }
 
     fun next(auto: Boolean = false) {
         if (queue.isEmpty()) return
