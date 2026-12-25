@@ -26,6 +26,8 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.People
+import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.QueueMusic
@@ -89,15 +91,17 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.imageio.ImageIO
 
-private val Bg = Color(0xFF090C1A)
-private val Panel = Color(0xFF11162B)
-private val High = Color(0xFF1A2040)
-private val Accent = Color(0xFF6C93FF)
-private val Mid = Color(0xFF9EA6C4)
+internal val Bg = Color(0xFF090C1A)
+internal val Panel = Color(0xFF11162B)
+internal val High = Color(0xFF1A2040)
+internal val Accent = Color(0xFF6C93FF)
+internal val Mid = Color(0xFF9EA6C4)
 
 private enum class Page(val label: String, val icon: ImageVector) {
     SEARCH("Cari", Icons.Rounded.Search),
-    QUEUE("Antrean", Icons.Rounded.QueueMusic)
+    QUEUE("Antrean", Icons.Rounded.QueueMusic),
+    FRIENDS("Teman", Icons.Rounded.People),
+    CHAT("Chat global", Icons.Rounded.Forum)
 }
 
 fun main() = application {
@@ -185,6 +189,8 @@ private fun App() {
                     when (page) {
                         Page.SEARCH -> SearchPage()
                         Page.QUEUE -> QueuePage()
+                        Page.FRIENDS -> FriendsPage()
+                        Page.CHAT -> GlobalChatPage()
                     }
                 }
             }
@@ -366,7 +372,7 @@ private fun SongRow(s: Song, playing: Boolean, onClick: () -> Unit, extra: @Comp
 private val coverCache = HashMap<String, ImageBitmap>()
 
 @Composable
-private fun Cover(url: String, size: androidx.compose.ui.unit.Dp) {
+internal fun Cover(url: String, size: androidx.compose.ui.unit.Dp, circle: Boolean = false) {
     val img by produceState<ImageBitmap?>(coverCache[url], url) {
         if (value == null) {
             value = withContext(Dispatchers.IO) {
@@ -374,7 +380,7 @@ private fun Cover(url: String, size: androidx.compose.ui.unit.Dp) {
             }?.also { coverCache[url] = it }
         }
     }
-    Box(Modifier.size(size).clip(RoundedCornerShape(8.dp)).background(High)) {
+    Box(Modifier.size(size).clip(if (circle) CircleShape else RoundedCornerShape(8.dp)).background(if (circle) Color.Transparent else High)) {
         img?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
     }
 }
