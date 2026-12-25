@@ -74,10 +74,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.imageio.ImageIO
 
-private val Bg = Color(0xFF0B0B0F)
-private val Panel = Color(0xFF16161C)
-private val Accent = Color(0xFF4C8DFF)
-private val Mid = Color(0xB3FFFFFF)
+private val Bg = Color(0xFF090C1A)
+private val Panel = Color(0xFF11162B)
+private val High = Color(0xFF1A2040)
+private val Accent = Color(0xFF6C93FF)
+private val Mid = Color(0xFF9EA6C4)
 
 private enum class Page(val label: String, val icon: ImageVector) {
     SEARCH("Cari", Icons.Rounded.Search),
@@ -102,7 +103,7 @@ private fun App() {
                 Page.entries.forEach { p ->
                     val sel = p == page
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (sel) Color(0x22FFFFFF) else Color.Transparent)
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (sel) High else Color.Transparent)
                             .clickable { page = p }.padding(12.dp), verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(p.icon, null, tint = if (sel) Accent else Mid, modifier = Modifier.size(22.dp))
@@ -202,7 +203,7 @@ private fun QueuePage() {
 @Composable
 private fun SongRow(s: Song, playing: Boolean, onClick: () -> Unit, extra: @Composable () -> Unit = {}) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (playing) Color(0x1A4C8DFF) else Color.Transparent)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (playing) Color(0x336C93FF) else Color.Transparent)
             .clickable(onClick = onClick).padding(8.dp), verticalAlignment = Alignment.CenterVertically
     ) {
         Cover(s.thumb, 48.dp)
@@ -231,7 +232,7 @@ private fun Cover(url: String, size: androidx.compose.ui.unit.Dp) {
             }?.also { coverCache[url] = it }
         }
     }
-    Box(Modifier.size(size).clip(RoundedCornerShape(8.dp)).background(Color(0xFF22222B))) {
+    Box(Modifier.size(size).clip(RoundedCornerShape(8.dp)).background(High)) {
         img?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
     }
 }
