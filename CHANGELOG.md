@@ -1,8 +1,8 @@
 ## 2.89.1
 
-- Pemutaran: NewPipeExtractor naik ke v0.27.2 (perbaikan YouTube terbaru). Kalau semua sumber audio gagal, dicoba sekali lagi otomatis sebelum menyerah.
+- Pemutaran: kalau semua sumber audio gagal, dicoba sekali lagi otomatis sebelum menyerah (NewPipeExtractor tetap v0.26.5; v0.27.x butuh Kotlin 2.5).
 - Lirik: sumber baru QQ Music. Cache lirik dikosongkan supaya lagu yang tadinya tidak ketemu dicari ulang.
-- Windows: ikut NewPipeExtractor v0.27.2; sumber lirik NetEase dan QQ Music ditambahkan.
+- Windows: sumber lirik NetEase dan QQ Music ditambahkan.
 
 ## 2.89.0
 

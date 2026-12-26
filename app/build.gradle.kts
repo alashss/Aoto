@@ -142,7 +142,7 @@ dependencies {
 
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-session:1.4.1")
-    implementation("com.github.teamnewpipe:newpipeextractor:v0.27.2")
+    implementation("com.github.teamnewpipe:newpipeextractor:v0.26.5")
     // Kamus morfologi Jepang (kanji -> bacaan kana) untuk romanisasi lirik. ICU membaca kanji ala Mandarin, jadi tidak cukup.
     implementation("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     implementation("com.google.zxing:core:3.5.3")
