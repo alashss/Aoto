@@ -130,23 +130,36 @@ function draw() {
   else $("msg").textContent = "";
 }
 
-async function piped(path) {
-  let last;
-  for (const b of PIPED.slice().sort(() => Math.random() - .5)) {
+const PIPED2 = PIPED.concat(["https://pipedapi.darkness.services","https://api.piped.yt"]);
+const INV = ["https://inv.nadeko.net","https://yewtu.be","https://invidious.nerdvpn.de","https://invidious.privacyredirect.com","https://invidious.fdn.fr","https://iv.melmac.space","https://invidious.lunar.icu","https://inv.tux.pizza","https://yt.artemislena.eu"];
+// Balapan: semua server dicoba bersamaan, yang pertama berhasil dan lolos pemeriksaan dipakai.
+function race(bases, path, check) {
+  return Promise.any(bases.map(async b => {
+    const c = new AbortController(); const tm = setTimeout(() => c.abort(), 9000);
     try {
-      const c = new AbortController(); const tm = setTimeout(() => c.abort(), 7000);
-      const r = await fetch(b + path, {signal: c.signal}); clearTimeout(tm);
-      if (r.ok) return await r.json();
-    } catch (e) { last = e; }
-  }
-  throw last || new Error("Semua server pemutar gagal");
+      const r = await fetch(b + path, {signal: c.signal});
+      if (!r.ok) throw new Error("http " + r.status);
+      const j = await r.json(); const v = check(j, b);
+      if (!v) throw new Error("kosong");
+      return v;
+    } finally { clearTimeout(tm); }
+  }));
 }
+const pickPiped = j => { const a = (j.audioStreams || []).filter(x => x.url).sort((x, y) => (y.bitrate || 0) - (x.bitrate || 0))[0]; return a && a.url; };
+const pickInv = (j, b) => {
+  const a = (j.adaptiveFormats || []).filter(x => /^audio\//.test(x.type || "") && x.url).sort((x, y) => (parseInt(y.bitrate, 10) || 0) - (parseInt(x.bitrate, 10) || 0))[0];
+  return a && (a.url.indexOf("http") === 0 ? a.url : b + a.url);
+};
 async function search(q) {
   $("msg").textContent = "Mencari…"; tab = "search";
+  const fromPiped = j => { const r = (j.items || []).filter(i => /watch\?v=/.test(i.url || "")).map(i => ({id: i.url.split("v=")[1], title: i.title, artist: i.uploaderName || "", thumb: i.thumbnail})); return r.length ? r : null; };
+  const fromInv = j => { const r = (Array.isArray(j) ? j : []).filter(i => i.videoId).map(i => ({id: i.videoId, title: i.title, artist: i.author || "", thumb: "https://i.ytimg.com/vi/" + i.videoId + "/mqdefault.jpg"})); return r.length ? r : null; };
   try {
-    const j = await piped("/search?q=" + encodeURIComponent(q) + "&filter=music_songs");
-    results = (j.items || []).filter(i => /watch\?v=/.test(i.url || "")).map(i => ({id: i.url.split("v=")[1], title: i.title, artist: i.uploaderName || "", thumb: i.thumbnail}));
-  } catch (e) { results = []; $("msg").textContent = "Pencarian gagal. Coba lagi sebentar lagi."; }
+    results = await Promise.any([
+      race(PIPED2, "/search?q=" + encodeURIComponent(q) + "&filter=music_songs", fromPiped),
+      race(INV, "/api/v1/search?type=video&q=" + encodeURIComponent(q), fromInv)
+    ]);
+  } catch (e) { results = []; $("msg").textContent = "Semua server pencarian sedang gagal. Coba lagi sebentar lagi."; draw(); return; }
   draw();
 }
 async function play(i) {
@@ -155,10 +168,11 @@ async function play(i) {
   document.title = s.title + " · Aoto";
   draw();
   try {
-    const j = await piped("/streams/" + encodeURIComponent(s.id));
-    const a = (j.audioStreams || []).filter(x => x.url).sort((x, y) => (y.bitrate || 0) - (x.bitrate || 0))[0];
-    if (!a) throw new Error("tidak ada audio");
-    const au = $("au"); au.src = a.url; await au.play();
+    const url = await Promise.any([
+      race(PIPED2, "/streams/" + encodeURIComponent(s.id), pickPiped),
+      race(INV, "/api/v1/videos/" + encodeURIComponent(s.id) + "?local=true", pickInv)
+    ]);
+    const au = $("au"); au.src = url; await au.play();
   } catch (e) { $("msg").textContent = "Lagu ini belum bisa diputar. Mencoba lagu berikutnya…"; setTimeout(() => { if (idx === i && i + 1 < queue.length) play(i + 1); }, 1200); }
 }
 const au = $("au");
