@@ -1,3 +1,7 @@
+## 2.90.4
+
+- Profil: angka statistik lebih besar, judul section lebih tegas, kartu sudut lebih tajam.
+
 ## 2.90.3
 
 - Chat: gelembung pesan lebih besar dan nyaman dibaca, warna gelembung baru.

@@ -413,7 +413,7 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
 /** Kartu angka kecil: ikon, jumlah, nama koleksi. */
 @Composable
 private fun StatTile(icon: ImageVector, value: Int, label: String, accent: Color, modifier: Modifier = Modifier) {
-    val shape = PackShape(20.dp)
+    val shape = PackShape(14.dp)
     Column(
         modifier = modifier
             .clip(shape)
@@ -424,7 +424,7 @@ private fun StatTile(icon: ImageVector, value: Int, label: String, accent: Color
     ) {
         Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
         Spacer(Modifier.height(6.dp))
-        Text(value.toString(), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(value.toString(), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
         Text(label, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
     }
 }
@@ -473,8 +473,8 @@ private fun syncColor(s: SyncStatus): Color = when (s) {
 private fun Label(text: String, accent: Color) {
     Text(
         text,
-        fontSize = 18.sp,
-        fontWeight = FontWeight.Bold,
+        fontSize = 20.sp,
+        fontWeight = FontWeight.ExtraBold,
         color = Color.White
     )
 }
