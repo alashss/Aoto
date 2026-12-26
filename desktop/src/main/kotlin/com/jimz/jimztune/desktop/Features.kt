@@ -11,8 +11,10 @@ import org.json.JSONObject
 import java.io.File
 import java.net.URLEncoder
 
-private fun httpText(url: String): String? = try {
-    Net.http.newCall(okhttp3.Request.Builder().url(url).header("User-Agent", "Aoto/1.1 (personal use)").build()).execute().use { if (it.isSuccessful) it.body?.string() else null }
+private fun httpText(url: String, headers: Map<String, String> = emptyMap()): String? = try {
+    val b = okhttp3.Request.Builder().url(url).header("User-Agent", "Aoto/1.1 (personal use)")
+    headers.forEach { (k, v) -> b.header(k, v) }
+    Net.http.newCall(b.build()).execute().use { if (it.isSuccessful) it.body?.string() else null }
 } catch (_: Exception) { null }
 
 private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
@@ -54,6 +56,35 @@ object Lyrics {
         return null
     }
 
+    private fun fromLrc(raw: String, source: String): LyricsResult? =
+        parseLrc(raw).takeIf { it.isNotEmpty() }?.let { LyricsResult(it, true, source) }
+
+    private fun near(durA: Int, durB: Int) = durA <= 0 || durB <= 0 || Math.abs(durA - durB) <= 8
+
+    /** NetEase Cloud Music: koleksi besar, lirik berwaktu. */
+    private fun netEase(title: String, artist: String, dur: Int): LyricsResult? {
+        val h = mapOf("Referer" to "https://music.163.com/", "Cookie" to "os=pc; appver=2.9.7")
+        val search = httpText("https://music.163.com/api/search/get/web?csrf_token=&s=${enc("$title $artist".trim())}&type=1&offset=0&limit=6", h) ?: return null
+        val songs = JSONObject(search).optJSONObject("result")?.optJSONArray("songs")?.objs().orEmpty()
+        val pick = songs.firstOrNull { near(dur, (it.optLong("duration") / 1000).toInt()) } ?: return null
+        val lyric = httpText("https://music.163.com/api/song/lyric?id=${pick.optLong("id")}&lv=1&kv=1&tv=-1", h) ?: return null
+        val lrc = JSONObject(lyric).optJSONObject("lrc")?.optString("lyric").orEmpty()
+        return if (lrc.isNotBlank()) fromLrc(lrc, "NetEase") else null
+    }
+
+    /** QQ Music. */
+    private fun qq(title: String, artist: String, dur: Int): LyricsResult? {
+        val h = mapOf("Referer" to "https://y.qq.com/")
+        val search = httpText("https://c.y.qq.com/soso/fcgi-bin/client_search_cp?w=${enc("$title $artist".trim())}&format=json&p=1&n=6&cr=1&new_json=1&platform=yqq.json", h) ?: return null
+        val list = JSONObject(search).optJSONObject("data")?.optJSONObject("song")?.optJSONArray("list")?.objs().orEmpty()
+        val pick = list.firstOrNull { near(dur, it.optInt("interval")) } ?: return null
+        val mid = pick.optString("mid").ifEmpty { pick.optString("songmid") }
+        if (mid.isEmpty()) return null
+        val body = httpText("https://c.y.qq.com/lyric/fcgi-bin/fcg_query_lyric_new.fcg?songmid=$mid&format=json&nobase64=1", h) ?: return null
+        val raw = Regex("&#(\\d+);").replace(JSONObject(body).optString("lyric")) { m -> m.groupValues[1].toIntOrNull()?.toChar()?.toString() ?: m.value }
+        return if (raw.isNotBlank()) fromLrc(raw, "QQ Music") else null
+    }
+
     suspend fun load(song: Song): LyricsResult? = withContext(Dispatchers.IO) {
         if (cache.containsKey(song.id)) return@withContext cache[song.id]
         var title = clean(song.title); var artist = song.artist.removeSuffix(" - Topic").trim()
@@ -74,6 +105,13 @@ object Lyrics {
                 }
             }
         } catch (_: Exception) { }
+        // Sumber cadangan: LRCLIB hanya punya berbaris-baris biasa untuk banyak lagu, atau tidak punya sama sekali.
+        if (res == null || res?.synced == false) {
+            for (src in listOf<() -> LyricsResult?>({ netEase(title, artist, song.duration) }, { qq(title, artist, song.duration) })) {
+                val r = try { src() } catch (_: Exception) { null }
+                if (r != null) { if (res == null || r.synced) res = r; if (r.synced) break }
+            }
+        }
         cache[song.id] = res
         res
     }

@@ -70,7 +70,14 @@ object Net {
         }
     }
 
-    suspend fun audioUrl(id: String): String = withContext(Dispatchers.IO) {
+    /** Satu percobaan ulang kalau gagal: gangguan YouTube sering hanya sesaat. */
+    suspend fun audioUrl(id: String): String = try { audioUrlOnce(id) } catch (e: Exception) {
+        if (e is kotlinx.coroutines.CancellationException) throw e
+        kotlinx.coroutines.delay(800)
+        audioUrlOnce(id)
+    }
+
+    private suspend fun audioUrlOnce(id: String): String = withContext(Dispatchers.IO) {
         init()
         val info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id")
         val ok = info.audioStreams.filter { it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP && it.isUrl }

@@ -42,8 +42,8 @@ android {
         applicationId = "com.jimz.jimztune"
         minSdk = 26
         targetSdk = 35
-        versionCode = 180
-        versionName = "2.89.0"
+        versionCode = 181
+        versionName = "2.89.1"
 
         buildConfigField("String", "CLOUD_URL", buildSetting("CLOUD_URL", "GANTI_CLOUD_URL").asBuildConfigString())
         buildConfigField("String", "CLOUD_KEY", buildSetting("CLOUD_KEY", "GANTI_CLOUD_KEY").asBuildConfigString())
@@ -142,7 +142,7 @@ dependencies {
 
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-session:1.4.1")
-    implementation("com.github.teamnewpipe:newpipeextractor:v0.26.5")
+    implementation("com.github.teamnewpipe:newpipeextractor:v0.27.2")
     // Kamus morfologi Jepang (kanji -> bacaan kana) untuk romanisasi lirik. ICU membaca kanji ala Mandarin, jadi tidak cukup.
     implementation("com.atilika.kuromoji:kuromoji-ipadic:0.9.0")
     implementation("com.google.zxing:core:3.5.3")
