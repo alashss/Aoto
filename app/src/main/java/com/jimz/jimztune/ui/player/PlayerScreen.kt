@@ -234,31 +234,6 @@ fun PlayerScreen(
                     )
             )
 
-            // Sampul penuh di atas (gaya Apple Music): memudar ke latar di bawahnya. Hanya di tab Sampul.
-            if (pane == PlayerPane.Cover && !(videoMode && videoUrl != null)) {
-                AsyncImage(
-                    model = song.thumbnailUrl?.hiRes(),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    alignment = Alignment.TopCenter,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .statusBarsPadding()
-                        .padding(top = 56.dp)
-                        .aspectRatio(0.9f)
-                        .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
-                        .drawWithContent {
-                            drawContent()
-                            drawRect(
-                                Brush.verticalGradient(
-                                    0f to Color.Transparent, 0.12f to Color.Black, 0.5f to Color.Black, 0.8f to Color.Black.copy(alpha = 0.45f), 1f to Color.Transparent
-                                ),
-                                blendMode = androidx.compose.ui.graphics.BlendMode.DstIn
-                            )
-                        }
-                )
-            }
-
             // Lanskap: tinggi layar sempit, jadi seluruh halaman bisa digulir dan area sampul diberi tinggi tetap.
             val land = androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
             Column(
@@ -331,6 +306,20 @@ fun PlayerScreen(
                     when (shownPane) {
                         PlayerPane.Cover -> Box(Modifier.fillMaxSize()) {
                             val vu = videoUrl
+                            if (!(videoMode && vu != null)) {
+                                AsyncImage(
+                                    model = song.thumbnailUrl?.hiRes(),
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .align(Alignment.Center)
+                                        .then(if (land) Modifier.height(224.dp) else Modifier.fillMaxWidth())
+                                        .aspectRatio(1f)
+                                        .shadow(28.dp, PackShape(14.dp), clip = false)
+                                        .clip(PackShape(14.dp))
+                                        .background(Color.White.copy(alpha = 0.08f))
+                                )
+                            }
                             if (vu != null) {
                                 if (videoMode) {
                                     VideoCover(
@@ -495,26 +484,20 @@ fun PlayerScreen(
 
 @Composable
 private fun PaneTab(label: String, selected: Boolean, onClick: () -> Unit) {
-    Column(
+    Box(
         modifier = Modifier
-            .clip(PackShape(12.dp))
+            .padding(horizontal = 3.dp)
+            .clip(PackCircle)
+            .background(if (selected) Color.White.copy(alpha = 0.18f) else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(horizontal = 14.dp, vertical = 7.dp),
+        contentAlignment = Alignment.Center
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.labelLarge,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            color = Color.White.copy(alpha = if (selected) 1f else 0.55f)
-        )
-        Spacer(Modifier.height(4.dp))
-        Box(
-            modifier = Modifier
-                .width(16.dp)
-                .height(2.dp)
-                .clip(PackCircle)
-                .background(if (selected) Color.White else Color.Transparent)
+            color = Color.White.copy(alpha = if (selected) 1f else 0.6f)
         )
     }
 }

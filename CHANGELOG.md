@@ -1,3 +1,7 @@
+## 2.90.0
+
+- Pemutar ala Spotify: sampul persegi membulat dengan bayangan (bukan lagi sampul penuh yang memudar); tab Sampul/Lirik/Antrean jadi pil.
+
 ## 2.89.1
 
 - Pemutaran: kalau semua sumber audio gagal, dicoba sekali lagi otomatis sebelum menyerah (NewPipeExtractor tetap v0.26.5; v0.27.x butuh Kotlin 2.5).
