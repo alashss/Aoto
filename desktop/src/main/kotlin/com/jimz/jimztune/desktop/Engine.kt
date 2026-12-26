@@ -63,10 +63,11 @@ object Engine {
         val g = ++gen
         index = i; loading = true; error = null; playing = false; position = 0f; duration = song.duration.toFloat()
         Store.played(song)
+        Listen.newPlay(song)
         job?.cancel()
         job = scope.launch {
             try {
-                val url = Net.audioUrl(song.id)
+                val url = Downloads.localUri(song.id) ?: Net.audioUrl(song.id)
                 Platform.runLater {
                     if (g != gen) return@runLater
                     mp?.dispose()

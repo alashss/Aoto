@@ -143,18 +143,18 @@ object Auth {
         val t = session?.access
         if (t != null) Cloud.json("POST", "/auth/v1/logout", token = t)
         session = null; skipped = false; persist()
-        Store.clearAll()
+        Store.clearAll(); PlayLog.clear(); Listen.clear(); Downloads.errors.clear()
     }
 }
 
-private fun JSONArray.objs(): List<JSONObject> = (0 until length()).mapNotNull { optJSONObject(it) }
+internal fun JSONArray.objs(): List<JSONObject> = (0 until length()).mapNotNull { optJSONObject(it) }
 
-private fun songJson(s: Song) = JSONObject().put("id", s.id).put("title", s.title).put("subtitle", s.artist).put("thumb", s.thumb)
+internal fun songJson(s: Song) = JSONObject().put("id", s.id).put("title", s.title).put("subtitle", s.artist).put("thumb", s.thumb)
     .put("dur", s.durationText).put("aid", "").put("alb", "")
 
-private fun parseDur(t: String): Int = try { t.split(":").map { it.toInt() }.fold(0) { a, v -> a * 60 + v } } catch (_: Exception) { 0 }
+internal fun parseDur(t: String): Int = try { t.split(":").map { it.toInt() }.fold(0) { a, v -> a * 60 + v } } catch (_: Exception) { 0 }
 
-private fun parseSong(o: JSONObject): Song? {
+internal fun parseSong(o: JSONObject): Song? {
     val id = o.optString("id"); if (id.isEmpty()) return null
     return Song(id, o.optString("title"), o.optString("subtitle"), o.optString("thumb").ifEmpty { "https://i.ytimg.com/vi/$id/mqdefault.jpg" }, parseDur(o.optString("dur")))
 }
@@ -184,6 +184,47 @@ object Sync {
     }
 
     fun clearHistory() = enqueue { b -> b.put("history", JSONArray()) }
+
+    // ---- playlist dan pengaturan
+    private fun lib(b: JSONObject): JSONObject = b.getJSONObject("library")
+
+    private fun editPlaylist(b: JSONObject, id: String, f: (JSONObject) -> Unit) {
+        val l = lib(b); val arr = l.optJSONArray("playlists") ?: JSONArray()
+        arr.objs().firstOrNull { it.optString("id") == id }?.let(f)
+        l.put("playlists", arr)
+    }
+
+    fun createPlaylist(id: String, name: String) = enqueue { b ->
+        val l = lib(b); val out = JSONArray()
+        out.put(JSONObject().put("id", id).put("name", name).put("color", 0).put("cover_url", "").put("role", "own").put("songs", JSONArray()))
+        (l.optJSONArray("playlists") ?: JSONArray()).objs().forEach { out.put(it) }
+        l.put("playlists", out)
+    }
+
+    fun renamePlaylist(id: String, name: String) = enqueue { b -> editPlaylist(b, id) { it.put("name", name) } }
+
+    fun deletePlaylist(id: String) = enqueue { b ->
+        val l = lib(b); val out = JSONArray()
+        (l.optJSONArray("playlists") ?: JSONArray()).objs().filter { it.optString("id") != id }.forEach { out.put(it) }
+        l.put("playlists", out)
+    }
+
+    fun addToPlaylist(id: String, s: Song) = enqueue { b ->
+        editPlaylist(b, id) { p ->
+            val songs = p.optJSONArray("songs") ?: JSONArray()
+            if (songs.objs().none { it.optString("id") == s.id }) songs.put(songJson(s))
+            p.put("songs", songs)
+        }
+    }
+
+    fun removeFromPlaylist(id: String, songId: String) = enqueue { b ->
+        editPlaylist(b, id) { p ->
+            val out = JSONArray(); (p.optJSONArray("songs") ?: JSONArray()).objs().filter { it.optString("id") != songId }.forEach { out.put(it) }
+            p.put("songs", out)
+        }
+    }
+
+    fun setQuality(name: String) = enqueue { b -> b.getJSONObject("settings").put("quality", name) }
 
     private fun enqueue(op: (JSONObject) -> Unit) {
         if (!Auth.loggedIn) return
@@ -229,7 +270,11 @@ object Sync {
                 val row = fetch(token, s.userId)
                 val fav = row?.optJSONObject("library")?.optJSONArray("favorites")?.objs()?.mapNotNull(::parseSong).orEmpty()
                 val hist = row?.optJSONArray("history")?.objs()?.mapNotNull(::parseSong).orEmpty()
-                Store.replaceFromCloud(fav, hist)
+                val pls = row?.optJSONObject("library")?.optJSONArray("playlists")?.objs()?.map { p ->
+                    Pl(p.optString("id"), p.optString("name"), p.optString("role").ifEmpty { "own" }, p.optJSONArray("songs")?.objs()?.mapNotNull(::parseSong).orEmpty())
+                }.orEmpty()
+                Prefs.applyCloudQuality(row?.optJSONObject("settings")?.optString("quality"))
+                Store.replaceFromCloud(fav, hist, pls)
                 status = "Tersinkron"
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e

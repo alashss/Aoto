@@ -1,7 +1,19 @@
 package com.jimz.jimztune.desktop
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,27 +29,39 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
-import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Forum
+import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Mood
 import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.People
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,23 +70,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
-import androidx.compose.material3.Button
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import kotlinx.coroutines.delay
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -73,20 +83,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import androidx.compose.ui.graphics.toComposeImageBitmap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.imageio.ImageIO
@@ -97,21 +111,43 @@ internal val High = Color(0xFF1A2040)
 internal val Accent = Color(0xFF6C93FF)
 internal val Mid = Color(0xFF9EA6C4)
 
-private enum class Page(val label: String, val icon: ImageVector) {
+internal enum class Page(val label: String, val icon: ImageVector, val inNav: Boolean = true) {
+    HOME("Beranda", Icons.Rounded.Home),
     SEARCH("Cari", Icons.Rounded.Search),
+    NOWPLAYING("Sedang diputar", Icons.Rounded.GraphicEq),
     QUEUE("Antrean", Icons.Rounded.QueueMusic),
+    STATS("Streak & Rekap", Icons.Rounded.LocalFireDepartment),
+    RANKING("Peringkat", Icons.Rounded.EmojiEvents),
     FRIENDS("Teman", Icons.Rounded.People),
-    CHAT("Chat global", Icons.Rounded.Forum)
+    CHAT("Chat global", Icons.Rounded.Forum),
+    DOWNLOADS("Unduhan", Icons.Rounded.Download),
+    MOOD("Studio", Icons.Rounded.Mood),
+    PROFILE("Profil", Icons.Rounded.Person),
+    SETTINGS("Setelan", Icons.Rounded.Settings),
+    PLAYLIST("Playlist", Icons.Rounded.LibraryMusic, inNav = false)
+}
+
+internal object Nav {
+    var page by mutableStateOf(Page.HOME)
+    var openPlaylist by mutableStateOf<String?>(null)
+}
+
+/** Panel bersudut: datar saat tema kaca mati, kaca tembus pandang saat nyala. */
+internal fun Modifier.panel(): Modifier {
+    val shape = RoundedCornerShape(12.dp)
+    return if (Prefs.glass) this.clip(shape).background(Brush.linearGradient(listOf(Color(0x40FFFFFF), Color(0x0FFFFFFF)))).border(1.dp, Color(0x33FFFFFF), shape)
+    else this.clip(shape).background(Panel)
 }
 
 fun main() = application {
-    Window(onCloseRequest = ::exitApplication, title = "Aoto", state = rememberWindowState(width = 1100.dp, height = 720.dp)) {
+    Window(onCloseRequest = ::exitApplication, title = "Aoto", state = rememberWindowState(width = 1200.dp, height = 760.dp)) {
         MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Bg, surface = Panel)) { Root() }
     }
 }
 
 @Composable
 private fun Root() {
+    LaunchedEffect(Unit) { Listen.start() }
     if (Auth.session == null && !Auth.skipped) LoginPage() else App()
 }
 
@@ -133,8 +169,8 @@ private fun LoginPage() {
                 pass, { pass = it }, singleLine = true, label = { Text("Password") }, visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { go() })
             )
-            err?.let { Spacer(Modifier.height(8.dp)); Text(it, color = Color(0xFFE0607E), fontSize = 13.sp) }
-            if (!Cloud.configured) { Spacer(Modifier.height(8.dp)); Text("Build ini belum punya alamat server (CLOUD_URL / CLOUD_KEY). Login tidak akan jalan.", color = Color(0xFFE0607E), fontSize = 12.sp) }
+            err?.let { Spacer(Modifier.height(8.dp)); Text(it, color = Bad, fontSize = 13.sp) }
+            if (!Cloud.configured) { Spacer(Modifier.height(8.dp)); Text("Build ini belum punya alamat server (CLOUD_URL / CLOUD_KEY). Login tidak akan jalan.", color = Bad, fontSize = 12.sp) }
             Spacer(Modifier.height(16.dp))
             Button(onClick = { go() }, enabled = !Auth.busy, modifier = Modifier.fillMaxWidth()) {
                 if (Auth.busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White) else Text("Masuk")
@@ -147,33 +183,31 @@ private fun LoginPage() {
 
 @Composable
 private fun App() {
-    var page by remember { mutableStateOf(Page.SEARCH) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(Auth.session?.userId) {
-        if (Auth.session != null) while (true) { Sync.pull(); delay(120_000) }
+        if (Auth.session != null) { launch { Listen.refresh() }; while (true) { Sync.pull(); delay(120_000) } }
     }
-    Column(Modifier.fillMaxSize().background(Bg).padding(8.dp)) {
+    val rootBg = if (Prefs.glass) Modifier.background(Brush.linearGradient(listOf(Color(0xFF0B1030), Color(0xFF1B0F3A), Color(0xFF062A3A)))) else Modifier.background(Bg)
+    Column(Modifier.fillMaxSize().then(rootBg).padding(8.dp)) {
         Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // Kolom kiri: navigasi di atas, Koleksi di bawah (seperti Spotify desktop)
-            Column(Modifier.width(340.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Panel).padding(12.dp)) {
-                    Text("Aoto", fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White, modifier = Modifier.padding(8.dp, 4.dp, 8.dp, 12.dp))
-                    Page.entries.forEach { p ->
-                        val sel = p == page
+            Column(Modifier.width(300.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1f).fillMaxWidth().panel().verticalScroll(rememberScrollState()).padding(12.dp)) {
+                    Text("Aoto", fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White, modifier = Modifier.padding(8.dp, 4.dp, 8.dp, 10.dp))
+                    Page.entries.filter { it.inNav }.forEach { p ->
+                        val sel = Nav.page == p
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { page = p }.padding(horizontal = 8.dp, vertical = 10.dp),
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { Nav.page = p }.padding(horizontal = 8.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(p.icon, null, tint = if (sel) Color.White else Mid, modifier = Modifier.size(26.dp))
-                            Spacer(Modifier.width(16.dp))
-                            Text(p.label, color = if (sel) Color.White else Mid, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Icon(p.icon, null, tint = if (sel) Color.White else Mid, modifier = Modifier.size(22.dp))
+                            Spacer(Modifier.width(14.dp))
+                            Text(p.label, color = if (sel) Color.White else Mid, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         }
                     }
                 }
                 LibraryPanel(Modifier.weight(1f).fillMaxWidth())
             }
-            Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(12.dp)).background(Panel)) {
-                // Akun di pojok kanan atas panel utama
+            Column(Modifier.weight(1f).fillMaxHeight().panel()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Spacer(Modifier.weight(1f))
                     val ses = Auth.session
@@ -186,11 +220,20 @@ private fun App() {
                     } else Text("Mode tanpa akun: data tidak disimpan di cloud", color = Mid, fontSize = 11.sp)
                 }
                 Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
-                    when (page) {
+                    when (Nav.page) {
+                        Page.HOME -> HomePage()
                         Page.SEARCH -> SearchPage()
+                        Page.NOWPLAYING -> NowPlayingPage()
                         Page.QUEUE -> QueuePage()
+                        Page.STATS -> StatsPage()
+                        Page.RANKING -> RankingPage()
                         Page.FRIENDS -> FriendsPage()
                         Page.CHAT -> GlobalChatPage()
+                        Page.DOWNLOADS -> DownloadsPage()
+                        Page.MOOD -> MoodPage()
+                        Page.PROFILE -> ProfilePage()
+                        Page.SETTINGS -> SettingsPage()
+                        Page.PLAYLIST -> PlaylistPage()
                     }
                 }
             }
@@ -199,22 +242,26 @@ private fun App() {
     }
 }
 
-/** Koleksi: chip Favorit / Riwayat. Pilih satu -> chip lain menyusut, tombol X meluncur masuk dari kiri. */
+/** Koleksi: chip Favorit / Playlist / Riwayat. Pilih satu -> chip lain menyusut, tombol X meluncur masuk dari kiri. */
 @Composable
 private fun LibraryPanel(modifier: Modifier) {
-    var filter by remember { mutableStateOf<Int?>(null) }   // 0 = Favorit, 1 = Riwayat, null = semua
-    val labels = listOf("Favorit", "Riwayat")
-    val list = when (filter) {
+    var filter by remember { mutableStateOf<Int?>(null) }   // 0 = Favorit, 1 = Playlist, 2 = Riwayat, null = semua
+    var newDialog by remember { mutableStateOf(false) }
+    val labels = listOf("Favorit", "Playlist", "Riwayat")
+    val showPlaylists = filter == null || filter == 1
+    val songs: List<Song> = when (filter) {
         0 -> Store.favorites.toList()
-        1 -> Store.history.toList()
+        2 -> Store.history.toList()
+        1 -> emptyList()
         else -> (Store.favorites + Store.history).distinctBy { it.id }
     }
-    Column(modifier.clip(RoundedCornerShape(12.dp)).background(Panel)) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.LibraryMusic, null, tint = Mid, modifier = Modifier.size(26.dp))
+    Column(modifier.panel()) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.LibraryMusic, null, tint = Mid, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(12.dp))
-            Text("Koleksi Kamu", color = Mid, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
-            if (filter == 1 && Store.history.isNotEmpty()) TextButton(onClick = Store::clearHistory) { Text("Hapus", color = Mid, fontSize = 12.sp) }
+            Text("Koleksi Kamu", color = Mid, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
+            if (filter == 2 && Store.history.isNotEmpty()) TextButton(onClick = Store::clearHistory) { Text("Hapus", color = Mid, fontSize = 12.sp) }
+            IconButton(onClick = { newDialog = true }) { Icon(Icons.Rounded.Add, "Buat playlist", tint = Mid) }
         }
         Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             AnimatedVisibility(
@@ -232,32 +279,38 @@ private fun LibraryPanel(modifier: Modifier) {
                     visible = filter == null || on,
                     enter = fadeIn(tween(240, delayMillis = 60)) + expandHorizontally(tween(280)),
                     exit = fadeOut(tween(140)) + shrinkHorizontally(tween(260))
-                ) {
-                    Text(
-                        l, color = if (on) Color.Black else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(end = 8.dp).clip(CircleShape).background(if (on) Color.White else High)
-                            .clickable { filter = i }.padding(horizontal = 14.dp, vertical = 7.dp)
-                    )
-                }
+                ) { Chip(l, on) { filter = i } }
             }
         }
         Spacer(Modifier.height(8.dp))
-        if (list.isEmpty()) {
-            Text(
-                if (filter == 1) "Belum ada lagu yang diputar." else "Belum ada favorit. Tekan hati di lagu mana pun.",
-                color = Mid, fontSize = 13.sp, modifier = Modifier.padding(16.dp)
-            )
-        }
-        // Isi baru muncul memudar sambil naik sedikit, bukan geser kiri-kanan
+        if (!showPlaylists && songs.isEmpty()) Text(if (filter == 2) "Belum ada lagu yang diputar." else "Belum ada favorit. Tekan hati di lagu mana pun.", color = Mid, fontSize = 13.sp, modifier = Modifier.padding(16.dp))
         AnimatedContent(
             targetState = filter, modifier = Modifier.weight(1f),
             transitionSpec = { (fadeIn(tween(260, delayMillis = 60)) + slideInVertically(tween(320)) { it / 25 }) togetherWith fadeOut(tween(120)) },
             label = "library"
         ) { _ ->
             LazyColumn(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
-                itemsIndexed(list, key = { i, s -> "$i-${s.id}" }) { i, s ->
+                if (showPlaylists) {
+                    if (Store.playlists.isEmpty() && filter == 1) item { Text("Belum ada playlist. Tekan + untuk membuat.", color = Mid, fontSize = 13.sp, modifier = Modifier.padding(8.dp)) }
+                    itemsIndexed(Store.playlists.toList(), key = { _, p -> "p-" + p.id }) { _, p ->
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { Nav.openPlaylist = p.id; Nav.page = Page.PLAYLIST }.padding(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).background(High), contentAlignment = Alignment.Center) {
+                                if (p.songs.isNotEmpty()) Cover(p.songs.first().thumb, 48.dp) else Icon(Icons.Rounded.LibraryMusic, null, tint = Mid)
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(p.name, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                                Text("Playlist · ${p.songs.size} lagu", color = Mid, fontSize = 12.sp)
+                            }
+                        }
+                    }
+                }
+                itemsIndexed(songs, key = { i, s -> "s$i-${s.id}" }) { i, s ->
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { Engine.playList(list, i) }.padding(8.dp),
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { Engine.playList(songs, i) }.padding(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Cover(s.thumb, 48.dp)
@@ -271,6 +324,7 @@ private fun LibraryPanel(modifier: Modifier) {
             }
         }
     }
+    if (newDialog) NameDialog("Playlist baru", "", { newDialog = false }) { n -> Store.createPlaylist(n); filter = 1; newDialog = false }
 }
 
 @Composable
@@ -290,7 +344,7 @@ private fun SearchPage() {
         }
     }
     Column {
-        Text("Cari", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        Title("Cari")
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
@@ -303,30 +357,11 @@ private fun SearchPage() {
         }
         Spacer(Modifier.height(8.dp))
         if (busy) CircularProgressIndicator(Modifier.size(28.dp))
-        err?.let { Text(it, color = Color(0xFFE0607E)) }
-        SongList(results)
-    }
-}
-
-@Composable
-private fun ListPage(title: String, list: List<Song>, empty: String, onClear: (() -> Unit)? = null) {
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.weight(1f))
-            if (onClear != null && list.isNotEmpty()) TextButton(onClick = onClear) { Text("Hapus semua") }
-        }
-        Spacer(Modifier.height(12.dp))
-        if (list.isEmpty()) Text(empty, color = Mid) else SongList(list)
-    }
-}
-
-@Composable
-private fun SongList(list: List<Song>) {
-    LazyColumn(Modifier.fillMaxSize()) {
-        itemsIndexed(list, key = { i, s -> "$i-${s.id}" }) { i, s ->
-            SongRow(s, playing = Engine.current?.id == s.id, onClick = { Engine.playList(list.toList(), i) }) {
-                TextButton(onClick = { Engine.playNext(s) }) { Text("Putar berikutnya", fontSize = 12.sp) }
-                TextButton(onClick = { Engine.enqueue(s) }) { Text("+ Antrean", fontSize = 12.sp) }
+        err?.let { Text(it, color = Bad) }
+        val list = results.toList()
+        LazyColumn(Modifier.fillMaxSize()) {
+            itemsIndexed(list, key = { i, s -> "$i-${s.id}" }) { i, s ->
+                SongRow(s, playing = Engine.current?.id == s.id, onClick = { Engine.playList(list, i) }) { SongMenu(s) }
             }
         }
     }
@@ -335,7 +370,7 @@ private fun SongList(list: List<Song>) {
 @Composable
 private fun QueuePage() {
     Column {
-        Text("Antrean", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        Title("Antrean")
         Spacer(Modifier.height(12.dp))
         if (Engine.queue.isEmpty()) Text("Antrean kosong.", color = Mid)
         LazyColumn(Modifier.fillMaxSize()) {
@@ -349,7 +384,7 @@ private fun QueuePage() {
 }
 
 @Composable
-private fun SongRow(s: Song, playing: Boolean, onClick: () -> Unit, extra: @Composable () -> Unit = {}) {
+internal fun SongRow(s: Song, playing: Boolean, onClick: () -> Unit, extra: @Composable () -> Unit = {}) {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (playing) Color(0x336C93FF) else Color.Transparent)
             .clickable(onClick = onClick).padding(8.dp), verticalAlignment = Alignment.CenterVertically
@@ -361,7 +396,7 @@ private fun SongRow(s: Song, playing: Boolean, onClick: () -> Unit, extra: @Comp
             Text(s.artist, color = Mid, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
         }
         extra()
-        Text(s.durationText, color = Mid, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 8.dp))
+        if (s.duration > 0) Text(s.durationText, color = Mid, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 8.dp))
         val fav = Store.isFav(s.id)
         IconButton(onClick = { Store.toggleFav(s) }) {
             Icon(if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Favorit", tint = if (fav) Accent else Mid)
@@ -372,7 +407,7 @@ private fun SongRow(s: Song, playing: Boolean, onClick: () -> Unit, extra: @Comp
 private val coverCache = HashMap<String, ImageBitmap>()
 
 @Composable
-internal fun Cover(url: String, size: androidx.compose.ui.unit.Dp, circle: Boolean = false) {
+internal fun Cover(url: String, size: Dp, circle: Boolean = false) {
     val img by produceState<ImageBitmap?>(coverCache[url], url) {
         if (value == null) {
             value = withContext(Dispatchers.IO) {
@@ -389,9 +424,9 @@ internal fun Cover(url: String, size: androidx.compose.ui.unit.Dp, circle: Boole
 private fun PlayerBar() {
     val s = Engine.current
     Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)) {
-        Engine.error?.let { Text(it, color = Color(0xFFE0607E), fontSize = 12.sp) }
+        Engine.error?.let { Text(it, color = Bad, fontSize = 12.sp) }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.width(300.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.width(300.dp).clickable(enabled = s != null) { Nav.page = Page.NOWPLAYING }, verticalAlignment = Alignment.CenterVertically) {
                 if (s != null) {
                     Cover(s.thumb, 56.dp); Spacer(Modifier.width(12.dp))
                     Column {

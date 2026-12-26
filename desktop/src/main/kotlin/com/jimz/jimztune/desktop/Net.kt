@@ -75,7 +75,11 @@ object Net {
         val info = StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id")
         val ok = info.audioStreams.filter { it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP && it.isUrl }
         // JavaFX paling andal memutar AAC (M4A); pakai itu dulu.
-        val pick = ok.filter { it.format == MediaFormat.M4A }.maxByOrNull { it.averageBitrate } ?: ok.maxByOrNull { it.averageBitrate }
+        // Kualitas mengikuti Setelan (Hemat / Seimbang / Terbaik). Bitrate NewPipe kadang kbps, kadang bps.
+        fun bps(v: Int) = if (v in 1..999) v * 1000 else v
+        val pool = ok.filter { it.format == MediaFormat.M4A }.ifEmpty { ok }
+        val max = Prefs.quality.maxBitrate
+        val pick = pool.filter { bps(it.averageBitrate) <= max }.maxByOrNull { it.averageBitrate } ?: pool.minByOrNull { it.averageBitrate }
         pick?.content ?: info.videoStreams
             .filter { !it.isVideoOnly && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP && it.isUrl }
             .minByOrNull { it.height }?.content
