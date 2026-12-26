@@ -62,7 +62,7 @@ internal fun LibraryHeader(onAdd: () -> Unit) {
             RankAvatar(profile?.avatarUrl, name, 36.dp, ring = profile?.accent ?: Color.White.copy(alpha = 0.3f))
             Spacer(Modifier.width(12.dp))
         }
-        Text("Koleksi", fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text("Koleksi", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
         IconButton(onClick = onAdd) { Icon(Icons.Rounded.Add, contentDescription = "Buat playlist", modifier = Modifier.size(28.dp)) }
     }
 }

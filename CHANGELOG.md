@@ -1,3 +1,7 @@
+## 2.90.5
+
+- Judul layar (Setelan, Ranking, Statistik dan lainnya), judul Koleksi, dan judul section Setelan dibuat lebih besar dan tegas ala Spotify.
+
 ## 2.90.4
 
 - Profil: angka statistik lebih besar, judul section lebih tegas, kartu sudut lebih tajam.
