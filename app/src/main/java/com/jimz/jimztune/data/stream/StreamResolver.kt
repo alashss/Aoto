@@ -112,7 +112,21 @@ object StreamResolver {
 
         // Satu pencarian per lagu: pemutar sering membuka sumber data beberapa kali, dan prefetch bisa sedang berjalan.
         inflight[videoId]?.let { return it.await() }
-        val job = scope.async(start = CoroutineStart.LAZY) { search(videoId) }
+        val job = scope.async(start = CoroutineStart.LAZY) {
+            try {
+                search(videoId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IOException) {
+                // Semua sumber gagal: sering hanya gangguan sesaat. Beri satu kesempatan lagi dengan catatan gagal dikosongkan.
+                PlaybackDiagnostics.add("Semua sumber gagal, mencoba sekali lagi…")
+                delay(800)
+                failed.remove(videoId)
+                weakUntil.clear()
+                newPipeDownUntil = 0L
+                search(videoId)
+            }
+        }
         val existing = inflight.putIfAbsent(videoId, job)
         if (existing != null) {
             job.cancel()

@@ -1,3 +1,9 @@
+## 2.89.1
+
+- Pemutaran: NewPipeExtractor naik ke v0.27.2 (perbaikan YouTube terbaru). Kalau semua sumber audio gagal, dicoba sekali lagi otomatis sebelum menyerah.
+- Lirik: sumber baru QQ Music. Cache lirik dikosongkan supaya lagu yang tadinya tidak ketemu dicari ulang.
+- Windows: ikut NewPipeExtractor v0.27.2; sumber lirik NetEase dan QQ Music ditambahkan.
+
 ## 2.89.0
 
 - Koleksi ala Spotify: chip filter beranimasi (pilih satu -> chip lain menyusut ke kiri, tombol X meluncur masuk; ketuk X untuk kembali). Perpindahan isi kini memudar sambil naik pelan, bukan geser kiri-kanan.

@@ -7,7 +7,7 @@ Hal itu diwajibkan oleh NewPipeExtractor (GPL-3.0-or-later). Semua pustaka lain 
 
 | Pustaka | Lisensi |
 |---|---|
-| [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) `v0.26.5` | GPL-3.0-or-later |
+| [NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor) `v0.27.2` | GPL-3.0-or-later |
 | AndroidX (core-ktx, core-splashscreen, lifecycle, activity-compose, navigation-compose) | Apache-2.0 |
 | Jetpack Compose (BOM 2024.10.01: ui, material3, material-icons-extended) | Apache-2.0 |
 | AndroidX Media3 (exoplayer, session) 1.4.1 | Apache-2.0 |
