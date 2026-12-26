@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Aoto Web</title>
+<style>
+  :root{color-scheme:dark;--bg:#090c1a;--panel:#11162b;--high:#1a2040;--ac:#6c93ff;--mut:#9ea6c4}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#fff;min-height:100vh}
+  button{font:inherit;color:inherit;cursor:pointer;border:0}
+  .login{max-width:360px;margin:12vh auto;padding:28px;border-radius:20px;background:var(--panel)}
+  .login h1{margin:0 0 6px;font-size:28px}
+  input{width:100%;padding:13px 14px;margin-top:10px;border-radius:10px;border:0;background:var(--high);color:#fff;font:inherit}
+  .go{width:100%;margin-top:16px;padding:13px;border-radius:30px;background:var(--ac);color:#06102e;font-weight:800}
+  .err{color:#ff8a8a;font-size:13px;margin-top:10px;min-height:18px}
+  .mut{color:var(--mut);font-size:13px}
+  #app{display:none;padding-bottom:110px}
+  header{display:flex;gap:10px;align-items:center;padding:14px 18px;position:sticky;top:0;background:var(--bg);z-index:2}
+  header b{font-size:20px;font-weight:900}
+  header input{margin:0;flex:1}
+  .tabs{display:flex;gap:8px;padding:0 18px 10px;overflow-x:auto}
+  .tab{padding:8px 16px;border-radius:30px;background:var(--high);font-weight:700;font-size:13px;white-space:nowrap}
+  .tab.on{background:#fff;color:#000}
+  .row{display:flex;gap:12px;align-items:center;padding:8px 18px;cursor:pointer}
+  .row:hover{background:var(--panel)}
+  .row img{width:52px;height:52px;border-radius:6px;object-fit:cover;background:var(--high);flex:none}
+  .row .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .g{min-width:0;flex:1}
+  .row.cur .t{color:var(--ac)}
+  #bar{position:fixed;left:0;right:0;bottom:0;background:var(--panel);padding:10px 18px;display:none;gap:14px;align-items:center;border-top:1px solid #ffffff14}
+  #bar img{width:48px;height:48px;border-radius:6px;object-fit:cover}
+  .ctl button{width:42px;height:42px;border-radius:50%;background:transparent;font-size:18px}
+  .ctl .pp{background:#fff;color:#000;font-size:18px}
+  #seek{flex:1;accent-color:var(--ac)}
+  .sm{padding:7px 14px;border-radius:30px;background:var(--high);font-size:12px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="login" id="login">
+  <h1>Aoto Web</h1>
+  <div class="mut">Masuk dengan akun Aoto kamu untuk memutar musik di browser.</div>
+  <input id="em" type="email" placeholder="Email" autocomplete="username">
+  <input id="pw" type="password" placeholder="Kata sandi" autocomplete="current-password">
+  <button class="go" id="go">Masuk</button>
+  <div class="err" id="err"></div>
+</div>
+
+<div id="app">
+  <header>
+    <b>Aoto</b>
+    <input id="q" type="search" placeholder="Cari lagu atau artis">
+    <button class="sm" id="out">Keluar</button>
+  </header>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+  <div class="mut" id="msg" style="padding:12px 18px"></div>
+</div>
+
+<div id="bar">
+  <img id="bi" alt="">
+  <div style="min-width:0;width:200px"><div id="bt" style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div><div id="ba" class="mut"></div></div>
+  <div class="ctl"><button id="pv">⏮</button><button class="pp" id="pp">▶</button><button id="nx">⏭</button></div>
+  <input type="range" id="seek" min="0" max="1000" value="0">
+</div>
+<audio id="au" preload="none"></audio>
+
+<script>
+const CLOUD_URL = "GANTI_CLOUD_URL";
+const CLOUD_KEY = "GANTI_CLOUD_KEY";
+const PIPED = ["https://pipedapi.kavin.rocks","https://pipedapi.adminforge.de","https://api.piped.private.coffee","https://pipedapi.leptons.xyz","https://pipedapi.nosebs.ru","https://piped-api.privacy.com.de","https://pipedapi.drgns.space","https://pipedapi.owo.si","https://pipedapi.reallyaweso.me"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeImg = u => /^https:\/\//.test(u || "") ? u : "";
+let sess = null, data = {fav: [], hist: [], pls: []}, tab = "search", queue = [], idx = -1, results = [];
+
+function save() { try { localStorage.setItem("aoto_web", JSON.stringify(sess)); } catch (e) {} }
+function load() { try { sess = JSON.parse(localStorage.getItem("aoto_web")); } catch (e) { sess = null; } }
+async function auth(path, body) {
+  const r = await fetch(CLOUD_URL + "/auth/v1/" + path, {method: "POST", headers: {apikey: CLOUD_KEY, "Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error(j.error_description || j.msg || "Email atau kata sandi salah");
+  sess = {access: j.access_token, refresh: j.refresh_token, uid: j.user && j.user.id, exp: Date.now() + (j.expires_in || 3600) * 1000 - 60000};
+  save();
+}
+async function token() {
+  if (!sess) return null;
+  if (Date.now() > sess.exp) {
+    try { await auth("token?grant_type=refresh_token", {refresh_token: sess.refresh}); } catch (e) { logout(); return null; }
+  }
+  return sess.access;
+}
+function logout() { sess = null; try { localStorage.removeItem("aoto_web"); } catch (e) {} const a = $("au"); a.pause(); showLogin(); }
+function showLogin() { $("app").style.display = "none"; $("bar").style.display = "none"; $("login").style.display = "block"; }
+function showApp() { $("login").style.display = "none"; $("app").style.display = "block"; }
+
+const toSong = o => ({id: o.id, title: o.title || "", artist: o.subtitle || "", thumb: o.thumb || ("https://i.ytimg.com/vi/" + o.id + "/mqdefault.jpg")});
+async function pull() {
+  const t = await token(); if (!t) return;
+  try {
+    const r = await fetch(CLOUD_URL + "/rest/v1/user_data?select=library,history&user_id=eq." + encodeURIComponent(sess.uid), {headers: {apikey: CLOUD_KEY, Authorization: "Bearer " + t}});
+    const rows = await r.json();
+    const row = rows && rows[0] || {};
+    const lib = row.library || {};
+    data.fav = (lib.favorites || []).filter(o => o.id).map(toSong);
+    data.hist = (row.history || []).filter(o => o.id).map(toSong);
+    data.pls = (lib.playlists || []).map(p => ({name: p.name || "Playlist", songs: (p.songs || []).filter(o => o.id).map(toSong)}));
+  } catch (e) { $("msg").textContent = "Gagal memuat koleksi."; }
+  draw();
+}
+
+function tabsDraw() {
+  const names = [["search","Cari"],["fav","Favorit"],["hist","Riwayat"]].concat(data.pls.map((p, i) => ["pl" + i, p.name]));
+  $("tabs").innerHTML = names.map(n => '<button class="tab' + (tab === n[0] ? " on" : "") + '" data-t="' + n[0] + '">' + esc(n[1]) + '</button>').join("");
+  $("tabs").querySelectorAll(".tab").forEach(b => b.onclick = () => { tab = b.dataset.t; draw(); });
+}
+function current() {
+  if (tab === "search") return results;
+  if (tab === "fav") return data.fav;
+  if (tab === "hist") return data.hist;
+  const p = data.pls[parseInt(tab.slice(2), 10)]; return p ? p.songs : [];
+}
+function draw() {
+  tabsDraw();
+  const L = current(), playingId = queue[idx] && queue[idx].id;
+  $("list").innerHTML = L.map((s, i) => '<div class="row' + (s.id === playingId ? " cur" : "") + '" data-i="' + i + '"><img src="' + esc(safeImg(s.thumb)) + '" alt=""><div class="g"><div class="t">' + esc(s.title) + '</div><div class="mut">' + esc(s.artist) + '</div></div></div>').join("");
+  $("list").querySelectorAll(".row").forEach(r => r.onclick = () => { queue = L.slice(); play(parseInt(r.dataset.i, 10)); });
+  if (!L.length) $("msg").textContent = tab === "search" ? "Ketik nama lagu di kolom cari." : "Belum ada lagu di sini.";
+  else $("msg").textContent = "";
+}
+
+async function piped(path) {
+  let last;
+  for (const b of PIPED.slice().sort(() => Math.random() - .5)) {
+    try {
+      const c = new AbortController(); const tm = setTimeout(() => c.abort(), 7000);
+      const r = await fetch(b + path, {signal: c.signal}); clearTimeout(tm);
+      if (r.ok) return await r.json();
+    } catch (e) { last = e; }
+  }
+  throw last || new Error("Semua server pemutar gagal");
+}
+async function search(q) {
+  $("msg").textContent = "Mencari…"; tab = "search";
+  try {
+    const j = await piped("/search?q=" + encodeURIComponent(q) + "&filter=music_songs");
+    results = (j.items || []).filter(i => /watch\?v=/.test(i.url || "")).map(i => ({id: i.url.split("v=")[1], title: i.title, artist: i.uploaderName || "", thumb: i.thumbnail}));
+  } catch (e) { results = []; $("msg").textContent = "Pencarian gagal. Coba lagi sebentar lagi."; }
+  draw();
+}
+async function play(i) {
+  idx = i; const s = queue[i]; if (!s) return;
+  $("bar").style.display = "flex"; $("bi").src = safeImg(s.thumb); $("bt").textContent = s.title; $("ba").textContent = s.artist;
+  document.title = s.title + " · Aoto";
+  draw();
+  try {
+    const j = await piped("/streams/" + encodeURIComponent(s.id));
+    const a = (j.audioStreams || []).filter(x => x.url).sort((x, y) => (y.bitrate || 0) - (x.bitrate || 0))[0];
+    if (!a) throw new Error("tidak ada audio");
+    const au = $("au"); au.src = a.url; await au.play();
+  } catch (e) { $("msg").textContent = "Lagu ini belum bisa diputar. Mencoba lagu berikutnya…"; setTimeout(() => { if (idx === i && i + 1 < queue.length) play(i + 1); }, 1200); }
+}
+const au = $("au");
+au.onplay = () => $("pp").textContent = "⏸"; au.onpause = () => $("pp").textContent = "▶";
+au.onended = () => { if (idx + 1 < queue.length) play(idx + 1); };
+au.ontimeupdate = () => { if (au.duration) $("seek").value = Math.round(au.currentTime / au.duration * 1000); };
+$("seek").oninput = e => { if (au.duration) au.currentTime = au.duration * e.target.value / 1000; };
+$("pp").onclick = () => au.paused ? au.play() : au.pause();
+$("nx").onclick = () => { if (idx + 1 < queue.length) play(idx + 1); };
+$("pv").onclick = () => { if (au.currentTime > 4 || idx === 0) au.currentTime = 0; else play(idx - 1); };
+
+let timer; $("q").oninput = e => { clearTimeout(timer); const v = e.target.value.trim(); if (v.length > 1) timer = setTimeout(() => search(v), 450); };
+$("out").onclick = logout;
+$("go").onclick = async () => {
+  $("err").textContent = "";
+  if (CLOUD_URL.indexOf("GANTI_") === 0) { $("err").textContent = "Server belum diatur."; return; }
+  try { await auth("token?grant_type=password", {email: $("em").value.trim(), password: $("pw").value}); showApp(); pull(); }
+  catch (e) { $("err").textContent = e.message; }
+};
+$("pw").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
+load();
+if (sess) { showApp(); pull(); } else showLogin();
+</script>
+</body>
+</html>

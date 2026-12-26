@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "sed -i \"s|GANTI_CLOUD_URL|$CLOUD_URL|; s|GANTI_CLOUD_KEY|$CLOUD_KEY|\" app.html",
+  "buildCommand": "sed -i \"s|GANTI_CLOUD_URL|$CLOUD_URL|; s|GANTI_CLOUD_KEY|$CLOUD_KEY|\" app.html player.html",
   "outputDirectory": ".",
   "rewrites": [
     {
@@ -11,6 +11,10 @@
     {
       "source": "/u/:username",
       "destination": "/app.html"
+    },
+    {
+      "source": "/web",
+      "destination": "/player.html"
     }
   ],
   "headers": [
@@ -19,7 +23,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; connect-src https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          "value": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; media-src https:; connect-src https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         },
         {
           "key": "X-Content-Type-Options",
