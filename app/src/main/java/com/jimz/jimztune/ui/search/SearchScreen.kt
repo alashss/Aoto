@@ -119,8 +119,8 @@ fun SearchScreen(
         Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 "Cari",
-                fontSize = 26.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                fontSize = 30.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
                 modifier = Modifier.weight(1f).padding(start = 16.dp, top = 14.dp, bottom = 10.dp)
             )
             var showScan by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -152,12 +152,12 @@ fun SearchScreen(
                 }
             },
             singleLine = true,
-            shape = PackShape(28.dp),
+            shape = PackShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color.White.copy(alpha = 0.55f),
                 unfocusedBorderColor = Color.Transparent,
-                focusedContainerColor = Color.White.copy(alpha = 0.14f),
-                unfocusedContainerColor = Color.White.copy(alpha = 0.10f),
+                focusedContainerColor = Color.White.copy(alpha = 0.18f),
+                unfocusedContainerColor = Color.White.copy(alpha = 0.13f),
                 cursorColor = JimzBlueSoft
             ),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -411,7 +411,7 @@ private fun ResultTab(label: String, selected: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun ResultRow(item: SearchItem, playing: Boolean, onClick: () -> Unit) {
-    val shape = if (item.type == SearchType.ARTIST) PackCircle else PackShape(10.dp)
+    val shape = if (item.type == SearchType.ARTIST) PackCircle else PackShape(6.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -435,6 +435,7 @@ private fun ResultRow(item: SearchItem, playing: Boolean, onClick: () -> Unit) {
             Text(
                 item.title,
                 style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
                 color = if (playing) JimzBlueSoft else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

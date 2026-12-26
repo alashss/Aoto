@@ -1,3 +1,7 @@
+## 2.90.2
+
+- Cari: judul besar, kolom cari persegi membulat ala Spotify, judul hasil lebih tebal.
+
 ## 2.90.1
 
 - Beranda: judul section lebih tegas, kartu lagu lebih besar dengan sudut lebih tajam, baris pilihan cepat lebih lebar dan kontras (ala Spotify).
