@@ -14,6 +14,9 @@
   .login h1{margin:0 0 6px;font-size:28px}
   input{width:100%;padding:13px 14px;margin-top:10px;border-radius:10px;border:0;background:var(--high);color:#fff;font:inherit}
   .go{width:100%;margin-top:16px;padding:13px;border-radius:30px;background:var(--ac);color:#06102e;font-weight:800}
+  .gbtn{width:100%;margin-top:18px;padding:13px;border-radius:30px;background:#fff;color:#1f1f1f;font-weight:700;display:flex;gap:10px;align-items:center;justify-content:center}
+  .or{display:flex;align-items:center;gap:10px;margin:16px 0 2px;color:var(--mut);font-size:12px}
+  .or:before,.or:after{content:"";flex:1;height:1px;background:#ffffff1f}
   .err{color:#ff8a8a;font-size:13px;margin-top:10px;min-height:18px}
   .mut{color:var(--mut);font-size:13px}
   #app{display:none;padding-bottom:110px}
@@ -41,10 +44,13 @@
 <div class="login" id="login">
   <h1>Aoto Web</h1>
   <div class="mut">Masuk dengan akun Aoto kamu untuk memutar musik di browser.</div>
+  <button class="gbtn" id="gg"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.2C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.9-6.2C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.2C6.5 42.6 14.6 48 24 48z"/></svg>Masuk dengan Google</button>
+  <div class="or"><span>atau pakai email</span></div>
   <input id="em" type="email" placeholder="Email" autocomplete="username">
   <input id="pw" type="password" placeholder="Kata sandi" autocomplete="current-password">
   <button class="go" id="go">Masuk</button>
   <div class="err" id="err"></div>
+  <div class="mut" style="margin-top:6px">Belum punya akun? Daftar dulu lewat aplikasi Aoto.</div>
 </div>
 
 <div id="app">
@@ -193,8 +199,27 @@ $("go").onclick = async () => {
   catch (e) { $("err").textContent = e.message; }
 };
 $("pw").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
+$("gg").onclick = () => {
+  if (CLOUD_URL.indexOf("GANTI_") === 0) { $("err").textContent = "Server belum diatur."; return; }
+  location.href = CLOUD_URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(location.origin + "/web");
+};
+// Kembali dari Google: token ada di bagian # pada alamat.
+async function fromHash() {
+  if (location.hash.indexOf("access_token=") < 0) return false;
+  const p = new URLSearchParams(location.hash.slice(1));
+  history.replaceState(null, "", location.pathname);
+  const access = p.get("access_token");
+  if (!access) { $("err").textContent = p.get("error_description") || "Login Google gagal."; return false; }
+  try {
+    const r = await fetch(CLOUD_URL + "/auth/v1/user", {headers: {apikey: CLOUD_KEY, Authorization: "Bearer " + access}});
+    const u = await r.json();
+    if (!u.id) throw new Error();
+    sess = {access, refresh: p.get("refresh_token"), uid: u.id, exp: Date.now() + (parseInt(p.get("expires_in"), 10) || 3600) * 1000 - 60000};
+    save(); return true;
+  } catch (e) { $("err").textContent = "Login Google gagal. Coba lagi."; return false; }
+}
 load();
-if (sess) { showApp(); pull(); } else showLogin();
+fromHash().then(ok => { if (ok || sess) { showApp(); pull(); } else showLogin(); });
 </script>
 </body>
 </html>
