@@ -44,6 +44,13 @@
                 <data android:scheme="aoto" android:host="p" />
                 <data android:scheme="jimztune" android:host="p" />
             </intent-filter>
+            <!-- Profil dari web: aoto://u/USERNAME (membuka aplikasi) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="aoto" android:host="u" />
+            </intent-filter>
             <!-- Kode lagu (QR): aoto://s/ID -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

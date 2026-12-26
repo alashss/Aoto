@@ -1,3 +1,7 @@
+## 2.90.6
+
+- Tombol "Buka di Aoto" di profil web kini membuka aplikasi (aoto://u/username).
+
 ## 2.90.5
 
 - Judul layar (Setelan, Ranking, Statistik dan lainnya), judul Koleksi, dan judul section Setelan dibuat lebih besar dan tegas ala Spotify.
