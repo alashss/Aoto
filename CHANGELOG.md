@@ -1,3 +1,8 @@
+## 2.90.3
+
+- Chat: gelembung pesan lebih besar dan nyaman dibaca, warna gelembung baru.
+- Widget lirik: sampul dan judul sedikit lebih besar.
+
 ## 2.90.2
 
 - Cari: judul besar, kolom cari persegi membulat ala Spotify, judul hasil lebih tebal.

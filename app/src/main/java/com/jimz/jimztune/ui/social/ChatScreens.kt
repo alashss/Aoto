@@ -358,9 +358,9 @@ private fun Bubble(m: DmMessage, first: Boolean, last: Boolean, isLast: Boolean,
                 topStart = if (!mine && !first) tight else r, topEnd = if (mine && !first) tight else r,
                 bottomStart = if (!mine && !last) tight else r, bottomEnd = if (mine && !last) tight else r
             )
-            val mineBrush = Brush.linearGradient(listOf(Color(0xFF8A4DFF), Color(0xFF3D7BFF)), Offset(0f, 0f), Offset(0f, 1200f))
-            CosmeticBubble(bubbleId, shape, Modifier.widthIn(max = 290.dp), if (mine) mineBrush else androidx.compose.ui.graphics.SolidColor(Color(0xFF262626))) {
-                Text(body, color = bubbleTextColor(bubbleId) ?: Color.White, fontSize = 15.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp))
+            val mineBrush = Brush.linearGradient(listOf(Color(0xFF6C5CFF), Color(0xFF3D7BFF)), Offset(0f, 0f), Offset(0f, 1200f))
+            CosmeticBubble(bubbleId, shape, Modifier.widthIn(max = 290.dp), if (mine) mineBrush else androidx.compose.ui.graphics.SolidColor(Color(0xFF2A2F3F))) {
+                Text(body, color = bubbleTextColor(bubbleId) ?: Color.White, fontSize = 16.sp, lineHeight = 21.sp, modifier = Modifier.padding(horizontal = 15.dp, vertical = 10.dp))
             }
         }
         if (last || isLast) Row(Modifier.padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
