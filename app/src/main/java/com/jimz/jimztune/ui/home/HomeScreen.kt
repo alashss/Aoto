@@ -584,9 +584,9 @@ private fun SpeedDial(songs: List<SearchItem>, currentId: String?, onPlay: (List
 private fun SectionTitle(title: String) {
     Text(
         title,
-        fontSize = 22.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 10.dp)
+        fontSize = 20.sp,
+        fontWeight = FontWeight.ExtraBold,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 28.dp, bottom = 12.dp)
     )
 }
 
@@ -610,10 +610,10 @@ private fun QuickPicks(songs: List<SearchItem>, currentId: String?, onPlay: (Lis
 private fun QuickPickRow(song: SearchItem, playing: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
-            .width(264.dp)
+            .width(272.dp)
             .height(56.dp)
-            .clip(PackShape(8.dp))
-            .background(if (playing) JimzBlueSoft.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.07f))
+            .clip(PackShape(6.dp))
+            .background(if (playing) JimzBlueSoft.copy(alpha = 0.2f) else Color.White.copy(alpha = 0.1f))
             .bounceClick(0.97f, onClick),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -660,16 +660,16 @@ private fun SongRow(songs: List<SearchItem>, currentId: String?, onPlay: (List<S
 
 @Composable
 private fun SongCard(song: SearchItem, playing: Boolean, onClick: () -> Unit) {
-    val shape = PackShape(10.dp)
+    val shape = PackShape(8.dp)
     Column(
         modifier = Modifier
-            .width(144.dp)
+            .width(156.dp)
             .clip(shape)
             .bounceClick(0.97f, onClick)
     ) {
         Box(
             Modifier
-                .size(144.dp)
+                .size(156.dp)
                 .clip(shape)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
         ) {
@@ -690,7 +690,7 @@ private fun SongCard(song: SearchItem, playing: Boolean, onClick: () -> Unit) {
             song.title,
             style = MaterialTheme.typography.bodyMedium,
             fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
             color = if (playing) JimzBlueSoft else MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

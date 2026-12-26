@@ -1,3 +1,7 @@
+## 2.90.1
+
+- Beranda: judul section lebih tegas, kartu lagu lebih besar dengan sudut lebih tajam, baris pilihan cepat lebih lebar dan kontras (ala Spotify).
+
 ## 2.90.0
 
 - Pemutar ala Spotify: sampul persegi membulat dengan bayangan (bukan lagi sampul penuh yang memudar); tab Sampul/Lirik/Antrean jadi pil.
