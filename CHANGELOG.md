@@ -1,3 +1,8 @@
+## 2.90.8
+
+- Catatan: lagu yang diputar dari catatan tidak lagi masuk riwayat dengar, statistik, streak, atau log aktivitas.
+- Lirik di catatan kini menyala kata demi kata (kata yang sedang dinyanyikan berpendar), bukan sapuan per baris.
+
 ## 2.90.7
 
 - Pemutaran: macet saat memuat dideteksi dalam 8 detik (sebelumnya 14), waktu tunggu baca jaringan 10 detik (sebelumnya 20), buffer diperbesar (40-90 detik) supaya gangguan jaringan singkat tidak terasa.

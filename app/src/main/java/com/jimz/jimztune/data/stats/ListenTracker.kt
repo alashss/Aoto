@@ -57,7 +57,8 @@ class ListenTracker(context: Context) {
                 val now = SystemClock.elapsedRealtime()
                 val dt = (now - last).coerceIn(0L, 10_000L)
                 last = now
-                if (AppGraph.playing && AppGraph.auth.isLoggedIn && !AppGraph.account.blocked) {
+                if (AppGraph.playing && AppGraph.auth.isLoggedIn && !AppGraph.account.blocked &&
+                    !com.jimz.jimztune.ui.social.NoteAudio.suppressHistory) {
                     carryMs += dt
                     val whole = carryMs / 1000
                     if (whole > 0) {

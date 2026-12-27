@@ -35,6 +35,12 @@ object NoteAudio {
     /** Jumlah sheet catatan yang sedang memutar; kartu mini disembunyikan selama > 0 (termasuk saat lagu dikembalikan). */
     var count by androidx.compose.runtime.mutableStateOf(0)
     val active: Boolean get() = count > 0
+
+    /** Sampai kapan (elapsedRealtime) pemulihan antrean setelah catatan masih jangan dicatat sebagai putaran baru. */
+    @Volatile var mutedUntil = 0L
+
+    /** True selama lagu catatan diputar (dan sebentar sesudahnya): jangan dicatat ke riwayat, statistik, atau log owner. */
+    val suppressHistory: Boolean get() = count > 0 || android.os.SystemClock.elapsedRealtime() < mutedUntil
 }
 
 /** Satu baris lirik di dalam potongan catatan: [ms] = waktu baris itu di lagu aslinya. */
@@ -101,15 +107,38 @@ fun ClipView(lines: List<ClipLine>, clockMs: Long, size: TextUnit, modifier: Mod
         ) { i ->
             val ln = lines[i.coerceIn(0, lines.lastIndex)]
             val p = if (i == idx) progress else 1f
-            // Persis komponen halaman lirik: isi per kata dengan gaya animasi yang sama.
-            com.jimz.jimztune.ui.player.LyricRow(
-                text = ln.text, words = emptyList(), lineStartMs = ln.ms, synced = true, distance = 0, center = true,
-                sizeScale = size.value / 16f, translation = null, roman = null,
-                animStyle = com.jimz.jimztune.AppGraph.lyricsPrefs.animStyle, blurOthers = false,
-                progress = { p }, onClick = {}
-            )
+            // Catatan: tiap kata menyala sendiri sesuai gilirannya (bobot = panjang kata), bukan sapuan per baris.
+            WordSweepText(ln.text, p, size, Modifier)
         }
     }
+}
+
+/** Kata demi kata: kata yang sedang dinyanyikan menyala dan berpendar, yang sudah lewat putih penuh, sisanya redup. */
+@Composable
+fun WordSweepText(text: String, progress: Float, size: TextUnit, modifier: Modifier = Modifier) {
+    val words = text.split(' ').filter { it.isNotEmpty() }
+    if (words.isEmpty()) return
+    val weights = words.map { (it.length + 1).toFloat() }
+    val total = weights.sum()
+    val pos = progress.coerceIn(0f, 1f) * total
+    var acc = 0f
+    val a = buildAnnotatedString {
+        words.forEachIndexed { i, w ->
+            val start = acc
+            acc += weights[i]
+            val f = ((pos - start) / weights[i]).coerceIn(0f, 1f)
+            val eased = f * f * (3f - 2f * f)
+            val current = f > 0f && f < 1f
+            withStyle(
+                SpanStyle(
+                    color = Color.White.copy(alpha = 0.30f + 0.70f * eased),
+                    shadow = if (current) androidx.compose.ui.graphics.Shadow(Color.White.copy(alpha = 0.55f), androidx.compose.ui.geometry.Offset.Zero, 22f) else null
+                )
+            ) { append(w) }
+            if (i < words.lastIndex) append(" ")
+        }
+    }
+    Text(a, fontSize = size, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, lineHeight = size * 1.28f, modifier = modifier)
 }
 
 /** Jam tiruan yang berputar di dalam potongan (tanpa suara), untuk pratinjau di editor. */

@@ -42,6 +42,7 @@ class ListenLogger(private val context: android.content.Context, private val pla
     }
 
     private fun log() {
+        if (com.jimz.jimztune.ui.social.NoteAudio.suppressHistory) return
         val item = player.currentMediaItem ?: return
         heardMs += STEP_MS
         val newPlay = !counted && heardMs >= 30_000L

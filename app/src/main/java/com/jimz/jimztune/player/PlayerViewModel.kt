@@ -345,6 +345,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun recordCurrent(p: Player) {
+        if (com.jimz.jimztune.ui.social.NoteAudio.suppressHistory) return
         val item = p.currentMediaItem ?: return
         val song = item.toSong()
         history.add(song)
@@ -434,6 +435,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     /** Selesai melihat catatan: kembalikan lagu / antrean / posisi kita seperti semula (atau hening bila tadinya tidak memutar). */
     fun endNoteClip(onDone: () -> Unit = {}) = withController { c ->
         noteDepth = (noteDepth - 1).coerceAtLeast(0)
+        com.jimz.jimztune.ui.social.NoteAudio.mutedUntil = android.os.SystemClock.elapsedRealtime() + 2_500L
         if (noteDepth > 0) { onDone(); return@withController }
         val s = noteSnap
         noteSnap = null
