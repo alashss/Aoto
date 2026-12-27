@@ -9,6 +9,7 @@ import com.jimz.jimztune.AppGraph
 import com.jimz.jimztune.data.model.SearchItem
 import com.jimz.jimztune.data.model.SearchType
 import com.jimz.jimztune.data.model.isLongVersion
+import com.jimz.jimztune.data.model.isOriginalSong
 import com.jimz.jimztune.data.model.isNormalSong
 import com.jimz.jimztune.data.stream.StreamResolver
 import kotlinx.coroutines.CancellationException
@@ -67,7 +68,7 @@ class HomeViewModel : ViewModel() {
     init {
         val snapshot = cache.read()
         shelves = DEFAULT_SHELVES.map { (title, _) ->
-            val saved = snapshot.shelves[title].orEmpty().filter { !it.isLongVersion }
+            val saved = snapshot.shelves[title].orEmpty().filter { !it.isLongVersion }.let { l -> l.filter { it.isOriginalSong }.ifEmpty { l } }
             if (saved.isEmpty()) Shelf(title) else Shelf(title, saved, loading = false)
         }
         val fresh = snapshot.savedAt > 0 &&
@@ -120,7 +121,8 @@ class HomeViewModel : ViewModel() {
                 } catch (e: CancellationException) { throw e } catch (_: Exception) {
                     repo.search(query, SearchType.SONG, quick = true).items
                 }
-                val songs = items.filter { it.isNormalSong }
+                val songs = items.filter { it.isNormalSong && it.isOriginalSong }
+                    .ifEmpty { items.filter { it.isNormalSong } }
                     .ifEmpty { items.filter { it.type == SearchType.SONG && !it.isLongVersion } }
                     .ifEmpty { items.filter { it.type == SearchType.SONG } }
                 if (songs.isNotEmpty()) return songs.take(take)

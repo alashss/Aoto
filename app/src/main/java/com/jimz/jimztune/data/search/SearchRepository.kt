@@ -4,6 +4,8 @@ import com.jimz.jimztune.data.model.SearchItem
 import com.jimz.jimztune.data.model.SearchResult
 import com.jimz.jimztune.data.model.SearchType
 import com.jimz.jimztune.data.model.isLongVersion
+import com.jimz.jimztune.data.model.isOfficialSource
+import com.jimz.jimztune.data.model.isYoutubeVideo
 import com.jimz.jimztune.data.model.queryWantsLongVersion
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -186,7 +188,9 @@ class SearchRepository(
                 }
                 val official = Regex("(?i)(- topic|vevo|official|records|recordings|music)\\s*$").containsMatchIn(item.subtitle.substringBefore(" • ")) ||
                     item.subtitle.contains(" • ")
-                val officialBonus = if (official && score >= 2) 1 else 0
+                // Rilis asli penyanyi sangat diutamakan; video YouTube biasa (kanal non-resmi, cover, karaoke) turun di bawahnya.
+                val officialBonus = if ((official || item.isOfficialSource) && score >= 2) 4 else 0
+                val videoPenalty = if (type == SearchType.SONG && item.isYoutubeVideo && !wantsLong) 3 else 0
                 // judul persis sama dengan ketikan ("Nak") menang atas yang mirip ("Nak.."), lalu yang sama setelah tanda baca dibuang
                 val qs = query.trim().lowercase()
                 if (type == SearchType.SONG && qs.isNotEmpty()) {
@@ -203,7 +207,7 @@ class SearchRepository(
                 val spammy = !wantsLong && !tokens.any { it in spamWords } && spamRegex.containsMatchIn(item.title + " " + item.subtitle)
                 // Versi lain (remix, slowed, live, ...) yang TIDAK diminta di ketikan turun jauh di bawah rilis aslinya.
                 val variantHit = if (type == SearchType.SONG) (variantsOf(item.title) - queryVariants).size else 0
-                ranked += Ranked(item, score * 2 + officialBonus - (if (spammy) 2 else 0) - (if (variantHit > 0) 12 else 0), order)
+                ranked += Ranked(item, score * 2 + officialBonus - videoPenalty - (if (spammy) 2 else 0) - (if (variantHit > 0) 12 else 0), order)
             }
         }
         if (type == SearchType.SONG) {

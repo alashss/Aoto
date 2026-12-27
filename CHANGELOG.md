@@ -1,3 +1,8 @@
+## 2.93.0
+
+- Pencarian: rilis asli penyanyi (kanal Topic/VEVO/label dan hasil YouTube Music) diutamakan jauh di atas video YouTube biasa; video non-resmi, cover, karaoke, nightcore, dan sejenisnya dipisah ke tab "Video YouTube".
+- Beranda: rak hanya berisi lagu asli (video YouTube biasa dipakai hanya kalau tidak ada pilihan lain); kartu besar, grid, dan Pilihan cepat tidak lagi menampilkan lagu yang sama; indikator kartu diberi ruang supaya tidak terhalang kartu di bawahnya.
+
 ## 2.92.1
 
 - Beranda: titik indikator kartu besar kini mengikuti geseran jari dan memanjang halus, dengan latar kapsul tipis supaya rapi dan pas di tengah.

@@ -73,6 +73,29 @@ val SearchItem.isLongVersion: Boolean
         return longVersionTitle.containsMatchIn(title) && (seconds == 0 || seconds >= 5 * 60)
     }
 
+private val officialChannel = Regex("(?i)(- topic|vevo|official|records|recordings|music|entertainment)\\s*$")
+
+/** Hasil berasal dari rilis resmi: kanal "- Topic" / VEVO / label, atau hasil YouTube Music ("Artis • Album"). */
+val SearchItem.isOfficialSource: Boolean
+    get() = type == SearchType.SONG &&
+        (subtitle.contains(" • ") || officialChannel.containsMatchIn(subtitle.substringBefore(" • ").trim()))
+
+/** Judul khas unggahan penggemar, bukan rilis asli: cover, karaoke, reaksi, nightcore, sped up, 8D, dst. */
+private val fanUploadTitle = Regex(
+    "(?i)\\b(cover|covered by|karaoke|reaction|reaksi|nightcore|sped\\s*up|8d audio|bass boosted|tutorial|acoustic cover|piano cover)\\b"
+)
+
+/**
+ * Video YouTube biasa (diunggah kanal non-resmi, atau cover/karaoke/nightcore), bukan rilis asli penyanyinya.
+ * Dipisah dari lagu asli di pencarian dan tidak dipakai di Beranda.
+ */
+val SearchItem.isYoutubeVideo: Boolean
+    get() = type == SearchType.SONG && !isLongVersion && (!isOfficialSource || fanUploadTitle.containsMatchIn(title))
+
+/** Lagu asli penyanyinya: satu lagu biasa (bukan kumpulan) dari rilis resmi. */
+val SearchItem.isOriginalSong: Boolean
+    get() = type == SearchType.SONG && !isLongVersion && !isYoutubeVideo
+
 /** Satu lagu biasa yang layak muncul di Beranda: durasi diketahui dan wajar (1–10 menit). */
 val SearchItem.isNormalSong: Boolean
     get() = type == SearchType.SONG && durationSeconds in 60..(10 * 60) && !isLongVersion

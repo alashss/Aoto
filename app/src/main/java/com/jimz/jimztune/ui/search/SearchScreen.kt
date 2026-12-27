@@ -64,6 +64,7 @@ import coil.compose.AsyncImage
 import com.jimz.jimztune.data.model.SearchItem
 import com.jimz.jimztune.data.model.SearchType
 import com.jimz.jimztune.data.model.isLongVersion
+import com.jimz.jimztune.data.model.isYoutubeVideo
 import com.jimz.jimztune.ui.components.EmptyState
 import com.jimz.jimztune.ui.components.LocalOpenDetail
 import com.jimz.jimztune.ui.components.LocalOverlayPadding
@@ -349,6 +350,9 @@ private fun ResultList(
     var tab by remember(items) {
         mutableIntStateOf(if (items.none { !it.isLongVersion } && items.any { it.isLongVersion }) 1 else 0)
     }
+    // 0 = lagu asli, 1 = kumpulan & loop, 2 = video YouTube. Video hanya dipisah kalau memang ada lagu asli di hasil
+    // (kalau sumber tidak menandai rilis resmi, semua tetap di tab Lagu supaya tab tidak kosong).
+    val splitVideos = items.any { !it.isLongVersion && !it.isYoutubeVideo }
     LazyColumn(contentPadding = PaddingValues(bottom = LocalOverlayPadding.current)) {
         item {
             Text(
@@ -359,17 +363,20 @@ private fun ResultList(
             )
         }
         // Lagu biasa dan kumpulan / loop / mix panjang dipisah jadi dua tab, supaya hasil teratas selalu satu lagu.
-        val normal = items.filter { !it.isLongVersion }
+        val videos = if (splitVideos) items.filter { it.isYoutubeVideo } else emptyList()
+        val normal = items.filter { !it.isLongVersion && (!splitVideos || !it.isYoutubeVideo) }
         val long = items.filter { it.isLongVersion }
         val showLong = tab == 1 && long.isNotEmpty()
-        if (long.isNotEmpty()) {
+        val showVideo = tab == 2 && videos.isNotEmpty()
+        if (long.isNotEmpty() || videos.isNotEmpty()) {
             item {
                 Row(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    ResultTab("Lagu (${normal.size})", selected = !showLong) { tab = 0 }
-                    ResultTab("Kumpulan & loop (${long.size})", selected = showLong) { tab = 1 }
+                    ResultTab("Lagu (${normal.size})", selected = !showLong && !showVideo) { tab = 0 }
+                    if (videos.isNotEmpty()) ResultTab("Video YouTube (${videos.size})", selected = showVideo) { tab = 2 }
+                    if (long.isNotEmpty()) ResultTab("Kumpulan & loop (${long.size})", selected = showLong) { tab = 1 }
                 }
             }
             if (showLong) {
@@ -384,7 +391,7 @@ private fun ResultList(
             }
         }
         // Kunci stabil + buang duplikat: tanpa ini kartu bisa tertukar/hilang saat daftar berganti, dan kunci kembar membuat crash.
-        items((if (showLong) long else normal).distinctBy { "${it.type}:${it.id}" }, key = { "${it.type}:${it.id}" }) { entry ->
+        items((if (showLong) long else if (showVideo) videos else normal).distinctBy { "${it.type}:${it.id}" }, key = { "${it.type}:${it.id}" }) { entry ->
             ResultRow(
                 item = entry,
                 playing = entry.type == SearchType.SONG && entry.id == currentId,

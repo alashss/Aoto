@@ -74,6 +74,7 @@ import com.jimz.jimztune.data.stats.RankPeriod
 import com.jimz.jimztune.R
 import com.jimz.jimztune.data.model.SearchItem
 import com.jimz.jimztune.data.model.isLongVersion
+import com.jimz.jimztune.data.model.isOriginalSong
 import com.jimz.jimztune.ui.components.LocalOverlayPadding
 import com.jimz.jimztune.ui.components.PlaylistCover
 import com.jimz.jimztune.ui.theme.LocalCoverTheme
@@ -160,6 +161,18 @@ fun HomeScreen(
             .fillMaxWidth(),
         contentPadding = PaddingValues(bottom = overlay)
     ) {
+        // Satu lagu hanya tampil sekali di bagian atas Beranda, dan rilis asli penyanyi selalu didahulukan
+        // di depan video YouTube biasa.
+        val songsOnly = { l: List<SearchItem> ->
+            l.filter { it.type == com.jimz.jimztune.data.model.SearchType.SONG && !it.isLongVersion }
+                .distinctBy { it.id }.sortedByDescending { it.isOriginalSong }
+        }
+        val heroList = songsOnly(recent + dial + (quick?.items ?: emptyList())).take(5)
+        val heroIds = heroList.map { it.id }.toSet()
+        val gridList = songsOnly(dial + (quick?.items ?: emptyList())).filter { it.id !in heroIds }.take(6)
+        val usedIds = heroIds + gridList.map { it.id }
+        val quickList = songsOnly(quick?.items.orEmpty()).filter { it.id !in usedIds }.take(28)
+            .ifEmpty { songsOnly(quick?.items.orEmpty()).take(28) }
         item { top() }
         item {
             val pool = {
@@ -182,14 +195,10 @@ fun HomeScreen(
             )
         }
         item {
-            val heroSongs = (recent + dial + (quick?.items ?: emptyList()))
-                .filter { it.type == com.jimz.jimztune.data.model.SearchType.SONG && !it.isLongVersion }
-                .distinctBy { it.id }.take(5)
-            if (heroSongs.size >= 2) HeroPager(heroSongs, if (recent.isNotEmpty()) "LANJUT DENGAR" else "UNTUKMU", onPlay)
+            if (heroList.size >= 2) HeroPager(heroList, if (recent.isNotEmpty()) "LANJUT DENGAR" else "UNTUKMU", onPlay)
         }
         item {
-            val grid = (dial + (quick?.items ?: emptyList())).filter { it.type == com.jimz.jimztune.data.model.SearchType.SONG }.distinctBy { it.id }.take(6)
-            if (grid.size >= 2) QuickGrid(grid, currentId, onPlay)
+            if (gridList.size >= 2) QuickGrid(gridList, currentId, onPlay)
         }
         if (com.jimz.jimztune.data.social.RoomSession.roomId != null) item { com.jimz.jimztune.ui.social.RoomHomeCard() }
         item { com.jimz.jimztune.ui.stats.RewindHomeCard() }
@@ -205,7 +214,7 @@ fun HomeScreen(
                 when {
                     quick.loading -> PlaceholderRows()
                     quick.failed -> RetryRow(vm::load)
-                    else -> QuickPicks(quick.items.take(28), currentId, onPlay)
+                    else -> QuickPicks(quickList, currentId, onPlay)
                 }
             }
         }
@@ -920,7 +929,7 @@ private fun HeroPager(songs: List<SearchItem>, label: String, onPlay: (List<Sear
             }
         }
         // Titik indikator mengikuti geseran jari (bukan loncat per halaman): titik aktif memanjang halus jadi pil.
-        Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 18.dp), contentAlignment = Alignment.Center) {
             Row(
                 Modifier.clip(PackCircle).background(Color.White.copy(alpha = 0.10f)).padding(horizontal = 8.dp, vertical = 5.dp),
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
