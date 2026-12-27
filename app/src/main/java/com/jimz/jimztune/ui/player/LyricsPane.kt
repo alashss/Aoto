@@ -5,6 +5,7 @@ import com.jimz.jimztune.util.softBlur
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
