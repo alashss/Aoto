@@ -346,6 +346,8 @@ fun InboxScreen(onBack: () -> Unit) {
                     ) { if (myNote.isNotBlank() || !mySong.isNullOrBlank()) showMine = true else editNote = true }
                 }
                 items(list.filter { !it.note.isNullOrBlank() || !it.noteSong.isNullOrBlank() }, key = { "n" + it.userId }) { f ->
+                    // Siapkan alamat audio sebelum catatan dibuka, supaya potongan lagu langsung jalan.
+                    LaunchedEffect(f.noteSongId) { f.noteSongId?.let { com.jimz.jimztune.data.stream.StreamResolver.prefetch(it) } }
                     NoteItem(f.name, f.avatar, f.userId, f.note, f.noteColor, f.noteSong, f.noteLyric, f.online, f.name.substringBefore(' '), accent) { viewNote = f }
                 }
             }

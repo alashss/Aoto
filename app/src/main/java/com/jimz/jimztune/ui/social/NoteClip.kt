@@ -175,9 +175,11 @@ fun rememberNoteClipClock(song: SearchItem?, lines: List<ClipLine>, player: Play
     LaunchedEffect(ui.positionMs) { if (onSong && start != null && ui.positionMs > end) player.seekTo(start) }
     var smooth by remember { mutableLongStateOf(0L) }
     LaunchedEffect(ui.positionMs, ui.isPlaying, onSong) {
-        smooth = ui.positionMs
+        // Contoh posisi dari pemutar datang tiap ~0,5 detik dan sedikit basi: kalau selisihnya kecil, teruskan jam halus
+        // (jangan loncat mundur, itu yang bikin lirik terasa tidak pas); kalau jauh (seek/ulang potongan), ikuti pemutar.
+        if (!ui.isPlaying || !onSong || kotlin.math.abs(ui.positionMs - smooth) > 450L) smooth = ui.positionMs
         if (!ui.isPlaying || !onSong) return@LaunchedEffect
-        val base = ui.positionMs
+        val base = smooth
         val t0 = System.nanoTime()
         while (true) withFrameMillis { smooth = base + (System.nanoTime() - t0) / 1_000_000 }
     }

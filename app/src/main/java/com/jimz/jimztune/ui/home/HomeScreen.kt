@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.Construction
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -179,6 +180,12 @@ fun HomeScreen(
                     else onPlay(all, 0)
                 }
             )
+        }
+        item {
+            val heroSongs = (recent + dial + (quick?.items ?: emptyList()))
+                .filter { it.type == com.jimz.jimztune.data.model.SearchType.SONG && !it.isLongVersion }
+                .distinctBy { it.id }.take(5)
+            if (heroSongs.size >= 2) HeroPager(heroSongs, if (recent.isNotEmpty()) "LANJUT DENGAR" else "UNTUKMU", onPlay)
         }
         item {
             val grid = (dial + (quick?.items ?: emptyList())).filter { it.type == com.jimz.jimztune.data.model.SearchType.SONG }.distinctBy { it.id }.take(6)
@@ -853,5 +860,71 @@ private fun ShuffleAllCard(count: Int, onClick: () -> Unit) {
             )
         }
         androidx.compose.material3.Icon(Icons.Rounded.PlayArrow, null, tint = androidx.compose.material3.MaterialTheme.colorScheme.primary)
+    }
+}
+
+
+/** Kartu besar berganti otomatis di atas Beranda: sampul penuh, judul besar, dan tombol putar. */
+@Composable
+private fun HeroPager(songs: List<SearchItem>, label: String, onPlay: (List<SearchItem>, Int) -> Unit) {
+    val state = androidx.compose.foundation.pager.rememberPagerState(pageCount = { songs.size })
+    LaunchedEffect(songs.size) {
+        while (true) {
+            kotlinx.coroutines.delay(5200)
+            state.animateScrollToPage((state.currentPage + 1) % songs.size, animationSpec = androidx.compose.animation.core.tween(800))
+        }
+    }
+    Column(Modifier.padding(top = 10.dp)) {
+        androidx.compose.foundation.pager.HorizontalPager(
+            state = state,
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            pageSpacing = 12.dp
+        ) { i ->
+            val s = songs[i]
+            val off = kotlin.math.abs((state.currentPage - i) + state.currentPageOffsetFraction).coerceIn(0f, 1f)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(212.dp)
+                    .graphicsLayer { val k = 1f - off * 0.06f; scaleX = k; scaleY = k; alpha = 1f - off * 0.35f }
+                    .clip(PackShape(24.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .clickable { onPlay(songs, i) }
+            ) {
+                AsyncImage(
+                    model = s.thumbnailUrl,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = 1.25f; scaleY = 1.25f }
+                )
+                Box(
+                    Modifier.fillMaxSize().background(
+                        Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.05f), Color.Black.copy(alpha = 0.82f)))
+                    )
+                )
+                Column(Modifier.align(Alignment.BottomStart).padding(start = 18.dp, end = 84.dp, bottom = 18.dp)) {
+                    Text(label, color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.6.sp)
+                    Text(
+                        s.title, color = Color.White, fontSize = 24.sp, lineHeight = 28.sp, fontWeight = FontWeight.ExtraBold,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp)
+                    )
+                    Text(
+                        s.subtitle.substringBefore(" • "), color = Color.White.copy(alpha = 0.78f), fontSize = 14.sp,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp)
+                    )
+                }
+                Box(
+                    Modifier.align(Alignment.BottomEnd).padding(16.dp).size(52.dp).clip(PackCircle).background(Color.White),
+                    contentAlignment = Alignment.Center
+                ) { Icon(Icons.Rounded.PlayArrow, "Putar", tint = Color.Black, modifier = Modifier.size(32.dp)) }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.Center) {
+            repeat(songs.size) { i ->
+                val on = state.currentPage == i
+                val w by androidx.compose.animation.core.animateDpAsState(if (on) 18.dp else 6.dp, androidx.compose.animation.core.tween(300), label = "dot")
+                Box(Modifier.padding(horizontal = 3.dp).height(6.dp).width(w).clip(PackCircle).background(Color.White.copy(alpha = if (on) 0.95f else 0.3f)))
+            }
+        }
     }
 }

@@ -702,7 +702,7 @@ class IslandController(private val context: Context, private val player: Player)
      */
     private fun syncCompactParts(u: Ui) {
         val minimal = IslandPrefs.theme(shownStyle).minimal
-        u.compactText.visibility = if (wideCompact && !paused && !minimal) View.VISIBLE else View.GONE
+        u.compactText.visibility = if (wideCompact && !paused && !minimal && !IslandPrefs.gameMode) View.VISIBLE else View.GONE
         u.compactEq.visibility = if (paused) View.GONE else View.VISIBLE
         u.thin.visibility = if (paused) View.INVISIBLE else View.VISIBLE
         u.miniPlay.visibility = if (paused) View.VISIBLE else View.GONE
@@ -840,10 +840,10 @@ class IslandController(private val context: Context, private val player: Player)
                 val u = ui ?: return@addUpdateListener
                 glowAlpha = it.animatedValue as Float
                 if (IslandPrefs.theme(shownStyle).light && IslandPrefs.theme(shownStyle).accent == 0) return@addUpdateListener
-                if (!IslandPrefs.glowEdge) return@addUpdateListener
+                if (!IslandPrefs.glowEdge && !IslandPrefs.gameMode) return@addUpdateListener
                 val a = accent(shownStyle)
                 val col = (a and 0x00FFFFFF) or ((glowAlpha * if (player.isPlaying) 255 else 60).toInt() shl 24)
-                u.bg.setStroke(dp(2), col)
+                u.bg.setStroke(if (IslandPrefs.gameMode) dp(3) else dp(2), col)
             }
             start()
         }
@@ -903,7 +903,7 @@ class IslandController(private val context: Context, private val player: Player)
 
         val lyric = if (IslandPrefs.showLyrics) currentLyric() else null
         if (lyric != null) lyricSeen = true
-        val wantWide = lyricSeen && IslandPrefs.showLyrics && !minimal
+        val wantWide = lyricSeen && IslandPrefs.showLyrics && !minimal && !IslandPrefs.gameMode
         val nowPaused = !player.playWhenReady
         if (wantWide != wideCompact || nowPaused != paused) {
             val wasPaused = paused
@@ -927,6 +927,17 @@ class IslandController(private val context: Context, private val player: Player)
         if (hasLyric != lyricShownInFull) {
             lyricShownInFull = hasLyric
             if (expanded) transition(stateChanged = false)
+        }
+
+        // Mode Game: pil mengecil dan agak transparan selagi ringkas; membesar normal saat dibuka.
+        val gameLook = IslandPrefs.gameMode && !expanded
+        val gs = if (gameLook) 0.72f else 1f
+        val ga = if (gameLook) 0.62f else 1f
+        if (u.root.scaleX != gs || u.root.alpha != ga) {
+            u.root.pivotX = u.root.width / 2f
+            u.root.pivotY = 0f
+            u.root.animate().cancel()
+            u.root.animate().scaleX(gs).scaleY(gs).alpha(ga).setDuration(320L).start()
         }
 
         val playing = player.isPlaying

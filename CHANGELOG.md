@@ -1,3 +1,9 @@
+## 2.92.0
+
+- Beranda: kartu besar berganti otomatis di atas (Lanjut dengar / Untukmu) dengan sampul penuh, judul besar, tombol putar, dan indikator titik.
+- Dynamic Island: Mode Game (Setelan > Island > Animasi). Pil mengecil dan transparan supaya tidak menutupi game, teks lirik disembunyikan, tepi berpendar neon lebih tebal, lagu berganti tetap muncul sebentar.
+- Catatan lagu: alamat audio disiapkan lebih dulu untuk catatan teman yang terlihat (potongan lagu lebih cepat mulai), dan jam lirik tidak lagi loncat mundur sehingga lebih pas dengan suara.
+
 ## 2.91.2
 
 - Lirik: baris aktif membesar sedikit dengan pegas yang lebih lembut, dan pergantian terang-redup antarbaris lebih halus.

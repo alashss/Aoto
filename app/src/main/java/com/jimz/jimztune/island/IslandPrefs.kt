@@ -59,6 +59,9 @@ object IslandPrefs {
     var keepPaused by mutableStateOf(true); private set
     var spinCover by mutableStateOf(true); private set
     var glowEdge by mutableStateOf(true); private set
+
+    /** Mode Game: pil mengecil dan transparan supaya tidak menutupi game, tepinya tetap berdenyut neon; lagu berganti muncul sebentar. */
+    var gameMode by mutableStateOf(false); private set
     var onChange: (() -> Unit)? = null
 
     /** Geseran pil dari posisi bawaan (px). Disimpan supaya tidak balik saat dibuka ulang. */
@@ -82,6 +85,7 @@ object IslandPrefs {
         keepPaused = p.getBoolean("keep_paused", true)
         spinCover = p.getBoolean("spin_cover", true)
         glowEdge = p.getBoolean("glow_edge", true)
+        gameMode = p.getBoolean("game_mode", false)
         offsetX = p.getInt("off_x", 0)
         offsetY = p.getInt("off_y", 0)
     }
@@ -112,6 +116,12 @@ object IslandPrefs {
     fun updateGlowEdge(v: Boolean) {
         glowEdge = v
         prefs?.edit()?.putBoolean("glow_edge", v)?.apply()
+        onChange?.invoke()
+    }
+
+    fun updateGameMode(v: Boolean) {
+        gameMode = v
+        prefs?.edit()?.putBoolean("game_mode", v)?.apply()
         onChange?.invoke()
     }
 

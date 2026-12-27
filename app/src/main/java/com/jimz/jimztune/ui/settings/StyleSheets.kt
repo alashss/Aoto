@@ -263,6 +263,7 @@ fun IslandSheet(onDismiss: () -> Unit) {
             SoftCard {
                 SwitchRow("Sampul berputar", "Seperti piringan hitam saat musik diputar", IslandPrefs.spinCover, IslandPrefs::updateSpinCover)
                 SwitchRow("Garis tepi berdenyut", "Pendar halus di tepi pil", IslandPrefs.glowEdge, IslandPrefs::updateGlowEdge)
+                SwitchRow("Mode Game", "Pil mengecil dan transparan supaya tidak menutupi game; tepinya berpendar neon, lagu berganti muncul sebentar", IslandPrefs.gameMode, IslandPrefs::updateGameMode)
             }
             Spacer(Modifier.height(24.dp))
         }
