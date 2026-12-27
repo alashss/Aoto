@@ -90,7 +90,7 @@ import androidx.compose.material.icons.rounded.Refresh
 private const val LEAD_MS = 180L
 
 /** Jeda instrumental minimal (ms) yang ditampilkan sebagai tiga titik. */
-private const val GAP_DOTS_MS = 4_000L
+private const val GAP_DOTS_MS = 8_000L
 
 @Composable
 fun LyricsPane(
@@ -427,7 +427,8 @@ private fun LyricsList(
 
                     // Bagian instrumental: tiga titik yang terisi pelan-pelan sampai baris berikutnya.
                     line.text.isBlank() -> GapRow(
-                        gapMs = endMs - line.timeMs,
+                        // Intro (sebelum baris lirik pertama) tidak diberi titik; hanya jeda panjang di tengah lagu.
+                        gapMs = if (lines.take(index).none { it.text.isNotBlank() }) 0L else endMs - line.timeMs,
                         distance = distance,
                         center = center,
                         progress = {
@@ -630,7 +631,11 @@ internal fun LyricRow(
     }
 }
 
-/** Tiga titik instrumental: terisi satu per satu selama jeda, lalu lirik berikutnya muncul. */
+/**
+ * Tiga titik instrumental, hanya untuk jeda panjang di tengah lagu. Barisnya hampir tak memakan tempat sampai jedanya
+ * tiba: lalu melebar halus, titiknya muncul membal satu per satu, bernapas pelan, terisi mengikuti waktu, dan saat
+ * lirik kembali titiknya mengecil dan memudar sebelum barisnya menutup lagi.
+ */
 @Composable
 private fun GapRow(gapMs: Long, distance: Int, center: Boolean, progress: () -> Float) {
     if (gapMs < GAP_DOTS_MS) {
@@ -638,31 +643,36 @@ private fun GapRow(gapMs: Long, distance: Int, center: Boolean, progress: () -> 
         return
     }
     val active = distance == 0
-    val alpha by animateFloatAsState(if (active) 1f else 0.35f, tween(400), label = "gapAlpha")
-    val scale by animateFloatAsState(if (active) 1f else 0.8f, tween(400), label = "gapScale")
+    val ease = androidx.compose.animation.core.FastOutSlowInEasing
+    val rowHeight by androidx.compose.animation.core.animateDpAsState(if (active) 52.dp else 6.dp, tween(600, easing = ease), label = "gapH")
+    val appear by animateFloatAsState(if (active) 1f else 0f, tween(if (active) 700 else 380, easing = ease), label = "gapAppear")
+    val breathe = androidx.compose.animation.core.rememberInfiniteTransition(label = "gapBreathe")
+    val phase by breathe.animateFloat(
+        0f, (2 * Math.PI).toFloat(),
+        androidx.compose.animation.core.infiniteRepeatable(tween(1800, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "gapPhase"
+    )
 
-    Box(Modifier.fillMaxWidth(), contentAlignment = if (center) Alignment.Center else Alignment.CenterStart) {
-    Canvas(
-        modifier = Modifier
-            .padding(horizontal = 6.dp, vertical = 14.dp)
-            .size(width = 64.dp, height = 16.dp)
-            .graphicsLayer {
-                this.alpha = alpha
-                scaleX = scale
-                scaleY = scale
-                transformOrigin = TransformOrigin(if (center) 0.5f else 0f, 0.5f)
+    Box(Modifier.fillMaxWidth().height(rowHeight), contentAlignment = if (center) Alignment.Center else Alignment.CenterStart) {
+        if (appear > 0.01f) Canvas(
+            modifier = Modifier
+                .padding(horizontal = 6.dp)
+                .size(width = 76.dp, height = 20.dp)
+                .graphicsLayer { alpha = appear }
+        ) {
+            val p = progress()
+            val base = size.height * 0.30f
+            for (i in 0 until 3) {
+                // Tiap titik muncul bergantian (membal), lalu bernapas dengan jeda fase antartitik.
+                val local = ((appear * 1.6f) - i * 0.28f).coerceIn(0f, 1f)
+                val pop = if (local < 1f) 1f - (1f - local) * (1f - local) * (1f - local) else 1f
+                val pulse = 1f + 0.18f * kotlin.math.sin(phase - i * 0.9f)
+                val fill = (p * 3f - i).coerceIn(0f, 1f)
+                val r = base * pop * (if (active) pulse else 1f)
+                val cx = size.height / 2f + i * (size.height * 0.95f + 6.dp.toPx())
+                if (fill > 0f) drawCircle(Color.White.copy(alpha = 0.35f * fill), radius = r * 1.9f, center = Offset(cx, size.height / 2f))
+                drawCircle(Color.White.copy(alpha = (0.28f + 0.72f * fill) * pop), radius = r, center = Offset(cx, size.height / 2f))
             }
-    ) {
-        val p = progress()
-        val radius = size.height / 2f
-        for (i in 0 until 3) {
-            val fill = (p * 3f - i).coerceIn(0f, 1f)
-            drawCircle(
-                color = Color.White.copy(alpha = 0.28f + 0.72f * fill),
-                radius = radius,
-                center = Offset(radius + i * (radius * 2f + 8.dp.toPx()), size.height / 2f)
-            )
         }
-    }
     }
 }

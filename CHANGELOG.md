@@ -1,3 +1,8 @@
+## 2.93.1
+
+- Lirik: tiga titik jeda instrumental hanya muncul untuk jeda panjang (8 detik+) di tengah lagu, tidak di intro. Barisnya nyaris tak memakan tempat sampai jeda tiba, lalu melebar halus; titiknya muncul membal satu per satu, bernapas pelan, dan menghilang halus saat lirik kembali.
+- Poster (semua gaya lagu, kartu, dan Rewind): judul atau teks panjang diperkecil dulu (sampai ±70%) sebelum dipotong dengan "…", dan teks terang di poster lagu diberi bayangan lembut supaya terbaca di atas sampul cerah.
+
 ## 2.93.0
 
 - Pencarian: rilis asli penyanyi (kanal Topic/VEVO/label dan hasil YouTube Music) diutamakan jauh di atas video YouTube biasa; video non-resmi, cover, karaoke, nightcore, dan sejenisnya dipisah ke tab "Video YouTube".

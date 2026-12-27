@@ -43,6 +43,7 @@ object CardArt {
     internal fun txt(c: Canvas, s: String, x: Float, y: Float, size: Float, color: Int, face: Typeface, maxW: Float, glow: Int? = null) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; textSize = size; typeface = face }
         var t = s
+        if (p.measureText(t) > maxW) p.textSize = size * (maxW / p.measureText(t)).coerceIn(0.72f, 1f)
         if (p.measureText(t) > maxW) {
             while (t.length > 1 && p.measureText("$t…") > maxW) t = t.dropLast(1)
             t = t.trimEnd() + "…"

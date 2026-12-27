@@ -33,10 +33,17 @@ object SongPoster {
             textAlign = align; letterSpacing = spacing
         }
         var t = s
+        // Perkecil dulu sampai 70% supaya judul panjang tetap utuh; baru dipotong dengan "…" kalau masih tak muat.
+        if (maxW > 0f && p.measureText(t) > maxW) {
+            val fit = maxW / p.measureText(t)
+            p.textSize = size * fit.coerceIn(0.7f, 1f)
+        }
         if (maxW > 0f && p.measureText(t) > maxW) {
             while (t.length > 1 && p.measureText("$t…") > maxW) t = t.dropLast(1)
             t = t.trimEnd() + "…"
         }
+        // Bayangan lembut di bawah teks terang supaya tetap terbaca di atas sampul yang cerah.
+        if (Color.alpha(color) > 120 && (Color.red(color) + Color.green(color) + Color.blue(color)) > 600) p.setShadowLayer(size * 0.14f, 0f, size * 0.05f, Color.argb(120, 0, 0, 0))
         c.drawText(t, x, y, p)
     }
 

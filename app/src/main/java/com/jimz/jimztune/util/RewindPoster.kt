@@ -225,6 +225,8 @@ object RewindPoster {
 
     private fun text(c: Canvas, s: String, x: Float, baseline: Float, size: Float, color: Int, bold: Boolean, maxW: Int, spacing: Float = 0f, right: Boolean = false) {
         val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = size; this.color = color; typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT; letterSpacing = spacing / size }
+        val w0 = tp.measureText(s)
+        if (w0 > maxW) tp.textSize = size * (maxW / w0).coerceIn(0.72f, 1f)
         val t = TextUtils.ellipsize(s, tp, maxW.toFloat(), TextUtils.TruncateAt.END).toString()
         val dx = if (right) x + maxW - tp.measureText(t) else x
         c.drawText(t, dx, baseline, tp)
