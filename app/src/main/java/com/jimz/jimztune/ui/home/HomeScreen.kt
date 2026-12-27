@@ -919,11 +919,23 @@ private fun HeroPager(songs: List<SearchItem>, label: String, onPlay: (List<Sear
                 ) { Icon(Icons.Rounded.PlayArrow, "Putar", tint = Color.Black, modifier = Modifier.size(32.dp)) }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = Arrangement.Center) {
-            repeat(songs.size) { i ->
-                val on = state.currentPage == i
-                val w by androidx.compose.animation.core.animateDpAsState(if (on) 18.dp else 6.dp, androidx.compose.animation.core.tween(300), label = "dot")
-                Box(Modifier.padding(horizontal = 3.dp).height(6.dp).width(w).clip(PackCircle).background(Color.White.copy(alpha = if (on) 0.95f else 0.3f)))
+        // Titik indikator mengikuti geseran jari (bukan loncat per halaman): titik aktif memanjang halus jadi pil.
+        Box(Modifier.fillMaxWidth().padding(top = 10.dp), contentAlignment = Alignment.Center) {
+            Row(
+                Modifier.clip(PackCircle).background(Color.White.copy(alpha = 0.10f)).padding(horizontal = 8.dp, vertical = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                repeat(songs.size) { i ->
+                    val near = (1f - kotlin.math.abs(state.currentPage + state.currentPageOffsetFraction - i)).coerceIn(0f, 1f)
+                    Box(
+                        Modifier
+                            .height(6.dp)
+                            .width((6f + 14f * near).dp)
+                            .clip(PackCircle)
+                            .background(Color.White.copy(alpha = 0.32f + 0.63f * near))
+                    )
+                }
             }
         }
     }

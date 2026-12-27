@@ -1,3 +1,7 @@
+## 2.92.1
+
+- Beranda: titik indikator kartu besar kini mengikuti geseran jari dan memanjang halus, dengan latar kapsul tipis supaya rapi dan pas di tengah.
+
 ## 2.92.0
 
 - Beranda: kartu besar berganti otomatis di atas (Lanjut dengar / Untukmu) dengan sampul penuh, judul besar, tombol putar, dan indikator titik.
