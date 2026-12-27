@@ -1,3 +1,7 @@
+## 2.91.1
+
+- Rewind: perpindahan slide lebih halus (paralaks, miring tipis, animasi 0,6 detik di semua pindah slide), musik latar baru yang lebih hangat (pad akor, petikan, kick dan shaker lembut) dengan loop 20 detik.
+
 ## 2.91.0
 
 - Mode lirik: tombol gembok untuk Mode Fokus. Hanya lirik di layar, tanpa tombol dan menu ganti mode; status bar dan navigasi disembunyikan dan layar disematkan (screen pinning) supaya notifikasi dan geser dari atas tidak mengganggu. Keluar dengan menahan layar lalu ketuk "Keluar dari mode fokus".

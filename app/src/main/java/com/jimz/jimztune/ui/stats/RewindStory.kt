@@ -172,7 +172,7 @@ private fun RewindStory(year: Int, onClose: () -> Unit) {
         if (page == 0 || page >= pageCount - 1 || paused || (page == 4 && guess == null)) return@LaunchedEffect
         val start = progress
         animate(start, 1f, animationSpec = tween(((1f - start) * SLIDE_MS).toInt().coerceAtLeast(1), easing = LinearEasing)) { v, _ -> progress = v }
-        if (pager.currentPage == page) withContext(NonCancellable) { pager.animateScrollToPage(page + 1) }
+        if (pager.currentPage == page) withContext(NonCancellable) { pager.animateScrollToPage(page + 1, animationSpec = tween(620, easing = FastOutSlowInEasing)) }
     }
     LaunchedEffect(pager) {
         snapshotFlow { pager.isScrollInProgress }.collect { scrolling ->
@@ -190,8 +190,8 @@ private fun RewindStory(year: Int, onClose: () -> Unit) {
                     onTap = { o ->
                         val cur = pager.currentPage
                         scope.launch {
-                            if (o.x < size.width * 0.3f) { if (cur > 0) pager.animateScrollToPage(cur - 1) }
-                            else if (cur < pageCount - 1) pager.animateScrollToPage(cur + 1)
+                            if (o.x < size.width * 0.3f) { if (cur > 0) pager.animateScrollToPage(cur - 1, animationSpec = tween(620, easing = FastOutSlowInEasing)) }
+                            else if (cur < pageCount - 1) pager.animateScrollToPage(cur + 1, animationSpec = tween(620, easing = FastOutSlowInEasing))
                         }
                     }
                 )
@@ -202,10 +202,14 @@ private fun RewindStory(year: Int, onClose: () -> Unit) {
                 Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        val off = abs((pager.currentPage - i) + pager.currentPageOffsetFraction).coerceIn(0f, 1f)
-                        alpha = 1f - off * 0.55f
-                        scaleX = 1f - off * 0.06f
-                        scaleY = 1f - off * 0.06f
+                        val signed = (pager.currentPage - i) + pager.currentPageOffsetFraction
+                        val off = abs(signed).coerceIn(0f, 1f)
+                        // Paralaks: isi slide bergeser lebih lambat dari bingkainya, lalu menyusut dan memudar halus.
+                        translationX = signed.coerceIn(-1f, 1f) * size.width * 0.32f
+                        alpha = 1f - off * 0.7f
+                        scaleX = 1f - off * 0.08f
+                        scaleY = 1f - off * 0.08f
+                        rotationZ = signed.coerceIn(-1f, 1f) * -1.5f
                     }
             ) {
                 if (data.isEmpty) EmptySlide(data) else when (i) {
