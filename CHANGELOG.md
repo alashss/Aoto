@@ -1,3 +1,8 @@
+## 2.90.7
+
+- Pemutaran: macet saat memuat dideteksi dalam 8 detik (sebelumnya 14), waktu tunggu baca jaringan 10 detik (sebelumnya 20), buffer diperbesar (40-90 detik) supaya gangguan jaringan singkat tidak terasa.
+- Mini player lebih ramping; judul lagu di daftar lebih tebal.
+
 ## 2.90.6
 
 - Tombol "Buka di Aoto" di profil web kini membuka aplikasi (aoto://u/username).

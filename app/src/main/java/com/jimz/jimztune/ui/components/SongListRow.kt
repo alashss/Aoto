@@ -88,7 +88,7 @@ fun SongListRow(
                 song.title,
                 style = MaterialTheme.typography.bodyLarge,
                 fontSize = 15.sp,
-                fontWeight = if (playing) FontWeight.SemiBold else FontWeight.Medium,
+                fontWeight = if (playing) FontWeight.Bold else FontWeight.SemiBold,
                 color = if (playing) accent else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

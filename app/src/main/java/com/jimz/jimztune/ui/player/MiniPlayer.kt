@@ -60,7 +60,7 @@ fun MiniPlayer(
 ) {
     val song = state.current ?: return
     val progress = if (state.durationMs > 0) (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f) else 0f
-    val shape = PackShape(22.dp)
+    val shape = PackShape(14.dp)
     val loading = state.isBuffering && !state.isPlaying
     val cover = LocalCoverTheme.current
     val inRoom = com.jimz.jimztune.data.social.RoomSession.roomId != null

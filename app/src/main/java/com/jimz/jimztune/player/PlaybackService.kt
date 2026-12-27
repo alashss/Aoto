@@ -112,7 +112,7 @@ class PlaybackService : MediaSessionService() {
         val http = DefaultHttpDataSource.Factory()
             .setUserAgent("Mozilla/5.0 (Windows NT 10.0; rv:128.0) Gecko/20100101 Firefox/128.0")
             .setConnectTimeoutMs(10_000)
-            .setReadTimeoutMs(20_000)
+            .setReadTimeoutMs(10_000)
             .setAllowCrossProtocolRedirects(true)
 
         // Simpan audio yang sudah dimuat (maks 300 MB): ulang lagu, geser posisi, dan kembali ke lagu sebelumnya
@@ -172,7 +172,7 @@ class PlaybackService : MediaSessionService() {
 
         // Mulai memutar setelah 0,6 detik audio terisi (bawaan 2,5 detik), dan 2,5 detik setelah macet (bawaan 5 detik).
         val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(25_000, 60_000, 350, 2_000)
+            .setBufferDurationsMs(40_000, 90_000, 350, 2_000)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
 
@@ -548,7 +548,7 @@ class PlaybackService : MediaSessionService() {
         const val RESOLVE_TIMEOUT_MS = 20_000L
 
         /** Lama menunggu buffering sebelum dianggap macet. */
-        const val STUCK_MS = 14_000L
+        const val STUCK_MS = 8_000L
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
