@@ -472,11 +472,11 @@ internal fun LyricRow(
     }
     val targetBlur = if (!synced || active || !blurOthers) 0f else (distance * 1.4f).coerceAtMost(6f)
 
-    val alpha by animateFloatAsState(targetAlpha, tween(520), label = "lyricAlpha")
+    val alpha by animateFloatAsState(targetAlpha, tween(650, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "lyricAlpha")
     val blurRadius by animateFloatAsState(targetBlur, tween(520), label = "lyricBlur")
     val scale by animateFloatAsState(
-        if (!synced || active) 1f else 0.9f,
-        androidx.compose.animation.core.spring(dampingRatio = 0.72f, stiffness = 170f),
+        if (!synced) 1f else if (active) 1.04f else 0.9f,
+        androidx.compose.animation.core.spring(dampingRatio = 0.62f, stiffness = 120f),
         label = "lyricScale"
     )
     // Baris aktif terangkat sedikit lalu mendarat dengan pegas, seperti Apple Music.

@@ -1,3 +1,7 @@
+## 2.91.2
+
+- Lirik: baris aktif membesar sedikit dengan pegas yang lebih lembut, dan pergantian terang-redup antarbaris lebih halus.
+
 ## 2.91.1
 
 - Rewind: perpindahan slide lebih halus (paralaks, miring tipis, animasi 0,6 detik di semua pindah slide), musik latar baru yang lebih hangat (pad akor, petikan, kick dan shaker lembut) dengan loop 20 detik.
