@@ -33,6 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
@@ -70,6 +71,8 @@ object LyricsMode {
     var active by mutableStateOf(false)
     /** 0 = Potret, 1 = Lanskap, 2 = Mobil. */
     var mode by androidx.compose.runtime.mutableIntStateOf(0)
+    /** Mode Fokus: hanya lirik, tanpa menu/tombol, layar disematkan supaya notifikasi dan gestur sistem tidak mengganggu. */
+    var focus by mutableStateOf(false)
 }
 
 @Composable
@@ -91,7 +94,7 @@ private fun LyricsModeScreen(player: PlayerViewModel) {
     BackHandler { LyricsMode.active = false }
     DisposableEffect(Unit) {
         view.keepScreenOn = true
-        onDispose { view.keepScreenOn = false }
+        onDispose { view.keepScreenOn = false; LyricsMode.focus = false }
     }
     LaunchedEffect(song.id) { player.setLyricsVisible(true) }
     DisposableEffect(Unit) { onDispose { player.setLyricsVisible(false) } }
@@ -114,6 +117,7 @@ private fun LyricsModeScreen(player: PlayerViewModel) {
 
     val accent = cover.accent
     val land = LyricsMode.mode == 1
+    if (LyricsMode.focus) { FocusLyrics(player, song.title, song.subtitle, accent); return }
     Box(
         Modifier.fillMaxSize().background(Color(0xFF0A0A0E)).pointerInput(Unit) { detectTapGestures { } }.drawBehind {
             drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.45f), Color.Transparent), Offset(size.width * 0.2f, size.height * 0.15f), size.width * 0.9f), size.width * 0.9f, Offset(size.width * 0.2f, size.height * 0.15f))
@@ -148,6 +152,8 @@ private fun LyricsModeScreen(player: PlayerViewModel) {
 @Composable
 private fun TopButtons(showSwitch: Boolean = false) {
     if (showSwitch) { ModeSwitch(); Spacer(Modifier.width(8.dp)) }
+    RoundIcon(Icons.Rounded.Lock, "Mode fokus") { LyricsMode.focus = true }
+    Spacer(Modifier.width(8.dp))
     RoundIcon(Icons.Rounded.Close, "Tutup") { LyricsMode.active = false }
 }
 
@@ -202,5 +208,52 @@ private fun Controls(player: PlayerViewModel, modifier: Modifier) {
             Icon(if (ui.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, "Putar/jeda", tint = Color.Black, modifier = Modifier.size(34.dp))
         }
         Icon(Icons.Rounded.SkipNext, "Berikutnya", tint = Color.White, modifier = Modifier.size(38.dp).clip(PackCircle).clickable { if (inRoom) com.jimz.jimztune.data.social.RoomSession.skip(player) else player.next() })
+    }
+}
+
+
+/**
+ * Mode Fokus: cuma lirik. Tanpa tombol, tanpa menu ganti mode, status bar dan navigasi disembunyikan, dan layar
+ * disematkan (screen pinning) supaya geser dari atas/notifikasi tidak mengganggu. Keluar: tahan layar sebentar,
+ * lalu ketuk "Keluar dari mode fokus". Kalau penyematan layar dimatikan di Setelan HP, yang aktif tetap layar penuh.
+ */
+@Composable
+private fun FocusLyrics(player: PlayerViewModel, title: String, artist: String, accent: Color) {
+    val activity = LocalContext.current as? Activity
+    val view = LocalView.current
+    var showExit by remember { mutableStateOf(false) }
+    DisposableEffect(Unit) {
+        try { activity?.startLockTask() } catch (_: Exception) { }
+        onDispose { try { activity?.stopLockTask() } catch (_: Exception) { } }
+    }
+    DisposableEffect(view) {
+        val w = activity?.window
+        if (w == null) return@DisposableEffect onDispose { }
+        val c = androidx.core.view.WindowCompat.getInsetsController(w, view)
+        c.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        c.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        onDispose { c.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
+    }
+    BackHandler { showExit = true }
+    LaunchedEffect(showExit) { if (showExit) { kotlinx.coroutines.delay(4000); showExit = false } }
+    Box(
+        Modifier.fillMaxSize().background(Color(0xFF0A0A0E))
+            .drawBehind {
+                drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.40f), Color.Transparent), Offset(size.width * 0.25f, size.height * 0.2f), size.width), size.width, Offset(size.width * 0.25f, size.height * 0.2f))
+                drawCircle(Brush.radialGradient(listOf(Color(0xFF6A3DFF).copy(alpha = 0.25f), Color.Transparent), Offset(size.width * 0.85f, size.height * 0.85f), size.width * 0.8f), size.width * 0.8f, Offset(size.width * 0.85f, size.height * 0.85f))
+            }
+            .pointerInput(Unit) { detectTapGestures(onLongPress = { showExit = true }) }
+    ) {
+        LyricsFeed(player, Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 36.dp), 1.3f)
+        Text(
+            title + " · " + artist.substringBefore(" • "),
+            color = Color.White.copy(alpha = 0.35f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = 10.dp, start = 24.dp, end = 24.dp)
+        )
+        AnimatedVisibility(showExit, Modifier.align(Alignment.BottomCenter).padding(bottom = 28.dp), enter = fadeIn(tween(200)), exit = fadeOut(tween(200))) {
+            Box(
+                Modifier.clip(PackCircle).background(Color.White.copy(alpha = 0.18f)).clickable { LyricsMode.focus = false }.padding(horizontal = 22.dp, vertical = 12.dp)
+            ) { Text("Keluar dari mode fokus", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+        }
     }
 }

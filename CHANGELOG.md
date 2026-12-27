@@ -1,3 +1,7 @@
+## 2.91.0
+
+- Mode lirik: tombol gembok untuk Mode Fokus. Hanya lirik di layar, tanpa tombol dan menu ganti mode; status bar dan navigasi disembunyikan dan layar disematkan (screen pinning) supaya notifikasi dan geser dari atas tidak mengganggu. Keluar dengan menahan layar lalu ketuk "Keluar dari mode fokus".
+
 ## 2.90.8
 
 - Catatan: lagu yang diputar dari catatan tidak lagi masuk riwayat dengar, statistik, streak, atau log aktivitas.
