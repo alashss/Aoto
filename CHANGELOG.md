@@ -1,3 +1,7 @@
+## 2.95.0
+
+- Panel Owner dirombak: kartu ringkasan bergradien dengan angka besar (pengguna, online, aktif, baru, putar, diblokir) dan menu berupa ubin dua kolom berikon, menggantikan daftar panjang.
+
 ## 2.94.0
 
 - Rewind: waktu muncul tidak lagi bisa diatur user. Rewind hanya muncul untuk semua orang setelah owner menekan "Munculkan Rewind" di Panel Owner (bisa ditarik kembali; "Nyalakan semua" tidak menariknya).

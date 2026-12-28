@@ -1,5 +1,15 @@
 package com.jimz.jimztune.ui.owner
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -130,70 +140,108 @@ private fun HubPage(onBack: () -> Unit, onOpen: (OwnerPage) -> Unit) {
         }
 
         OwnerSection("Pantau")
-        GroupCard {
-            OwnerNavRow(Icons.Rounded.Insights, "Statistik lengkap", "Waktu dengar, jam ramai, pendengar teratas") { onOpen(OwnerPage.Stats) }
-            OwnerDivider()
-            OwnerNavRow(Icons.Rounded.Sensors, "Aktivitas live", "Siapa memutar apa sekarang, lagu terpopuler") { onOpen(OwnerPage.Live) }
-            OwnerDivider()
-            OwnerNavRow(Icons.Rounded.People, "Pengguna", "Daftar, aktivitas, suspend & ban") { onOpen(OwnerPage.Users) }
-            OwnerDivider()
-            OwnerNavRow(Icons.Rounded.SystemUpdate, "Versi aplikasi pengguna", "Siapa pakai versi berapa, yang ketinggalan") { onOpen(OwnerPage.Versions) }
-        }
+        TileGrid(listOf(
+            Tile(Icons.Rounded.Insights, "Statistik", "Waktu dengar & jam ramai") { onOpen(OwnerPage.Stats) },
+            Tile(Icons.Rounded.Sensors, "Live", "Siapa memutar apa sekarang") { onOpen(OwnerPage.Live) },
+            Tile(Icons.Rounded.People, "Pengguna", "Daftar, suspend & ban") { onOpen(OwnerPage.Users) },
+            Tile(Icons.Rounded.SystemUpdate, "Versi user", "Yang masih ketinggalan") { onOpen(OwnerPage.Versions) }
+        ))
 
         OwnerSection("Konten")
-        GroupCard {
-            OwnerNavRow(Icons.Rounded.ViewCarousel, "Banner beranda", "Pasang, urutkan, dan hapus banner") { onOpen(OwnerPage.Banners) }
-            OwnerDivider()
-            OwnerNavRow(Icons.Rounded.Campaign, "Pengumuman", "Kirim realtime ke semua pengguna") { onOpen(OwnerPage.Announcements) }
-            OwnerDivider()
-            OwnerNavRow(Icons.Rounded.Coffee, "Donasi & popup", "Atur teks, tautan, dan popup realtime") { onOpen(OwnerPage.Donate) }
-        }
+        TileGrid(listOf(
+            Tile(Icons.Rounded.ViewCarousel, "Banner", "Pasang & urutkan") { onOpen(OwnerPage.Banners) },
+            Tile(Icons.Rounded.Campaign, "Pengumuman", "Kirim ke semua user") { onOpen(OwnerPage.Announcements) },
+            Tile(Icons.Rounded.Coffee, "Donasi", "Teks, tautan, popup") { onOpen(OwnerPage.Donate) }
+        ))
 
         OwnerSection("Komunitas")
-        GroupCard {
-            OwnerNavRow(Icons.Rounded.Forum, "Moderasi chat global", "Hapus, bisukan, sematkan pesan") { onOpen(OwnerPage.ChatMod) }
-            OwnerDivider()
-            OwnerNavRow(Icons.Rounded.Gavel, "Aturan chat", "Kata terlarang, mode lambat, saklar chat") { onOpen(OwnerPage.ChatRules) }
-            OwnerDivider()
-            OwnerNavRow(Icons.Rounded.Insights, "Ringkasan sosial", "Online, pesan, pertemanan, kosmetik") { onOpen(OwnerPage.SocialStats) }
-        }
+        TileGrid(listOf(
+            Tile(Icons.Rounded.Forum, "Moderasi chat", "Hapus, bisukan, sematkan") { onOpen(OwnerPage.ChatMod) },
+            Tile(Icons.Rounded.Gavel, "Aturan chat", "Kata terlarang & mode lambat") { onOpen(OwnerPage.ChatRules) },
+            Tile(Icons.Rounded.Insights, "Ringkasan sosial", "Online, pesan, pertemanan") { onOpen(OwnerPage.SocialStats) }
+        ))
 
         OwnerSection("Sistem")
-        GroupCard {
-            OwnerNavRow(Icons.Rounded.Construction, "Kontrol aplikasi", "Maintenance, saklar fitur, matikan aplikasi") { onOpen(OwnerPage.Control) }
-            OwnerDivider()
-            OwnerNavRow(Icons.Rounded.ErrorOutline, "Lagu gagal diputar", "Catatan error pemutaran di perangkat ini") { onOpen(OwnerPage.Failed) }
-            OwnerDivider()
-            OwnerNavRow(Icons.Rounded.SystemUpdate, "Versi & update", "Versi terbaru, wajib update, catatan rilis") { onOpen(OwnerPage.Update) }
-        }
+        TileGrid(listOf(
+            Tile(Icons.Rounded.Construction, "Kontrol app", "Maintenance, Rewind, fitur") { onOpen(OwnerPage.Control) },
+            Tile(Icons.Rounded.ErrorOutline, "Lagu gagal", "Error pemutaran") { onOpen(OwnerPage.Failed) },
+            Tile(Icons.Rounded.SystemUpdate, "Versi & update", "Wajib update, rilis") { onOpen(OwnerPage.Update) }
+        ))
     }
 }
 
 @Composable
 private fun StatsCard(s: AdminStats) {
-    GroupCard {
-        Column(modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Stat("Pengguna", s.users.toString())
-                Stat("Online", s.online.toString(), valueColor = OwnerOk)
-                Stat("Aktif 24 jam", s.active24h.toString())
-            }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Stat("Baru 7 hari", s.new7d.toString())
-                Stat("Putar hari ini", s.playsToday.toString())
-                Stat("Diblokir", s.blocked.toString(), valueColor = if (s.blocked > 0) OwnerDanger else Color.White)
-            }
+    val accent = LocalCoverTheme.current.accent
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.55f), accent.copy(alpha = 0.12f), Color.White.copy(alpha = 0.05f))))
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(9.dp).clip(CircleShape).background(OwnerOk))
+            Spacer(Modifier.width(8.dp))
+            Text("${s.online} online sekarang", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = Color.White)
+        }
+        Text(s.users.toString(), style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.ExtraBold, color = Color.White)
+        Text("total pengguna", style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.7f))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MiniStat("Aktif 24 jam", s.active24h.toString(), Modifier.weight(1f))
+            MiniStat("Baru 7 hari", s.new7d.toString(), Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            MiniStat("Putar hari ini", s.playsToday.toString(), Modifier.weight(1f))
+            MiniStat("Diblokir", s.blocked.toString(), Modifier.weight(1f), if (s.blocked > 0) OwnerDanger else Color.White)
         }
     }
 }
 
 @Composable
-private fun Stat(label: String, value: String, valueColor: Color = Color.White) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = valueColor)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.6f))
+private fun MiniStat(label: String, value: String, modifier: Modifier, valueColor: Color = Color.White) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.Black.copy(alpha = 0.22f))
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = valueColor)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.65f))
     }
 }
+
+/** Ubin menu dua kolom: ikon bulat berwarna, judul, dan keterangan singkat. */
+@Composable
+private fun TileGrid(tiles: List<Tile>) {
+    val accent = LocalCoverTheme.current.accent
+    tiles.chunked(2).forEach { pair ->
+        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            pair.forEach { t ->
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(Color.White.copy(alpha = 0.07f))
+                        .clickable(onClick = t.onClick)
+                        .padding(14.dp)
+                ) {
+                    Box(
+                        Modifier.size(40.dp).clip(CircleShape).background(accent.copy(alpha = 0.22f)),
+                        contentAlignment = Alignment.Center
+                    ) { Icon(t.icon, null, tint = accent, modifier = Modifier.size(22.dp)) }
+                    Spacer(Modifier.height(12.dp))
+                    Text(t.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1)
+                    Text(t.sub, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.6f), maxLines = 2, modifier = Modifier.padding(top = 2.dp))
+                }
+            }
+            if (pair.size == 1) Spacer(Modifier.weight(1f))
+        }
+    }
+}
+
+private class Tile(val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: String, val sub: String, val onClick: () -> Unit)
 
 // ============================================================================ KONTROL APLIKASI
 
