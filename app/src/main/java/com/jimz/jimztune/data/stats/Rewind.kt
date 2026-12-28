@@ -103,7 +103,8 @@ object Rewind {
         if (!::appContext.isInitialized) return
         try {
             val wm = androidx.work.WorkManager.getInstance(appContext)
-            if (!enabled) { wm.cancelUniqueWork("rewind_notify"); return }
+            // Jadwal tanggal tidak dipakai lagi: rilis dikendalikan owner. Pekerjaan lama dibatalkan.
+            if (true) { wm.cancelUniqueWork("rewind_notify"); return }
             val now = LocalDateTime.now()
             var target = LocalDate.of(now.year, startMonth, startDay.coerceAtMost(maxDay(startMonth))).atTime(9, 0)
             if (!now.isBefore(target)) target = LocalDate.of(now.year + 1, startMonth, startDay.coerceAtMost(maxDay(startMonth))).atTime(9, 0)
@@ -121,7 +122,8 @@ object Rewind {
     /** Tanggal Rewind tahun ini terbuka. */
     val unlockDate: LocalDate get() = LocalDate.of(year, startMonth, startDay.coerceAtMost(maxDay(startMonth)))
 
-    val unlocked: Boolean get() = enabled && !today.isBefore(unlockDate)
+    /** Rewind terbuka hanya setelah OWNER merilisnya (saklar "rewind" di server); pengguna biasa tidak mengatur tanggal. */
+    val unlocked: Boolean get() = com.jimz.jimztune.AppGraph.remote.rewindReleased
 
     fun daysToUnlock(): Int = ChronoUnit.DAYS.between(today, unlockDate).toInt().coerceAtLeast(0)
 

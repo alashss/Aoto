@@ -297,7 +297,10 @@ object OwnerApi {
     /** Menyalakan semua fitur sekaligus (mengosongkan daftar yang dimatikan). */
     suspend fun setAllFeatures(on: Boolean): String? {
         require(on) { "hanya untuk menyalakan semua" }
-        return patchConfig(JSONObject().put("features", JSONObject()))
+        // Rewind dirilis manual oleh owner; "nyalakan semua" tidak boleh menariknya kembali.
+        val keep = JSONObject()
+        if (AppGraph.remote.rewindReleased) keep.put("rewind", true)
+        return patchConfig(JSONObject().put("features", keep))
     }
 
     // ------------------------------------------------------------------ aktivitas live

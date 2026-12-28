@@ -46,6 +46,7 @@ import com.jimz.jimztune.ui.components.PillTextButton
 import com.jimz.jimztune.ui.theme.PackCircle
 import com.jimz.jimztune.ui.theme.PackShape
 import java.time.Month
+import kotlinx.coroutines.launch
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.abs
@@ -72,40 +73,34 @@ fun RewindSettingsSheet(onDismiss: () -> Unit) {
                 fontSize = 13.sp, color = Color.White.copy(alpha = 0.7f)
             )
             Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Tampilkan tombol di Beranda", fontWeight = FontWeight.SemiBold)
-                    Text("Tombol berlogo A muncul di header Beranda mulai tanggal di bawah", fontSize = 12.sp, color = Color.White.copy(alpha = 0.65f))
-                }
-                GlassSwitch(checked = Rewind.enabled, onCheckedChange = { Rewind.updateEnabled(it) })
-            }
-            Spacer(Modifier.height(16.dp))
-            Text("Muncul mulai tanggal", fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Stepper(
-                    label = Month.of(Rewind.startMonth).getDisplayName(TextStyle.FULL, IDN).replaceFirstChar { it.uppercase() },
-                    onPrev = { Rewind.setDate(if (Rewind.startMonth == 1) 12 else Rewind.startMonth - 1, Rewind.startDay) },
-                    onNext = { Rewind.setDate(if (Rewind.startMonth == 12) 1 else Rewind.startMonth + 1, Rewind.startDay) },
-                    modifier = Modifier.weight(1.6f)
-                )
-                Stepper(
-                    label = "${Rewind.startDay}",
-                    onPrev = { Rewind.setDate(Rewind.startMonth, if (Rewind.startDay <= 1) Rewind.maxDay(Rewind.startMonth) else Rewind.startDay - 1) },
-                    onNext = { Rewind.setDate(Rewind.startMonth, if (Rewind.startDay >= Rewind.maxDay(Rewind.startMonth)) 1 else Rewind.startDay + 1) },
-                    modifier = Modifier.weight(1f)
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            val d = Rewind.unlockDate
+            val ownerNow = com.jimz.jimztune.AppGraph.account.isOwner
+            val released = com.jimz.jimztune.AppGraph.remote.rewindReleased
             Text(
                 when {
-                    !Rewind.enabled -> "Kartu Rewind dimatikan."
-                    Rewind.unlocked -> "Rewind ${Rewind.year} sudah terbuka di Beranda sampai pergantian tahun."
-                    else -> "Terbuka ${d.dayOfMonth} ${d.month.getDisplayName(TextStyle.FULL, IDN)} ${d.year}, ${Rewind.daysToUnlock()} hari lagi."
+                    released -> "Rewind ${Rewind.year} sudah dirilis. Tombolnya ada di header Beranda sampai pergantian tahun."
+                    else -> "Rewind ${Rewind.year} belum dirilis. Tombolnya akan muncul di Beranda saat owner merilisnya."
                 },
-                fontSize = 12.sp, color = Color.White.copy(alpha = 0.7f)
+                fontSize = 13.sp, color = Color.White.copy(alpha = 0.78f)
             )
+            if (ownerNow) {
+                Spacer(Modifier.height(12.dp))
+                val scopeR = androidx.compose.runtime.rememberCoroutineScope()
+                var busyR by remember { mutableStateOf(false) }
+                val ctxR = androidx.compose.ui.platform.LocalContext.current
+                PillTextButton(
+                    if (released) "Tarik kembali Rewind (sembunyikan dari semua user)" else "Rilis Rewind ke semua user",
+                    {
+                        if (!busyR) scopeR.launch {
+                            busyR = true
+                            val err = com.jimz.jimztune.data.owner.OwnerApi.setFeature(com.jimz.jimztune.AppGraph.remote.featureSwitches, "rewind", !released)
+                            if (err == null) com.jimz.jimztune.AppGraph.remote.refresh(force = true)
+                            android.widget.Toast.makeText(ctxR, err ?: if (!released) "Rewind dirilis" else "Rewind ditarik", android.widget.Toast.LENGTH_SHORT).show()
+                            busyR = false
+                        }
+                    },
+                    Modifier.fillMaxWidth(), enabled = !busyR
+                )
+            }
             Spacer(Modifier.height(18.dp))
             val owner = com.jimz.jimztune.AppGraph.account.isOwner
             if (owner) {

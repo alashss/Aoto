@@ -1,3 +1,9 @@
+## 2.94.0
+
+- Rewind: waktu muncul tidak lagi bisa diatur user. Rewind hanya muncul untuk semua orang setelah owner menekan "Munculkan Rewind" di Panel Owner (bisa ditarik kembali; "Nyalakan semua" tidak menariknya).
+- Beranda: "Pilihan cepat untukmu" kini diisi dari rak, favorit, dan riwayat sehingga penuh 4 baris.
+- Widget: berubah per baris lirik (bangun tepat di waktu baris berikutnya), bar progres tidak berdetak tiap detik.
+
 ## 2.93.1
 
 - Lirik: tiga titik jeda instrumental hanya muncul untuk jeda panjang (8 detik+) di tengah lagu, tidak di intro. Barisnya nyaris tak memakan tempat sampai jeda tiba, lalu melebar halus; titiknya muncul membal satu per satu, bernapas pelan, dan menghilang halus saat lirik kembali.

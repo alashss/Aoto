@@ -29,6 +29,9 @@ class LyricsWidgetDriver(private val context: Context, private val player: Playe
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var loadJob: Job? = null
     private var tickJob: Job? = null
+    private var progressKey = 0
+    private var progressAt = 0L
+    private var progressLast = -1
 
     private var songId: String? = null
     private var lyrics: Lyrics? = null
@@ -261,13 +264,22 @@ class LyricsWidgetDriver(private val context: Context, private val player: Playe
                 next = l.lines.getOrNull(idx + 1)?.text.orEmpty()
                 // Bangun lagi tepat saat baris berikutnya mulai (bukan menunggu tick 400 ms), supaya terasa mulus.
                 val upcoming = l.lines.getOrNull(idx + 1)?.timeMs
-                nextChangeMs = if (upcoming != null) (upcoming - pos + 8L).coerceIn(40L, 500L) else 500L
+                // Tidur sampai tepat baris berikutnya (maks. 4 detik): widget berubah per baris, bukan berdetak tiap detik.
+                nextChangeMs = if (upcoming != null) (upcoming - pos + 8L).coerceIn(40L, 4_000L) else 2_000L
             }
         }
         val key = ((item.mediaId.hashCode() * 31 + idx) * 31) + line.hashCode()
         val dur = player.duration
         val known = dur > 0 && dur != androidx.media3.common.C.TIME_UNSET
-        val progress = if (known) (player.currentPosition.coerceIn(0L, dur) * 50L / dur).toInt() else -1
+        // Bar progres dan waktu ikut diperbarui hanya saat baris berganti (atau tiap 8 detik), supaya widget tidak
+        // terasa berkedip-kedip tiap detik; perubahan utamanya per baris lirik.
+        val nowMs = android.os.SystemClock.elapsedRealtime()
+        if (key != progressKey || nowMs - progressAt >= 8_000L || !known) {
+            progressKey = key
+            progressAt = nowMs
+            progressLast = if (known) (player.currentPosition.coerceIn(0L, dur) * 50L / dur).toInt() else -1
+        }
+        val progress = progressLast
         return WidgetSnapshot(
             title, artist, line, next, player.isPlaying, shownColor, coverVersion, slot, key,
             progress, if (known) dur else 0L

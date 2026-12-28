@@ -139,6 +139,12 @@ class RemoteConfigRepository(context: Context) {
     fun featureOn(key: String): Boolean =
         com.jimz.jimztune.AppGraph.account.isOwner || config?.features?.get(key) != false
 
+    /** Rewind sudah dirilis owner untuk semua pengguna (harus dinyalakan eksplisit; tidak ada = belum dirilis). */
+    val rewindReleased: Boolean get() = config?.features?.get("rewind") == true
+
+    /** Saklar fitur dari server apa adanya (untuk owner mengubah satu saklar tanpa menghilangkan yang lain). */
+    val featureSwitches: Map<String, Boolean> get() = config?.features.orEmpty()
+
     /** Status mode perbaikan Beranda. */
     val homeMaintenance: HomeMaintenance get() = config?.homeMaintenance ?: HomeMaintenance()
 

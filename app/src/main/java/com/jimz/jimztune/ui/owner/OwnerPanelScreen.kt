@@ -265,6 +265,30 @@ private fun ControlPage(onBack: () -> Unit) {
             enabled = !busy && title.isNotBlank() && message.isNotBlank()
         )
 
+        OwnerSection("Rewind")
+        val released = cfg.features["rewind"] == true
+        Text(
+            if (released) "Rewind SUDAH dirilis: semua user bisa membukanya."
+            else "Rewind BELUM dirilis: hanya kamu yang bisa melihat. User baru melihatnya setelah kamu menekan Munculkan.",
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.White.copy(alpha = 0.7f),
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        PillTextButton(
+            if (released) "Tarik kembali Rewind" else "Munculkan Rewind ke semua user",
+            onClick = {
+                if (!busy) scope.launch {
+                    busy = true
+                    val err = OwnerApi.setFeature(cfg.features, "rewind", !released)
+                    toast(context, err ?: if (!released) "Rewind dimunculkan" else "Rewind ditarik")
+                    busy = false
+                    loader.reload()
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !busy
+        )
+
         OwnerSection("Saklar fitur")
         Text(
             "Mati = fitur hilang / tidak bisa dibuka untuk SEMUA pengguna. Kamu sebagai owner tetap bisa memakainya untuk menguji.",

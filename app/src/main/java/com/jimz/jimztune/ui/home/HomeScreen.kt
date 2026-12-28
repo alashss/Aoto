@@ -171,8 +171,11 @@ fun HomeScreen(
         val heroIds = heroList.map { it.id }.toSet()
         val gridList = songsOnly(dial + (quick?.items ?: emptyList())).filter { it.id !in heroIds }.take(6)
         val usedIds = heroIds + gridList.map { it.id }
-        val quickList = songsOnly(quick?.items.orEmpty()).filter { it.id !in usedIds }.take(28)
-            .ifEmpty { songsOnly(quick?.items.orEmpty()).take(28) }
+        val quickPool = songsOnly(
+            quick?.items.orEmpty() + vm.shelves.flatMap { it.items } + AppGraph.library.favorites + recent
+        )
+        // Utamakan lagu yang belum tampil di atas, tapi isi sampai penuh (4 baris x beberapa kolom).
+        val quickList = (quickPool.filter { it.id !in usedIds } + quickPool.filter { it.id in usedIds }).take(32)
         item { top() }
         item {
             val pool = {
@@ -609,7 +612,7 @@ private fun SectionTitle(title: String) {
 /** Daftar lagu ringkas dalam kolom, bisa digeser ke samping (gaya "Quick picks"). */
 @Composable
 private fun QuickPicks(songs: List<SearchItem>, currentId: String?, onPlay: (List<SearchItem>, Int) -> Unit) {
-    val rows = minOf(4, songs.size).coerceAtLeast(1)
+    val rows = if (songs.size >= 8) 4 else minOf(4, songs.size).coerceAtLeast(1)
     LazyHorizontalGrid(
         rows = GridCells.Fixed(rows),
         modifier = Modifier.height(64.dp * rows),
