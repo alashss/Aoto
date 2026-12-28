@@ -79,16 +79,46 @@ object SongCode {
         val c = Canvas(bmp)
         c.drawColor(paper)
         val cell = size.toFloat() / total
-        val p = Paint().apply { color = ink; isAntiAlias = false }
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink }
+        fun isFinder(x: Int, y: Int) = (x < 7 && y < 7) || (x >= n - 7 && y < 7) || (x < 7 && y >= n - 7)
+        // Modul data berbentuk titik membulat yang sedikit menyatu (tetap terbaca pemindai).
+        val rr = cell * 0.42f
         for (y in 0 until n) for (x in 0 until n) {
-            if (!m.get(x, y)) continue
-            c.drawRect((x + quiet) * cell, (y + quiet) * cell, (x + quiet + 1) * cell + 0.5f, (y + quiet + 1) * cell + 0.5f, p)
+            if (!m.get(x, y) || isFinder(x, y)) continue
+            val l = (x + quiet) * cell - 0.03f * cell
+            val t = (y + quiet) * cell - 0.03f * cell
+            c.drawRoundRect(RectF(l, t, l + cell * 1.06f, t + cell * 1.06f), rr, rr, p)
         }
-        // Lambang kecil di tengah (maks ~8% luas; koreksi H menutupinya).
-        val r = size * 0.06f
-        val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = paper }
-        c.drawCircle(size / 2f, size / 2f, r * 1.25f, bg)
-        AotoMark.draw(c, size / 2f, size / 2f, r, ink, ink, 255, ring = false)
+        // Tiga penanda sudut: bingkai membulat + inti membulat, ciri khas Aoto.
+        fun finder(fx: Int, fy: Int) {
+            val l = (fx + quiet) * cell
+            val t = (fy + quiet) * cell
+            val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink; style = Paint.Style.STROKE; strokeWidth = cell }
+            c.drawRoundRect(RectF(l + cell * 0.5f, t + cell * 0.5f, l + cell * 6.5f, t + cell * 6.5f), cell * 2.2f, cell * 2.2f, ring)
+            c.drawRoundRect(RectF(l + cell * 2f, t + cell * 2f, l + cell * 5f, t + cell * 5f), cell * 1.2f, cell * 1.2f, p)
+        }
+        finder(0, 0); finder(n - 7, 0); finder(0, n - 7)
+
+        // Lambang Aoto di tengah, dikelilingi batang irama musik melingkar (koreksi H menutupi area ini).
+        val cx = size / 2f
+        val cy = size / 2f
+        val halo = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = paper }
+        c.drawCircle(cx, cy, size * 0.165f, halo)
+        val bars = 30
+        val bp = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeWidth = size * 0.0125f }
+        for (i in 0 until bars) {
+            val ang = Math.PI * 2 * i / bars - Math.PI / 2
+            // Tinggi batang mengalun seperti bentuk gelombang suara.
+            val h = size * (0.014f + 0.040f * Math.abs(Math.sin(i * 0.9) * 0.6 + Math.sin(i * 0.37 + 1.0) * 0.4).toFloat())
+            val r0 = size * 0.098f
+            bp.color = if (i % 5 == 0) AotoMark.ORANGE else ink
+            c.drawLine(
+                cx + (Math.cos(ang) * r0).toFloat(), cy + (Math.sin(ang) * r0).toFloat(),
+                cx + (Math.cos(ang) * (r0 + h)).toFloat(), cy + (Math.sin(ang) * (r0 + h)).toFloat(), bp
+            )
+        }
+        c.drawCircle(cx, cy, size * 0.085f, p)
+        AotoMark.draw(c, cx, cy, size * 0.105f, paper, AotoMark.ORANGE, 255, ring = false)
         return bmp
     }
 

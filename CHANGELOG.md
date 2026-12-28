@@ -1,3 +1,8 @@
+## 2.96.0
+
+- Catatan lagu: pemilih lirik dirombak ala Instagram. Lirik besar tebal rata kiri, baris yang kamu pilih menyala putih dengan latar lembut dan membesar halus, baris lain meredup.
+- Kode lagu: tampilan khas Aoto. Modul berbentuk titik membulat, tiga penanda sudut membulat, dan di tengah lambang Aoto dikelilingi batang irama musik melingkar (berlaku di kartu Kode dan lembar kode lagu). Isi kodenya tetap QR yang sama, jadi pemindaian tidak berubah.
+
 ## 2.95.1
 
 - Widget: dikembalikan ke pembaruan per detik (progres dan lirik), tetap langsung pindah saat baris berikutnya tiba.

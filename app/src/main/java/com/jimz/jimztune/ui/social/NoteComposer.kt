@@ -18,6 +18,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -446,17 +447,42 @@ private fun LyricStage(song: SearchItem?, player: com.jimz.jimztune.player.Playe
             }
             Text("Lewati", color = LocalCoverTheme.current.accent, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { onPick(null) }.padding(8.dp))
         }
-        Text("Ketuk baris untuk mulai dari sana. Maksimal ${NoteClip.MAX_LINES} baris akan dimainkan berulang di catatanmu.", color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 2.dp))
+        Text("Ketuk lirik yang mau kamu bagikan. Sampai ${NoteClip.MAX_LINES} baris dari situ akan menyala dan dimainkan berulang.", color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 2.dp))
         if (l == null) Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) { CircularProgressIndicator(color = Color.White) }
         else if (l.isEmpty()) Box(Modifier.weight(1f).fillMaxWidth().padding(32.dp), Alignment.Center) {
             Text("Lirik lagu ini tidak ditemukan. Catatan tetap bisa dibagikan, lagunya tetap terdengar.", color = Color.White.copy(alpha = 0.6f), textAlign = TextAlign.Center)
-        } else com.jimz.jimztune.ui.components.LyricLinePicker(
-            lines = remember(l) { l.map { it.text } },
-            orderOf = { i -> val st = start; if (st != null && i >= st && i < st + NoteClip.MAX_LINES) i - st + 1 else 0 },
-            onTap = { i -> start = i; val ms = l[i].ms; if (ms >= 0) player.seekTo(ms) },
-            modifier = Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 8.dp),
-            accent = Color(0xFF6F7BFF)
-        )
+        } else {
+            // Gaya Instagram: lirik besar rata kiri; baris terpilih menyala putih, sisanya redup.
+            val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+            androidx.compose.foundation.lazy.LazyColumn(
+                state = listState,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                itemsIndexed(l) { i, line ->
+                    val st = start
+                    val on = st != null && i >= st && i < st + NoteClip.MAX_LINES
+                    val alpha by androidx.compose.animation.core.animateFloatAsState(if (on) 1f else if (st == null) 0.7f else 0.32f, androidx.compose.animation.core.tween(260), label = "lyA")
+                    val sc by androidx.compose.animation.core.animateFloatAsState(if (on) 1f else 0.96f, androidx.compose.animation.core.tween(260), label = "lyS")
+                    val bg by androidx.compose.animation.animateColorAsState(if (on) Color.White.copy(alpha = 0.16f) else Color.Transparent, androidx.compose.animation.core.tween(260), label = "lyB")
+                    Text(
+                        line.text,
+                        color = Color.White.copy(alpha = alpha),
+                        fontSize = 25.sp,
+                        lineHeight = 31.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer { scaleX = sc; scaleY = sc; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f) }
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                            .background(bg)
+                            .clickable { start = i; val ms = line.ms; if (ms >= 0) player.seekTo(ms) }
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                    )
+                }
+            }
+        }
         androidx.compose.animation.AnimatedVisibility(visible = sel.isNotEmpty()) {
             Text(
                 "Gunakan ${sel.size} baris", color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
