@@ -1,3 +1,7 @@
+## 2.95.1
+
+- Widget: dikembalikan ke pembaruan per detik (progres dan lirik), tetap langsung pindah saat baris berikutnya tiba.
+
 ## 2.95.0
 
 - Panel Owner dirombak: kartu ringkasan bergradien dengan angka besar (pengguna, online, aktif, baru, putar, diblokir) dan menu berupa ubin dua kolom berikon, menggantikan daftar panjang.
