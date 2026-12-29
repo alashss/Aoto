@@ -1,3 +1,8 @@
+## 2.97.0
+
+- Kode lagu diganti total dengan kode khas Aoto ala Spotify Code: papan gelap, lambang Aoto di kiri, dan batang irama bertinggi beda di kanan (bukan QR lagi). Isi lagunya tersimpan di tinggi batang, lengkap dengan batang pemeriksa. Bisa dipindai lewat kamera Aoto atau dari galeri/tangkapan layar. Lagu yang id-nya tidak cocok tetap memakai QR sebagai cadangan.
+- Kartu "Kode" menyesuaikan bentuk kode yang memanjang.
+
 ## 2.96.0
 
 - Catatan lagu: pemilih lirik dirombak ala Instagram. Lirik besar tebal rata kiri, baris yang kamu pilih menyala putih dengan latar lembut dan membesar halus, baris lain meredup.

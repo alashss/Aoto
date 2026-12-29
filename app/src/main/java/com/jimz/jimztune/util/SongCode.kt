@@ -122,6 +122,10 @@ object SongCode {
         return bmp
     }
 
+    /** Kode khas Aoto (logo + batang irama) kalau id lagunya didukung; kalau tidak, jatuh ke QR. */
+    fun code(song: SearchItem, width: Int, bg: Int = 0xFF111111.toInt(), fg: Int = 0xFFFFFFFF.toInt()): Bitmap =
+        AotoCode.render(song.id, width, bg, fg) ?: qr(link(song), width, 0xFF111111.toInt(), 0xFFFFFFFF.toInt())
+
     /** Membaca QR dari gambar (tangkapan layar / foto di galeri), tanpa kamera. */
     fun decodeImage(context: Context, uri: Uri): SearchItem? = try {
         val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -146,7 +150,7 @@ object SongCode {
                 reader.decodeWithState(com.google.zxing.BinaryBitmap(com.google.zxing.common.HybridBinarizer(s))).text
             } catch (_: Exception) { null } finally { reader.reset() }
             val raw = tryDecode(src) ?: tryDecode(src.invert())
-            parse(raw)
+            parse(raw) ?: AotoCode.decodeBitmap(bmp)?.let { parse("aoto://s/$it") }
         }
     } catch (_: Throwable) { null }
 

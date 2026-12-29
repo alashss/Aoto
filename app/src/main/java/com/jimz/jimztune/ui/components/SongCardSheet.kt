@@ -73,7 +73,7 @@ fun SongCardSheet(song: SearchItem, onDismiss: () -> Unit) {
     }
     fun draw(scale: Float): android.graphics.Bitmap {
         val st = style ?: return SongCard.render(story, accent.toArgb(), song.title, artist, cover, watermark, scale = scale)
-        val qr = if (st == com.jimz.jimztune.util.SongPoster.Style.KODE) com.jimz.jimztune.util.SongCode.qr(com.jimz.jimztune.util.SongCode.link(song), 640, 0xFF111111.toInt(), 0xFFFFFFFF.toInt()) else null
+        val qr = if (st == com.jimz.jimztune.util.SongPoster.Style.KODE) com.jimz.jimztune.util.SongCode.code(song, 900) else null
         return com.jimz.jimztune.util.SongPoster.render(st, accent.toArgb(), song.title, artist, lyric.takeIf { it.isNotBlank() }, cover, story, scale, qr)
     }
     LaunchedEffect(story, watermark, cover, style, lyric) {

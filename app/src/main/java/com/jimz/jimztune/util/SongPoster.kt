@@ -173,7 +173,12 @@ object SongPoster {
                 drawCover(c, cover, RectF(card.left + 50f, card.top + 50f, card.left + 210f, card.top + 210f), accent, 24f)
                 text(c, title, card.left + 240f, card.top + 112f, 44f, Color.WHITE, maxW = 440f)
                 text(c, artist, card.left + 240f, card.top + 168f, 30f, Color.argb(220, 255, 255, 255), false, maxW = 440f)
-                if (qr != null) c.drawBitmap(qr, null, RectF(card.left + 50f, card.top + 250f, card.right - 50f, card.top + 250f + (card.width() - 100f)), Paint(Paint.FILTER_BITMAP_FLAG))
+                if (qr != null) {
+                    val bw = card.width() - 100f
+                    val bh = bw * qr.height / qr.width
+                    val top = if (qr.width == qr.height) card.top + 250f else card.top + 250f + (card.width() - 100f - bh) / 2f
+                    c.drawBitmap(qr, null, RectF(card.left + 50f, top, card.right - 50f, top + bh), Paint(Paint.FILTER_BITMAP_FLAG))
+                }
                 text(c, "Pindai dengan Aoto untuk memutar", cx, card.bottom - 40f, 28f, Color.argb(230, 255, 255, 255), false, Paint.Align.CENTER, 700f)
             }
             Style.WAVE -> {

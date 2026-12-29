@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -39,7 +40,7 @@ fun SongCodeSheet(song: SearchItem? = null, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val player: PlayerViewModel = viewModel()
     val s = song ?: player.ui.current
-    val qr = remember(s?.id) { s?.let { SongCode.qr(SongCode.link(it), 720, 0xFF111111.toInt(), 0xFFFFFFFF.toInt()) } }
+    val qr = remember(s?.id) { s?.let { SongCode.code(it, 900) } }
     val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             val hit = SongCode.decodeImage(context, uri)
@@ -56,7 +57,7 @@ fun SongCodeSheet(song: SearchItem? = null, onDismiss: () -> Unit) {
             Text(s?.title ?: "Putar sebuah lagu dulu untuk membuat kodenya.", color = Color.White.copy(alpha = 0.7f), maxLines = 1)
             Spacer(Modifier.height(14.dp))
             if (qr != null) {
-                Image(qr.asImageBitmap(), "Kode lagu", Modifier.size(260.dp).clip(RoundedCornerShape(8.dp)))
+                Image(qr.asImageBitmap(), "Kode lagu", Modifier.fillMaxWidth().aspectRatio(qr.width.toFloat() / qr.height).clip(RoundedCornerShape(16.dp)))
                 Spacer(Modifier.height(6.dp))
                 Text("Pindai kode ini dari Aoto, lagunya langsung main.", color = Color.White.copy(alpha = 0.55f), style = MaterialTheme.typography.bodySmall)
             }

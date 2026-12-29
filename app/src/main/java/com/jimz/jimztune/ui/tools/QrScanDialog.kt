@@ -193,10 +193,15 @@ private fun ScanCamera(onCode: (String) -> Boolean, onCamera: (Camera) -> Unit) 
                             val buf = plane.buffer
                             val data = ByteArray(buf.remaining()); buf.get(data)
                             val src = PlanarYUVLuminanceSource(data, plane.rowStride, img.height, 0, 0, img.width, img.height, false)
-                            val text = try { reader.decodeWithState(BinaryBitmap(HybridBinarizer(src))).text } catch (_: Exception) { null } finally { reader.reset() }
-                            if (text != null && busy.compareAndSet(false, true)) {
+                            var text = try { reader.decodeWithState(BinaryBitmap(HybridBinarizer(src))).text } catch (_: Exception) { null } finally { reader.reset() }
+                            if (text == null) {
+                                val id = try { com.jimz.jimztune.util.AotoCode.decodeLuma(data, plane.rowStride, img.width, img.height) } catch (_: Throwable) { null }
+                                if (id != null) text = "aoto://s/$id"
+                            }
+                            val found = text
+                            if (found != null && busy.compareAndSet(false, true)) {
                                 pv.post {
-                                    if (!onCode(text)) pv.postDelayed({ busy.set(false) }, 1500L)
+                                    if (!onCode(found)) pv.postDelayed({ busy.set(false) }, 1500L)
                                 }
                             }
                         } finally { img.close() }
