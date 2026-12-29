@@ -52,7 +52,7 @@ object StreamResolver {
     /** NewPipe gagal baru-baru ini: sampai kapan cadangan tidak perlu menunggu NewPipe. */
     @Volatile private var newPipeDownUntil = 0L
     private fun isNewPipeDown() = newPipeDownUntil > System.currentTimeMillis()
-    private const val NEWPIPE_HEAD_START_MS = 1_200L
+    private const val NEWPIPE_HEAD_START_MS = 300L
 
     /**
      * Menghangatkan sambungan (DNS + TLS) ke YouTube dan menyiapkan NewPipe di latar belakang, supaya pencarian lagu PERTAMA
@@ -239,7 +239,7 @@ object StreamResolver {
                 // langsung jalan tanpa menunggu (supaya tidak ada jeda sia-sia). Klien yang baru ditolak server (lemah) menunggu lebih lama.
                 if (p.name != "NewPipe" && group.size > 1) {
                     val wait = if (isNewPipeDown()) 0L else NEWPIPE_HEAD_START_MS
-                    val extra = if (isWeak(p.name)) 600L else 0L
+                    val extra = if (isWeak(p.name)) 400L else 0L
                     if (wait + extra > 0L) delay(wait + extra)
                 }
                 val result = try {

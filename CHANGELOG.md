@@ -1,3 +1,7 @@
+## 2.97.1
+
+- Pemutaran: awal lagu lebih cepat. Klien YouTube langsung kini ikut berlomba setelah 0,3 detik (dulu 1,2 detik menunggu NewPipe), jadi lagu yang belum ada di cache tidak lagi menunggu lama sebelum berbunyi.
+
 ## 2.97.0
 
 - Kode lagu diganti total dengan kode khas Aoto ala Spotify Code: papan gelap, lambang Aoto di kiri, dan batang irama bertinggi beda di kanan (bukan QR lagi). Isi lagunya tersimpan di tinggi batang, lengkap dengan batang pemeriksa. Bisa dipindai lewat kamera Aoto atau dari galeri/tangkapan layar. Lagu yang id-nya tidak cocok tetap memakai QR sebagai cadangan.
