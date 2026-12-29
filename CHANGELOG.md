@@ -1,3 +1,7 @@
+## 2.99.1
+
+- Windows: installer dan jendela kini memakai logo Aoto (JimzTune).
+
 ## 2.99.0
 
 - Versi Windows kembali, dengan fitur baru ala Auvalys: halaman Equalizer 10 band dengan preset (Bass kuat, Vokal, Treble, Akustik, Elektronik, Santai) dan slider vertikal, kecepatan putar (0,75x-1,5x), timer tidur, dan pintasan keyboard (Ctrl+P, Ctrl+Kanan/Kiri). Dibangun lewat workflow "Release Windows".

@@ -62,6 +62,7 @@ compose.desktop {
             description = "Aoto - pemutar musik"
             vendor = "Aoto"
             windows {
+                iconFile.set(project.file("aoto.ico"))
                 menuGroup = "Aoto"
                 shortcut = true
                 dirChooser = true

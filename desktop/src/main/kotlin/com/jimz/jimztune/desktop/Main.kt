@@ -148,7 +148,8 @@ internal fun Modifier.panel(): Modifier {
 }
 
 fun main() = application {
-    Window(onCloseRequest = ::exitApplication, title = "Aoto", state = rememberWindowState(width = 1200.dp, height = 760.dp)) {
+    val appIcon = remember { androidx.compose.ui.graphics.painter.BitmapPainter(androidx.compose.ui.res.useResource("aoto.png", androidx.compose.ui.res.loadImageBitmap)) }
+    Window(onCloseRequest = ::exitApplication, title = "Aoto", icon = appIcon, state = rememberWindowState(width = 1200.dp, height = 760.dp)) {
         MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Bg, surface = Panel)) {
             // Pintasan keyboard: Ctrl+Kanan/Kiri = lagu berikutnya/sebelumnya. (Spasi dibiarkan agar kolom teks tetap bisa mengetik.)
             Box(Modifier.fillMaxSize().onPreviewKeyEvent { e ->
