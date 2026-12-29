@@ -1,3 +1,7 @@
+## 2.99.0
+
+- Versi Windows kembali, dengan fitur baru ala Auvalys: halaman Equalizer 10 band dengan preset (Bass kuat, Vokal, Treble, Akustik, Elektronik, Santai) dan slider vertikal, kecepatan putar (0,75x-1,5x), timer tidur, dan pintasan keyboard (Ctrl+P, Ctrl+Kanan/Kiri). Dibangun lewat workflow "Release Windows".
+
 ## 2.98.0
 
 - Rombak layar: Koleksi/Perpustakaan (header besar, chip animasi, sampul lebih bulat), Setelan (kartu profil, label bagian, baris lebih lega), Peringkat (podium besar, tab bergeser, baris dengan bar), Statistik (ubin gradien), halaman Album/Artis/Profil/Playlist bersama (sampul besar, tombol Putar/Acak sejajar).
