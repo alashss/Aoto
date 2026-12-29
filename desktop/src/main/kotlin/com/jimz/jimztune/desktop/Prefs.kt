@@ -32,8 +32,8 @@ object Prefs {
         try { file.parentFile?.mkdirs(); file.writeText(JSONObject().put("quality", quality.name).put("glass", glass).toString()) } catch (_: Exception) { }
     }
 
-    fun setQuality(q: Quality) { quality = q; save(); Sync.setQuality(q.name) }
-    fun setGlass(v: Boolean) { glass = v; save() }
+    fun chooseQuality(q: Quality) { quality = q; save(); Sync.setQuality(q.name) }
+    fun chooseGlass(v: Boolean) { glass = v; save() }
     fun applyCloudQuality(name: String?) {
         val q = Quality.entries.firstOrNull { it.name == name } ?: return
         if (q != quality) { quality = q; save() }

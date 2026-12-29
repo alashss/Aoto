@@ -45,7 +45,7 @@ object Fx {
     }
 
     fun setGain(i: Int, v: Float) { gains[i] = v; preset = "Kustom"; eqOn = true; reapply() }
-    fun setSpeed(v: Float) { speed = v; reapply() }
+    fun chooseSpeed(v: Float) { speed = v; reapply() }
 
     private fun reapply() { Engine.applyFx() }
 
@@ -122,7 +122,7 @@ internal fun EqualizerPage() {
         item { Heading("Kecepatan putar") }
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                listOf(0.75f, 1f, 1.25f, 1.5f).forEach { s -> Chip("${s}x", Fx.speed == s) { Fx.setSpeed(s) } }
+                listOf(0.75f, 1f, 1.25f, 1.5f).forEach { s -> Chip("${s}x", Fx.speed == s) { Fx.chooseSpeed(s) } }
             }
         }
         item { Heading("Timer tidur") }

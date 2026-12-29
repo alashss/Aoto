@@ -463,8 +463,8 @@ internal fun SettingsPage() {
         item { Title("Setelan") }
         item { Heading("Kualitas audio") }
         items(Quality.entries.toList(), key = { it.name }) { q ->
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { Prefs.setQuality(q) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = Prefs.quality == q, onClick = { Prefs.setQuality(q) })
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { Prefs.chooseQuality(q) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = Prefs.quality == q, onClick = { Prefs.chooseQuality(q) })
                 Column { Text(q.label, color = Color.White, fontWeight = FontWeight.Medium); Text(q.hint, color = Mid, fontSize = 12.sp) }
             }
         }
@@ -475,7 +475,7 @@ internal fun SettingsPage() {
                     Text("Tema kaca futuristik", color = Color.White, fontWeight = FontWeight.Medium)
                     Text("Mati: gelap datar ala Spotify. Nyala: panel berlapis kaca.", color = Mid, fontSize = 12.sp)
                 }
-                Switch(checked = Prefs.glass, onCheckedChange = { Prefs.setGlass(it) })
+                Switch(checked = Prefs.glass, onCheckedChange = { Prefs.chooseGlass(it) })
             }
         }
         item { Heading("Akun dan sinkron") }
