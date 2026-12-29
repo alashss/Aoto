@@ -63,6 +63,7 @@ import com.jimz.jimztune.data.stats.format
 import com.jimz.jimztune.data.stats.formatShort
 import com.jimz.jimztune.ui.components.EmptyState
 import com.jimz.jimztune.ui.components.GradientPillButton
+import com.jimz.jimztune.ui.components.SegmentedTabs
 import com.jimz.jimztune.ui.theme.JimzBackground
 import com.jimz.jimztune.ui.theme.LocalCoverTheme
 import kotlinx.coroutines.delay
@@ -126,6 +127,13 @@ fun RankingScreen(initialKind: RankKind, initialPeriod: RankPeriod, onBack: () -
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
+                    Icon(
+                        Icons.Rounded.EmojiEvents,
+                        contentDescription = null,
+                        tint = Color.White.copy(alpha = 0.3f),
+                        modifier = Modifier.size(56.dp)
+                    )
+                    Spacer(Modifier.height(12.dp))
                     Text(
                         "Gagal memuat peringkat. Cek internetmu.",
                         style = MaterialTheme.typography.bodyLarge,
@@ -159,10 +167,10 @@ fun RankingScreen(initialKind: RankKind, initialPeriod: RankPeriod, onBack: () -
 
 @Composable
 private fun KindChip(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val shape = PackShape(16.dp)
+    val shape = PackCircle
     Row(
         modifier = modifier
-            .height(46.dp)
+            .height(48.dp)
             .clip(shape)
             .background(
                 if (selected) Brush.linearGradient(listOf(com.jimz.jimztune.ui.theme.AppTheme.colors.accent, com.jimz.jimztune.ui.theme.AppTheme.colors.accentSoft))
@@ -181,35 +189,13 @@ private fun KindChip(label: String, icon: androidx.compose.ui.graphics.vector.Im
 
 @Composable
 private fun PeriodSwitch(selected: RankPeriod, accent: Color, modifier: Modifier, onSelect: (RankPeriod) -> Unit) {
-    val shape = PackShape(14.dp)
-    Row(
+    val periods = RankPeriod.entries
+    SegmentedTabs(
+        labels = periods.map { it.label },
+        selected = periods.indexOf(selected).coerceAtLeast(0),
+        onSelect = { onSelect(periods[it]) },
         modifier = modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .cardSurface(shape)
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        RankPeriod.entries.forEach { p ->
-            val on = p == selected
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(38.dp)
-                    .clip(PackShape(11.dp))
-                    .background(if (on) accent.copy(alpha = 0.9f) else Color.Transparent)
-                    .clickable { onSelect(p) },
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    p.label,
-                    fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
-                    fontSize = 13.sp,
-                    color = if (on) Color.Black else Color.White.copy(alpha = 0.78f)
-                )
-            }
-        }
-    }
+    )
 }
 
 @Composable
@@ -221,7 +207,7 @@ private fun BoardList(kind: RankKind, period: RankPeriod, board: RankBoard, myId
         if (rest.isNotEmpty()) {
             item {
                 Row(
-                    modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 6.dp),
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
@@ -283,8 +269,8 @@ private fun Podium(kind: RankKind, period: RankPeriod, rows: List<RankRow>) {
 @Composable
 private fun PodiumSlot(row: RankRow?, place: Int, kind: RankKind, modifier: Modifier) {
     val medal = RankColors.medal(place)
-    val avatar = if (place == 1) 74.dp else 56.dp
-    val block = when (place) { 1 -> 78.dp; 2 -> 54.dp; else -> 42.dp }
+    val avatar = if (place == 1) 84.dp else 60.dp
+    val block = when (place) { 1 -> 92.dp; 2 -> 66.dp; else -> 52.dp }
     val tap = if (row?.userId != null) Modifier.clip(PackShape(14.dp)).clickable { com.jimz.jimztune.data.social.SocialNav.openProfile(row.userId) } else Modifier
     // Naik bergantian: 3 → 2 → 1. Blok tumbuh dari dasar dengan pantulan, isi memudar masuk.
     val rise = remember { androidx.compose.animation.core.Animatable(0f) }
@@ -310,8 +296,8 @@ private fun PodiumSlot(row: RankRow?, place: Int, kind: RankKind, modifier: Modi
             Spacer(Modifier.height(6.dp))
             Text(
                 row.name,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center
@@ -347,9 +333,9 @@ private fun PodiumSlot(row: RankRow?, place: Int, kind: RankKind, modifier: Modi
         ) {
             Text(
                 place.toString(),
-                fontSize = 28.sp,
+                fontSize = if (place == 1) 44.sp else 34.sp,
                 fontWeight = FontWeight.Black,
-                color = Color.White.copy(alpha = 0.92f),
+                color = medal.copy(alpha = 0.95f),
                 modifier = Modifier.padding(top = 4.dp)
             )
         }
@@ -369,7 +355,7 @@ private fun RankListRow(row: RankRow, kind: RankKind, mine: Boolean, frac: Float
         modifier = Modifier
             .graphicsLayer { alpha = enter.value.coerceIn(0f, 1f); translationX = (1f - enter.value) * 90f }
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 3.dp)
+            .padding(horizontal = 16.dp, vertical = 3.dp)
             .clip(shape)
             .background(if (mine) accent.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.04f))
             .then(if (mine) Modifier.border(1.dp, accent.copy(alpha = 0.6f), shape) else Modifier)
@@ -379,10 +365,10 @@ private fun RankListRow(row: RankRow, kind: RankKind, mine: Boolean, frac: Float
     ) {
         Text(
             row.rank.toString(),
-            modifier = Modifier.width(34.dp),
-            fontWeight = FontWeight.Bold,
-            fontSize = 16.sp,
-            color = Color.White.copy(alpha = 0.6f)
+            modifier = Modifier.width(36.dp),
+            fontWeight = FontWeight.Black,
+            fontSize = 18.sp,
+            color = if (mine) accent else Color.White.copy(alpha = 0.55f)
         )
         RankAvatar(row.avatarUrl, row.name, 44.dp)
         Spacer(Modifier.width(12.dp))
@@ -403,14 +389,12 @@ private fun RankListRow(row: RankRow, kind: RankKind, mine: Boolean, frac: Float
                     overflow = TextOverflow.Ellipsis
                 )
             }
-        }
-        Spacer(Modifier.width(8.dp))
-        Column(horizontalAlignment = Alignment.End) {
-            Text(kind.format(row.value), fontWeight = FontWeight.Bold, color = accent, maxLines = 1)
-            if (frac > 0f) Box(Modifier.padding(top = 4.dp).width(64.dp).height(4.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.1f))) {
-                Box(Modifier.fillMaxWidth(frac * enter.value).height(4.dp).clip(PackCircle).background(accent))
+            if (frac > 0f) Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(4.dp).clip(PackCircle).background(Color.White.copy(alpha = 0.08f))) {
+                Box(Modifier.fillMaxWidth((frac * enter.value).coerceIn(0f, 1f)).height(4.dp).clip(PackCircle).background(accent))
             }
         }
+        Spacer(Modifier.width(10.dp))
+        Text(kind.format(row.value), fontWeight = FontWeight.Bold, color = accent, maxLines = 1)
     }
 }
 

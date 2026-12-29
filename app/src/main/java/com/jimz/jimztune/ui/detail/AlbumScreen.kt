@@ -158,7 +158,7 @@ private fun AlbumContent(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp),
+                    .padding(horizontal = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 AsyncImage(
@@ -166,15 +166,15 @@ private fun AlbumContent(
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .size(224.dp)
-                        .glassLite(PackShape(18.dp))
-                        .clip(PackShape(18.dp))
+                        .size(248.dp)
+                        .glassLite(PackShape(22.dp))
+                        .clip(PackShape(22.dp))
                 )
                 Spacer(Modifier.height(18.dp))
                 Text(
                     page.title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.ExtraBold,
                     color = Color.White,
                     textAlign = TextAlign.Center,
                     maxLines = 3,
@@ -207,10 +207,10 @@ private fun AlbumContent(
                     )
                 }
                 Spacer(Modifier.height(18.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    GradientPillButton("Putar", Icons.Rounded.PlayArrow, { onPlay(page.tracks, 0) })
-                    Spacer(Modifier.width(10.dp))
-                    TonalPillButton("Acak", Icons.Rounded.Shuffle, { onPlay(page.tracks.shuffled(), 0) })
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    GradientPillButton("Putar", Icons.Rounded.PlayArrow, { onPlay(page.tracks, 0) }, Modifier.weight(1f))
+                    Spacer(Modifier.width(12.dp))
+                    TonalPillButton("Acak", Icons.Rounded.Shuffle, { onPlay(page.tracks.shuffled(), 0) }, Modifier.weight(1f))
                 }
                 if (page.tracks.isNotEmpty()) {
                     Spacer(Modifier.height(12.dp))
@@ -330,7 +330,7 @@ private fun TrackRow(number: Int, song: SearchItem, playing: Boolean, accent: Co
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 1.dp)
+            .padding(horizontal = 8.dp, vertical = 1.dp)
             .clip(PackShape(14.dp))
             .background(if (selected) Color(0xFF22C55E).copy(alpha = 0.30f) else if (playing) accent.copy(alpha = 0.10f) else Color.Transparent)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)

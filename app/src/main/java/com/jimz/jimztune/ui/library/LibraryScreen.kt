@@ -721,7 +721,7 @@ private fun PlaylistTile(title: String, subtitle: String, cover: @Composable (an
 @Composable
 private fun PlaylistRow(playlist: Playlist, modifier: Modifier = Modifier, onClick: () -> Unit) {
     SpotRow(playlist.name, "Playlist • ${playlist.songs.size} lagu", modifier = modifier, onClick = onClick) {
-        PlaylistCover(playlist, size = 58.dp, radius = 6.dp)
+        PlaylistCover(playlist, size = 58.dp, radius = 12.dp)
     }
 }
 
@@ -743,9 +743,10 @@ private fun ListLabel(text: String) {
     Text(
         text,
         fontSize = 13.sp,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 0.8.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 16.dp, end = 20.dp, top = 16.dp, bottom = 2.dp)
+        modifier = Modifier.padding(start = 16.dp, end = 20.dp, top = 20.dp, bottom = 4.dp)
     )
 }
 
@@ -772,7 +773,7 @@ private fun LikedPlaylistRow(
     ) {
         AsyncImage(
             model = ref.thumbnailUrl, contentDescription = null, contentScale = ContentScale.Crop,
-            modifier = Modifier.size(58.dp).clip(PackShape(6.dp))
+            modifier = Modifier.size(58.dp).clip(PackShape(12.dp))
         )
     }
 }

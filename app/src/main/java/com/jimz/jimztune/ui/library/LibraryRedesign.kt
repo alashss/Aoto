@@ -1,6 +1,8 @@
 package com.jimz.jimztune.ui.library
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import com.jimz.jimztune.ui.components.bounceClick
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -57,12 +59,12 @@ object LibraryUi {
 internal fun LibraryHeader(onAdd: () -> Unit) {
     val profile = AppGraph.profile.profile
     val name = (profile?.displayName ?: "Pengguna").substringBefore("@").ifBlank { "Pengguna" }
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 12.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         if (AppGraph.auth.isLoggedIn) {
             RankAvatar(profile?.avatarUrl, name, 36.dp, ring = profile?.accent ?: Color.White.copy(alpha = 0.3f))
             Spacer(Modifier.width(12.dp))
         }
-        Text("Koleksi", fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+        Text("Koleksi", fontSize = 32.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp, modifier = Modifier.weight(1f))
         IconButton(onClick = onAdd) { Icon(Icons.Rounded.Add, contentDescription = "Buat playlist", modifier = Modifier.size(28.dp)) }
     }
 }
@@ -95,15 +97,17 @@ internal fun LibraryChips(labels: List<String>, order: List<Int>, selected: Int?
                 enter = fadeIn(tween(240, delayMillis = 60)) + expandHorizontally(tween(280)),
                 exit = fadeOut(tween(140)) + shrinkHorizontally(tween(260))
             ) {
+                val chipBg by animateColorAsState(if (on) Color.White else Color.White.copy(alpha = 0.10f), tween(220), label = "chipBg")
+                val chipFg by animateColorAsState(if (on) Color(0xFF0B0B12) else MaterialTheme.colorScheme.onSurface, tween(220), label = "chipFg")
                 Text(
                     labels[i],
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = if (on) Color(0xFF0B0B12) else MaterialTheme.colorScheme.onSurface,
+                    fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                    color = chipFg,
                     modifier = Modifier.padding(end = 8.dp).clip(PackCircle)
-                        .background(if (on) Color.White else Color.White.copy(alpha = 0.10f))
-                        .clickable { onSelect(i) }
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .background(chipBg)
+                        .bounceClick(0.94f) { onSelect(i) }
+                        .padding(horizontal = 18.dp, vertical = 9.dp)
                 )
             }
         }
@@ -121,14 +125,14 @@ internal fun SpotRow(
     cover: @Composable () -> Unit
 ) {
     Row(
-        modifier = modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+        modifier = modifier.fillMaxWidth().bounceClick(0.98f, onClick).padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         cover()
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(subtitle, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         trailing?.invoke()
     }
@@ -138,7 +142,7 @@ internal fun SpotRow(
 @Composable
 internal fun IconCover(icon: ImageVector, colors: List<Color>, tint: Color = Color.White) {
     Box(
-        Modifier.size(58.dp).clip(PackShape(6.dp)).background(Brush.linearGradient(colors)),
+        Modifier.size(58.dp).clip(PackShape(12.dp)).background(Brush.linearGradient(colors)),
         contentAlignment = Alignment.Center
     ) { Icon(icon, null, tint = tint, modifier = Modifier.size(28.dp)) }
 }

@@ -1,3 +1,7 @@
+## 2.98.0
+
+- Rombak layar: Koleksi/Perpustakaan (header besar, chip animasi, sampul lebih bulat), Setelan (kartu profil, label bagian, baris lebih lega), Peringkat (podium besar, tab bergeser, baris dengan bar), Statistik (ubin gradien), halaman Album/Artis/Profil/Playlist bersama (sampul besar, tombol Putar/Acak sejajar).
+
 ## 2.97.1
 
 - Pemutaran: awal lagu lebih cepat. Klien YouTube langsung kini ikut berlomba setelah 0,3 detik (dulu 1,2 detik menunggu NewPipe), jadi lagu yang belum ada di cache tidak lagi menunggu lama sebelum berbunyi.

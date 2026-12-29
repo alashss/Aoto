@@ -198,6 +198,36 @@ fun SettingsScreen(
             }
         }
         if (pg == "hub") {
+            if (com.jimz.jimztune.data.cloud.CloudApi.configured && AppGraph.auth.isLoggedIn) {
+                val hubProfile = AppGraph.profile.profile
+                GroupCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.22f), Color.Transparent)))
+                            .clickable(onClick = onOpenProfile)
+                            .padding(horizontal = 16.dp, vertical = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ProfileAvatar(
+                            url = hubProfile?.avatarUrl,
+                            name = (hubProfile?.displayName ?: AppGraph.auth.session?.email.orEmpty()).substringBefore("@"),
+                            size = 56.dp,
+                            accent = hubProfile?.accent ?: accent
+                        )
+                        Spacer(Modifier.width(16.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(hubProfile?.displayName ?: "Profilku", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            Text(
+                                hubProfile?.username?.let { "@$it" } ?: "Lihat profil",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        HubChevron()
+                    }
+                }
+            }
             Section("Akun")
             GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
                 SettingRow(Icons.Rounded.Person, "Akun", "Profil, login, profil publik", { page = "akun" }, trailing = { HubChevron() })
@@ -856,17 +886,19 @@ fun SettingsScreen(
 @Composable
 private fun Section(title: String) {
     Text(
-        title,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.ExtraBold,
-        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 26.dp, bottom = 8.dp)
+        title.uppercase(),
+        fontSize = 12.sp,
+        letterSpacing = 1.2.sp,
+        fontWeight = FontWeight.Bold,
+        color = LocalCoverTheme.current.accent.copy(alpha = 0.9f),
+        modifier = Modifier.fillMaxWidth().padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = 10.dp)
     )
 }
 
 @Composable
 private fun ColumnScope.RowDivider() {
     HorizontalDivider(
-        modifier = Modifier.padding(start = 70.dp),
+        modifier = Modifier.padding(start = 70.dp, end = 16.dp),
         thickness = 1.dp,
         color = Color.White.copy(alpha = 0.06f)
     )
@@ -884,14 +916,14 @@ private fun SettingRow(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.bounceClick(0.98f, onClick) else Modifier)
-            .heightIn(min = 64.dp)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .heightIn(min = 68.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconBadge(icon)
         Spacer(Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
             if (subtitle.isNotBlank()) {
                 Text(
                     subtitle,

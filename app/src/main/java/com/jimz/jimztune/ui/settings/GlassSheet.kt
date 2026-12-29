@@ -45,13 +45,13 @@ import kotlin.math.roundToInt
 @Composable
 fun GlassStyleSheet(onDismiss: () -> Unit) {
     JimzBottomSheet(onDismiss = onDismiss) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
-            Text("Gaya kaca", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+            Text("Gaya kaca", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
             Text(
                 "Geser untuk mengatur tampilan kaca di seluruh aplikasi.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp, bottom = 14.dp)
+                modifier = Modifier.padding(top = 4.dp, bottom = 18.dp)
             )
             // pratinjau: bola berwarna di belakang kapsul kaca
             Box(

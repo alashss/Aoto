@@ -71,28 +71,28 @@ fun SharedPlaylistHost(player: PlayerViewModel) {
         val d = data
         when {
             failed -> {
-                SheetTitle(Icons.Rounded.GraphicEq, "Tautan tidak ditemukan", Modifier.padding(horizontal = 24.dp), "Tautannya salah, sudah dihapus, atau kamu sedang offline.")
+                SheetTitle(Icons.Rounded.GraphicEq, "Tautan tidak ditemukan", Modifier.padding(horizontal = 16.dp), "Tautannya salah, sudah dihapus, atau kamu sedang offline.")
                 Spacer(Modifier.height(24.dp))
             }
             d == null -> {
-                SheetTitle(Icons.Rounded.GraphicEq, "Memuat…", Modifier.padding(horizontal = 24.dp))
+                SheetTitle(Icons.Rounded.GraphicEq, "Memuat…", Modifier.padding(horizontal = 16.dp))
                 Spacer(Modifier.height(32.dp))
             }
             else -> {
                 val accent = LocalCoverTheme.current.accent
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     AsyncImage(
                         model = d.songs.firstOrNull()?.thumbnailUrl,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(84.dp).glassLite(PackShape(18.dp)).clip(PackShape(18.dp))
+                        modifier = Modifier.size(96.dp).glassLite(PackShape(20.dp)).clip(PackShape(20.dp))
                     )
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(d.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(d.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         Text(
                             if (d.songs.size == 1) "1 lagu" else "${d.songs.size} lagu",
                             style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.6f)
@@ -102,7 +102,7 @@ fun SharedPlaylistHost(player: PlayerViewModel) {
                 // Pembuat
                 Row(
                     Modifier
-                        .padding(horizontal = 24.dp, vertical = 10.dp)
+                        .padding(horizontal = 16.dp, vertical = 10.dp)
                         .fillMaxWidth()
                         .glassLite(PackShape(16.dp))
                         .clip(PackShape(16.dp))
@@ -119,7 +119,7 @@ fun SharedPlaylistHost(player: PlayerViewModel) {
                     Text("Lvl. ${d.creator.level}", fontWeight = FontWeight.Bold, color = accent)
                 }
                 if (d.collaborators.isNotEmpty()) {
-                    Row(Modifier.padding(horizontal = 24.dp).padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(horizontal = 16.dp).padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
                             d.collaborators.take(5).forEach { c -> ProfileAvatar(url = c.avatarUrl, name = c.name, size = 28.dp, accent = accent) }
                         }
@@ -130,7 +130,7 @@ fun SharedPlaylistHost(player: PlayerViewModel) {
                         )
                     }
                 }
-                Row(Modifier.padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PillTextButton("Putar", onClick = {
                         player.play(d.songs, 0)
                         ShareLinks.pending = null
@@ -180,7 +180,7 @@ fun SharedPlaylistHost(player: PlayerViewModel) {
                                     player.play(d.songs, i)
                                     ShareLinks.pending = null
                                 }
-                                .padding(horizontal = 24.dp, vertical = 8.dp),
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text("${i + 1}", modifier = Modifier.width(28.dp), color = Color.White.copy(alpha = 0.45f), fontSize = 13.sp)

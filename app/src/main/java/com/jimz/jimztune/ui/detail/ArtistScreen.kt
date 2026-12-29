@@ -154,12 +154,12 @@ private fun ArtistContent(
                 Column(
                     Modifier
                         .align(Alignment.BottomStart)
-                        .padding(start = 20.dp, end = 20.dp, bottom = 16.dp)
+                        .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
                 ) {
                     Text(
                         page.name,
                         style = MaterialTheme.typography.headlineLarge,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Black,
                         color = Color.White,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -173,14 +173,14 @@ private fun ArtistContent(
 
         if (songs.isNotEmpty()) {
             item {
-                Row(
-                    Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    GradientPillButton("Putar", Icons.Rounded.PlayArrow, { onPlay(songs, 0) })
-                    Spacer(Modifier.width(10.dp))
-                    TonalPillButton("Acak", Icons.Rounded.Shuffle, { onPlay(songs.shuffled(), 0) })
-                    Spacer(Modifier.width(10.dp))
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    GradientPillButton("Putar", Icons.Rounded.PlayArrow, { onPlay(songs, 0) }, Modifier.weight(1f))
+                    Spacer(Modifier.width(12.dp))
+                    TonalPillButton("Acak", Icons.Rounded.Shuffle, { onPlay(songs.shuffled(), 0) }, Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(10.dp))
+                run {
                     val saved = AppGraph.library.isArtistSaved(page.id)
                     TonalPillButton(
                         if (saved) "Disimpan" else "Simpan",
@@ -189,8 +189,10 @@ private fun ArtistContent(
                             AppGraph.library.toggleArtist(
                                 SearchItem(id = page.id, type = com.jimz.jimztune.data.model.SearchType.ARTIST, title = page.name, subtitle = page.subscribers.orEmpty(), thumbnailUrl = page.thumbnailUrl)
                             )
-                        }
+                        },
+                        Modifier.fillMaxWidth()
                     )
+                }
                 }
             }
             item { SectionTitle("Lagu teratas", Modifier.padding(top = 0.dp)) }
@@ -207,7 +209,7 @@ private fun ArtistContent(
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 20.dp, vertical = 10.dp),
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
                         TonalPillButton(
@@ -243,7 +245,7 @@ private fun ArtistContent(
             item {
                 Column {
                     SectionTitle("Tentang")
-                    Column(Modifier.padding(horizontal = 20.dp)) {
+                    Column(Modifier.padding(horizontal = 16.dp)) {
                         Text(
                             bio,
                             style = MaterialTheme.typography.bodyMedium,

@@ -60,14 +60,14 @@ import com.jimz.jimztune.ui.theme.cardSurface
 @Composable
 fun AppearanceSheet(onDismiss: () -> Unit) {
     JimzBottomSheet(onDismiss = onDismiss) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp)) {
-            Text("Tampilan & tema", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
+            Text("Tampilan & tema", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
             Text(
                 if (AppGraph.auth.isLoggedIn) "Tersimpan di akunmu, jadi ikut pindah saat ganti HP."
                 else "Masuk ke akun supaya pilihan tema ikut tersimpan.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp, bottom = 14.dp)
+                modifier = Modifier.padding(top = 4.dp, bottom = 18.dp)
             )
 
             ThemePreview()

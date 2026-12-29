@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,6 +77,13 @@ fun DetailError(message: String, onRetry: () -> Unit, modifier: Modifier = Modif
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        Icon(
+            Icons.Rounded.Refresh,
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.35f),
+            modifier = Modifier.size(48.dp)
+        )
+        Spacer(Modifier.height(12.dp))
         Text(
             message,
             style = MaterialTheme.typography.bodyLarge,
@@ -92,9 +100,9 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
         style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.ExtraBold,
         color = Color.White,
-        modifier = modifier.padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 10.dp)
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 10.dp)
     )
 }
 
@@ -102,7 +110,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun CardRow(items: List<SearchItem>, onClick: (SearchItem, Int) -> Unit) {
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 20.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         items(items.size) { i ->
@@ -111,7 +119,7 @@ fun CardRow(items: List<SearchItem>, onClick: (SearchItem, Int) -> Unit) {
             Column(
                 modifier = Modifier
                     .width(132.dp)
-                    .clip(PackShape(14.dp))
+                    .clip(PackShape(16.dp))
                     .clickable { onClick(item, i) }
             ) {
                 AsyncImage(
@@ -120,7 +128,7 @@ fun CardRow(items: List<SearchItem>, onClick: (SearchItem, Int) -> Unit) {
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(132.dp)
-                        .clip(if (round) PackCircle else PackShape(14.dp))
+                        .clip(if (round) PackCircle else PackShape(16.dp))
                         .background(Color.White.copy(alpha = 0.08f))
                 )
                 Spacer(Modifier.height(8.dp))

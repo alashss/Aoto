@@ -219,11 +219,11 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
                 Spacer(Modifier.height(64.dp))
 
                 // ---- Nama, username, status ----
-                Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
                     Text(
                         p?.displayName ?: "Pengguna",
                         style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.ExtraBold,
+                        fontWeight = FontWeight.Black,
                         color = Color.White
                     )
                     Spacer(Modifier.height(6.dp))
@@ -269,18 +269,18 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
                 // ---- Tombol aksi ----
                 Spacer(Modifier.height(18.dp))
                 Row(
-                    modifier = Modifier.padding(horizontal = 20.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    GradientPillButton("Edit profil", Icons.Rounded.Edit, onEdit)
+                    GradientPillButton("Edit profil", Icons.Rounded.Edit, onEdit, Modifier.weight(1f))
                     SyncIconButton(syncing = cloud.status is SyncStatus.Syncing, onClick = { cloud.syncManually() })
                 }
 
                 // ---- Statistik koleksi ----
                 Spacer(Modifier.height(20.dp))
                 Row(
-                    modifier = Modifier.padding(horizontal = 20.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     StatTile(Icons.Rounded.Favorite, AppGraph.library.favorites.size, "Favorit", accent, Modifier.weight(1f))
@@ -291,7 +291,7 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
                 // ---- Kartu tentang ----
                 Spacer(Modifier.height(14.dp))
                 val bioParts = com.jimz.jimztune.data.profile.ProfileStyle.split(p?.bio.orEmpty())
-                GroupCard(modifier = Modifier.padding(horizontal = 20.dp).plate(PackShape(24.dp), LocalPlate.current).profileDeco(bioParts.second.deco)) {
+                GroupCard(modifier = Modifier.padding(horizontal = 16.dp).plate(PackShape(24.dp), LocalPlate.current).profileDeco(bioParts.second.deco)) {
                     Column(modifier = Modifier.padding(18.dp)) {
                         Label("TENTANG SAYA", accent)
                         Text(
@@ -337,7 +337,7 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
 
                 // ---- Sinkronisasi ----
                 Spacer(Modifier.height(14.dp))
-                GroupCard(modifier = Modifier.padding(horizontal = 20.dp)) {
+                GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
                     Row(
                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -369,7 +369,7 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
                 Spacer(Modifier.height(22.dp))
                 Row(
                     modifier = Modifier
-                        .padding(horizontal = 20.dp)
+                        .padding(horizontal = 16.dp)
                         .fillMaxWidth()
                         .clip(PackShape(18.dp))
                         .border(1.dp, Color(0xFFFF6B6B).copy(alpha = 0.45f), PackShape(18.dp))
@@ -413,18 +413,18 @@ private fun PrivateProfileScreen(onBack: () -> Unit, onEdit: () -> Unit) {
 /** Kartu angka kecil: ikon, jumlah, nama koleksi. */
 @Composable
 private fun StatTile(icon: ImageVector, value: Int, label: String, accent: Color, modifier: Modifier = Modifier) {
-    val shape = PackShape(14.dp)
+    val shape = PackShape(20.dp)
     Column(
         modifier = modifier
             .clip(shape)
             .cardSurface(shape)
             .plate(shape, LocalPlate.current)
-            .padding(vertical = 14.dp),
+            .padding(vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
         Spacer(Modifier.height(6.dp))
-        Text(value.toString(), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+        Text(value.toString(), color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Black)
         Text(label, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
     }
 }

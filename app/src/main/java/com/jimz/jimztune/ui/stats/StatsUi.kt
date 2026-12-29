@@ -123,7 +123,7 @@ fun StreakCard() {
     val shape = PackShape(24.dp)
     Row(
         modifier = Modifier
-            .padding(horizontal = 20.dp, vertical = 6.dp)
+            .padding(horizontal = 16.dp, vertical = 6.dp)
             .fillMaxWidth()
             .clip(shape)
             .background(
@@ -196,7 +196,7 @@ fun StreakSheet(onDismiss: () -> Unit) {
         Column(
             Modifier
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 16.dp)
         ) {
             StreakHero(info, tone)
 
@@ -504,15 +504,16 @@ private fun WeekStrip(info: StreakInfo, tone: Color) {
 
 @Composable
 private fun StatTile(label: String, value: String, unit: String, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(com.jimz.jimztune.ui.theme.AppTheme.round(18.dp))
+    val shape = RoundedCornerShape(com.jimz.jimztune.ui.theme.AppTheme.round(20.dp))
     Column(
         modifier = modifier
             .cardSurface(shape)
             .clip(shape)
-            .padding(horizontal = 12.dp, vertical = 12.dp)
+            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.08f), Color.Transparent)))
+            .padding(horizontal = 14.dp, vertical = 14.dp)
     ) {
-        Text(label, fontSize = 11.sp, color = Color.White.copy(alpha = 0.55f))
-        Text(value, fontSize = 24.sp, fontWeight = FontWeight.Black)
+        Text(label, fontSize = 11.sp, color = Color.White.copy(alpha = 0.55f), maxLines = 1)
+        Text(value, fontSize = 30.sp, fontWeight = FontWeight.Black, lineHeight = 34.sp, modifier = Modifier.padding(top = 2.dp))
         Text(unit, fontSize = 11.sp, color = Color.White.copy(alpha = 0.5f), maxLines = 1)
     }
 }
