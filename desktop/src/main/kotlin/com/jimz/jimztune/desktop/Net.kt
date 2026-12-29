@@ -29,7 +29,7 @@ fun fmtTime(sec: Int): String {
     return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
 }
 
-private class Dl(private val client: OkHttpClient) : Downloader() {
+private class NpDownloader(private val client: OkHttpClient) : Downloader() {
     override fun execute(request: Request): Response {
         val data = request.dataToSend()
         val method = request.httpMethod()
@@ -55,7 +55,7 @@ object Net {
 
     @Synchronized private fun init() {
         if (ready) return
-        NewPipe.init(Dl(http), Localization("id", "ID"), ContentCountry("ID"))
+        NewPipe.init(NpDownloader(http), Localization("id", "ID"), ContentCountry("ID"))
         ready = true
     }
 
