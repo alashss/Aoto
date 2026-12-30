@@ -1,3 +1,7 @@
+## 2.99.2
+
+- Pemutar: tab Cover/Lirik/Antrean tidak lagi patah huruf-demi-huruf ke bawah di HP berfont besar atau layar sempit. Teks tab satu baris, baris tab bisa digeser, dan jaraknya dirapatkan.
+
 ## 2.99.1
 
 - Windows: installer dan jendela kini memakai logo Aoto (JimzTune).

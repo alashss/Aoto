@@ -12,6 +12,7 @@ import com.jimz.jimztune.ui.components.bounceClick
 import com.jimz.jimztune.ui.theme.liquidGlass
 import com.jimz.jimztune.ui.components.GlassSlider
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -253,7 +254,10 @@ fun PlayerScreen(
                     IconButton(onClick = onClose) {
                         Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Tutup pemutar", modifier = Modifier.size(30.dp))
                     }
-                    Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.Center) {
+                    Row(
+                        modifier = Modifier.weight(1f).horizontalScroll(androidx.compose.foundation.rememberScrollState()),
+                        horizontalArrangement = Arrangement.Center
+                    ) {
                         PlayerPane.entries.forEach { p ->
                             PaneTab(p.label, pane == p) { pane = p }
                         }
@@ -490,11 +494,13 @@ private fun PaneTab(label: String, selected: Boolean, onClick: () -> Unit) {
             .clip(PackCircle)
             .background(if (selected) Color.White.copy(alpha = 0.18f) else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
+            .padding(horizontal = 11.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             label,
+            maxLines = 1,
+            softWrap = false,
             style = MaterialTheme.typography.labelLarge,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             color = Color.White.copy(alpha = if (selected) 1f else 0.6f)
