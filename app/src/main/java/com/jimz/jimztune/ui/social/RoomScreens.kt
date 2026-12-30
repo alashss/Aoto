@@ -476,7 +476,12 @@ private fun InviteSheet(roomId: String, already: List<String>, onDismiss: () -> 
                             else -> ActionPill("Undang", true) {
                                 scope.launch {
                                     val err = RoomApi.invite(roomId, fr.userId)
-                                    if (err != null) toast(err) else sent = sent + fr.userId
+                                    if (err != null) toast(err) else {
+                                        sent = sent + fr.userId
+                                        // Kirim juga kartu "Gabung" ke chat teman supaya bisa langsung gabung dari chat.
+                                        val rn = (RoomSession.state?.name ?: "Dengar Bareng").replace("|", " ").replace("]", " ").take(40)
+                                        SocialApi.dmSend(fr.userId, "[[room:$roomId|$rn]]")
+                                    }
                                 }
                             }
                         }

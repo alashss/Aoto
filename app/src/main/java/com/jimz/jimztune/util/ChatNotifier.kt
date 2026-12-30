@@ -80,7 +80,7 @@ object ChatNotifier {
             if (reply.isNotBlank()) return head + reply
             return b.substringAfter("”", "").trim().ifBlank { "Pesan baru" }
         }
-        return b.ifBlank { "Pesan baru" }
+        return com.jimz.jimztune.ui.social.richPreview(b).ifBlank { "Pesan baru" }
     }
 
     /** Dari push FCM. */

@@ -1,3 +1,10 @@
+## 2.101.0
+
+- Chat: baris alat baru di atas kolom ketik dengan panel Emoji (wajah, tangan & hati, musik & hewan) dan Stiker (24 stiker berwarna). Pesan yang hanya berisi emoji tampil besar. Chat global ikut dapat emoji dan stiker.
+- Chat teman: kirim foto, video (maks 20 MB), dan pesan suara (rekam, dengar di gelembung). Butuh bucket `chat-media`: jalankan `docs/chat-media.sql` sekali di Supabase.
+- Undangan room: saat mengundang teman, chat teman otomatis berisi kartu "Gabung" yang langsung membawa ke room tanpa buka menu Room.
+- Daftar percakapan dan notifikasi menampilkan "📷 Foto", "🎤 Pesan suara", dan seterusnya, bukan teks mentah.
+
 ## 2.100.0
 
 - Panel Owner: semua halaman dalam kini punya kepala gradien bergaya baru ("PANEL OWNER" + judul besar), label bagian dengan penanda warna, dan judul baris lebih tegas.

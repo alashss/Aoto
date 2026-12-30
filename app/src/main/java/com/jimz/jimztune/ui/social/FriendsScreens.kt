@@ -367,8 +367,8 @@ fun InboxScreen(onBack: () -> Unit) {
                     items(sorted, key = { it.userId }) { f ->
                         val preview = when {
                             f.lastBody == null -> f.playing?.let { "🎵 ${it.title}" } ?: "Mulai percakapan"
-                            f.lastMine -> "Kamu: " + f.lastBody
-                            else -> f.lastBody
+                            f.lastMine -> "Kamu: " + richPreview(f.lastBody.orEmpty())
+                            else -> richPreview(f.lastBody.orEmpty())
                         }
                         val eq = CosmeticsStore.map[f.userId]
                         PlateBox(eq?.plate, Modifier.fillMaxWidth().padding(horizontal = if (eq?.plate != null) 10.dp else 0.dp, vertical = if (eq?.plate != null) 3.dp else 0.dp)) {

@@ -310,7 +310,10 @@ fun DmScreen(userId: String, name: String, avatar: String?, onBack: () -> Unit) 
             }
             Text("✕", color = Color.White.copy(alpha = 0.6f), modifier = Modifier.clickable { replyTo = null }.padding(12.dp))
         }
+        var panel by remember { mutableStateOf(false) }
+        ChatTools(allowMedia = true, panelOpen = panel, onPanel = { panel = !panel }, send = { send(it) }, onError = { error = it })
         Composer(text, { text = it }, "Kirim pesan…", true, 500, sending, onSend = { send(text.trim()) }, onHeart = { send("❤️") })
+        if (panel) ChatEmojiPanel(onEmoji = { text = (text + it).take(500) }, onSticker = { panel = false; send("[[st:$it]]") })
     }
 }
 
@@ -349,8 +352,11 @@ private fun Bubble(m: DmMessage, first: Boolean, last: Boolean, isLast: Boolean,
                 }
             }
         }
-        if (big) {
-            Text("❤️", fontSize = 44.sp)
+        val rich = parseRich(body)
+        if (rich != null) {
+            RichBody(rich, mine)
+        } else if (big || isEmojiOnly(body)) {
+            Text(if (big) "❤️" else body.trim(), fontSize = 44.sp)
         } else {
             val r = 22.dp
             val tight = 6.dp
@@ -494,6 +500,17 @@ fun GlobalChatScreen(onBack: () -> Unit) {
                 }
                 Text("✕", color = Color.White.copy(alpha = 0.6f), modifier = Modifier.clickable { replyTo = null }.padding(8.dp))
             }
+            var gPanel by remember { mutableStateOf(false) }
+            fun sendG(raw: String) {
+                scope.launch {
+                    sending = true
+                    val err = SocialApi.chatSend(raw)
+                    error = err
+                    if (err == null) { SocialApi.chat().value?.let { snap = it; listState.scrollToItem(0) } }
+                    sending = false
+                }
+            }
+            if (!blocked) ChatTools(allowMedia = false, panelOpen = gPanel, onPanel = { gPanel = !gPanel }, send = { sendG(it) }, onError = { error = it })
             ChatComposer(text, { text = it }, !blocked, info?.maxLen ?: 255, sending) {
                 val raw = text.trim()
                 val body = if (rt != null) "↩ ${rt.name}: ${rt.body.substringAfter("\n").take(60)}\n$raw" else raw
@@ -505,6 +522,7 @@ fun GlobalChatScreen(onBack: () -> Unit) {
                     sending = false
                 }
             }
+            if (gPanel && !blocked) ChatEmojiPanel(onEmoji = { text = (text + it).take(info?.maxLen ?: 255) }, onSticker = { gPanel = false; sendG("[[st:$it]]") })
         }
         val am = actionFor
         BottomSheetLite(visible = am != null, onDismiss = { actionFor = null }) {
@@ -581,7 +599,7 @@ private fun ChatCardRow(m: ChatMessage, mine: Boolean, accent: Color, onLong: ()
                         quote, color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(vertical = 4.dp).glassLite(PackShape(6.dp)).clip(PackShape(6.dp)).padding(6.dp)
                     )
-                    Text(body, color = Color.White, fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 2.dp))
+                    GlobalBody(body)
                     Text(hourText(m.createdAt), color = Color.White.copy(alpha = 0.4f), fontSize = 10.sp, modifier = Modifier.align(Alignment.End).padding(top = 2.dp))
                 }
 
@@ -599,11 +617,20 @@ private fun ChatCardRow(m: ChatMessage, mine: Boolean, accent: Color, onLong: ()
                     quote, color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(vertical = 4.dp).glassLite(PackShape(6.dp)).clip(PackShape(6.dp)).padding(6.dp)
                 )
-                Text(body, color = Color.White, fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 2.dp))
+                GlobalBody(body)
                 Text(hourText(m.createdAt), color = Color.White.copy(alpha = 0.4f), fontSize = 10.sp, modifier = Modifier.align(Alignment.End).padding(top = 2.dp))
             }
         }
     }
+}
+
+/** Isi pesan chat global: stiker dan emoji besar kalau pesannya hanya itu, selain itu teks biasa. */
+@Composable
+private fun GlobalBody(body: String) {
+    val rich = parseRich(body)
+    if (rich is Rich.Sticker) Box(Modifier.padding(top = 4.dp)) { StickerTile(rich.emoji, 96.dp) }
+    else if (rich == null && isEmojiOnly(body)) Text(body.trim(), fontSize = 40.sp, modifier = Modifier.padding(top = 2.dp))
+    else Text(if (rich != null) richPreview(body) else body, color = Color.White, fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 2.dp))
 }
 
 
