@@ -131,7 +131,11 @@ class SearchViewModel : ViewModel() {
     private var suggestJob: Job? = null
 
     fun onQueryChange(q: String) {
+        // Keyboard kerap mengirim ulang teks yang sama (atau beda spasi saja) saat Enter/lepas fokus.
+        // Itu bukan ketikan baru, jangan buka lagi daftar saran yang baru ditutup.
+        val same = q.trim() == query.trim()
         query = q
+        if (same) return
         showSuggestions = true
         suggestJob?.cancel()
         val t = q.trim()

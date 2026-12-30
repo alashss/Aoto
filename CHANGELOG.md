@@ -1,3 +1,7 @@
+## 2.99.3
+
+- Pencarian: menekan Enter di keyboard kini langsung menampilkan hasil lagu, tidak lagi memunculkan saran pencarian lagi (keyboard mengirim ulang teks yang sama sehingga saran terbuka kembali).
+
 ## 2.99.2
 
 - Pemutar: tab Cover/Lirik/Antrean tidak lagi patah huruf-demi-huruf ke bawah di HP berfont besar atau layar sempit. Teks tab satu baris, baris tab bisa digeser, dan jaraknya dirapatkan.
