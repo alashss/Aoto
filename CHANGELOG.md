@@ -1,3 +1,9 @@
+## 2.99.4
+
+- Mode Lirik: menu titik tiga/pengaturan lirik (karaoke, poster, sumber lirik, ukuran, terjemahan, geser waktu) kini ada juga di Mode Lirik, portrait maupun lanskap.
+- Sumber lirik: sumber yang tidak punya lirik untuk lagu itu tidak lagi ditampilkan (dulu tampil pudar).
+- Pemutaran: sumber cadangan (Piped/Invidious) kini ikut berlomba paralel setelah 3 detik, tidak menunggu semua sumber utama gagal dulu, jadi lagu tidak lagi "loading lama lalu gagal". Prefetch lagu di Beranda dan hasil pencarian diperbanyak agar lagu yang diketuk langsung mulai.
+
 ## 2.99.3
 
 - Pencarian: menekan Enter di keyboard kini langsung menampilkan hasil lagu, tidak lagi memunculkan saran pencarian lagi (keyboard mengirim ulang teks yang sama sehingga saran terbuka kembali).

@@ -213,7 +213,7 @@ class SearchViewModel : ViewModel() {
                         else -> com.jimz.jimztune.data.search.SmartSearch.songs(q)
                     }
                     // Siapkan alamat audio 3 hasil teratas: ketukan pertama langsung berbunyi.
-                    result.items.filter { it.type == SearchType.SONG }.take(3).forEach { com.jimz.jimztune.data.stream.StreamResolver.prefetch(it.id) }
+                    result.items.filter { it.type == SearchType.SONG }.take(5).forEach { com.jimz.jimztune.data.stream.StreamResolver.prefetch(it.id) }
                     SearchUiState.Success(result.items, result.source)
                 }
             } catch (e: CancellationException) {

@@ -164,9 +164,12 @@ object StreamResolver {
         val skip = failed[videoId].orEmpty().toSet()
         val errors = mutableListOf<String>()
 
-        for ((group, timeout) in groups) {
-            val candidates = group.filter { it.name !in skip }.ifEmpty { group }
-            val winner = race(candidates, videoId, errors, timeout)
+        // Semua sumber dalam satu lomba: Piped/Invidious ikut berlari lebih lambat (3 detik) sebagai cadangan paralel,
+        // bukan menunggu semua sumber utama gagal dulu (dulu bisa 15-20 detik sebelum lagu gagal diputar).
+        run {
+            val all = groups.flatMap { it.first }
+            val candidates = all.filter { it.name !in skip }.ifEmpty { all }
+            val winner = race(candidates, videoId, errors, 11_000L)
             if (winner != null) {
                 val now = System.currentTimeMillis()
                 // URL YouTube memuat waktu kedaluwarsanya sendiri (parameter expire); pakai itu dengan sisa 10 menit.
@@ -176,7 +179,7 @@ object StreamResolver {
                 lastProvider[videoId] = winner.first
                 weakUntil.remove(winner.first)
                 if (winner.first == "NewPipe") newPipeDownUntil = 0L
-                if (winner.first != "NewPipe" && group === groups.first().first) lastFastWin.set(now)
+                if (winner.first != "NewPipe" && winner.first != "Piped" && winner.first != "Invidious") lastFastWin.set(now)
                 PlaybackDiagnostics.add("Sumber audio: ${winner.first}")
                 return winner.second
             }
@@ -237,7 +240,8 @@ object StreamResolver {
                 // NewPipe adalah sumber UTAMA: langsung jalan tanpa menunggu. Klien YouTube langsung menjadi cadangan yang baru
                 // ikut berlomba setelah NewPipe diberi waktu [NEWPIPE_HEAD_START_MS]. Kalau NewPipe baru saja gagal, cadangan
                 // langsung jalan tanpa menunggu (supaya tidak ada jeda sia-sia). Klien yang baru ditolak server (lemah) menunggu lebih lama.
-                if (p.name != "NewPipe" && group.size > 1) {
+                if ((p.name == "Piped" || p.name == "Invidious") && group.size > 2) delay(3_000L)
+                if (p.name != "NewPipe" && p.name != "Piped" && p.name != "Invidious" && group.size > 1) {
                     val wait = if (isNewPipeDown()) 0L else NEWPIPE_HEAD_START_MS
                     val extra = if (isWeak(p.name)) 400L else 0L
                     if (wait + extra > 0L) delay(wait + extra)

@@ -128,6 +128,7 @@ private fun LyricsModeScreen(player: PlayerViewModel) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 TopRow(song.title, song.subtitle, Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
                 ModeSwitch(Modifier.padding(horizontal = 14.dp).padding(bottom = 6.dp))
+                ModeLyricsMenu(player, song.title, song.subtitle, song.thumbnailUrl, Modifier.align(Alignment.End).padding(horizontal = 14.dp))
                 LyricsFeed(player, Modifier.weight(1f).fillMaxWidth().padding(horizontal = 22.dp), 1.2f)
                 Controls(player, Modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 14.dp, bottom = 26.dp))
             }
@@ -143,10 +144,32 @@ private fun LyricsModeScreen(player: PlayerViewModel) {
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     LyricsFeed(player, Modifier.fillMaxSize(), 1.35f)
                     Row(Modifier.align(Alignment.TopEnd), verticalAlignment = Alignment.CenterVertically) { TopButtons(showSwitch = true) }
+                    ModeLyricsMenu(player, song.title, song.subtitle, song.thumbnailUrl, Modifier.align(Alignment.TopEnd).padding(top = 52.dp))
                 }
             }
         }
     }
+}
+
+/** Menu lirik (karaoke, poster, sumber lirik, ukuran, terjemahan) yang sama dengan di halaman lirik pemutar. */
+@Composable
+private fun ModeLyricsMenu(player: PlayerViewModel, title: String, subtitle: String, cover: String?, modifier: Modifier) {
+    val st = player.lyrics
+    if (st !is com.jimz.jimztune.data.lyrics.LyricsState.Ready) return
+    LyricsSettingsButton(
+        state = st,
+        translation = player.translation,
+        positionMs = player.ui.positionMs,
+        songTitle = title,
+        songArtist = subtitle.substringBefore(" • ").trim(),
+        songCover = cover,
+        onTranscribe = player::transcribeLyrics,
+        onRetry = player::retryLyrics,
+        onNextSource = player::nextLyricsSource,
+        onPickSource = player::pickLyricsSource,
+        onTranslationChanged = player::refreshTranslation,
+        modifier = modifier
+    )
 }
 
 @Composable

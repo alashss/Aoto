@@ -57,8 +57,9 @@ fun LyricSourceSheet(
                     onDismiss()
                 }
             )
-            state.sources.forEach { s ->
-                val ok = s.index >= 0
+            // Hanya sumber yang benar-benar punya lirik untuk lagu ini; yang kosong disembunyikan.
+            state.sources.filter { it.index >= 0 }.forEach { s ->
+                val ok = true
                 SourceRow(
                     title = s.name,
                     subtitle = s.kind,
