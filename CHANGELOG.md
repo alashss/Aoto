@@ -1,3 +1,9 @@
+## 2.100.0
+
+- Panel Owner: semua halaman dalam kini punya kepala gradien bergaya baru ("PANEL OWNER" + judul besar), label bagian dengan penanda warna, dan judul baris lebih tegas.
+- Aoto Rewind: pengaturannya dipindah dari Setelan/Studio ke Panel Owner (Kontrol app). User biasa tidak lagi punya menu Rewind di sana.
+- Catatan lagu: jam lirik hanya maju saat suara benar-benar berjalan (tidak saat memuat) dan didahulukan 0,26 detik agar teks tidak telat; transisi antarbaris lebih cepat dan sedikit membesar/mengecil.
+
 ## 2.99.4
 
 - Mode Lirik: menu titik tiga/pengaturan lirik (karaoke, poster, sumber lirik, ukuran, terjemahan, geser waktu) kini ada juga di Mode Lirik, portrait maupun lanskap.

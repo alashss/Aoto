@@ -244,7 +244,6 @@ fun SettingsScreen(
             GroupCard(modifier = Modifier.padding(horizontal = 16.dp)) {
                 SettingRow(Icons.Rounded.AutoAwesome, "Studio Aoto", "Lab suara, tebak lirik, gacha, mood, mode mobil", { showStudio = true }, trailing = { HubChevron() })
                 RowDivider()
-                SettingRow(Icons.Rounded.Insights, "Aoto Rewind", "Rangkuman musik setahun, atur kapan muncul", { showRewind = true }, trailing = { HubChevron() })
                 RowDivider()
                 SettingRow(Icons.Rounded.DirectionsCar, "Mode mobil", "Tombol besar untuk dipakai sambil berkendara", { showCar = true }, trailing = { HubChevron() })
                 if (remote.featureOn("streak")) {

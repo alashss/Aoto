@@ -102,7 +102,7 @@ fun ClipView(lines: List<ClipLine>, clockMs: Long, size: TextUnit, modifier: Mod
     Box(modifier, contentAlignment = Alignment.Center) {
         AnimatedContent(
             targetState = idx,
-            transitionSpec = { (slideInVertically(tween(380)) { it / 2 } + fadeIn(tween(380))) togetherWith (slideOutVertically(tween(260)) { -it / 2 } + fadeOut(tween(220))) },
+            transitionSpec = { (slideInVertically(tween(300)) { it / 2 } + fadeIn(tween(300)) + androidx.compose.animation.scaleIn(tween(300), initialScale = 0.92f)) togetherWith (slideOutVertically(tween(220)) { -it / 2 } + fadeOut(tween(180)) + androidx.compose.animation.scaleOut(tween(220), targetScale = 0.94f)) },
             label = "clipLine"
         ) { i ->
             val ln = lines[i.coerceIn(0, lines.lastIndex)]
@@ -174,11 +174,13 @@ fun rememberNoteClipClock(song: SearchItem?, lines: List<ClipLine>, player: Play
     val onSong = song != null && ui.current?.id == song.id
     LaunchedEffect(ui.positionMs) { if (onSong && start != null && ui.positionMs > end) player.seekTo(start) }
     var smooth by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(ui.positionMs, ui.isPlaying, onSong) {
+    LaunchedEffect(ui.positionMs, ui.isPlaying, ui.isBuffering, onSong) {
         // Contoh posisi dari pemutar datang tiap ~0,5 detik dan sedikit basi: kalau selisihnya kecil, teruskan jam halus
         // (jangan loncat mundur, itu yang bikin lirik terasa tidak pas); kalau jauh (seek/ulang potongan), ikuti pemutar.
-        if (!ui.isPlaying || !onSong || kotlin.math.abs(ui.positionMs - smooth) > 450L) smooth = ui.positionMs
-        if (!ui.isPlaying || !onSong) return@LaunchedEffect
+        // Jam hanya maju saat suara benar-benar berjalan (bukan saat masih memuat), supaya lirik tidak mendahului atau tertinggal.
+        val running = ui.isPlaying && !ui.isBuffering
+        if (!running || !onSong || kotlin.math.abs(ui.positionMs - smooth) > 450L) smooth = ui.positionMs
+        if (!running || !onSong) return@LaunchedEffect
         val base = smooth
         val t0 = System.nanoTime()
         while (true) withFrameMillis { smooth = base + (System.nanoTime() - t0) / 1_000_000 }
@@ -200,5 +202,8 @@ fun rememberNoteClipClock(song: SearchItem?, lines: List<ClipLine>, player: Play
             }
         }
     }
-    return if (onSong) smooth else (start ?: 0L)
+    // Tampilan baris butuh ~0,25 detik (animasi + gambar layar) untuk terlihat, jadi jam dimajukan sedikit agar teks tepat waktu.
+    return if (onSong) smooth + CLIP_LEAD_MS else (start ?: 0L)
 }
+
+private const val CLIP_LEAD_MS = 260L
