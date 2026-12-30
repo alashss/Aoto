@@ -1,3 +1,7 @@
+## 2.102.0
+
+- Stiker dari WhatsApp: tahan stiker di WhatsApp, Bagikan, pilih Aoto, dan stikernya masuk ke tab "Stikerku" di panel stiker chat. Bisa juga tekan "+" untuk memilih file stiker (.webp/.png) dari galeri atau File. Stikerku dikirim ke chat teman sebagai gambar stiker tanpa gelembung (maks 2 MB per stiker, perlu bucket chat-media).
+
 ## 2.101.0
 
 - Chat: baris alat baru di atas kolom ketik dengan panel Emoji (wajah, tangan & hati, musik & hewan) dan Stiker (24 stiker berwarna). Pesan yang hanya berisi emoji tampil besar. Chat global ikut dapat emoji dan stiker.

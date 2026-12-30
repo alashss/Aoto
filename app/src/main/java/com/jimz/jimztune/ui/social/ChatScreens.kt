@@ -313,7 +313,18 @@ fun DmScreen(userId: String, name: String, avatar: String?, onBack: () -> Unit) 
         var panel by remember { mutableStateOf(false) }
         ChatTools(allowMedia = true, panelOpen = panel, onPanel = { panel = !panel }, send = { send(it) }, onError = { error = it })
         Composer(text, { text = it }, "Kirim pesan…", true, 500, sending, onSend = { send(text.trim()) }, onHeart = { send("❤️") })
-        if (panel) ChatEmojiPanel(onEmoji = { text = (text + it).take(500) }, onSticker = { panel = false; send("[[st:$it]]") })
+        val stkCtx = androidx.compose.ui.platform.LocalContext.current
+        if (panel) ChatEmojiPanel(
+            onEmoji = { text = (text + it).take(500) },
+            onSticker = { panel = false; send("[[st:$it]]") },
+            onMySticker = { f ->
+                panel = false
+                scope.launch {
+                    val (url, err) = ChatMedia.sticker(stkCtx, f)
+                    if (url != null) send("[[stk:$url]]") else error = err
+                }
+            }
+        )
     }
 }
 

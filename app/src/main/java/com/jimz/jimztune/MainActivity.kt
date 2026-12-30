@@ -107,6 +107,7 @@ class MainActivity : ComponentActivity() {
         handleRewindIntent(intent)
         handleChatIntent(intent)
         handleSongIntent(intent)
+        handleStickerIntent(intent)
         scheduleChatCheck()
         // Aplikasi dibuka dari tautan jimztune://auth (login Google / konfirmasi email) saat belum berjalan.
         if (savedInstanceState == null) handleAuthIntent(intent)
@@ -158,11 +159,27 @@ class MainActivity : ComponentActivity() {
         handleLockIntent(intent)
         handleChatIntent(intent)
         handleSongIntent(intent)
+        handleStickerIntent(intent)
         handleAuthIntent(intent)
         handleRewindIntent(intent)
     }
 
     /** Kode lagu (aoto://s/ID) dibuka: antrekan untuk diputar. */
+    /** Stiker/gambar yang dibagikan ke Aoto (mis. dari WhatsApp) masuk ke koleksi "Stikerku". */
+    @Suppress("DEPRECATION")
+    private fun handleStickerIntent(intent: Intent?) {
+        val i = intent ?: return
+        if (i.action != Intent.ACTION_SEND && i.action != Intent.ACTION_SEND_MULTIPLE) return
+        if (i.type?.startsWith("image/") != true) return
+        val uris = ArrayList<android.net.Uri>()
+        if (i.action == Intent.ACTION_SEND) (i.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM))?.let { uris.add(it) }
+        else i.getParcelableArrayListExtra<android.net.Uri>(Intent.EXTRA_STREAM)?.let { uris.addAll(it) }
+        i.action = null
+        if (uris.isEmpty()) return
+        val n = com.jimz.jimztune.ui.social.MyStickers.add(this, uris)
+        android.widget.Toast.makeText(this, if (n > 0) "$n stiker ditambahkan ke Stikerku (buka panel stiker di chat)" else "Gambar tidak bisa ditambahkan (maks 2 MB)", android.widget.Toast.LENGTH_LONG).show()
+    }
+
     private fun handleSongIntent(intent: Intent?) {
         val song = com.jimz.jimztune.util.SongCode.parse(intent?.data?.toString()) ?: return
         intent?.data = null

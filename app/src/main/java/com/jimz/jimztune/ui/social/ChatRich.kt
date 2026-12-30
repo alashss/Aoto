@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.item
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -87,6 +88,7 @@ internal sealed class Rich {
     data class Vid(val url: String) : Rich()
     data class Voice(val url: String, val ms: Long) : Rich()
     data class Sticker(val emoji: String) : Rich()
+    data class StickerImg(val url: String) : Rich()
     data class RoomInvite(val id: String, val name: String) : Rich()
 }
 
@@ -102,6 +104,7 @@ internal fun parseRich(b: String): Rich? {
         "vid" -> Rich.Vid(v)
         "vn" -> Rich.Voice(v.substringBefore('|'), v.substringAfter('|', "0").toLongOrNull() ?: 0L)
         "st" -> Rich.Sticker(v)
+        "stk" -> Rich.StickerImg(v)
         "room" -> Rich.RoomInvite(v.substringBefore('|'), v.substringAfter('|', "Dengar Bareng"))
         else -> null
     }
@@ -112,7 +115,7 @@ internal fun richPreview(b: String): String = when (parseRich(b)) {
     is Rich.Img -> "📷 Foto"
     is Rich.Vid -> "🎬 Video"
     is Rich.Voice -> "🎤 Pesan suara"
-    is Rich.Sticker -> "Stiker"
+    is Rich.Sticker, is Rich.StickerImg -> "Stiker"
     is Rich.RoomInvite -> "🎧 Ajakan dengar bareng"
     null -> b
 }
@@ -174,6 +177,15 @@ internal object ChatMedia {
         } catch (e: Exception) {
             null to "Gagal membaca video"
         }
+    }
+
+    suspend fun sticker(ctx: Context, f: File): Pair<String?, String?> = withContext(Dispatchers.IO) {
+        MyStickers.cachedUrl(ctx, f)?.let { return@withContext it to null }
+        try {
+            val r = put(f.readBytes(), MyStickers.mime(f), f.extension.ifBlank { "webp" })
+            r.first?.let { MyStickers.cacheUrl(ctx, f, it) }
+            r
+        } catch (e: Exception) { null to "Gagal membaca stiker" }
     }
 
     suspend fun voice(file: File): Pair<String?, String?> = withContext(Dispatchers.IO) {
@@ -255,12 +267,21 @@ internal fun StickerTile(emoji: String, size: androidx.compose.ui.unit.Dp, onCli
 }
 
 @Composable
-internal fun ChatEmojiPanel(onEmoji: (String) -> Unit, onSticker: (String) -> Unit) {
+internal fun ChatEmojiPanel(onEmoji: (String) -> Unit, onSticker: (String) -> Unit, onMySticker: ((File) -> Unit)? = null) {
     var tab by remember { mutableStateOf(0) }
+    val ctx = LocalContext.current
+    var mine by remember { mutableStateOf(MyStickers.list(ctx)) }
+    val addPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
+        if (uris.isNotEmpty()) {
+            val n = MyStickers.add(ctx, uris)
+            mine = MyStickers.list(ctx)
+            Toast.makeText(ctx, if (n > 0) "$n stiker ditambahkan" else "Tidak ada stiker yang bisa ditambahkan (maks 2 MB)", Toast.LENGTH_SHORT).show()
+        }
+    }
     val accent = LocalCoverTheme.current.accent
     Column(Modifier.fillMaxWidth().height(268.dp).background(Color.Black.copy(alpha = 0.28f))) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            (EMOJI_TABS.map { it.first } + "Stiker").forEachIndexed { i, label ->
+            ((EMOJI_TABS.map { it.first } + "Stiker") + (if (onMySticker != null) listOf("Stikerku") else emptyList())).forEachIndexed { i, label ->
                 Box(
                     Modifier.clip(RoundedCornerShape(50)).background(if (tab == i) accent.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.07f))
                         .clickable { tab = i }.padding(horizontal = 14.dp, vertical = 6.dp)
@@ -272,10 +293,28 @@ internal fun ChatEmojiPanel(onEmoji: (String) -> Unit, onSticker: (String) -> Un
             LazyVerticalGrid(GridCells.Adaptive(44.dp), Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
                 items(list) { e -> Box(Modifier.size(44.dp).clickable { onEmoji(e) }, Alignment.Center) { Text(e, fontSize = 26.sp) } }
             }
-        } else {
+        } else if (tab == EMOJI_TABS.size) {
             LazyVerticalGrid(GridCells.Adaptive(76.dp), Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(STICKERS) { s -> StickerTile(s.first, 72.dp) { onSticker(s.first) } }
             }
+        } else {
+            LazyVerticalGrid(GridCells.Adaptive(76.dp), Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    Box(Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.1f)).clickable { addPicker.launch("image/*") }, Alignment.Center) {
+                        Text("+", color = Color.White, fontSize = 30.sp)
+                    }
+                }
+                items(mine) { f ->
+                    AsyncImage(
+                        f, "Stiker", contentScale = ContentScale.Fit,
+                        modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)).clickable { onMySticker?.invoke(f) }
+                    )
+                }
+            }
+            if (mine.isEmpty()) Text(
+                "Dari WhatsApp: tahan stikernya → Bagikan → pilih Aoto. Atau tekan + untuk memilih file stiker (.webp) dari galeri/File.",
+                color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
         }
     }
 }
@@ -399,6 +438,7 @@ internal fun RichBody(r: Rich, mine: Boolean) {
         }
         is Rich.Voice -> VoiceBubble(r, mine)
         is Rich.Sticker -> StickerTile(r.emoji, 118.dp)
+        is Rich.StickerImg -> AsyncImage(r.url, "Stiker", contentScale = ContentScale.Fit, modifier = Modifier.size(132.dp))
         is Rich.RoomInvite -> RoomInviteCard(r, mine)
     }
 }

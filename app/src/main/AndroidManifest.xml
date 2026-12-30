@@ -58,6 +58,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="aoto" android:host="s" />
             </intent-filter>
+            <!-- Impor stiker: bagikan gambar/stiker (mis. dari WhatsApp) ke Aoto -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
             <!-- Tautan web bagikan: https://domainmu/p/KODE (domain dari SHARE_BASE_URL saat build) -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
