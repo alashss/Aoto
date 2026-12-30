@@ -1,3 +1,7 @@
+## 2.102.1
+
+- Perbaikan build (impor yang salah di panel stiker).
+
 ## 2.102.0
 
 - Stiker dari WhatsApp: tahan stiker di WhatsApp, Bagikan, pilih Aoto, dan stikernya masuk ke tab "Stikerku" di panel stiker chat. Bisa juga tekan "+" untuk memilih file stiker (.webp/.png) dari galeri atau File. Stikerku dikirim ke chat teman sebagai gambar stiker tanpa gelembung (maks 2 MB per stiker, perlu bucket chat-media).
