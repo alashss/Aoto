@@ -36,7 +36,20 @@ object MyStickers {
         return ok
     }
 
-    fun remove(f: File) { f.delete(); }
+    /** Menyimpan stiker buatan sendiri (hasil pangkas) sebagai WebP. */
+    fun addBitmap(ctx: Context, bmp: android.graphics.Bitmap): Boolean = try {
+        if (list(ctx).size >= MAX_COUNT) false else {
+            val fmt = if (android.os.Build.VERSION.SDK_INT >= 30) android.graphics.Bitmap.CompressFormat.WEBP_LOSSY
+            else @Suppress("DEPRECATION") android.graphics.Bitmap.CompressFormat.WEBP
+            File(dir(ctx), "${System.currentTimeMillis()}_mk.webp").outputStream().use { bmp.compress(fmt, 92, it) }
+            true
+        }
+    } catch (_: Exception) { false }
+
+    fun remove(ctx: Context, f: File) {
+        f.delete()
+        prefs(ctx).edit().remove(f.name).apply()
+    }
 
     fun mime(f: File): String = when (f.extension.lowercase()) {
         "webp" -> "image/webp"; "png" -> "image/png"; "gif" -> "image/gif"; else -> "image/jpeg"

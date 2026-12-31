@@ -13,7 +13,14 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -83,8 +90,8 @@ import java.io.File
  * diunggah ke bucket publik `chat-media` (lihat docs/chat-media.sql).
  */
 internal sealed class Rich {
-    data class Img(val url: String) : Rich()
-    data class Vid(val url: String) : Rich()
+    data class Img(val url: String, val caption: String = "") : Rich()
+    data class Vid(val url: String, val caption: String = "") : Rich()
     data class Voice(val url: String, val ms: Long) : Rich()
     data class Sticker(val emoji: String) : Rich()
     data class StickerImg(val url: String) : Rich()
@@ -93,14 +100,23 @@ internal sealed class Rich {
 
 internal fun parseRich(b: String): Rich? {
     val t = b.trim()
-    if (!t.startsWith("[[") || !t.endsWith("]]")) return null
+    if (!t.startsWith("[[")) return null
+    val kind0 = t.substring(2).substringBefore(':', "")
+    if (kind0 == "img" || kind0 == "vid") {
+        // Foto/video boleh diikuti keterangan: [[img:URL]]keterangan
+        val close = t.indexOf("]]")
+        if (close < 0) return null
+        val url = t.substring(2, close).substringAfter(':', "")
+        if (url.isBlank()) return null
+        val cap = t.substring(close + 2).trim()
+        return if (kind0 == "img") Rich.Img(url, cap) else Rich.Vid(url, cap)
+    }
+    if (!t.endsWith("]]")) return null
     val inner = t.substring(2, t.length - 2)
     val kind = inner.substringBefore(':', "")
     val v = inner.substringAfter(':', "")
     if (v.isBlank()) return null
     return when (kind) {
-        "img" -> Rich.Img(v)
-        "vid" -> Rich.Vid(v)
         "vn" -> Rich.Voice(v.substringBefore('|'), v.substringAfter('|', "0").toLongOrNull() ?: 0L)
         "st" -> Rich.Sticker(v)
         "stk" -> Rich.StickerImg(v)
@@ -110,9 +126,9 @@ internal fun parseRich(b: String): Rich? {
 }
 
 /** Teks ringkas untuk daftar percakapan / notifikasi. */
-internal fun richPreview(b: String): String = when (parseRich(b)) {
-    is Rich.Img -> "📷 Foto"
-    is Rich.Vid -> "🎬 Video"
+internal fun richPreview(b: String): String = when (val r0 = parseRich(b)) {
+    is Rich.Img -> "📷 " + r0.caption.ifBlank { "Foto" }
+    is Rich.Vid -> "🎬 " + r0.caption.ifBlank { "Video" }
     is Rich.Voice -> "🎤 Pesan suara"
     is Rich.Sticker, is Rich.StickerImg -> "Stiker"
     is Rich.RoomInvite -> "🎧 Ajakan dengar bareng"
@@ -144,7 +160,7 @@ internal object ChatMedia {
         val path = "$me/${System.currentTimeMillis()}.$ext"
         val r = CloudApi.bytes("/storage/v1/object/chat-media/$path", bytes, mime, token)
         return if (r.ok) CloudApi.publicUrl("chat-media", path) to null
-        else null to (if (r.code == 404 || r.body.contains("Bucket not found", true)) "Penyimpanan chat belum disiapkan owner." else CloudApi.errorText(r))
+        else null to (if (r.code == 404 || r.body.contains("Bucket not found", true)) "Penyimpanan chat belum dibuat. Owner: jalankan docs/chat-media.sql di Supabase." else CloudApi.errorText(r))
     }
 
     suspend fun image(ctx: Context, uri: Uri): Pair<String?, String?> = withContext(Dispatchers.IO) {
@@ -160,6 +176,19 @@ internal object ChatMedia {
             val out = if (scale < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt(), (bmp.height * scale).toInt(), true) else bmp
             val bos = ByteArrayOutputStream()
             out.compress(Bitmap.CompressFormat.JPEG, 82, bos)
+            put(bos.toByteArray(), "image/jpeg", "jpg")
+        } catch (e: Exception) {
+            null to "Gagal memproses foto"
+        }
+    }
+
+    /** Foto hasil sunting (sudah dipangkas): perkecil bila perlu lalu unggah sebagai JPEG. */
+    suspend fun bitmap(bmp: Bitmap): Pair<String?, String?> = withContext(Dispatchers.IO) {
+        try {
+            val scale = 1280f / maxOf(bmp.width, bmp.height)
+            val out = if (scale < 1f) Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt().coerceAtLeast(1), (bmp.height * scale).toInt().coerceAtLeast(1), true) else bmp
+            val bos = ByteArrayOutputStream()
+            out.compress(Bitmap.CompressFormat.JPEG, 85, bos)
             put(bos.toByteArray(), "image/jpeg", "jpg")
         } catch (e: Exception) {
             null to "Gagal memproses foto"
@@ -241,10 +270,17 @@ internal class VoiceRec(private val ctx: Context) {
 
 // ------------------------------------------------------------------ bilah alat + panel emoji
 
+private fun em(s: String) = s.trim().split(Regex("\\s+"))
+
 private val EMOJI_TABS: List<Pair<String, List<String>>> = listOf(
-    "😀" to ("😀 😃 😄 😁 😆 😅 😂 🤣 🥲 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🥸 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🫣 🤭 🤫 😶 😐 😑 😬 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕").split(" "),
-    "👍" to ("👍 👎 👌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ ✋ 🤚 🖐 🖖 👋 🤝 🙏 👏 🙌 🫶 👐 🤲 💪 🫡 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❤️‍🔥 💕 💞 💓 💗 💖 💘 💝 💯 ✨ 🔥 ⭐ 🌟 💥 💫 💦 💤").split(" "),
-    "🎶" to ("🎶 🎵 🎧 🎤 🎸 🎹 🥁 🎷 🎺 🎻 📻 🎼 🪩 🎉 🎊 🎈 🎁 🏆 🥇 👑 🚀 🌈 ☀️ 🌙 ⚡ 🍀 🌹 🌸 🍕 🍔 🍟 🍿 🍩 🍪 🍫 ☕ 🧋 🍺 🥂 🐶 🐱 🐻 🐼 🐨 🦊 🐸 🐵 🦄 🐧 🐣").split(" ")
+    "😀" to em("😀 😃 😄 😁 😆 😅 😂 🤣 ☺️ 😊 😇 🙂 🙃 😉 😌 😍 🥰 😘 😗 😙 😚 😋 😛 😝 😜 🤪 🤨 🧐 🤓 😎 🤩 🥳 😏 😒 😞 😔 😟 😕 🙁 ☹️ 😣 😖 😫 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 😥 😓 🤗 🤔 🤭 🤫 🤥 😶 😐 😑 😬 🙄 😯 😦 😧 😮 😲 🥱 😴 🤤 😪 😵 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤕 🤑 🤠 😈 👿 👹 👺 🤡 💩 👻 💀 ☠️ 👽 👾 🤖 🎃 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🙈 🙉 🙊"),
+    "👋" to em("👍 👎 👌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ ✋ 🤚 🖐 🖖 👋 🤝 🙏 👏 🙌 👐 🤲 💪 🦾 🖕 ✍️ 🤳 💅 👀 👅 👄 👶 🧒 👦 👧 🧑 👨 👩 🧓 👴 👵 🙍 🙎 🙅 🙆 💁 🙋 🙇 🤦 🤷 💃 🕺 👯 🧘 🏃 🚶 👑 🎩 👓 🕶 👔 👕 👖 👗 👟 👠 🎒 💄"),
+    "🐶" to em("🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐜 🐢 🐍 🦎 🐙 🦑 🦐 🦀 🐠 🐟 🐬 🐳 🦈 🐊 🐘 🦒 🦓 🐪 🌵 🌲 🌳 🌴 🌱 🌿 🍀 🍁 🍂 🌺 🌻 🌹 🌷 🌸 💐 🌈 ☀️ 🌙 ⭐ ⚡ ❄️ 🔥 💧 🌊"),
+    "🍔" to em("🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🍆 🥕 🌽 🌶 🥔 🍞 🧀 🥚 🍳 🥞 🥓 🍖 🍗 🌭 🍔 🍟 🍕 🌮 🌯 🥗 🍝 🍜 🍲 🍛 🍣 🍱 🍤 🍙 🍚 🍢 🍡 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🍫 🍬 🍭 🍿 ☕ 🍵 🥤 🍺 🍻 🥂 🍷 🍹 🍼 🥛"),
+    "🎶" to em("🎶 🎵 🎧 🎤 🎸 🎹 🥁 🎷 🎺 🎻 📻 🎼 🎉 🎊 🎈 🎁 🏆 🥇 🥈 🥉 ⚽ 🏀 🏈 ⚾ 🎾 🏐 🏓 🏸 🥊 🎯 🎮 🕹 🎲 🧩 🎬 🎨 🎭 🎪 🎰"),
+    "🚗" to em("🚗 🚕 🚙 🚌 🚎 🏎 🚓 🚑 🚒 🚚 🚜 🏍 🛵 🚲 🛴 ✈️ 🚀 🛸 🚁 ⛵ 🚤 🚢 🚂 🚇 🏠 🏢 🏫 🏥 🏦 🏨 🏰 🗼 🗽 ⛪ 🕌 🌋 🏝 🏖 ⛰ 🗻 🌅 🌃 🌉 🎡 🎢 📍 🗺 🧭"),
+    "💡" to em("📱 💻 ⌨️ 🖥 🖨 📷 📹 🎥 📺 ⏰ ⌚ 💡 🔦 🔋 🔌 💰 💵 💳 💎 🔧 🔨 ⚙️ 🔑 🔒 🔓 🔔 📢 📌 📎 ✂️ 📝 📚 📖 ✏️ 🖊 📦 🛒 🧸 🕯 🔮 🧿 💊"),
+    "❤️" to em("❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 💯 ✨ 🌟 💥 💫 💦 💤 ✅ ❌ ❓ ❗ ‼️ ⚠️ 🔞 ♻️ ➕ ➖ ➗ ✔️ ☑️ 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🔶 🔷 ▶️ ⏸ ⏩ ⏪ 🔀 🔁 🔊 🔇 ➡️ ⬅️ ⬆️ ⬇️ 🆗 🆒 🆕 🔝 🔜 💲")
 )
 
 private val STICKERS = listOf(
@@ -265,22 +301,46 @@ internal fun StickerTile(emoji: String, size: androidx.compose.ui.unit.Dp, onCli
     ) { Text(emoji, fontSize = (size.value * 0.55f).sp) }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun ChatEmojiPanel(onEmoji: (String) -> Unit, onSticker: (String) -> Unit, onMySticker: ((File) -> Unit)? = null) {
+internal fun ChatEmojiPanel(onEmoji: (String) -> Unit, onMySticker: ((File) -> Unit)? = null) {
     var tab by remember { mutableStateOf(0) }
     val ctx = LocalContext.current
     var mine by remember { mutableStateOf(MyStickers.list(ctx)) }
-    val addPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
+    var makeUri by remember { mutableStateOf<Uri?>(null) }
+    var delFile by remember { mutableStateOf<File?>(null) }
+    val importPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
         if (uris.isNotEmpty()) {
             val n = MyStickers.add(ctx, uris)
             mine = MyStickers.list(ctx)
             Toast.makeText(ctx, if (n > 0) "$n stiker ditambahkan" else "Tidak ada stiker yang bisa ditambahkan (maks 2 MB)", Toast.LENGTH_SHORT).show()
         }
     }
+    val makePicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) makeUri = uri }
     val accent = LocalCoverTheme.current.accent
+    val labels = EMOJI_TABS.map { it.first } + (if (onMySticker != null) listOf("Stikerku") else emptyList())
+    makeUri?.let { u ->
+        MediaEditorDialog(u, EditMode.Sticker, onCancel = { makeUri = null }) { bmp, _ ->
+            val ok = MyStickers.addBitmap(ctx, bmp)
+            mine = MyStickers.list(ctx)
+            if (ok) null else "Gagal menyimpan stiker"
+        }
+    }
+    delFile?.let { f ->
+        AlertDialog(
+            onDismissRequest = { delFile = null },
+            title = { Text("Hapus stiker?") },
+            text = { Text("Stiker ini dihapus dari koleksimu. Pesan yang sudah terkirim tidak berubah.") },
+            confirmButton = { TextButton(onClick = { MyStickers.remove(ctx, f); mine = MyStickers.list(ctx); delFile = null }) { Text("Hapus") } },
+            dismissButton = { TextButton(onClick = { delFile = null }) { Text("Batal") } }
+        )
+    }
     Column(Modifier.fillMaxWidth().height(268.dp).background(Color.Black.copy(alpha = 0.28f))) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            ((EMOJI_TABS.map { it.first } + "Stiker") + (if (onMySticker != null) listOf("Stikerku") else emptyList())).forEachIndexed { i, label ->
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            labels.forEachIndexed { i, label ->
                 Box(
                     Modifier.clip(RoundedCornerShape(50)).background(if (tab == i) accent.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.07f))
                         .clickable { tab = i }.padding(horizontal = 14.dp, vertical = 6.dp)
@@ -292,26 +352,36 @@ internal fun ChatEmojiPanel(onEmoji: (String) -> Unit, onSticker: (String) -> Un
             LazyVerticalGrid(GridCells.Adaptive(44.dp), Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
                 items(list) { e -> Box(Modifier.size(44.dp).clickable { onEmoji(e) }, Alignment.Center) { Text(e, fontSize = 26.sp) } }
             }
-        } else if (tab == EMOJI_TABS.size) {
-            LazyVerticalGrid(GridCells.Adaptive(76.dp), Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(STICKERS) { s -> StickerTile(s.first, 72.dp) { onSticker(s.first) } }
-            }
         } else {
             LazyVerticalGrid(GridCells.Adaptive(76.dp), Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
-                    Box(Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.1f)).clickable { addPicker.launch("image/*") }, Alignment.Center) {
-                        Text("+", color = Color.White, fontSize = 30.sp)
+                    Column(
+                        Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)).background(accent.copy(alpha = 0.3f))
+                            .clickable { makePicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                        Arrangement.Center, Alignment.CenterHorizontally
+                    ) {
+                        Text("✂️", fontSize = 22.sp)
+                        Text("Buat", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                item {
+                    Column(
+                        Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)).background(Color.White.copy(alpha = 0.1f)).clickable { importPicker.launch("image/*") },
+                        Arrangement.Center, Alignment.CenterHorizontally
+                    ) {
+                        Text("📥", fontSize = 22.sp)
+                        Text("Impor", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 items(mine) { f ->
                     AsyncImage(
                         f, "Stiker", contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)).clickable { onMySticker?.invoke(f) }
+                        modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)).combinedClickable(onClick = { onMySticker?.invoke(f) }, onLongClick = { delFile = f })
                     )
                 }
             }
             if (mine.isEmpty()) Text(
-                "Dari WhatsApp: tahan stikernya → Bagikan → pilih Aoto. Atau tekan + untuk memilih file stiker (.webp) dari galeri/File.",
+                "Tekan Buat untuk bikin stiker dari fotomu (pangkas + tulis teks). Impor untuk stiker WhatsApp (.webp), atau bagikan stikernya ke Aoto. Tahan stiker untuk menghapus.",
                 color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
         }
@@ -355,20 +425,20 @@ internal fun ChatTools(
     val micPerm = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         if (ok) { if (recorder.start()) recording = true else onError("Mikrofon tidak bisa dipakai") } else onError("Izin mikrofon ditolak")
     }
-    val imgPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch {
-            busy = true
-            val (url, err) = ChatMedia.image(ctx, uri)
-            if (url != null) send("[[img:$url]]") else onError(err)
-            busy = false
+    var editUri by remember { mutableStateOf<Uri?>(null) }
+    var videoUri by remember { mutableStateOf<Uri?>(null) }
+    val imgPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) editUri = uri }
+    val vidPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> if (uri != null) videoUri = uri }
+    editUri?.let { u ->
+        MediaEditorDialog(u, EditMode.Photo, onCancel = { editUri = null }) { bmp, cap ->
+            val (url, err) = ChatMedia.bitmap(bmp)
+            if (url != null) { send("[[img:$url]]$cap"); null } else (err ?: "Gagal mengunggah foto")
         }
     }
-    val vidPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch {
-            busy = true
-            val (url, err) = ChatMedia.video(ctx, uri)
-            if (url != null) send("[[vid:$url]]") else onError(err)
-            busy = false
+    videoUri?.let { u ->
+        VideoSendDialog(onCancel = { videoUri = null }) { cap ->
+            val (url, err) = ChatMedia.video(ctx, u)
+            if (url != null) { send("[[vid:$url]]$cap"); null } else (err ?: "Gagal mengunggah video")
         }
     }
     if (recording) {
@@ -421,24 +491,47 @@ private fun openUrl(ctx: Context, url: String, mime: String? = null) {
 internal fun RichBody(r: Rich, mine: Boolean) {
     val ctx = LocalContext.current
     when (r) {
-        is Rich.Img -> AsyncImage(
-            r.url, "Foto", contentScale = ContentScale.Crop,
-            modifier = Modifier.size(width = 230.dp, height = 270.dp).clip(RoundedCornerShape(20.dp)).background(Color.White.copy(alpha = 0.08f)).clickable { openUrl(ctx, r.url, "image/*") }
-        )
-        is Rich.Vid -> Box(
-            Modifier.size(width = 230.dp, height = 140.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Color(0xFF1F2937), Color(0xFF111827))))
-                .clickable { openUrl(ctx, r.url, "video/*") },
-            Alignment.Center
-        ) {
-            Box(Modifier.size(54.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)), Alignment.Center) {
-                Icon(Icons.Rounded.PlayArrow, "Putar video", tint = Color.White, modifier = Modifier.size(34.dp))
+        is Rich.Img -> MediaWithCaption(r.caption, mine) { shape ->
+            var ratio by remember(r.url) { mutableStateOf(0.85f) }
+            AsyncImage(
+                r.url, "Foto", contentScale = ContentScale.Crop,
+                onSuccess = { st ->
+                    val d = st.result.drawable
+                    if (d.intrinsicHeight > 0) ratio = (d.intrinsicWidth.toFloat() / d.intrinsicHeight).coerceIn(0.6f, 1.8f)
+                },
+                modifier = Modifier.width(230.dp).aspectRatio(ratio).clip(shape).background(Color.White.copy(alpha = 0.08f)).clickable { openUrl(ctx, r.url, "image/*") }
+            )
+        }
+        is Rich.Vid -> MediaWithCaption(r.caption, mine) { shape ->
+            Box(
+                Modifier.size(width = 230.dp, height = 140.dp).clip(shape).background(Brush.linearGradient(listOf(Color(0xFF1F2937), Color(0xFF111827))))
+                    .clickable { openUrl(ctx, r.url, "video/*") },
+                Alignment.Center
+            ) {
+                Box(Modifier.size(54.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.22f)), Alignment.Center) {
+                    Icon(Icons.Rounded.PlayArrow, "Putar video", tint = Color.White, modifier = Modifier.size(34.dp))
+                }
+                Text("Video", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.align(Alignment.BottomStart).padding(12.dp))
             }
-            Text("Video", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.align(Alignment.BottomStart).padding(12.dp))
         }
         is Rich.Voice -> VoiceBubble(r, mine)
         is Rich.Sticker -> StickerTile(r.emoji, 118.dp)
         is Rich.StickerImg -> AsyncImage(r.url, "Stiker", contentScale = ContentScale.Fit, modifier = Modifier.size(132.dp))
         is Rich.RoomInvite -> RoomInviteCard(r, mine)
+    }
+}
+
+/** Foto/video dengan keterangan: dibungkus gelembung seperti WhatsApp; tanpa keterangan tampil polos. */
+@Composable
+private fun MediaWithCaption(caption: String, mine: Boolean, media: @Composable (androidx.compose.ui.graphics.Shape) -> Unit) {
+    if (caption.isBlank()) { media(RoundedCornerShape(20.dp)); return }
+    Column(
+        Modifier.width(238.dp).clip(RoundedCornerShape(22.dp))
+            .background(if (mine) Brush.linearGradient(listOf(Color(0xFF6C5CFF), Color(0xFF3D7BFF))) else Brush.linearGradient(listOf(Color(0xFF2A2F3F), Color(0xFF2A2F3F))))
+            .padding(4.dp)
+    ) {
+        media(RoundedCornerShape(18.dp))
+        Text(caption, color = Color.White, fontSize = 15.sp, lineHeight = 20.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 7.dp))
     }
 }
 

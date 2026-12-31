@@ -1,3 +1,11 @@
+## 2.103.0
+
+- Kirim foto ala WhatsApp: pilih foto, lalu pangkas (geser dan cubit, rasio Asli/1:1/4:5/5:4/16:9), putar, dan tulis keterangan sebelum dikirim. Video juga bisa diberi keterangan. Keterangan tampil di dalam gelembung bersama fotonya.
+- Foto dari kamera tidak lagi miring (putaran EXIF dibaca), dan ukuran foto di chat mengikuti bentuk aslinya.
+- Stiker bisa dibuat langsung di app: tab Stikerku, tekan Buat, pilih foto, pangkas, tambah teks (opsional). Tombol Impor tetap ada untuk stiker WhatsApp. Tahan stiker untuk menghapus.
+- Emoji kini 8 kategori (wajah, tangan & orang, hewan & alam, makanan, musik & aktivitas, perjalanan, benda, hati & simbol) dan bisa digeser. Tab "Stiker" berwarna dihapus; satu emoji yang dikirim sendirian tetap tampil besar seperti stiker.
+- Pesan galat unggahan sekarang menyebut docs/chat-media.sql bila bucket belum dibuat.
+
 ## 2.102.1
 
 - Perbaikan build (impor yang salah di panel stiker).

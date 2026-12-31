@@ -316,7 +316,6 @@ fun DmScreen(userId: String, name: String, avatar: String?, onBack: () -> Unit) 
         val stkCtx = androidx.compose.ui.platform.LocalContext.current
         if (panel) ChatEmojiPanel(
             onEmoji = { text = (text + it).take(500) },
-            onSticker = { panel = false; send("[[st:$it]]") },
             onMySticker = { f ->
                 panel = false
                 scope.launch {
@@ -533,7 +532,7 @@ fun GlobalChatScreen(onBack: () -> Unit) {
                     sending = false
                 }
             }
-            if (gPanel && !blocked) ChatEmojiPanel(onEmoji = { text = (text + it).take(info?.maxLen ?: 255) }, onSticker = { gPanel = false; sendG("[[st:$it]]") })
+            if (gPanel && !blocked) ChatEmojiPanel(onEmoji = { text = (text + it).take(info?.maxLen ?: 255) })
         }
         val am = actionFor
         BottomSheetLite(visible = am != null, onDismiss = { actionFor = null }) {
