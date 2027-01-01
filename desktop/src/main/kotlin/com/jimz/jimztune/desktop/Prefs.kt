@@ -17,6 +17,7 @@ object Prefs {
     private val file = File(System.getProperty("user.home"), ".aoto/prefs.json")
     var quality by mutableStateOf(Quality.HIGH); private set
     var glass by mutableStateOf(false); private set
+    var island by mutableStateOf(true); private set
 
     init {
         try {
@@ -24,16 +25,18 @@ object Prefs {
                 val o = JSONObject(file.readText())
                 quality = Quality.entries.firstOrNull { it.name == o.optString("quality") } ?: Quality.HIGH
                 glass = o.optBoolean("glass", false)
+                island = o.optBoolean("island", true)
             }
         } catch (_: Exception) { }
     }
 
     private fun save() {
-        try { file.parentFile?.mkdirs(); file.writeText(JSONObject().put("quality", quality.name).put("glass", glass).toString()) } catch (_: Exception) { }
+        try { file.parentFile?.mkdirs(); file.writeText(JSONObject().put("quality", quality.name).put("glass", glass).put("island", island).toString()) } catch (_: Exception) { }
     }
 
     fun chooseQuality(q: Quality) { quality = q; save(); Sync.setQuality(q.name) }
     fun chooseGlass(v: Boolean) { glass = v; save() }
+    fun chooseIsland(v: Boolean) { island = v; save() }
     fun applyCloudQuality(name: String?) {
         val q = Quality.entries.firstOrNull { it.name == name } ?: return
         if (q != quality) { quality = q; save() }

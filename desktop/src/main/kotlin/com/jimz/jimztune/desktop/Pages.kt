@@ -20,8 +20,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-internal val Bad = Color(0xFFE0607E)
-
 @Composable
 internal fun Title(t: String) { Text(t, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White) }
 
@@ -81,16 +79,6 @@ internal fun SongMenu(s: Song) {
 // ===================================================================== BERANDA
 
 @Composable
-private fun SongCard(s: Song, onClick: () -> Unit) {
-    Column(Modifier.width(150.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(6.dp)) {
-        Cover(s.thumb, 138.dp)
-        Spacer(Modifier.height(6.dp))
-        Text(s.title, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(s.artist, color = Mid, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-@Composable
 internal fun StreakCard(st: StreakInfo) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(High).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(st.emoji, fontSize = 40.sp)
@@ -103,41 +91,6 @@ internal fun StreakCard(st: StreakInfo) {
             )
             Text("Terbaik ${st.best} hari  ·  ${st.week}/7 hari minggu ini", color = Mid, fontSize = 12.sp)
         }
-    }
-}
-
-@Composable
-internal fun HomePage() {
-    val hour = java.time.LocalTime.now().hour
-    val greet = when { hour < 11 -> "Selamat pagi"; hour < 15 -> "Selamat siang"; hour < 18 -> "Selamat sore"; else -> "Selamat malam" }
-    val name = Auth.session?.email?.substringBefore("@").orEmpty()
-    val st = Streak.info()
-    val today = LocalDate.now()
-    val weekTop = remember(PlayLog.version) { PlayLog.topSongs(today.minusDays(6), today, 8).map { it.toSong() } }
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item { Title(if (name.isEmpty()) greet else "$greet, $name") }
-        item { StreakCard(st) }
-        if (Store.history.isNotEmpty()) item {
-            Column {
-                Heading("Terakhir diputar")
-                val h = Store.history.take(12).toList()
-                LazyRow { itemsIndexed(h, key = { i, s -> "h$i${s.id}" }) { i, s -> SongCard(s) { Engine.playList(h, i) } } }
-            }
-        }
-        if (weekTop.isNotEmpty()) item {
-            Column {
-                Heading("Paling sering minggu ini")
-                LazyRow { itemsIndexed(weekTop, key = { i, s -> "w$i${s.id}" }) { i, s -> SongCard(s) { Engine.playList(weekTop, i) } } }
-            }
-        }
-        if (Store.favorites.isNotEmpty()) item {
-            Column {
-                Heading("Favoritmu")
-                val f = Store.favorites.take(12).toList()
-                LazyRow { itemsIndexed(f, key = { i, s -> "f$i${s.id}" }) { i, s -> SongCard(s) { Engine.playList(f, i) } } }
-            }
-        }
-        if (Store.history.isEmpty() && Store.favorites.isEmpty()) item { Text("Mulai dari menu Cari, lalu putar lagu apa saja.", color = Mid) }
     }
 }
 
@@ -456,44 +409,66 @@ internal fun MoodPage() {
 // ===================================================================== SETELAN
 
 @Composable
+private fun SetGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(title, color = Mid, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+        ThCard(content = content)
+    }
+}
+
+@Composable
 internal fun SettingsPage() {
     val scope = rememberCoroutineScope()
     var syncing by remember { mutableStateOf(false) }
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
         item { Title("Setelan") }
-        item { Heading("Kualitas audio") }
-        items(Quality.entries.toList(), key = { it.name }) { q ->
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { Prefs.chooseQuality(q) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                RadioButton(selected = Prefs.quality == q, onClick = { Prefs.chooseQuality(q) })
-                Column { Text(q.label, color = Color.White, fontWeight = FontWeight.Medium); Text(q.hint, color = Mid, fontSize = 12.sp) }
-            }
-        }
-        item { Heading("Tampilan") }
         item {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Tema kaca futuristik", color = Color.White, fontWeight = FontWeight.Medium)
-                    Text("Mati: gelap datar ala Spotify. Nyala: panel berlapis kaca.", color = Mid, fontSize = 12.sp)
-                }
-                Switch(checked = Prefs.glass, onCheckedChange = { Prefs.chooseGlass(it) })
-            }
-        }
-        item { Heading("Akun dan sinkron") }
-        item {
-            val ses = Auth.session
-            if (ses == null) Text("Belum masuk. Keluar dari mode tanpa akun lewat tombol di bawah.", color = Mid, fontSize = 13.sp)
-            else {
-                Text(ses.email, color = Color.White)
-                Text(if (Sync.pending > 0) "Menyimpan perubahan..." else Sync.status.ifEmpty { "Belum disinkron" }, color = Mid, fontSize = 12.sp)
-                Row(Modifier.padding(top = 8.dp)) {
-                    Button(onClick = { syncing = true; scope.launch { Sync.pull(); Listen.refresh(); syncing = false } }, enabled = !syncing) { Text(if (syncing) "Menyinkron..." else "Sinkron sekarang") }
-                    Spacer(Modifier.width(8.dp))
-                    OutlinedButton(onClick = { scope.launch { Auth.signOut() } }) { Text("Keluar") }
+            SetGroup("KUALITAS AUDIO") {
+                Quality.entries.forEach { q ->
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { Prefs.chooseQuality(q) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(selected = Prefs.quality == q, onClick = { Prefs.chooseQuality(q) })
+                        Column(Modifier.weight(1f)) {
+                            Text(q.label, color = Color.White, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                            Text(q.hint, color = Mid, fontSize = 12.sp)
+                        }
+                    }
                 }
             }
-            if (ses == null) OutlinedButton(onClick = { scope.launch { Auth.signOut() } }, modifier = Modifier.padding(top = 8.dp)) { Text("Ke layar masuk") }
         }
-        item { Heading("Tentang") }
-        item { Text("Aoto untuk Windows. Data akun tersimpan di folder .aoto pada profil Windows-mu; unduhan di ${Downloads.folder}.", color = Mid, fontSize = 12.sp) }
+        item {
+            SetGroup("TAMPILAN") {
+                ThSwitchRow("Tema kaca futuristik", "Mati: gelap datar. Nyala: panel berlapis kaca.", Prefs.glass) { Prefs.chooseGlass(it) }
+            }
+        }
+        item {
+            SetGroup("DYNAMIC ISLAND") {
+                ThSwitchRow("Pil pemutar mini", "Jendela kecil di tengah-atas layar saat lagu diputar: cover, judul, putar/jeda, berikutnya.", Prefs.island) { Island.hidden = false; Prefs.chooseIsland(it) }
+            }
+        }
+        item {
+            SetGroup("AKUN & SINKRON") {
+                val ses = Auth.session
+                if (ses == null) {
+                    Text("Belum masuk. Data tidak disimpan di cloud.", color = Mid, fontSize = 13.sp)
+                    Spacer(Modifier.height(10.dp))
+                    ThButton("Ke layar masuk", { scope.launch { Auth.signOut() } }, filled = false)
+                } else {
+                    Text(ses.email, color = Color.White, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (Sync.pending > 0) "Menyimpan perubahan..." else Sync.status.ifEmpty { "Belum disinkron" }, color = Mid, fontSize = 12.sp)
+                    Spacer(Modifier.height(10.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        ThButton(if (syncing) "Menyinkron..." else "Sinkron sekarang", { syncing = true; scope.launch { Sync.pull(); Listen.refresh(); syncing = false } }, enabled = !syncing)
+                        Spacer(Modifier.width(8.dp))
+                        ThButton("Keluar", { scope.launch { Auth.signOut() } }, filled = false)
+                    }
+                }
+            }
+        }
+        item {
+            SetGroup("TENTANG") {
+                Text("Aoto untuk Windows", color = Color.White, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                Text("Data akun tersimpan di folder .aoto pada profil Windows-mu; unduhan di ${Downloads.folder}.", color = Mid, fontSize = 12.sp)
+            }
+        }
     }
 }

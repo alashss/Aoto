@@ -1,3 +1,9 @@
+## 2.104.0
+
+- Windows: pemutar ditulis ulang. Lagu diunduh dulu ke cache lalu diputar dari file lokal (tidak lagi langsung dari link YouTube), dengan sumber cadangan Piped/Invidious, percobaan ulang otomatis, prefetch lagu berikutnya, dan tombol "Coba lagi".
+- Windows: beranda selalu berisi rak lagu (dengan cache dan kerangka saat memuat), halaman Cari punya 16 kartu genre, tampilan sidebar/koleksi/pemutar/Setelan dirapikan, dan ada Dynamic Island desktop yang simpel dan hemat RAM (bisa dimatikan di Setelan).
+- Windows: rilis sekarang terbit di halaman Releases (tag windows-v<versi>), bukan artefak.
+
 ## 2.103.0
 
 - Kirim foto ala WhatsApp: pilih foto, lalu pangkas (geser dan cubit, rasio Asli/1:1/4:5/5:4/16:9), putar, dan tulis keterangan sebelum dikirim. Video juga bisa diberi keterangan. Keterangan tampil di dalam gelembung bersama fotonya.

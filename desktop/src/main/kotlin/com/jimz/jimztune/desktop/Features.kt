@@ -217,7 +217,7 @@ object Downloads {
                 dir.mkdirs()
                 val safe = s.title.replace(Regex("""[\\/:*?"<>|]"""), "_").take(80)
                 val f = File(dir, "$safe [${s.id}].m4a")
-                Net.http.newCall(okhttp3.Request.Builder().url(url).build()).execute().use { r ->
+                Net.http.newCall(okhttp3.Request.Builder().url(url).header("User-Agent", Stream.UA).header("Range", "bytes=0-").build()).execute().use { r ->
                     if (!r.isSuccessful) throw java.io.IOException("HTTP ${r.code}")
                     val body = r.body ?: throw java.io.IOException("Kosong")
                     val len = body.contentLength()

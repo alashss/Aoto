@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -112,12 +113,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.imageio.ImageIO
 
-internal val Bg = Color(0xFF090C1A)
-internal val Panel = Color(0xFF11162B)
-internal val High = Color(0xFF1A2040)
-internal val Accent = Color(0xFF6C93FF)
-internal val Mid = Color(0xFF9EA6C4)
-
 internal enum class Page(val label: String, val icon: ImageVector, val inNav: Boolean = true) {
     HOME("Beranda", Icons.Rounded.Home),
     SEARCH("Cari", Icons.Rounded.Search),
@@ -149,8 +144,8 @@ internal fun Modifier.panel(): Modifier {
 
 fun main() = application {
     val appIcon = remember { androidx.compose.ui.graphics.painter.BitmapPainter(androidx.compose.ui.res.useResource("aoto.png", androidx.compose.ui.res.loadImageBitmap)) }
-    Window(onCloseRequest = ::exitApplication, title = "Aoto", icon = appIcon, state = rememberWindowState(width = 1200.dp, height = 760.dp)) {
-        MaterialTheme(colorScheme = darkColorScheme(primary = Accent, background = Bg, surface = Panel)) {
+    Window(onCloseRequest = ::exitApplication, title = "Aoto", icon = appIcon, state = rememberWindowState(width = 1280.dp, height = 780.dp)) {
+        MaterialTheme(colorScheme = thColorScheme()) {
             // Pintasan keyboard: Ctrl+Kanan/Kiri = lagu berikutnya/sebelumnya. (Spasi dibiarkan agar kolom teks tetap bisa mengetik.)
             Box(Modifier.fillMaxSize().onPreviewKeyEvent { e ->
                 if (e.type == KeyEventType.KeyDown && e.isCtrlPressed) when (e.key) {
@@ -162,6 +157,7 @@ fun main() = application {
             }) { Root() }
         }
     }
+    IslandHost()
 }
 
 @Composable
@@ -209,36 +205,41 @@ private fun App() {
     val rootBg = if (Prefs.glass) Modifier.background(Brush.linearGradient(listOf(Color(0xFF0B1030), Color(0xFF1B0F3A), Color(0xFF062A3A)))) else Modifier.background(Bg)
     Column(Modifier.fillMaxSize().then(rootBg).padding(8.dp)) {
         Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.width(300.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Column(Modifier.weight(1f).fillMaxWidth().panel().verticalScroll(rememberScrollState()).padding(12.dp)) {
-                    Text("Aoto", fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White, modifier = Modifier.padding(8.dp, 4.dp, 8.dp, 10.dp))
-                    Page.entries.filter { it.inNav }.forEach { p ->
-                        val sel = Nav.page == p
-                        Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { Nav.page = p }.padding(horizontal = 8.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(p.icon, null, tint = if (sel) Color.White else Mid, modifier = Modifier.size(22.dp))
-                            Spacer(Modifier.width(14.dp))
-                            Text(p.label, color = if (sel) Color.White else Mid, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Column(Modifier.width(232.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.weight(1.25f).fillMaxWidth().panel().padding(10.dp)) {
+                    Text("Aoto", fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White, modifier = Modifier.padding(10.dp, 4.dp, 8.dp, 8.dp))
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Page.entries.filter { it.inNav }.forEach { p ->
+                            val sel = Nav.page == p
+                            Row(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (sel) Accent else Color.Transparent)
+                                    .thHover(RoundedCornerShape(10.dp), if (sel) Accent else Color.Transparent, if (sel) Accent else ThHover)
+                                    .clickable { Nav.page = p }.padding(horizontal = 12.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(p.icon, null, tint = if (sel) Color.White else Mid, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(12.dp))
+                                Text(p.label, color = if (sel) Color.White else Mid, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
                         }
                     }
                 }
                 LibraryPanel(Modifier.weight(1f).fillMaxWidth())
             }
             Column(Modifier.weight(1f).fillMaxHeight().panel()) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Spacer(Modifier.weight(1f))
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(Nav.page.label, color = Mid, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     val ses = Auth.session
                     if (ses != null) {
-                        Column(horizontalAlignment = Alignment.End) {
+                        Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(max = 260.dp)) {
                             Text(ses.email, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(if (Sync.pending > 0) "Menyimpan..." else Sync.status, color = Mid, fontSize = 11.sp)
+                            Text(if (Sync.pending > 0) "Menyimpan..." else Sync.status, color = Mid, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        TextButton(onClick = { scope.launch { Auth.signOut() } }) { Text("Keluar", color = Mid) }
-                    } else Text("Mode tanpa akun: data tidak disimpan di cloud", color = Mid, fontSize = 11.sp)
+                        Spacer(Modifier.width(8.dp))
+                        ThButton("Keluar", { scope.launch { Auth.signOut() } }, filled = false)
+                    } else Text("Mode tanpa akun: data tidak disimpan di cloud", color = Mid, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
+                Box(Modifier.weight(1f).fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 8.dp)) {
                     when (Nav.page) {
                         Page.HOME -> HomePage()
                         Page.SEARCH -> SearchPage()
@@ -276,14 +277,14 @@ private fun LibraryPanel(modifier: Modifier) {
         else -> (Store.favorites + Store.history).distinctBy { it.id }
     }
     Column(modifier.panel()) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.LibraryMusic, null, tint = Mid, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(12.dp))
-            Text("Koleksi Kamu", color = Mid, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
+            Text("Koleksi", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, modifier = Modifier.weight(1f))
             if (filter == 2 && Store.history.isNotEmpty()) TextButton(onClick = Store::clearHistory) { Text("Hapus", color = Mid, fontSize = 12.sp) }
             IconButton(onClick = { newDialog = true }) { Icon(Icons.Rounded.Add, "Buat playlist", tint = Mid) }
         }
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             AnimatedVisibility(
                 visible = filter != null,
                 enter = fadeIn(tween(220)) + expandHorizontally(tween(260)) + slideInHorizontally(tween(260)) { -it },
@@ -314,11 +315,11 @@ private fun LibraryPanel(modifier: Modifier) {
                     if (Store.playlists.isEmpty() && filter == 1) item { Text("Belum ada playlist. Tekan + untuk membuat.", color = Mid, fontSize = 13.sp, modifier = Modifier.padding(8.dp)) }
                     itemsIndexed(Store.playlists.toList(), key = { _, p -> "p-" + p.id }) { _, p ->
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { Nav.openPlaylist = p.id; Nav.page = Page.PLAYLIST }.padding(8.dp),
+                            Modifier.fillMaxWidth().thHover(RoundedCornerShape(8.dp)).clickable { Nav.openPlaylist = p.id; Nav.page = Page.PLAYLIST }.padding(6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).background(High), contentAlignment = Alignment.Center) {
-                                if (p.songs.isNotEmpty()) Cover(p.songs.first().thumb, 48.dp) else Icon(Icons.Rounded.LibraryMusic, null, tint = Mid)
+                            Box(Modifier.size(44.dp).clip(RoundedCornerShape(8.dp)).background(High), contentAlignment = Alignment.Center) {
+                                if (p.songs.isNotEmpty()) Cover(p.songs.first().thumb, 44.dp) else Icon(Icons.Rounded.LibraryMusic, null, tint = Mid)
                             }
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
@@ -330,10 +331,10 @@ private fun LibraryPanel(modifier: Modifier) {
                 }
                 itemsIndexed(songs, key = { i, s -> "s$i-${s.id}" }) { i, s ->
                     Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { Engine.playList(songs, i) }.padding(8.dp),
+                        Modifier.fillMaxWidth().thHover(RoundedCornerShape(8.dp)).clickable { Engine.playList(songs, i) }.padding(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Cover(s.thumb, 48.dp)
+                        Cover(s.thumb, 44.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(s.title, color = if (Engine.current?.id == s.id) Accent else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium, fontSize = 14.sp)
@@ -345,46 +346,6 @@ private fun LibraryPanel(modifier: Modifier) {
         }
     }
     if (newDialog) NameDialog("Playlist baru", "", { newDialog = false }) { n -> Store.createPlaylist(n); filter = 1; newDialog = false }
-}
-
-@Composable
-private fun SearchPage() {
-    var q by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    var err by remember { mutableStateOf<String?>(null) }
-    val results = remember { mutableStateListOf<Song>() }
-    val scope = rememberCoroutineScope()
-    fun go() {
-        val query = q.trim(); if (query.isEmpty() || busy) return
-        busy = true; err = null
-        scope.launch {
-            try { val r = Net.search(query); results.clear(); results.addAll(r); if (r.isEmpty()) err = "Tidak ada hasil." }
-            catch (e: Exception) { err = "Gagal mencari: ${e.message ?: e::class.simpleName}" }
-            busy = false
-        }
-    }
-    Column {
-        Title("Cari")
-        Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(
-                value = q, onValueChange = { q = it }, singleLine = true, modifier = Modifier.weight(1f),
-                placeholder = { Text("Judul lagu atau artis") },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { go() })
-            )
-            Spacer(Modifier.width(8.dp))
-            TextButton(onClick = { go() }) { Text("Cari") }
-        }
-        Spacer(Modifier.height(8.dp))
-        if (busy) CircularProgressIndicator(Modifier.size(28.dp))
-        err?.let { Text(it, color = Bad) }
-        val list = results.toList()
-        LazyColumn(Modifier.fillMaxSize()) {
-            itemsIndexed(list, key = { i, s -> "$i-${s.id}" }) { i, s ->
-                SongRow(s, playing = Engine.current?.id == s.id, onClick = { Engine.playList(list, i) }) { SongMenu(s) }
-            }
-        }
-    }
 }
 
 @Composable
@@ -406,7 +367,7 @@ private fun QueuePage() {
 @Composable
 internal fun SongRow(s: Song, playing: Boolean, onClick: () -> Unit, extra: @Composable () -> Unit = {}) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (playing) Color(0x336C93FF) else Color.Transparent)
+        Modifier.fillMaxWidth().thHover(RoundedCornerShape(10.dp), if (playing) ThAccentSoft else Color.Transparent)
             .clickable(onClick = onClick).padding(8.dp), verticalAlignment = Alignment.CenterVertically
     ) {
         Cover(s.thumb, 48.dp)
@@ -443,23 +404,23 @@ internal fun Cover(url: String, size: Dp, circle: Boolean = false) {
 @Composable
 private fun PlayerBar() {
     val s = Engine.current
-    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp)) {
-        Engine.error?.let { Text(it, color = Bad, fontSize = 12.sp) }
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp).panel().padding(horizontal = 14.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.width(300.dp).clickable(enabled = s != null) { Nav.page = Page.NOWPLAYING }, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable(enabled = s != null) { Nav.page = Page.NOWPLAYING }, verticalAlignment = Alignment.CenterVertically) {
                 if (s != null) {
                     Cover(s.thumb, 56.dp); Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text(s.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
-                        Text(s.artist, color = Mid, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
+                    Column(Modifier.weight(1f)) {
+                        Text(s.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                        Text(s.artist, color = Mid, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
                     }
-                } else Text("Belum ada lagu diputar", color = Mid)
+                } else Text("Belum ada lagu diputar", color = Mid, fontSize = 13.sp, maxLines = 1)
             }
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1.6f), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { Engine.shuffle = !Engine.shuffle }) { Icon(Icons.Rounded.Shuffle, "Acak", tint = if (Engine.shuffle) Accent else Mid) }
                     IconButton(onClick = { Engine.prev() }) { Icon(Icons.Rounded.SkipPrevious, "Sebelumnya", tint = Color.White) }
-                    Box(Modifier.size(44.dp).clip(CircleShape).background(Color.White).clickable { Engine.toggle() }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(42.dp).clip(CircleShape).background(Color.White).clickable { Engine.toggle() }, contentAlignment = Alignment.Center) {
                         if (Engine.loading) CircularProgressIndicator(Modifier.size(22.dp), color = Color.Black, strokeWidth = 2.dp)
                         else Icon(if (Engine.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (Engine.playing) "Jeda" else "Putar", tint = Color.Black)
                     }
@@ -469,18 +430,24 @@ private fun PlayerBar() {
                     }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(fmtTime(Engine.position.toInt()), color = Mid, fontSize = 12.sp)
+                    Text(fmtTime(Engine.position.toInt()), color = Mid, fontSize = 11.sp, modifier = Modifier.width(40.dp))
                     Slider(
                         value = Engine.position.coerceIn(0f, Engine.duration.coerceAtLeast(1f)), onValueChange = { Engine.seek(it) },
-                        valueRange = 0f..Engine.duration.coerceAtLeast(1f), enabled = s != null && !Engine.loading, modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
+                        valueRange = 0f..Engine.duration.coerceAtLeast(1f), enabled = s != null && !Engine.loading, modifier = Modifier.weight(1f)
                     )
-                    Text(fmtTime(Engine.duration.toInt()), color = Mid, fontSize = 12.sp)
+                    Text(fmtTime(Engine.duration.toInt()), color = Mid, fontSize = 11.sp, modifier = Modifier.width(40.dp))
                 }
             }
-            Row(Modifier.width(200.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.VolumeUp, null, tint = Mid)
-                Slider(value = Engine.volume, onValueChange = { Engine.changeVolume(it) }, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(12.dp))
+            Row(Modifier.weight(0.8f).widthIn(max = 200.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.VolumeUp, "Volume", tint = Mid, modifier = Modifier.size(20.dp))
+                Slider(value = Engine.volume, onValueChange = { Engine.changeVolume(it) }, modifier = Modifier.weight(1f).padding(start = 6.dp))
             }
+        }
+        val err = Engine.error
+        if (err != null) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(err, color = Bad, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            TextButton(onClick = { Engine.retry() }) { Text("Coba lagi", fontSize = 12.sp) }
         }
     }
 }
