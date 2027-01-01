@@ -148,7 +148,13 @@ object StreamResolver {
         if (videoId.isBlank() || cached(videoId) != null || inflight.containsKey(videoId)) return
         scope.launch {
             try {
-                if (AppGraph.downloads.localFile(videoId) == null) resolve(videoId)
+                if (AppGraph.downloads.localFile(videoId) == null) {
+                    val url = resolve(videoId)
+                    // Buka sambungan (DNS + TLS) ke server audio sekarang, jadi saat lagunya diputar byte pertama langsung datang.
+                    if (url.startsWith("http") && url.contains("googlevideo.com")) {
+                        try { Http.probe(url, userAgentFor(url)) } catch (e: CancellationException) { throw e } catch (_: Throwable) {}
+                    }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Throwable) {

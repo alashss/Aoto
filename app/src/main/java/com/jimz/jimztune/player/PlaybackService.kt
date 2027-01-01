@@ -488,6 +488,8 @@ class PlaybackService : MediaSessionService() {
         if (next in 0 until count) StreamResolver.prefetch(player.getMediaItemAt(next).mediaId)
         val after = player.currentMediaItemIndex + 2
         if (after in 0 until count) StreamResolver.prefetch(player.getMediaItemAt(after).mediaId)
+        val third = player.currentMediaItemIndex + 3
+        if (third in 0 until count) StreamResolver.prefetch(player.getMediaItemAt(third).mediaId)
     }
 
     private companion object {

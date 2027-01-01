@@ -143,7 +143,7 @@ internal fun Modifier.panel(): Modifier {
 }
 
 fun main() = application {
-    val appIcon = remember { androidx.compose.ui.graphics.painter.BitmapPainter(androidx.compose.ui.res.useResource("aoto.png", androidx.compose.ui.res.loadImageBitmap)) }
+    val appIcon = remember { androidx.compose.ui.graphics.painter.BitmapPainter(androidx.compose.ui.res.useResource("aoto.png") { androidx.compose.ui.res.loadImageBitmap(it) }) }
     Window(onCloseRequest = ::exitApplication, title = "Aoto", icon = appIcon, state = rememberWindowState(width = 1280.dp, height = 780.dp)) {
         MaterialTheme(colorScheme = thColorScheme()) {
             // Pintasan keyboard: Ctrl+Kanan/Kiri = lagu berikutnya/sebelumnya. (Spasi dibiarkan agar kolom teks tetap bisa mengetik.)
