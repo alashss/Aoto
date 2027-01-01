@@ -46,14 +46,17 @@ jobs:
           cp desktop/build/compose/binaries/main/msi/*.msi out/Aoto-Windows.msi
           (cd desktop/build/compose/binaries/main/app && 7z a -tzip "$GITHUB_WORKSPACE/out/Aoto-Windows-portabel.zip" Aoto)
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Aoto-Windows
-          retention-days: 14
-          path: out/*
+      - name: Baca versi
+        id: ver
+        shell: bash
+        run: echo "v=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)" >> "$GITHUB_OUTPUT"
 
-      - name: Lampirkan ke rilis
-        if: startsWith(github.ref, 'refs/tags/')
+      # Hasil masuk ke halaman Releases (bukan artefak). Rilis Windows diberi tag sendiri
+      # supaya tidak menimpa rilis Android.
+      - name: Terbitkan rilis Windows
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: windows-v${{ steps.ver.outputs.v }}
+          name: Aoto untuk Windows ${{ steps.ver.outputs.v }}
+          make_latest: false
           files: out/*
