@@ -1,3 +1,9 @@
+## 2.105.0
+
+- Windows: tampilan dirombak total mengikuti app Android (latar gradien yang mengikuti warna sampul lagu, panel kaca, sidebar berkelompok, pemutar mini melayang, layar masuk baru, halaman Sedang diputar dengan lirik per kata).
+- Windows: sampul lagu kini tampil (mendukung WebP) dan logo memakai lambang Aoto yang benar.
+- Windows: layar masuk selalu muncul saat belum login.
+
 ## 2.104.0
 
 - Windows: pemutar ditulis ulang. Lagu diunduh dulu ke cache lalu diputar dari file lokal (tidak lagi langsung dari link YouTube), dengan sumber cadangan Piped/Invidious, percobaan ulang otomatis, prefetch lagu berikutnya, dan tombol "Coba lagi".

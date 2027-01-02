@@ -21,16 +21,18 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 @Composable
-internal fun Title(t: String) { Text(t, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+internal fun Title(t: String) { Text(t, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 
 @Composable
-internal fun Heading(t: String) { Text(t, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)) }
+internal fun Heading(t: String) { Text(t, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)) }
 
 @Composable
 internal fun Chip(label: String, on: Boolean, onClick: () -> Unit) {
     Text(
-        label, color = if (on) Color.Black else Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium,
-        modifier = Modifier.padding(end = 8.dp).clip(CircleShape).background(if (on) Color.White else High).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 7.dp)
+        label, color = if (on) Color(0xFF0A0D1B) else Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+        modifier = Modifier.padding(end = 8.dp)
+            .glassClick(CircleShape, if (on) Accent else Color(0x1FFFFFFF), if (on) Accent else Color(0x33FFFFFF), true, 1.04f, onClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     )
 }
 
@@ -80,7 +82,7 @@ internal fun SongMenu(s: Song) {
 
 @Composable
 internal fun StreakCard(st: StreakInfo) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(High).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color(0x17FFFFFF)).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(st.emoji, fontSize = 40.sp)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
@@ -116,7 +118,7 @@ internal fun StatsPage() {
         item { Title("Streak & Rekap") }
         item { StreakCard(st) }
         item {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(High).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color(0x17FFFFFF)).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Level $lvl", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Text(if (Auth.loggedIn) "Total mendengar ${fmtListen(Listen.total)}" else "Masuk untuk menghitung total mendengar", color = Mid, fontSize = 13.sp)
@@ -125,7 +127,7 @@ internal fun StatsPage() {
             }
         }
         item {
-            Row(Modifier.fillMaxWidth().height(130.dp).clip(RoundedCornerShape(14.dp)).background(High).padding(12.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
+            Row(Modifier.fillMaxWidth().height(130.dp).clip(RoundedCornerShape(20.dp)).background(Color(0x17FFFFFF)).padding(12.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
                 week.forEach { d ->
                     val sec = weekSec[d.toString()] ?: 0
                     MiniBar(d.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale("id", "ID")), sec.toFloat() / maxSec, if (sec >= 60) "${sec / 60}m" else "", Modifier.weight(1f))
@@ -140,7 +142,7 @@ internal fun StatsPage() {
             item { Heading("Lagu teratas") }
             val sl = songs.map { it.toSong() }
             itemsIndexed(songs, key = { i, s -> "s$i${s.id}" }) { i, s ->
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { Engine.playList(sl, i) }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().thHover(RoundedCornerShape(14.dp)).clickable { Engine.playList(sl, i) }.padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${i + 1}", color = Mid, modifier = Modifier.width(28.dp), fontWeight = FontWeight.Bold)
                     Cover(s.art ?: "https://i.ytimg.com/vi/${s.id}/mqdefault.jpg", 40.dp)
                     Spacer(Modifier.width(10.dp))
@@ -194,7 +196,7 @@ internal fun RankingPage() {
             LazyColumn(Modifier.fillMaxSize()) {
                 items(b.rows, key = { "${it.rank}-${it.userId}" }) { r ->
                     val me = r.userId != null && r.userId == Auth.session?.userId
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (me) Color(0x226C93FF) else Color.Transparent).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (me) ThAccentSoft else Color.Transparent).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("${r.rank}", color = if (r.rank <= 3) Color(0xFFFBBF24) else Mid, fontWeight = FontWeight.Bold, modifier = Modifier.width(36.dp), fontSize = 16.sp)
                         Box(Modifier.size(38.dp).clip(CircleShape).background(High), contentAlignment = Alignment.Center) {
                             Text(r.name.take(1).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
@@ -240,7 +242,7 @@ internal fun ProfilePage() {
                 }
             }
             item {
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(High).padding(16.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color(0x17FFFFFF)).padding(16.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                     listOf("Level" to "${pr.level}", "Mendengar" to fmtListen(pr.seconds), "Diputar" to "${pr.plays}x", "Hari aktif" to "${pr.days}", "Teman" to (pr.friends?.toString() ?: "-")).forEach { (l, v) ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally) { Text(v, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp); Text(l, color = Mid, fontSize = 11.sp) }
                     }
@@ -271,20 +273,20 @@ internal fun PlaylistPage() {
     if (pl == null) { Text("Playlist tidak ditemukan.", color = Mid); return }
     Column(Modifier.fillMaxSize()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { Nav.openPlaylist = null; Nav.page = Page.HOME }) { Icon(Icons.Rounded.ArrowBack, "Kembali", tint = Color.White) }
+            IconButton(onClick = { Nav.openPlaylist = null; Nav.page = Page.LIBRARY }) { Icon(Icons.Rounded.ArrowBack, "Kembali", tint = Color.White) }
             Column(Modifier.weight(1f)) {
                 Title(pl.name)
                 Text("${pl.songs.size} lagu" + if (pl.role == "follow") "  ·  hanya baca" else "", color = Mid, fontSize = 13.sp)
             }
             if (pl.editable) {
                 IconButton(onClick = { rename = true }) { Icon(Icons.Rounded.Edit, "Ubah nama", tint = Mid) }
-                IconButton(onClick = { Store.deletePlaylist(pl.id); Nav.openPlaylist = null; Nav.page = Page.HOME }) { Icon(Icons.Rounded.Delete, "Hapus playlist", tint = Mid) }
+                IconButton(onClick = { Store.deletePlaylist(pl.id); Nav.openPlaylist = null; Nav.page = Page.LIBRARY }) { Icon(Icons.Rounded.Delete, "Hapus playlist", tint = Mid) }
             }
         }
         Row(Modifier.padding(vertical = 8.dp)) {
-            Button(onClick = { if (pl.songs.isNotEmpty()) { Engine.shuffle = false; Engine.playList(pl.songs, 0) } }, enabled = pl.songs.isNotEmpty()) { Text("Putar semua") }
+            ThButton("Putar semua", { if (pl.songs.isNotEmpty()) { Engine.shuffle = false; Engine.playList(pl.songs, 0) } }, icon = Icons.Rounded.PlayArrow, enabled = pl.songs.isNotEmpty())
             Spacer(Modifier.width(8.dp))
-            TextButton(onClick = { if (pl.songs.isNotEmpty()) { Engine.shuffle = true; Engine.playList(pl.songs, pl.songs.indices.random()) } }) { Text("Acak") }
+            ThButton("Acak", { if (pl.songs.isNotEmpty()) { Engine.shuffle = true; Engine.playList(pl.songs, pl.songs.indices.random()) } }, icon = Icons.Rounded.Shuffle, filled = false, enabled = pl.songs.isNotEmpty())
         }
         if (pl.songs.isEmpty()) Text("Playlist masih kosong. Tambahkan lagu lewat menu ⋮ pada lagu mana pun.", color = Mid)
         LazyColumn(Modifier.fillMaxSize()) {
@@ -297,52 +299,6 @@ internal fun PlaylistPage() {
         }
     }
     if (rename) NameDialog("Ubah nama playlist", pl.name, { rename = false }) { n -> Store.renamePlaylist(pl.id, n); rename = false }
-}
-
-// ===================================================================== SEDANG DIPUTAR + LIRIK
-
-@Composable
-internal fun NowPlayingPage() {
-    val s = Engine.current
-    if (s == null) { Text("Belum ada lagu diputar.", color = Mid); return }
-    var lyrics by remember(s.id) { mutableStateOf<LyricsResult?>(null) }
-    var loaded by remember(s.id) { mutableStateOf(false) }
-    LaunchedEffect(s.id) { lyrics = Lyrics.load(s); loaded = true }
-    val lines = lyrics?.lines.orEmpty()
-    val synced = lyrics?.synced == true
-    val idx = if (synced) lines.indexOfLast { it.timeMs <= (Engine.position * 1000).toLong() }.coerceAtLeast(0) else -1
-    val ls = rememberLazyListState()
-    LaunchedEffect(idx) { if (idx >= 0) ls.animateScrollToItem((idx - 3).coerceAtLeast(0)) }
-    Row(Modifier.fillMaxSize()) {
-        Column(Modifier.width(320.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Cover(s.thumb, 300.dp)
-            Spacer(Modifier.height(14.dp))
-            Text(s.title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(s.artist, color = Mid, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(Modifier.padding(top = 8.dp)) {
-                val fav = Store.isFav(s.id)
-                IconButton(onClick = { Store.toggleFav(s) }) { Icon(if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, "Favorit", tint = if (fav) Accent else Mid) }
-                SongMenu(s)
-            }
-        }
-        Spacer(Modifier.width(24.dp))
-        Box(Modifier.weight(1f).fillMaxHeight()) {
-            when {
-                !loaded -> CircularProgressIndicator(Modifier.size(28.dp))
-                lines.isEmpty() -> Text("Lirik untuk lagu ini belum ditemukan.", color = Mid)
-                else -> LazyColumn(Modifier.fillMaxSize(), state = ls) {
-                    itemsIndexed(lines, key = { i, _ -> i }) { i, l ->
-                        Text(
-                            l.text, fontSize = if (i == idx) 26.sp else 20.sp, fontWeight = FontWeight.Bold,
-                            color = if (!synced || i == idx) Color.White else if (i < idx) Color(0x66FFFFFF) else Color(0x99FFFFFF),
-                            modifier = Modifier.fillMaxWidth().clickable(enabled = synced) { Engine.seek(l.timeMs / 1000f) }.padding(vertical = 8.dp)
-                        )
-                    }
-                    item { Text("Sumber: ${lyrics?.source}", color = Mid, fontSize = 11.sp, modifier = Modifier.padding(top = 16.dp)) }
-                }
-            }
-        }
-    }
 }
 
 // ===================================================================== UNDUHAN
@@ -398,7 +354,7 @@ internal fun MoodPage() {
         if (busy) CircularProgressIndicator(Modifier.size(24.dp).padding(top = 8.dp))
         err?.let { Text(it, color = Bad, fontSize = 12.sp) }
         if (results.isNotEmpty()) {
-            Button(onClick = { Engine.shuffle = true; Engine.playList(results, results.indices.random()) }, modifier = Modifier.padding(vertical = 8.dp)) { Text("Putar acak") }
+            ThButton("Putar acak", { Engine.shuffle = true; Engine.playList(results, results.indices.random()) }, Modifier.padding(vertical = 8.dp), icon = Icons.Rounded.Shuffle)
             LazyColumn(Modifier.fillMaxSize()) {
                 itemsIndexed(results, key = { i, s -> "$i-${s.id}" }) { i, s -> SongRow(s, playing = Engine.current?.id == s.id, onClick = { Engine.playList(results, i) }) { SongMenu(s) } }
             }
@@ -411,7 +367,7 @@ internal fun MoodPage() {
 @Composable
 private fun SetGroup(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxWidth()) {
-        Text(title, color = Mid, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
+        Text(title, color = Mid, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.padding(start = 6.dp, bottom = 8.dp))
         ThCard(content = content)
     }
 }
@@ -420,24 +376,29 @@ private fun SetGroup(title: String, content: @Composable ColumnScope.() -> Unit)
 internal fun SettingsPage() {
     val scope = rememberCoroutineScope()
     var syncing by remember { mutableStateOf(false) }
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(16.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(18.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
         item { Title("Setelan") }
         item {
             SetGroup("KUALITAS AUDIO") {
                 Quality.entries.forEach { q ->
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { Prefs.chooseQuality(q) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = Prefs.quality == q, onClick = { Prefs.chooseQuality(q) })
+                    val sel = Prefs.quality == q
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 3.dp)
+                            .glassClick(RoundedCornerShape(14.dp), if (sel) ThAccentSoft else Color(0x0FFFFFFF), ThHover, true, 1f) { Prefs.chooseQuality(q) }.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Column(Modifier.weight(1f)) {
-                            Text(q.label, color = Color.White, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+                            Text(q.label, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                             Text(q.hint, color = Mid, fontSize = 12.sp)
                         }
+                        if (sel) Icon(Icons.Rounded.Check, "Dipilih", tint = Accent, modifier = Modifier.size(22.dp))
                     }
                 }
             }
         }
         item {
             SetGroup("TAMPILAN") {
-                ThSwitchRow("Tema kaca futuristik", "Mati: gelap datar. Nyala: panel berlapis kaca.", Prefs.glass) { Prefs.chooseGlass(it) }
+                ThSwitchRow("Warna mengikuti sampul", "Aksen dan latar berubah sesuai warna sampul lagu yang diputar.", Prefs.dynamicColor) { Prefs.chooseDynamicColor(it) }
             }
         }
         item {
@@ -450,12 +411,12 @@ internal fun SettingsPage() {
                 val ses = Auth.session
                 if (ses == null) {
                     Text("Belum masuk. Data tidak disimpan di cloud.", color = Mid, fontSize = 13.sp)
-                    Spacer(Modifier.height(10.dp))
-                    ThButton("Ke layar masuk", { scope.launch { Auth.signOut() } }, filled = false)
+                    Spacer(Modifier.height(12.dp))
+                    ThButton("Ke layar masuk", { Nav.showLogin = true })
                 } else {
-                    Text(ses.email, color = Color.White, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(ses.email, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(if (Sync.pending > 0) "Menyimpan perubahan..." else Sync.status.ifEmpty { "Belum disinkron" }, color = Mid, fontSize = 12.sp)
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         ThButton(if (syncing) "Menyinkron..." else "Sinkron sekarang", { syncing = true; scope.launch { Sync.pull(); Listen.refresh(); syncing = false } }, enabled = !syncing)
                         Spacer(Modifier.width(8.dp))
@@ -466,8 +427,14 @@ internal fun SettingsPage() {
         }
         item {
             SetGroup("TENTANG") {
-                Text("Aoto untuk Windows", color = Color.White, fontWeight = FontWeight.Medium, fontSize = 14.sp)
-                Text("Data akun tersimpan di folder .aoto pada profil Windows-mu; unduhan di ${Downloads.folder}.", color = Mid, fontSize = 12.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AotoLogo(56.dp)
+                    Spacer(Modifier.width(16.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Aoto untuk Windows", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                        Text("Data akun tersimpan di folder .aoto pada profil Windows-mu; unduhan di ${Downloads.folder}.", color = Mid, fontSize = 12.sp)
+                    }
+                }
             }
         }
     }

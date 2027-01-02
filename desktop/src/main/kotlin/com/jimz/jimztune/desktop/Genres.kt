@@ -11,6 +11,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,12 +52,12 @@ internal val GenreList = listOf(
 @Composable
 private fun GenreCard(g: GenreDef, modifier: Modifier, onClick: () -> Unit) {
     Box(
-        modifier.height(92.dp).clip(RoundedCornerShape(14.dp))
+        modifier.height(104.dp).clip(RoundedCornerShape(22.dp))
             .background(Brush.linearGradient(listOf(g.c1, g.c2)))
-            .clickable(onClick = onClick).padding(14.dp)
+            .glassClick(RoundedCornerShape(22.dp), Color.Transparent, Color(0x22FFFFFF), true, 1.03f, onClick).padding(16.dp)
     ) {
-        Text(g.name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.TopStart).fillMaxWidth(0.8f))
-        Text(g.emoji, fontSize = 34.sp, modifier = Modifier.align(Alignment.BottomEnd))
+        Text(g.name, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.TopStart).fillMaxWidth(0.8f))
+        Text(g.emoji, fontSize = 38.sp, modifier = Modifier.align(Alignment.BottomEnd))
     }
 }
 
@@ -111,6 +112,10 @@ internal fun SearchPage() {
     }
     fun reset() { counter[0]++; busy = false; err = null; results = null; fromGenre = false; label = "" }
     fun submit() { val t = q.trim(); if (t.isNotEmpty()) doSearch(t, t, false) }
+    LaunchedEffect(Nav.searchQuery) {
+        val pending = Nav.searchQuery
+        if (pending != null) { Nav.searchQuery = null; q = pending; doSearch(pending.trim(), pending.trim(), false) }
+    }
 
     val showGrid = !busy && err == null && results == null
 
@@ -122,7 +127,7 @@ internal fun SearchPage() {
         if (fromGenre || results != null || err != null || busy) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (fromGenre) {
-                    Box(Modifier.size(34.dp).clip(CircleShape).thHover(CircleShape, High).clickable { reset() }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(36.dp).glassClick(CircleShape, High, ThHover) { reset() }, contentAlignment = Alignment.Center) {
                         Icon(Icons.Rounded.ArrowBack, "Kembali", tint = Color.White, modifier = Modifier.size(20.dp))
                     }
                     Spacer(Modifier.width(10.dp))

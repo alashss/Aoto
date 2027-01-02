@@ -79,7 +79,7 @@ object Auth {
         try {
             if (file.exists()) {
                 val o = JSONObject(file.readText())
-                skipped = o.optBoolean("skipped", false)
+                skipped = false // layar masuk selalu muncul bila belum login
                 if (o.has("access")) session = Session(o.getString("access"), o.optString("refresh"), o.optLong("exp"), o.optString("uid"), o.optString("email"))
             }
         } catch (_: Exception) { /* berkas rusak: anggap belum login */ }

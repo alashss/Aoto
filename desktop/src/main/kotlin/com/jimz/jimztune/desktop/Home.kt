@@ -9,6 +9,7 @@ import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -35,13 +36,9 @@ internal fun ThShelfRow(title: String, songs: List<Song>, keyPrefix: String) {
     val scope = rememberCoroutineScope()
     Column {
         ThSectionHeader(title) {
-            Box(Modifier.size(30.dp).clip(CircleShape).thHover(CircleShape, High).clickable {
-                scope.launch { state.animateScrollToItem((state.firstVisibleItemIndex - 3).coerceAtLeast(0)) }
-            }, contentAlignment = Alignment.Center) { Icon(Icons.Rounded.ChevronLeft, "Geser kiri", tint = Color.White, modifier = Modifier.size(20.dp)) }
-            Spacer(Modifier.width(6.dp))
-            Box(Modifier.size(30.dp).clip(CircleShape).thHover(CircleShape, High).clickable {
-                scope.launch { state.animateScrollToItem((state.firstVisibleItemIndex + 3).coerceAtMost((songs.size - 1).coerceAtLeast(0))) }
-            }, contentAlignment = Alignment.Center) { Icon(Icons.Rounded.ChevronRight, "Geser kanan", tint = Color.White, modifier = Modifier.size(20.dp)) }
+            RoundBtn(Icons.Rounded.ChevronLeft, "Geser kiri", { scope.launch { state.animateScrollToItem((state.firstVisibleItemIndex - 3).coerceAtLeast(0)) } }, size = 34.dp)
+            Spacer(Modifier.width(4.dp))
+            RoundBtn(Icons.Rounded.ChevronRight, "Geser kanan", { scope.launch { state.animateScrollToItem((state.firstVisibleItemIndex + 3).coerceAtMost((songs.size - 1).coerceAtLeast(0))) } }, size = 34.dp)
         }
         Spacer(Modifier.height(6.dp))
         LazyRow(state = state) {
@@ -53,22 +50,28 @@ internal fun ThShelfRow(title: String, songs: List<Song>, keyPrefix: String) {
 @Composable
 private fun HmHero(songs: List<Song>, shelfTitle: String) {
     val s = songs.first()
-    Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(Brush.linearGradient(listOf(Color(0xFF2E3F9E), Color(0xFF1A1244), Color(0xFF0F1330))))
-            .padding(20.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Cover(s.thumb, 150.dp)
-        Spacer(Modifier.width(20.dp))
-        Column(Modifier.weight(1f)) {
-            Text("PILIHAN UTAMA  ·  $shelfTitle", color = Color(0xFFB9C6FF), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(6.dp))
-            Text(s.title, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(s.artist, color = Color(0xFFD0D7F5), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(14.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ThButton("Putar", { Engine.playList(songs, 0) }, icon = Icons.Rounded.PlayArrow)
+    val shape = RoundedCornerShape(28.dp)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val cov = if (maxWidth > 640.dp) 184.dp else 120.dp
+        Row(
+            Modifier.fillMaxWidth().clip(shape)
+                .background(Brush.linearGradient(listOf(Accent.copy(alpha = 0.55f), Color(0x331A1244), Color(0x220F1330))))
+                .border(1.dp, Color(0x26FFFFFF), shape).padding(24.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Cover(s.thumb, cov, corner = 22.dp)
+            Spacer(Modifier.width(24.dp))
+            Column(Modifier.weight(1f)) {
+                Text("PILIHAN UTAMA  ·  ${shelfTitle.uppercase()}", color = Color(0xFFE3E8FF), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(8.dp))
+                Text(s.title, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(s.artist, color = Color(0xFFD9DEF5), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(18.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ThButton("Putar", { Engine.shuffle = false; Engine.playList(songs, 0) }, icon = Icons.Rounded.PlayArrow)
+                    Spacer(Modifier.width(10.dp))
+                    ThButton("Acak", { Engine.shuffle = true; Engine.playList(songs, songs.indices.random()) }, icon = Icons.Rounded.Shuffle, filled = false)
+                }
             }
         }
     }
@@ -88,11 +91,11 @@ internal fun HomePage() {
     val waiting = loading || !HomeFeed.tried
     val heroDef = HomeFeed.defs.firstOrNull { !feed[it.key].isNullOrEmpty() }
 
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(20.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(26.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(if (name.isEmpty()) greet else "$greet, $name", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (name.isEmpty()) greet else "$greet, $name", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text("Mau dengar apa hari ini?", color = Mid, fontSize = 14.sp)
                 }
                 Box(Modifier.size(38.dp).clip(CircleShape).thHover(CircleShape, High).clickable(enabled = !loading) { HomeFeed.refresh() }, contentAlignment = Alignment.Center) {
@@ -103,7 +106,7 @@ internal fun HomePage() {
         }
         item {
             if (heroDef != null) HmHero(feed[heroDef.key].orEmpty(), heroDef.title)
-            else if (waiting) ThSkeletonBox(Modifier.fillMaxWidth().height(190.dp))
+            else if (waiting) ThSkeletonBox(Modifier.fillMaxWidth().height(232.dp))
             else ThMessageCard("Gagal memuat rekomendasi", "Periksa koneksi internet, lalu coba lagi.", "Coba lagi", { HomeFeed.refresh() })
         }
         if (st.current > 0 || st.listenedToday) item { StreakCard(st) }

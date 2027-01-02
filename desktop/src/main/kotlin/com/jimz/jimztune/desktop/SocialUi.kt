@@ -96,7 +96,7 @@ private fun FriendList(onOpen: (Friend) -> Unit) {
     LaunchedEffect(Unit) { while (true) { reload(); delay(8000) } }
 
     Column(Modifier.fillMaxSize()) {
-        Text("Teman", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        Title("Teman")
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
@@ -145,7 +145,7 @@ private fun FriendList(onOpen: (Friend) -> Unit) {
             else if (friends.isEmpty()) item { Text("Belum ada teman. Cari pengguna di atas lalu tekan Tambah.", color = Mid, fontSize = 13.sp) }
             items(friends, key = { "t-" + it.userId }) { f ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { onOpen(f) }.padding(8.dp),
+                    Modifier.fillMaxWidth().thHover(RoundedCornerShape(16.dp)).clickable { onOpen(f) }.padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box {
@@ -213,7 +213,7 @@ private fun Bubble(body: String, mine: Boolean, meta: String) {
         Column(horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
             Text(
                 body, color = Color.White, modifier = Modifier.widthIn(max = 420.dp).clip(RoundedCornerShape(14.dp))
-                    .background(if (mine) Color(0xFF3A5BC7) else High).padding(horizontal = 12.dp, vertical = 8.dp)
+                    .background(if (mine) Accent.copy(alpha = 0.45f) else Color(0x22FFFFFF)).padding(horizontal = 12.dp, vertical = 8.dp)
             )
             if (meta.isNotEmpty()) Text(meta, color = Mid, fontSize = 10.sp)
         }
@@ -240,7 +240,7 @@ internal fun GlobalChatPage() {
         scope.launch { err = Social.chatSend(t); reload() }
     }
     Column(Modifier.fillMaxSize()) {
-        Text("Chat global", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        Title("Chat global")
         snap?.pinned?.let { Text("Disematkan - $it", color = Accent, fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp)) }
         Spacer(Modifier.height(8.dp))
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = state, verticalArrangement = Arrangement.spacedBy(8.dp)) {

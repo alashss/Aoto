@@ -11,43 +11,20 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Equalizer
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Equalizer
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Forum
@@ -56,66 +33,52 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Mood
-import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.RepeatOne
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Shuffle
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material.icons.rounded.VolumeUp
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import javax.imageio.ImageIO
 
 internal enum class Page(val label: String, val icon: ImageVector, val inNav: Boolean = true) {
     HOME("Beranda", Icons.Rounded.Home),
     SEARCH("Cari", Icons.Rounded.Search),
+    LIBRARY("Koleksi", Icons.Rounded.LibraryMusic),
     NOWPLAYING("Sedang diputar", Icons.Rounded.GraphicEq),
     QUEUE("Antrean", Icons.Rounded.QueueMusic),
     STATS("Streak & Rekap", Icons.Rounded.LocalFireDepartment),
@@ -131,22 +94,39 @@ internal enum class Page(val label: String, val icon: ImageVector, val inNav: Bo
 }
 
 internal object Nav {
-    var page by mutableStateOf(Page.HOME)
+    private var cur by mutableStateOf(Page.HOME)
+    val backStack = mutableStateListOf<Page>()
+    val fwdStack = mutableStateListOf<Page>()
+    var page: Page
+        get() = cur
+        set(v) {
+            if (v != cur) {
+                backStack.add(cur)
+                if (backStack.size > 30) backStack.removeAt(0)
+                fwdStack.clear()
+                cur = v
+            }
+        }
     var openPlaylist by mutableStateOf<String?>(null)
-}
+    /** Kueri dari kolom cari di bilah atas; dikonsumsi SearchPage. */
+    var searchQuery by mutableStateOf<String?>(null)
+    /** Tampilkan layar masuk walau mode tanpa akun. */
+    var showLogin by mutableStateOf(false)
 
-/** Panel bersudut: datar saat tema kaca mati, kaca tembus pandang saat nyala. */
-internal fun Modifier.panel(): Modifier {
-    val shape = RoundedCornerShape(12.dp)
-    return if (Prefs.glass) this.clip(shape).background(Brush.linearGradient(listOf(Color(0x40FFFFFF), Color(0x0FFFFFFF)))).border(1.dp, Color(0x33FFFFFF), shape)
-    else this.clip(shape).background(Panel)
+    fun back() {
+        if (backStack.isNotEmpty()) { fwdStack.add(cur); cur = backStack.removeAt(backStack.lastIndex) }
+    }
+    fun forward() {
+        if (fwdStack.isNotEmpty()) { backStack.add(cur); cur = fwdStack.removeAt(fwdStack.lastIndex) }
+    }
 }
 
 fun main() = application {
     val appIcon = remember { androidx.compose.ui.graphics.painter.BitmapPainter(androidx.compose.ui.res.useResource("aoto.png") { androidx.compose.ui.res.loadImageBitmap(it) }) }
-    Window(onCloseRequest = ::exitApplication, title = "Aoto", icon = appIcon, state = rememberWindowState(width = 1280.dp, height = 780.dp)) {
+    Window(onCloseRequest = ::exitApplication, title = "Aoto", icon = appIcon, state = rememberWindowState(width = 1280.dp, height = 800.dp)) {
+        LaunchedEffect(Unit) { try { window.minimumSize = java.awt.Dimension(900, 600) } catch (_: Throwable) { } }
         MaterialTheme(colorScheme = thColorScheme()) {
-            // Pintasan keyboard: Ctrl+Kanan/Kiri = lagu berikutnya/sebelumnya. (Spasi dibiarkan agar kolom teks tetap bisa mengetik.)
+            // Pintasan keyboard: Ctrl+Kanan/Kiri = lagu berikutnya/sebelumnya, Ctrl+P = putar/jeda.
             Box(Modifier.fillMaxSize().onPreviewKeyEvent { e ->
                 if (e.type == KeyEventType.KeyDown && e.isCtrlPressed) when (e.key) {
                     Key.DirectionRight -> { Engine.next(); true }
@@ -163,103 +143,148 @@ fun main() = application {
 @Composable
 private fun Root() {
     LaunchedEffect(Unit) { Listen.start() }
-    if (Auth.session == null && !Auth.skipped) LoginPage() else App()
+    CoverThemeDriver()
+    if ((Auth.session == null && !Auth.skipped) || (Nav.showLogin && Auth.session == null)) LoginPage() else App()
+}
+
+private val navGroups = listOf(
+    "JELAJAH" to listOf(Page.HOME, Page.SEARCH, Page.LIBRARY),
+    "PEMUTAR" to listOf(Page.NOWPLAYING, Page.QUEUE, Page.DOWNLOADS, Page.EQ, Page.MOOD),
+    "KOMUNITAS" to listOf(Page.STATS, Page.RANKING, Page.FRIENDS, Page.CHAT),
+    "AKUN" to listOf(Page.PROFILE, Page.SETTINGS)
+)
+
+@Composable
+private fun NavItem(p: Page) {
+    val sel = Nav.page == p
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        Modifier.fillMaxWidth()
+            .glassClick(shape, if (sel) Accent.copy(alpha = 0.22f) else Color.Transparent, if (sel) Accent.copy(alpha = 0.32f) else ThHover, true, 1f) { Nav.page = p }
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(p.icon, null, tint = if (sel) Accent else Mid, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(p.label, color = if (sel) Color.White else Color(0xFFCBD0E6), fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
 }
 
 @Composable
-private fun LoginPage() {
-    var email by remember { mutableStateOf("") }
-    var pass by remember { mutableStateOf("") }
-    var err by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
-    fun go() { if (Auth.busy) return; err = null; scope.launch { err = Auth.signIn(email, pass) } }
-    Box(Modifier.fillMaxSize().background(Bg), contentAlignment = Alignment.Center) {
-        Column(Modifier.width(360.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Aoto", fontSize = 44.sp, fontWeight = FontWeight.Black, color = Color.White)
-            Text("Masuk dengan akun yang sama seperti di HP", color = Mid, fontSize = 14.sp)
-            Spacer(Modifier.height(24.dp))
-            OutlinedTextField(email, { email = it }, singleLine = true, label = { Text("Email") }, modifier = Modifier.fillMaxWidth())
-            Spacer(Modifier.height(8.dp))
-            OutlinedTextField(
-                pass, { pass = it }, singleLine = true, label = { Text("Password") }, visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go), keyboardActions = KeyboardActions(onGo = { go() })
-            )
-            err?.let { Spacer(Modifier.height(8.dp)); Text(it, color = Bad, fontSize = 13.sp) }
-            if (!Cloud.configured) { Spacer(Modifier.height(8.dp)); Text("Build ini belum punya alamat server (CLOUD_URL / CLOUD_KEY). Login tidak akan jalan.", color = Bad, fontSize = 12.sp) }
-            Spacer(Modifier.height(16.dp))
-            Button(onClick = { go() }, enabled = !Auth.busy, modifier = Modifier.fillMaxWidth()) {
-                if (Auth.busy) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Color.White) else Text("Masuk")
+private fun Sidebar(modifier: Modifier) {
+    Column(modifier.panel(26.dp).padding(12.dp)) {
+        Row(Modifier.padding(start = 6.dp, top = 4.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            AotoLogo(40.dp)
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text("Aoto", fontSize = 22.sp, fontWeight = FontWeight.Black, color = Color.White)
+                Text("untuk Windows", fontSize = 11.sp, color = Mid)
             }
-            TextButton(onClick = { Auth.skip() }) { Text("Lewati, pakai tanpa akun", color = Mid) }
-            Text("Belum punya akun? Daftar lewat app Android dulu.", color = Mid, fontSize = 12.sp)
+        }
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            navGroups.forEach { (label, pages) ->
+                Text(label, color = Mid, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.padding(start = 12.dp, top = 12.dp, bottom = 4.dp))
+                pages.forEach { NavItem(it) }
+            }
+        }
+        if (Auth.session == null) {
+            Spacer(Modifier.height(8.dp))
+            ThButton("Masuk", { Nav.showLogin = true }, Modifier.fillMaxWidth())
+        }
+    }
+}
+
+@Composable
+private fun UserDot(name: String) {
+    Box(
+        Modifier.size(36.dp).clip(CircleShape).background(Brush.linearGradient(listOf(Accent, Color(0xFF9B6CFF)))),
+        contentAlignment = Alignment.Center
+    ) { Text(name.trim().take(1).uppercase().ifEmpty { "?" }, color = Color(0xFF0A0D1B), fontWeight = FontWeight.Black, fontSize = 15.sp) }
+}
+
+@Composable
+private fun TopBar() {
+    val scope = rememberCoroutineScope()
+    var q by remember { mutableStateOf("") }
+    fun go() { val t = q.trim(); if (t.isNotEmpty()) { Nav.searchQuery = t; Nav.page = Page.SEARCH; q = "" } }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val wide = maxWidth > 840.dp
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            val canBack = Nav.backStack.isNotEmpty()
+            val canFwd = Nav.fwdStack.isNotEmpty()
+            RoundBtn(Icons.Rounded.ArrowBack, "Kembali", { Nav.back() }, if (canBack) Color.White else Color(0x44FFFFFF), enabled = canBack)
+            RoundBtn(Icons.Rounded.ArrowForward, "Maju", { Nav.forward() }, if (canFwd) Color.White else Color(0x44FFFFFF), enabled = canFwd)
+            Spacer(Modifier.width(10.dp))
+            Box(Modifier.weight(1f)) { ThSearchField(q, { q = it }, "Cari lagu atau artis", { go() }, Modifier.widthIn(max = 420.dp).fillMaxWidth()) }
+            Spacer(Modifier.width(12.dp))
+            val ses = Auth.session
+            if (ses != null) {
+                if (wide) {
+                    Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(max = 240.dp)) {
+                        Text(ses.email, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(if (Sync.pending > 0) "Menyimpan..." else Sync.status, color = Mid, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Spacer(Modifier.width(10.dp))
+                }
+                UserDot(ses.email)
+                Spacer(Modifier.width(10.dp))
+                ThButton("Keluar", { scope.launch { Auth.signOut() } }, filled = false)
+            } else {
+                if (wide) { Text("Mode tanpa akun", color = Mid, fontSize = 12.sp, maxLines = 1); Spacer(Modifier.width(10.dp)) }
+                ThButton("Masuk", { Nav.showLogin = true })
+            }
         }
     }
 }
 
 @Composable
 private fun App() {
-    val scope = rememberCoroutineScope()
     LaunchedEffect(Auth.session?.userId) {
         if (Auth.session != null) { launch { Listen.refresh() }; while (true) { Sync.pull(); delay(120_000) } }
     }
-    val rootBg = if (Prefs.glass) Modifier.background(Brush.linearGradient(listOf(Color(0xFF0B1030), Color(0xFF1B0F3A), Color(0xFF062A3A)))) else Modifier.background(Bg)
-    Column(Modifier.fillMaxSize().then(rootBg).padding(8.dp)) {
-        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.width(232.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Column(Modifier.weight(1.25f).fillMaxWidth().panel().padding(10.dp)) {
-                    Text("Aoto", fontSize = 24.sp, fontWeight = FontWeight.Black, color = Color.White, modifier = Modifier.padding(10.dp, 4.dp, 8.dp, 8.dp))
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Page.entries.filter { it.inNav }.forEach { p ->
-                            val sel = Nav.page == p
-                            Row(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (sel) Accent else Color.Transparent)
-                                    .thHover(RoundedCornerShape(10.dp), if (sel) Accent else Color.Transparent, if (sel) Accent else ThHover)
-                                    .clickable { Nav.page = p }.padding(horizontal = 12.dp, vertical = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(p.icon, null, tint = if (sel) Color.White else Mid, modifier = Modifier.size(20.dp))
-                                Spacer(Modifier.width(12.dp))
-                                Text(p.label, color = if (sel) Color.White else Mid, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Box(
+        Modifier.fillMaxSize().drawBehind {
+            drawRect(Brush.verticalGradient(listOf(CoverTheme.bg1, CoverTheme.bg2, Bg)))
+            drawRect(Brush.radialGradient(listOf(CoverTheme.accent.copy(alpha = 0.20f), Color.Transparent), Offset(this.size.width * 0.8f, 0f), this.size.width * 0.55f))
+        }
+    ) {
+        BoxWithConstraints(Modifier.fillMaxSize().padding(12.dp)) {
+            val sideW = if (maxWidth < 1150.dp) 208.dp else 244.dp
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Sidebar(Modifier.width(sideW).fillMaxHeight())
+                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f).fillMaxWidth().panel(26.dp)) {
+                        TopBar()
+                        AnimatedContent(
+                            targetState = Nav.page, modifier = Modifier.weight(1f).fillMaxWidth(),
+                            transitionSpec = { (fadeIn(tween(280, delayMillis = 60)) + slideInVertically(tween(320)) { it / 28 }) togetherWith fadeOut(tween(120)) },
+                            label = "page"
+                        ) { pg ->
+                            Box(Modifier.fillMaxSize().padding(start = 28.dp, end = 28.dp, top = 4.dp, bottom = 16.dp)) {
+                                when (pg) {
+                                    Page.HOME -> HomePage()
+                                    Page.SEARCH -> SearchPage()
+                                    Page.LIBRARY -> LibraryPanel(Modifier.fillMaxSize())
+                                    Page.NOWPLAYING -> NowPlayingPage()
+                                    Page.QUEUE -> QueuePage()
+                                    Page.STATS -> StatsPage()
+                                    Page.RANKING -> RankingPage()
+                                    Page.FRIENDS -> FriendsPage()
+                                    Page.CHAT -> GlobalChatPage()
+                                    Page.DOWNLOADS -> DownloadsPage()
+                                    Page.EQ -> EqualizerPage()
+                                    Page.MOOD -> MoodPage()
+                                    Page.PROFILE -> ProfilePage()
+                                    Page.SETTINGS -> SettingsPage()
+                                    Page.PLAYLIST -> PlaylistPage()
+                                }
                             }
                         }
                     }
-                }
-                LibraryPanel(Modifier.weight(1f).fillMaxWidth())
-            }
-            Column(Modifier.weight(1f).fillMaxHeight().panel()) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(Nav.page.label, color = Mid, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    val ses = Auth.session
-                    if (ses != null) {
-                        Column(horizontalAlignment = Alignment.End, modifier = Modifier.widthIn(max = 260.dp)) {
-                            Text(ses.email, color = Color.White, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(if (Sync.pending > 0) "Menyimpan..." else Sync.status, color = Mid, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        ThButton("Keluar", { scope.launch { Auth.signOut() } }, filled = false)
-                    } else Text("Mode tanpa akun: data tidak disimpan di cloud", color = Mid, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Box(Modifier.weight(1f).fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 8.dp)) {
-                    when (Nav.page) {
-                        Page.HOME -> HomePage()
-                        Page.SEARCH -> SearchPage()
-                        Page.NOWPLAYING -> NowPlayingPage()
-                        Page.QUEUE -> QueuePage()
-                        Page.STATS -> StatsPage()
-                        Page.RANKING -> RankingPage()
-                        Page.FRIENDS -> FriendsPage()
-                        Page.CHAT -> GlobalChatPage()
-                        Page.DOWNLOADS -> DownloadsPage()
-                        Page.EQ -> EqualizerPage()
-                        Page.MOOD -> MoodPage()
-                        Page.PROFILE -> ProfilePage()
-                        Page.SETTINGS -> SettingsPage()
-                        Page.PLAYLIST -> PlaylistPage()
-                    }
+                    PlayerBar()
                 }
             }
         }
-        PlayerBar()
     }
 }
 
@@ -276,15 +301,13 @@ private fun LibraryPanel(modifier: Modifier) {
         1 -> emptyList()
         else -> (Store.favorites + Store.history).distinctBy { it.id }
     }
-    Column(modifier.panel()) {
-        Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.LibraryMusic, null, tint = Mid, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(12.dp))
-            Text("Koleksi", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, modifier = Modifier.weight(1f))
+    Column(modifier) {
+        Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Koleksi", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp, maxLines = 1, modifier = Modifier.weight(1f))
             if (filter == 2 && Store.history.isNotEmpty()) TextButton(onClick = Store::clearHistory) { Text("Hapus", color = Mid, fontSize = 12.sp) }
-            IconButton(onClick = { newDialog = true }) { Icon(Icons.Rounded.Add, "Buat playlist", tint = Mid) }
+            RoundBtn(Icons.Rounded.Add, "Buat playlist", { newDialog = true })
         }
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             AnimatedVisibility(
                 visible = filter != null,
                 enter = fadeIn(tween(220)) + expandHorizontally(tween(260)) + slideInHorizontally(tween(260)) { -it },
@@ -310,16 +333,16 @@ private fun LibraryPanel(modifier: Modifier) {
             transitionSpec = { (fadeIn(tween(260, delayMillis = 60)) + slideInVertically(tween(320)) { it / 25 }) togetherWith fadeOut(tween(120)) },
             label = "library"
         ) { _ ->
-            LazyColumn(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
+            LazyColumn(Modifier.fillMaxSize()) {
                 if (showPlaylists) {
                     if (Store.playlists.isEmpty() && filter == 1) item { Text("Belum ada playlist. Tekan + untuk membuat.", color = Mid, fontSize = 13.sp, modifier = Modifier.padding(8.dp)) }
                     itemsIndexed(Store.playlists.toList(), key = { _, p -> "p-" + p.id }) { _, p ->
                         Row(
-                            Modifier.fillMaxWidth().thHover(RoundedCornerShape(8.dp)).clickable { Nav.openPlaylist = p.id; Nav.page = Page.PLAYLIST }.padding(6.dp),
+                            Modifier.fillMaxWidth().thHover(RoundedCornerShape(14.dp)).clickable { Nav.openPlaylist = p.id; Nav.page = Page.PLAYLIST }.padding(6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(Modifier.size(44.dp).clip(RoundedCornerShape(8.dp)).background(High), contentAlignment = Alignment.Center) {
-                                if (p.songs.isNotEmpty()) Cover(p.songs.first().thumb, 44.dp) else Icon(Icons.Rounded.LibraryMusic, null, tint = Mid)
+                            Box(Modifier.size(52.dp).clip(RoundedCornerShape(12.dp)).background(High), contentAlignment = Alignment.Center) {
+                                if (p.songs.isNotEmpty()) Cover(p.songs.first().thumb, 52.dp, corner = 12.dp) else Icon(Icons.Rounded.LibraryMusic, null, tint = Mid)
                             }
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
@@ -331,10 +354,10 @@ private fun LibraryPanel(modifier: Modifier) {
                 }
                 itemsIndexed(songs, key = { i, s -> "s$i-${s.id}" }) { i, s ->
                     Row(
-                        Modifier.fillMaxWidth().thHover(RoundedCornerShape(8.dp)).clickable { Engine.playList(songs, i) }.padding(6.dp),
+                        Modifier.fillMaxWidth().thHover(RoundedCornerShape(14.dp)).clickable { Engine.playList(songs, i) }.padding(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Cover(s.thumb, 44.dp)
+                        Cover(s.thumb, 52.dp, corner = 12.dp)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(s.title, color = if (Engine.current?.id == s.id) Accent else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium, fontSize = 14.sp)
@@ -367,13 +390,13 @@ private fun QueuePage() {
 @Composable
 internal fun SongRow(s: Song, playing: Boolean, onClick: () -> Unit, extra: @Composable () -> Unit = {}) {
     Row(
-        Modifier.fillMaxWidth().thHover(RoundedCornerShape(10.dp), if (playing) ThAccentSoft else Color.Transparent)
+        Modifier.fillMaxWidth().thHover(RoundedCornerShape(16.dp), if (playing) ThAccentSoft else Color.Transparent)
             .clickable(onClick = onClick).padding(8.dp), verticalAlignment = Alignment.CenterVertically
     ) {
-        Cover(s.thumb, 48.dp)
+        Cover(s.thumb, 50.dp, corner = 12.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(s.title, color = if (playing) Accent else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Medium)
+            Text(s.title, color = if (playing) Accent else Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
             Text(s.artist, color = Mid, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
         }
         extra()
@@ -385,69 +408,3 @@ internal fun SongRow(s: Song, playing: Boolean, onClick: () -> Unit, extra: @Com
     }
 }
 
-private val coverCache = HashMap<String, ImageBitmap>()
-
-@Composable
-internal fun Cover(url: String, size: Dp, circle: Boolean = false) {
-    val img by produceState<ImageBitmap?>(coverCache[url], url) {
-        if (value == null) {
-            value = withContext(Dispatchers.IO) {
-                Net.imageBytes(url)?.let { b -> try { ImageIO.read(b.inputStream())?.toComposeImageBitmap() } catch (_: Exception) { null } }
-            }?.also { coverCache[url] = it }
-        }
-    }
-    Box(Modifier.size(size).clip(if (circle) CircleShape else RoundedCornerShape(8.dp)).background(if (circle) Color.Transparent else High)) {
-        img?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-    }
-}
-
-@Composable
-private fun PlayerBar() {
-    val s = Engine.current
-    Column(Modifier.fillMaxWidth().padding(top = 8.dp).panel().padding(horizontal = 14.dp, vertical = 8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable(enabled = s != null) { Nav.page = Page.NOWPLAYING }, verticalAlignment = Alignment.CenterVertically) {
-                if (s != null) {
-                    Cover(s.thumb, 56.dp); Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(s.title, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                        Text(s.artist, color = Mid, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp)
-                    }
-                } else Text("Belum ada lagu diputar", color = Mid, fontSize = 13.sp, maxLines = 1)
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1.6f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { Engine.shuffle = !Engine.shuffle }) { Icon(Icons.Rounded.Shuffle, "Acak", tint = if (Engine.shuffle) Accent else Mid) }
-                    IconButton(onClick = { Engine.prev() }) { Icon(Icons.Rounded.SkipPrevious, "Sebelumnya", tint = Color.White) }
-                    Box(Modifier.size(42.dp).clip(CircleShape).background(Color.White).clickable { Engine.toggle() }, contentAlignment = Alignment.Center) {
-                        if (Engine.loading) CircularProgressIndicator(Modifier.size(22.dp), color = Color.Black, strokeWidth = 2.dp)
-                        else Icon(if (Engine.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (Engine.playing) "Jeda" else "Putar", tint = Color.Black)
-                    }
-                    IconButton(onClick = { Engine.next() }) { Icon(Icons.Rounded.SkipNext, "Berikutnya", tint = Color.White) }
-                    IconButton(onClick = { Engine.repeat = (Engine.repeat + 1) % 3 }) {
-                        Icon(if (Engine.repeat == 2) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat, "Ulang", tint = if (Engine.repeat > 0) Accent else Mid)
-                    }
-                }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(fmtTime(Engine.position.toInt()), color = Mid, fontSize = 11.sp, modifier = Modifier.width(40.dp))
-                    Slider(
-                        value = Engine.position.coerceIn(0f, Engine.duration.coerceAtLeast(1f)), onValueChange = { Engine.seek(it) },
-                        valueRange = 0f..Engine.duration.coerceAtLeast(1f), enabled = s != null && !Engine.loading, modifier = Modifier.weight(1f)
-                    )
-                    Text(fmtTime(Engine.duration.toInt()), color = Mid, fontSize = 11.sp, modifier = Modifier.width(40.dp))
-                }
-            }
-            Spacer(Modifier.width(12.dp))
-            Row(Modifier.weight(0.8f).widthIn(max = 200.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.VolumeUp, "Volume", tint = Mid, modifier = Modifier.size(20.dp))
-                Slider(value = Engine.volume, onValueChange = { Engine.changeVolume(it) }, modifier = Modifier.weight(1f).padding(start = 6.dp))
-            }
-        }
-        val err = Engine.error
-        if (err != null) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(err, color = Bad, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-            TextButton(onClick = { Engine.retry() }) { Text("Coba lagi", fontSize = 12.sp) }
-        }
-    }
-}
