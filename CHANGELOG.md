@@ -1,3 +1,7 @@
+## 2.105.1
+
+- Windows: tombol "Lanjut dengan Google" di layar masuk (membuka browser lalu kembali ke app).
+
 ## 2.105.0
 
 - Windows: tampilan dirombak total mengikuti app Android (latar gradien yang mengikuti warna sampul lagu, panel kaca, sidebar berkelompok, pemutar mini melayang, layar masuk baru, halaman Sedang diputar dengan lirik per kata).

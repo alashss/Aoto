@@ -110,6 +110,76 @@ object Auth {
         } finally { busy = false }
     }
 
+    /** Masuk dengan Google lewat browser (PKCE, balik ke localhost). Null = berhasil, selain itu pesan error. */
+    suspend fun signInWithGoogle(): String? {
+        if (!Cloud.configured) return "Build ini belum punya alamat server"
+        if (busy) return null
+        busy = true
+        try {
+            return withContext(Dispatchers.IO) { googleFlow() }
+        } finally { busy = false }
+    }
+
+    private suspend fun googleFlow(): String? {
+        val raw = ByteArray(48)
+        java.security.SecureRandom().nextBytes(raw)
+        val enc = java.util.Base64.getUrlEncoder().withoutPadding()
+        val verifier = enc.encodeToString(raw)
+        val challenge = enc.encodeToString(java.security.MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII)))
+        val port = 53682
+        val server = try {
+            java.net.ServerSocket(port, 5, java.net.InetAddress.getByName("127.0.0.1"))
+        } catch (_: Exception) {
+            return "Port $port dipakai program lain. Tutup program itu lalu coba lagi."
+        }
+        try {
+            val redirect = "http://localhost:$port/callback"
+            val url = AppConfig.CLOUD_URL.trimEnd('/') + "/auth/v1/authorize?provider=google&redirect_to=" +
+                java.net.URLEncoder.encode(redirect, "UTF-8") + "&code_challenge=" + challenge + "&code_challenge_method=s256"
+            try {
+                java.awt.Desktop.getDesktop().browse(java.net.URI(url))
+            } catch (_: Exception) {
+                return "Browser tidak bisa dibuka"
+            }
+            server.soTimeout = 180_000
+            var gotCode: String? = null
+            var gotError: String? = null
+            var done = false
+            val deadline = System.currentTimeMillis() + 180_000
+            while (!done && System.currentTimeMillis() < deadline) {
+                val sock = try { server.accept() } catch (_: java.net.SocketTimeoutException) { return "Waktu habis. Coba lagi." }
+                try {
+                    sock.soTimeout = 5_000
+                    val line = sock.getInputStream().bufferedReader().readLine().orEmpty()
+                    val path = line.split(" ").getOrNull(1).orEmpty()
+                    if (path.startsWith("/callback")) {
+                        val params = path.substringAfter('?', "").split('&').filter { it.contains('=') }
+                            .associate { it.substringBefore('=') to java.net.URLDecoder.decode(it.substringAfter('='), "UTF-8") }
+                        gotCode = params["code"]
+                        if (gotCode == null) gotError = params["error_description"] ?: params["error"] ?: "Login Google dibatalkan"
+                        done = true
+                    }
+                    val msg = if (done) "<h2>Selesai. Kembali ke aplikasi Aoto.</h2><p>Jendela ini boleh ditutup.</p>" else ""
+                    val html = "<html><head><meta charset=\"utf-8\"><title>Aoto</title></head><body style=\"font-family:sans-serif;background:#0C1030;color:#fff;text-align:center;padding-top:80px\">$msg</body></html>"
+                    val bytes = html.toByteArray(Charsets.UTF_8)
+                    val out = sock.getOutputStream()
+                    out.write(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\nContent-Length: " + bytes.size + "\r\n\r\n").toByteArray())
+                    out.write(bytes)
+                    out.flush()
+                } catch (_: Exception) {
+                } finally {
+                    try { sock.close() } catch (_: Exception) {}
+                }
+            }
+            val c = gotCode ?: return gotError ?: "Waktu habis. Coba lagi."
+            val r = Cloud.json("POST", "/auth/v1/token?grant_type=pkce", JSONObject().put("auth_code", c).put("code_verifier", verifier).toString())
+            if (!r.ok) return Cloud.errorText(r)
+            return if (apply(r.body)) null else "Respons login tidak dikenali"
+        } finally {
+            try { server.close() } catch (_: Exception) {}
+        }
+    }
+
     private fun apply(text: String): Boolean {
         val o = try { JSONObject(text) } catch (_: Exception) { return false }
         val access = o.optString("access_token"); if (access.isEmpty()) return false

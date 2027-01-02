@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -108,6 +110,20 @@ internal fun LoginPage() {
                         else Text("Masuk", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                     }
                 }
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    Modifier.widthIn(max = 420.dp).fillMaxWidth().clip(RoundedCornerShape(50)).background(Color.White)
+                        .clickable(enabled = !Auth.busy) {
+                            err = null
+                            scope.launch { err = Auth.signInWithGoogle(); if (err == null && Auth.session != null) Nav.showLogin = false }
+                        }.padding(vertical = 13.dp),
+                    horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("G", color = Color(0xFF4285F4), fontSize = 18.sp, fontWeight = FontWeight.Black)
+                    Spacer(Modifier.width(10.dp))
+                    Text(if (Auth.busy) "Menunggu Google di browser…" else "Lanjut dengan Google", color = Color(0xFF1F1F1F), fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                }
+                err?.let { Spacer(Modifier.height(8.dp)); Text(it, color = Color(0xFFFF7A7A), fontSize = 12.sp, textAlign = TextAlign.Center) }
                 Spacer(Modifier.height(10.dp))
                 TextButton(onClick = { Auth.skip(); Nav.showLogin = false }) { Text("Lewati, pakai tanpa akun", color = Mid, fontSize = 13.sp) }
                 Text("Belum punya akun? Daftar lewat app Android dulu.", color = Mid, fontSize = 12.sp, textAlign = TextAlign.Center)
